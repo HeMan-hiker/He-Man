@@ -13,8 +13,11 @@
 </head>
 <body>
 <div class="stage">
-  <div class="phone"><iframe src="./index.html" title="월간 리포트 프리뷰 390x844"></iframe></div>
+  <div class="phone"><iframe id="fr" src="./index.html" title="월간 리포트 프리뷰 390x844"></iframe></div>
   <div class="cap">390 × 844 검증</div>
 </div>
+<script>
+  if (location.search) document.getElementById('fr').src = './index.html' + location.search;
+</script>
 </body>
 </html>
