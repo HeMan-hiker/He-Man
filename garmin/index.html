@@ -299,6 +299,59 @@
   .tip .tv{margin-left:auto;font-variant-numeric:tabular-nums;padding-left:10px}
   .backdrop{display:none;position:fixed;inset:0;background:rgba(11,18,32,.45);z-index:35}
 
+  /* ---------- 그래프 크게 보기 (확대 모달) ---------- */
+  .zopen{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
+    border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:9px;
+    padding:7px 11px;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;min-height:34px;white-space:nowrap;
+  }
+  .zopen .zi{font-size:13px;line-height:1}
+  .zopen:hover{border-color:#c9d2e0;color:var(--ink);background:#f8fafc}
+  .zopen:active{background:#eef2f8}
+  .cheadright{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+  .zoomwrap{position:fixed;inset:0;z-index:80;display:none;background:rgba(8,13,24,.74)}
+  .zoomwrap.show{display:block}
+  body.zoomopen{overflow:hidden!important;overscroll-behavior:none}
+  .zoomwrap ~ .tip, .tip{z-index:95}
+  .zoompanel{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:calc(100vw - 14px);height:calc(100vh - 14px);
+    width:calc(100dvw - 14px);height:calc(100dvh - 14px);
+    background:#fff;border-radius:16px;
+    box-shadow:0 30px 90px -18px rgba(0,0,0,.65);
+    display:flex;flex-direction:column;padding:8px 12px 8px;overflow:hidden;
+  }
+  .zoomwrap.land .zoompanel{
+    width:calc(100vh - 8px);height:calc(100vw - 8px);
+    width:calc(100dvh - 8px);height:calc(100dvw - 8px);
+    transform:translate(-50%,-50%) rotate(90deg);
+    border-radius:14px;
+  }
+  .zoomhead{display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:36px}
+  .zoomtitle{
+    flex:1 1 40px;min-width:0;font-size:14.5px;font-weight:800;letter-spacing:-.015em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .zoomacts{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .zrot{
+    display:none;align-items:center;gap:5px;border:1px solid var(--line);background:#f7f9fc;color:var(--ink2);
+    border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer;min-height:34px;
+  }
+  .zrot:hover{border-color:#c9d2e0;color:var(--ink);background:#fff}
+  .zclose{
+    width:36px;height:36px;flex:0 0 36px;border-radius:10px;border:1px solid #0b1220;background:#0b1220;color:#fff;
+    font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .zclose:hover{background:#1b2942}
+  .zoomlegend{margin:2px 0 3px}
+  .zoomlegend:empty{display:none}
+  .zoomchart{flex:1 1 auto;min-height:0;width:100%;position:relative;overflow:hidden}
+  .zoomchart svg{display:block;width:100%;height:100%;overflow:visible}
+  .zoomchart .empty{height:100%;min-height:160px}
+
   @media (max-width:1180px){
     .grid2{grid-template-columns:1fr}
     .grid2b{grid-template-columns:1fr}
@@ -334,6 +387,8 @@
     .twrap.pullmode .nm{max-width:130px}
     .dbox{grid-template-columns:repeat(2,minmax(0,1fr))}
     .card{padding:14px 13px 12px}
+    .zopen{padding:7px 10px;min-height:36px;font-size:11.5px}
+    .zoomtitle{font-size:13.5px}
   }
 </style>
 </head>
@@ -387,7 +442,10 @@
           <h2>연도별 추이</h2>
           <p class="hint">막대를 누르면 그 해로 필터링 · 다시 누르면 해제</p>
         </div>
-        <div class="seg" id="metricSeg"></div>
+        <div class="cheadright">
+          <div class="seg" id="metricSeg"></div>
+          <button class="zopen" type="button" data-zoom="yearChart" aria-label="연도별 추이 그래프 크게 보기"><span class="zi">⛶</span>크게</button>
+        </div>
       </div>
       <div class="legend" id="yearLegend"></div>
       <div class="chart" id="yearChart"></div>
@@ -399,6 +457,7 @@
           <h2 id="monthTitle">월별 마일리지</h2>
           <p class="hint" id="monthHint"></p>
         </div>
+        <button class="zopen" type="button" data-zoom="monthChart" aria-label="월별 마일리지 그래프 크게 보기"><span class="zi">⛶</span>크게</button>
       </div>
       <div class="legend" id="monthLegend"></div>
       <div class="chart" id="monthChart"></div>
@@ -425,6 +484,7 @@
                 <h3 class="ph3">연도별</h3>
                 <p class="hint">막대를 누르면 그 해 월별 기록으로 바뀝니다</p>
               </div>
+              <button class="zopen" type="button" data-zoom="pullYearChart" aria-label="풀업 연도별 그래프 크게 보기"><span class="zi">⛶</span>크게</button>
             </div>
             <div class="chart" id="pullYearChart"></div>
           </div>
@@ -434,6 +494,7 @@
                 <h3 class="ph3" id="pullMonthTitle">월별</h3>
                 <p class="hint" id="pullMonthHint"></p>
               </div>
+              <button class="zopen" type="button" data-zoom="pullMonthChart" aria-label="풀업 월별 그래프 크게 보기"><span class="zi">⛶</span>크게</button>
             </div>
             <div class="chart" id="pullMonthChart"></div>
           </div>
@@ -537,6 +598,19 @@
     </div>
   </main>
 </div>
+<div class="zoomwrap" id="zoomWrap" aria-hidden="true">
+  <div class="zoompanel" id="zoomPanel" role="dialog" aria-modal="true" aria-labelledby="zoomTitle">
+    <div class="zoomhead">
+      <div class="zoomtitle" id="zoomTitle">그래프</div>
+      <div class="zoomacts">
+        <button class="zrot" id="zoomRotate" type="button" aria-label="화면 방향 전환"><span class="zi">↻</span><span id="zoomRotateText">가로로</span></button>
+        <button class="zclose" id="zoomClose" type="button" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="legend zoomlegend" id="zoomLegend"></div>
+    <div class="zoomchart" id="zoomChart"></div>
+  </div>
+</div>
 <div class="tip" id="tip"></div>
 
 <script>
@@ -582,6 +656,117 @@ var S = {mode:"all", sub:"all", year:null, month:null, metric:"km", q:"", dist:"
          pm:"reps", py:null, pullOpen:false};
 
 var $ = function(id){ return document.getElementById(id); };
+
+/* ===== 그래프 크게 보기 (확대 모달) ===== */
+var ZOOM = {open:false, id:null, host:null, rot:false, pref:null, lastFocus:null};
+function isPortraitPhone(){
+  return window.innerHeight > window.innerWidth && window.innerWidth <= 900;
+}
+/* 모달이 열려 있으면 해당 차트는 모달 쪽 컨테이너에 그립니다 */
+function zoomHost(id){
+  return (ZOOM.open && ZOOM.id === id) ? ZOOM.host : $(id);
+}
+/* 모달 안에서는 컨테이너의 실제 높이를 차트 높이로 씁니다 */
+function zoomH(host){
+  if (!(ZOOM.open && ZOOM.host && host === ZOOM.host)) return 0;
+  var h = host.clientHeight || 0;
+  return h > 150 ? Math.floor(h) : 0;
+}
+function zoomMeta(id){
+  if (id === "yearChart"){
+    var mu = "";
+    for (var i=0;i<METRICS.length;i++) if (METRICS[i].k === S.metric) mu = METRICS[i].lab;
+    return {lab: "연도별 추이" + (mu ? " · " + mu : ""), legend: "yearLegend", render: renderYearChart};
+  }
+  if (id === "monthChart") return {lab: $("monthTitle").textContent || "월별 마일리지", legend: "monthLegend", render: renderMonthChart};
+  if (id === "pullYearChart") return {lab: "풀업 연도별", legend: "", render: renderPullYearChart};
+  if (id === "pullMonthChart") return {lab: $("pullMonthTitle").textContent || "풀업 월별", legend: "", render: renderPullMonthChart};
+  return null;
+}
+function zoomSync(){
+  if (!ZOOM.open || !ZOOM.id) return;
+  var m = zoomMeta(ZOOM.id); if (!m) return;
+  $("zoomTitle").textContent = m.lab;
+  var lg = $("zoomLegend");
+  var html = m.legend ? ($(m.legend) ? $(m.legend).innerHTML : "") : "";
+  if (lg.innerHTML !== html) lg.innerHTML = html;
+  lg.style.display = html ? "" : "none";
+}
+function zoomLayout(){
+  var w = $("zoomWrap");
+  var port = isPortraitPhone();
+  ZOOM.rot = port && ZOOM.pref !== "no";
+  if (ZOOM.rot) w.classList.add("land"); else w.classList.remove("land");
+  var rt = $("zoomRotate");
+  rt.style.display = port ? "inline-flex" : "none";
+  $("zoomRotateText").textContent = ZOOM.rot ? "세로로" : "가로로";
+}
+function zoomRender(){
+  if (!ZOOM.open) return;
+  var m = zoomMeta(ZOOM.id); if (!m) return;
+  $("zoomChart").innerHTML = "";
+  m.render();
+  zoomSync();
+}
+function openZoom(id){
+  var m = zoomMeta(id); if (!m) return;
+  ZOOM.id = id; ZOOM.host = $("zoomChart"); ZOOM.open = true;
+  ZOOM.lastFocus = (document.activeElement || null);
+  hideTip();
+  var w = $("zoomWrap");
+  w.classList.add("show");
+  w.setAttribute("aria-hidden", "false");
+  if (document.body && document.body.classList) document.body.classList.add("zoomopen");
+  zoomLayout();
+  zoomSync();
+  zoomRender();
+  var c = $("zoomClose");
+  if (c && c.focus) c.focus();
+}
+function closeZoom(){
+  if (!ZOOM.open) return;
+  var id = ZOOM.id;
+  ZOOM.open = false; ZOOM.id = null; ZOOM.host = null; ZOOM.rot = false;
+  var w = $("zoomWrap");
+  w.classList.remove("show");
+  w.classList.remove("land");
+  w.setAttribute("aria-hidden", "true");
+  if (document.body && document.body.classList) document.body.classList.remove("zoomopen");
+  $("zoomChart").innerHTML = "";
+  hideTip();
+  var m = id ? zoomMeta(id) : null;
+  if (m) m.render();
+  var f = ZOOM.lastFocus; ZOOM.lastFocus = null;
+  if (f && f.focus) { try { f.focus(); } catch(e){} }
+}
+function zoomToggleRot(){
+  if (!ZOOM.open) return;
+  ZOOM.pref = ZOOM.rot ? "no" : "auto";
+  zoomLayout();
+  zoomRender();
+}
+function bindZoom(){
+  var w = $("zoomWrap"), c = $("zoomClose"), rt = $("zoomRotate");
+  if (c) c.addEventListener("click", function(ev){ ev.preventDefault(); closeZoom(); });
+  if (rt) rt.addEventListener("click", function(ev){ ev.preventDefault(); zoomToggleRot(); });
+  if (w) w.addEventListener("click", function(ev){ if (ev.target === w) closeZoom(); });
+  var btn = document.querySelectorAll ? document.querySelectorAll("[data-zoom]") : [];
+  for (var i=0;i<btn.length;i++){
+    (function(b){
+      b.addEventListener("click", function(ev){
+        if (ev.preventDefault) ev.preventDefault();
+        if (ev.stopPropagation) ev.stopPropagation();
+        openZoom(b.getAttribute("data-zoom"));
+      });
+    })(btn[i]);
+  }
+  if (document.addEventListener){
+    document.addEventListener("keydown", function(ev){
+      if (!ZOOM.open) return;
+      if (ev.key === "Escape" || ev.key === "Esc"){ if (ev.preventDefault) ev.preventDefault(); closeZoom(); }
+    });
+  }
+}
 function esc(s){
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
@@ -752,12 +937,12 @@ function renderPullMonthBars(host){
   pullBarChart(host, items, {aria:"월별 풀업 반복", h: 300, reps:true});
 }
 function renderYearChart(){
-  var host = $("yearChart");
+  var host = zoomHost("yearChart");
   if (S.mode === "pull"){ renderPullYearBars(host); return; }
 
   var W = host.clientWidth || 640;
   var narrow = W < 520;
-  var H = narrow ? 258 : 326;
+  var H = zoomH(host) || (narrow ? 258 : 326);
   var pad = {t:18, r: narrow ? 26 : 38, b:28, l: narrow ? 38 : 46};
   var pw = Math.max(60, W - pad.l - pad.r);
   var ph = H - pad.t - pad.b;
@@ -896,11 +1081,12 @@ function renderYearChart(){
     svg.appendChild(hit);
   }
   host.appendChild(svg);
+  zoomSync();
 }
 
 /* ===== monthly chart ===== */
 function renderMonthChart(){
-  var host = $("monthChart");
+  var host = zoomHost("monthChart");
   if (S.mode === "pull"){
     $("monthTitle").textContent = S.year === null ? "월별 풀업 반복 · 전 기간 누적" : (S.year + "년 월별 풀업 반복");
     $("monthHint").textContent = S.year === null
@@ -912,7 +1098,7 @@ function renderMonthChart(){
 
   var W = host.clientWidth || 640;
   var narrow = W < 460;
-  var H = narrow ? 272 : 336;
+  var H = zoomH(host) || (narrow ? 272 : 336);
   var pad = {t:18, r: narrow ? 26 : 38, b:30, l: narrow ? 38 : 46};
   var pw = Math.max(60, W - pad.l - pad.r);
   var ph = H - pad.t - pad.b;
@@ -1101,6 +1287,7 @@ function renderMonthChart(){
     svg.appendChild(hitm);
   }
   host.appendChild(svg);
+  zoomSync();
 }
 
 /* ===== sidebar ===== */
@@ -1687,7 +1874,7 @@ function renderPullTiles(){
 function pullBarChart(host, items, opt){
   var W = host.clientWidth || 640;
   var narrow = W < 520;
-  var H = opt.h || (narrow ? 200 : 216);
+  var H = zoomH(host) || opt.h || (narrow ? 200 : 216);
   var pad = {t:20, r:6, b:24, l: narrow ? 32 : 40};
   var pw = Math.max(60, W - pad.l - pad.r), ph = H - pad.t - pad.b;
   var maxV = 0, i;
@@ -1736,6 +1923,7 @@ function pullBarChart(host, items, opt){
     svg.appendChild(hit);
   }
   host.appendChild(svg);
+  zoomSync();
 }
 function renderPullYearChart(){
   var ys = pullYears();
@@ -1750,7 +1938,8 @@ function renderPullYearChart(){
       click: (function(yy){ return function(){ S.py = yy; renderPull(); }; })(y)
     });
   }
-  pullBarChart($("pullYearChart"), items, {aria:"연도별 풀업"});
+  pullBarChart(zoomHost("pullYearChart"), items, {aria:"연도별 풀업"});
+  zoomSync();
 }
 function renderPullMonthChart(){
   var py = String(S.py || pullYears()[pullYears().length-1]);
@@ -1768,7 +1957,8 @@ function renderPullMonthChart(){
   }
   $("pullMonthTitle").textContent = py + "년 월별";
   $("pullMonthHint").textContent = "막대에 마우스를 올리면 그 달 기록";
-  pullBarChart($("pullMonthChart"), items, {aria: py + "년 월별 풀업", h:200});
+  pullBarChart(zoomHost("pullMonthChart"), items, {aria: py + "년 월별 풀업", h:200});
+  zoomSync();
 }
 function renderPullTables(){
   var ys = pullYears().slice().reverse();
@@ -1983,6 +2173,7 @@ var rt = null;
 window.addEventListener("resize", function(){
   if (rt) clearTimeout(rt);
   rt = setTimeout(function(){
+    if (ZOOM.open){ zoomLayout(); zoomRender(); return; }
     renderYearChart(); renderMonthChart();
     if (S.pullOpen){ renderPullYearChart(); renderPullMonthChart(); }
   }, 140);
@@ -1992,8 +2183,10 @@ window.addEventListener("resize", function(){
 window.__DASH__ = {A:A, ACT:ACT, S:S, filtered:filtered, tableRows:tableRows, renderAll:renderAll, renderTable:renderTable, YEARS:YEARS, TYPES:TYPES, RAW:RAW,
                   PULL:PULL, PULLW:PULLW, renderPull:renderPull, pullYears:pullYears,
                   pullList:pullList, pullRows:pullRows, pullStat:pullStat, renderThead:renderThead, renderPullTable:renderPullTable,
-                  setPullOpen:setPullOpen, renderYearChart:renderYearChart, renderMonthChart:renderMonthChart};
+                  setPullOpen:setPullOpen, renderYearChart:renderYearChart, renderMonthChart:renderMonthChart,
+                  ZOOM:ZOOM, openZoom:openZoom, closeZoom:closeZoom, zoomSync:zoomSync, isPortraitPhone:isPortraitPhone};
 
+bindZoom();
 renderAll();
 })();
 </script>
