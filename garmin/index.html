@@ -81,7 +81,7 @@
   .sfoot .warn{color:#c9a06a}
 
   /* ---------- main ---------- */
-  .main{flex:1;min-width:0;padding:26px 30px 48px;max-width:1500px}
+  .main{flex:1;min-width:0;padding:22px 24px 44px;max-width:1500px;max-width:min(1500px,100%)}
   .topbar{display:none;align-items:center;gap:10px;margin-bottom:14px}
   .menu{
     display:flex;align-items:center;gap:7px;background:#0b1220;color:#fff;border:0;border-radius:10px;
@@ -123,10 +123,10 @@
   .fsum b{color:var(--ink)}
 
   .kpis{margin-bottom:14px}
-  .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:14px}
-  .split[data-n="1"]{grid-template-columns:1fr}
+  .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:14px}
+  .split[data-n="1"]{grid-template-columns:minmax(0,1fr)}
   .split[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .split[data-n="0"]{grid-template-columns:1fr}
+  .split[data-n="0"]{grid-template-columns:minmax(0,1fr)}
   @media(min-width:901px){
     .split[data-n="1"] .spl .kg{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 0}
     .split[data-n="1"] .spl .ki{border-left:1px solid #eef1f6;padding-left:12px;border-top:0;padding-top:0}
@@ -154,7 +154,10 @@
   .spl .kv.na{color:#bcc5d1;font-weight:700}
   .spl .sf{font-size:11px;color:var(--ink2);margin-top:10px;padding-top:8px;border-top:1px dashed #e6ebf3;line-height:1.5}
   .spl .sf b{color:var(--ink);font-weight:700}
-  .grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+  /* 섹션·카드는 어떤 화면 폭에서도 부모 폭을 넘지 않게 합니다 */
+  .card,.spl,.notes{min-width:0;max-width:100%}
+  .main>section,.main>div,.grid2>*,.grid2b>*,.split>*{min-width:0;max-width:100%}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:17px 18px 14px}
   .chead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px;flex-wrap:wrap}
   .chead h2{margin:0;font-size:14.5px;font-weight:750;letter-spacing:-.01em}
@@ -171,7 +174,7 @@
   .axis.y{font-size:10px}
   .empty{display:flex;align-items:center;justify-content:center;height:220px;color:var(--muted);font-size:13px}
 
-  .grid2b{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;margin-bottom:14px}
+  .grid2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;margin-bottom:14px}
   .prs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
   .pr{border:1px solid var(--line);border-radius:12px;padding:11px 10px 10px;background:#fcfdff}
   .pr .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -205,7 +208,7 @@
   .ptile .v small{font-size:11px;font-weight:700;color:var(--ink2);margin-left:2px}
   .ptile .s{font-size:10.5px;color:var(--muted);margin-top:1px}
   .ph3{margin:0;font-size:13px;font-weight:750}
-  .pgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:14px}
+  .pgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:14px}
   .ptab{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
   .ptab th{text-align:right;font-weight:700;font-size:10.5px;color:var(--muted);padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
   .ptab th:first-child,.ptab td:first-child{text-align:left}
@@ -215,7 +218,7 @@
   .ptab tr.on:hover td{background:#e7eaff}
   .ptab .dim td{color:var(--muted)}
   #pullMonthTable td{cursor:default}
-  @media(max-width:900px){ .pgrid{grid-template-columns:1fr} }
+  @media(max-width:900px){ .pgrid{grid-template-columns:minmax(0,1fr)} }
 
   .rlist{max-height:258px;overflow-y:auto;margin-top:10px;padding-right:4px}
   .rrow{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid #f0f3f8}
@@ -294,6 +297,8 @@
     box-shadow:0 10px 30px -8px rgba(0,0,0,.45);max-width:250px;
   }
   .tip b{color:#fff}
+  /* 모달이 가로(90도 회전)일 때는 툴팁도 그래프와 같은 방향으로 눕혀 읽습니다 */
+  .tip.land{transform:rotate(90deg);transform-origin:top left}
   .tip .trow{display:flex;align-items:center;gap:6px;white-space:nowrap}
   .tip .dot{width:7px;height:7px;border-radius:2px;display:inline-block}
   .tip .tv{margin-left:auto;font-variant-numeric:tabular-nums;padding-left:10px}
@@ -358,8 +363,8 @@
   .zoomchart .empty{height:100%;min-height:160px}
 
   @media (max-width:1180px){
-    .grid2{grid-template-columns:1fr}
-    .grid2b{grid-template-columns:1fr}
+    .grid2{grid-template-columns:minmax(0,1fr)}
+    .grid2b{grid-template-columns:minmax(0,1fr)}
     .prs{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   @media (max-width:900px){
@@ -367,33 +372,50 @@
     .sidebar.open{transform:none}
     .backdrop.show{display:block}
     .topbar{display:flex}
-    .main{padding:16px 16px 40px}
+    .main{padding:12px 10px 36px}
     h1{font-size:21px}
     .dbox{grid-template-columns:repeat(3,minmax(0,1fr))}
     .nm{max-width:200px}
   }
   @media (max-width:1088px){
-    .split{grid-template-columns:1fr;gap:10px}
-    .split[data-n="2"]{grid-template-columns:1fr}
+    .split{grid-template-columns:minmax(0,1fr);gap:10px}
+    .split[data-n="2"]{grid-template-columns:minmax(0,1fr)}
   }
   @media (max-width:620px){
     .modes-top{display:flex;width:100%}
     .modes-top button{flex:1;padding:7px 6px;font-size:12px}
-    .split{grid-template-columns:1fr;gap:10px}
-    .spl{padding:13px 14px 11px}
+    .split{grid-template-columns:minmax(0,1fr);gap:10px}
+    .spl{padding:12px 11px 10px}
     .spl .kv{font-size:18px}
     .spl .kv small{font-size:10.5px}
     .spl .sf{font-size:10.5px}
-    .prs{grid-template-columns:1fr 1fr}
+    .prs{grid-template-columns:repeat(2,minmax(0,1fr))}
     .head{gap:10px}
     .rangepill{font-size:11px;padding:6px 11px}
     .hide-sm{display:none!important}
     .twrap.pullmode th,.twrap.pullmode td{padding-left:7px;padding-right:7px}
     .twrap.pullmode .nm{max-width:130px}
     .dbox{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .card{padding:14px 13px 12px}
+    .card{padding:13px 11px 11px}
+    .notes{padding:13px 12px}
     .zopen{width:28px;height:28px;right:1px;bottom:28px}
     .zoomtitle{font-size:13.5px}
+  }
+  /* 아주 좁은 폰: 바깥·안쪽 여백을 더 줄이고 활동 기록 표가 카드 안에 들어오게 합니다 */
+  @media (max-width:430px){
+    .main{padding:10px 8px 30px}
+    .card{padding:12px 9px 10px}
+    .spl{padding:11px 10px 9px}
+    .notes{padding:12px 10px}
+    tbody td{padding:8px 6px}
+    thead th{padding:8px 6px}
+    .nm{max-width:118px}
+    .twrap table{font-size:12px}
+  }
+  @media (max-width:374px){
+    .nm{max-width:96px}
+    tbody td{padding:8px 5px}
+    thead th{padding:8px 5px}
   }
 </style>
 </head>
@@ -736,8 +758,11 @@ function zoomSync(){
 function zoomLayout(force){
   var w = $("zoomWrap");
   var port = isPortraitPhone();
+  var wasRot = ZOOM.rot;
   ZOOM.rot = port && ZOOM.pref !== "no";
   if (ZOOM.rot) w.classList.add("land"); else w.classList.remove("land");
+  /* 방향이 바뀌면 이전 방향으로 떠 있던 툴팁은 닫습니다 */
+  if (wasRot !== ZOOM.rot) hideTip();
   var changed = sizeZoomPanel(!!force);
   var rt = $("zoomRotate");
   rt.style.display = port ? "inline-flex" : "none";
@@ -921,13 +946,36 @@ function yearSeries(){
 }
 /* ===== tooltip ===== */
 var TIP = $("tip");
+/* 모달이 가로(90도 회전) 모드인지 */
+function tipLandscape(){
+  return !!(ZOOM.open && ZOOM.rot);
+}
 function showTip(html, ev){
   TIP.innerHTML = html;
   TIP.style.opacity = "1";
-  var w = TIP.offsetWidth, h = TIP.offsetHeight;
-  var x = ev.clientX + 14, y = ev.clientY + 14;
-  if (x + w > window.innerWidth - 10) x = ev.clientX - w - 14;
-  if (y + h > window.innerHeight - 10) y = ev.clientY - h - 14;
+  var land = tipLandscape();
+  if (land) TIP.classList.add("land"); else TIP.classList.remove("land");
+  /* offsetWidth/Height 는 회전 전 레이아웃 크기입니다 */
+  var bw = TIP.offsetWidth, bh = TIP.offsetHeight;
+  var vw = window.innerWidth || 320, vh = window.innerHeight || 480;
+  var gap = 14, edge = 8;
+  if (land){
+    /* 90도 회전하면 화면에서 자치하는 사각형은 가로 bh × 세로 bw */
+    var fx = ev.clientX + gap, fy = ev.clientY + gap;
+    if (fx + bh > vw - edge) fx = ev.clientX - bh - gap;
+    if (fy + bw > vh - edge) fy = ev.clientY - bw - gap;
+    if (fx < edge) fx = edge;
+    if (fy < edge) fy = edge;
+    if (fx + bh > vw - edge) fx = Math.max(edge, vw - edge - bh);
+    if (fy + bw > vh - edge) fy = Math.max(edge, vh - edge - bw);
+    /* transform-origin:top left + rotate(90deg) → 오른쪽으로 bh 만큼 되돌려 놓습니다 */
+    TIP.style.left = (fx + bh) + "px";
+    TIP.style.top  = fy + "px";
+    return;
+  }
+  var x = ev.clientX + gap, y = ev.clientY + gap;
+  if (x + bw > vw - 10) x = ev.clientX - bw - gap;
+  if (y + bh > vh - 10) y = ev.clientY - bh - gap;
   if (x < 6) x = 6;
   if (y < 6) y = 6;
   TIP.style.left = x + "px";
