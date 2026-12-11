@@ -960,7 +960,7 @@ function showTip(html, ev){
   var vw = window.innerWidth || 320, vh = window.innerHeight || 480;
   var gap = 14, edge = 8;
   if (land){
-    /* 90도 회전하면 화면에서 자치하는 사각형은 가로 bh × 세로 bw */
+    /* 90도 회전하면 화면에서 차지하는 사각형은 가로 bh × 세로 bw */
     var fx = ev.clientX + gap, fy = ev.clientY + gap;
     if (fx + bh > vw - edge) fx = ev.clientX - bh - gap;
     if (fy + bw > vh - edge) fy = ev.clientY - bw - gap;
