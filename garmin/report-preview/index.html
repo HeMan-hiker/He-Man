@@ -131,11 +131,12 @@
     width:100%;
     display:flex;
     flex-direction:column;
-    align-items:center;
+    align-items:stretch;
     gap:15px;
   }
   .deck{
     position:relative;
+    align-self:flex-start;
     width:var(--w);
     height:calc(var(--w) * 1.014 + var(--bar));
     touch-action:pan-y;
@@ -483,7 +484,7 @@
   function fit() {
     const w = deckWrap.clientWidth;
     const h = deckWrap.clientHeight;
-    const availW = w - 16 - 34;        // 좌우 여백(오른쪽은 뒤 카드 몫)
+    const availW = w - 16 - 32;        // 좌우 여백(오른쪽은 뒤 카드 몫)
     const availH = h - 96;             // 아래 인디케이터 높이만큼 뻐
     const bar = 64;
     const byH = (availH - bar) / 1.014;
