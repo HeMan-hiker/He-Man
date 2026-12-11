@@ -110,11 +110,28 @@
   .fchip .x{color:var(--muted);font-size:13px;line-height:1}
   .fchip:hover{border-color:#c9d2e0}
   .fchip.muted{background:transparent;border-style:dashed;color:var(--muted);cursor:default;box-shadow:none}
+  .resetbtn{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;
+    box-shadow:0 1px 2px rgba(16,24,40,.04);white-space:nowrap;font-family:inherit;line-height:1.5;
+  }
+  .resetbtn:hover{border-color:#c9d2e0;color:var(--ink);background:#f8fafc}
+  .resetbtn:active{background:#eef2f8}
+  .resetbtn .ic{font-size:13px;line-height:1;color:var(--muted)}
+  .resetbtn:hover .ic{color:var(--run)}
   .fsum{font-size:12px;color:var(--ink2);margin-left:2px}
   .fsum b{color:var(--ink)}
 
   .kpis{margin-bottom:14px}
   .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:14px}
+  .split[data-n="1"]{grid-template-columns:1fr}
+  .split[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media(min-width:901px){
+    .split[data-n="1"] .spl .kg{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 0}
+    .split[data-n="1"] .spl .ki{border-left:1px solid #eef1f6;padding-left:12px;border-top:0;padding-top:0}
+    .split[data-n="1"] .spl .ki:first-child{border-left:0;padding-left:0}
+  }
+  .kpiEmpty{padding:16px 4px;color:var(--muted);font-size:12.5px;line-height:1.6}
   .spl{
     background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 17px 12px;
     box-shadow:var(--shadow);position:relative;overflow:hidden;
@@ -298,6 +315,7 @@
   }
   @media (max-width:1088px){
     .split{grid-template-columns:1fr;gap:10px}
+    .split[data-n="2"]{grid-template-columns:1fr}
   }
   @media (max-width:620px){
     .modes-top{display:flex;width:100%}
@@ -513,7 +531,7 @@
         <li>2024-12-06 치앙마이 UTMB 160K는 가민 기록이 170 km·고도 0으로 남아 있어, UTMB 공식 기록(<b>172 km / 8,980 m</b>)으로 보정했습니다.</li>
         <li>2015년 PCT 구간 하이킹은 가민 기록 3,814 km로, 공식 4,265 km보다 적습니다(GPS 끊김·자동 일시정지 손실).</li>
         <li>2010–2018년은 걸음 수 데이터가 없고 2019년부터 기록되어, 이 대시보드에서는 거리·시간·고도만 사용합니다.</li>
-        <li><b>풀업 마일리지</b>(2019.05–2026.12)는 가민 활동의 <b>총 반복 횟수·총 세트</b>를 따로 모아 집계했습니다. 푸시업·딥스·런지가 섞인 워크아웃 4건은 세트별로 확인해 구성까지 적어 두었고, 표의 횟수는 가민에 기록된 총 반복 횟수 그대로입니다. 상단 필터의 <b>풀업</b>을 고르면 활동 표가 풀업 워크아웃(세트·횟수)으로 바뀌고, 월별 마일리지는 러닝을 종목별(로드·트레일·트레드밀·트랙·실내) 누적 막대로, 풀업은 오른쪽 눈금(회)으로 보여 줍니다.</li>
+        <li><b>풀업 마일리지</b>(2019.05–2026.12)는 가민 활동의 <b>총 반복 횟수·총 세트</b>를 따로 모아 집계했습니다. 푸시업·딥스·런지가 섞인 워크아웃 4건은 세트별로 확인해 구성까지 적어 두었고, 표의 횟수는 가민에 기록된 총 반복 횟수 그대로입니다. 상단 필터의 <b>풀업</b>을 고르면 활동 표가 풀업 워크아웃(세트·횟수)으로 바뀝니다. 연도별·월별 그래프는 <b>러닝(종목별 누적)·하이킹·풀업</b>을 나란한 막대로 그리며, 풀업은 오른쪽 눈금(회)을 씁니다.</li>
       </ul>
     </div>
   </main>
@@ -639,23 +657,6 @@ function yearSeries(){
   if (S.mode === "hike") return [{cat:"hike",lab:"하이킹"}];
   return [{cat:"other",lab:"기타"}];
 }
-function monthSeries(){
-  var out = [], i;
-  if (S.mode === "all" || S.mode === "run"){
-    var subs = (S.mode === "run" && S.sub !== "all") ? [S.sub] : SUBORDER;
-    for (i=0;i<subs.length;i++){
-      var sb = subs[i];
-      out.push({cat:"run", sub:sb, lab:(SUBLABEL[sb]||sb)+" 러닝", col:SUBCOL[sb]||COL.run});
-    }
-    if (S.mode === "all") out.push({cat:"hike", sub:"", lab:"하이킹", col:COL.hike});
-  } else if (S.mode === "hike"){
-    out.push({cat:"hike", sub:"", lab:"하이킹", col:COL.hike});
-  } else {
-    out.push({cat:"other", sub:"", lab:"기타", col:COL.other});
-  }
-  return out;
-}
-
 /* ===== tooltip ===== */
 var TIP = $("tip");
 function showTip(html, ev){
@@ -779,8 +780,12 @@ function renderYearChart(){
   }
   var ymax = niceMax(maxV);
 
-  var pv = pullByYearReps(), pmax = 0, hasPull = false;
-  for (var pk in pv) if (pv.hasOwnProperty(pk)){ hasPull = true; if (pv[pk] > pmax) pmax = pv[pk]; }
+  var pv = pullByYearReps(), pmax = 0;
+  var hasPull = (S.mode === "all");
+  if (hasPull){
+    for (var pk in pv) if (pv.hasOwnProperty(pk) && pv[pk] > pmax) pmax = pv[pk];
+    hasPull = pmax > 0;
+  }
   var pright = hasPull ? niceMax(pmax) : 0;
 
   host.innerHTML = "";
@@ -808,10 +813,10 @@ function renderYearChart(){
   }
 
   var band = pw / YEARS.length;
-  var gcount = series.length;
-  var barW = Math.min((band*0.72)/gcount, 26);
-  if (barW < 3) barW = 3;
-  var gap = gcount > 1 ? Math.min(2, band*0.04) : 0;
+  var gcount = series.length + (hasPull ? 1 : 0);
+  var barW = Math.min((band*0.76)/gcount, 24);
+  if (barW < 2.5) barW = 2.5;
+  var gap = gcount > 1 ? Math.min(2, band*0.05) : 0;
   var groupW = barW*gcount + gap*(gcount-1);
   var labelEvery = (band < 26) ? 2 : 1;
 
@@ -824,18 +829,32 @@ function renderYearChart(){
       svg.appendChild(sv("rect", {x:bx0+0.5, y:pad.t, width:Math.max(2,band-1), height:ph, rx:5, fill:"rgba(239,91,42,.07)", stroke:"rgba(239,91,42,.28)", "stroke-width":1}));
     }
 
+    var slotX = bx0 + (band-groupW)/2;
+    var slot = 0;
     for (var s2=0; s2<series.length; s2++){
       var cat = series[s2].cat, val = ent[cat].v;
       var bh = ymax > 0 ? ph*(val/ymax) : 0;
       if (val > 0 && bh < 1.5) bh = 1.5;
-      var x = bx0 + (band-groupW)/2 + s2*(barW+gap);
+      var x = slotX + slot*(barW+gap); slot++;
       var ytop = pad.t + ph - bh;
-      var rect = sv("rect", {
-        x:x, y:ytop, width:barW, height:Math.max(0,bh), rx:Math.min(3, barW/2),
-        fill: COL[cat], opacity: selected ? 1 : (S.year===null ? 0.9 : 0.42)
-      });
-      svg.appendChild(rect);
-      if (S.year !== null && !selected) rect.setAttribute("opacity","0.35");
+      if (val > 0){
+        svg.appendChild(sv("rect", {
+          x:x, y:ytop, width:barW, height:Math.max(0,bh), rx:Math.min(3, barW/2),
+          fill: COL[cat], opacity: selected ? 1 : (S.year===null ? 0.9 : 0.35)
+        }));
+      }
+    }
+    if (hasPull){
+      var pvalY = pv[String(year)] || 0;
+      if (pvalY > 0){
+        var pbh = pright > 0 ? ph*(pvalY/pright) : 0;
+        if (pbh < 1.5) pbh = 1.5;
+        svg.appendChild(sv("rect", {
+          x:slotX + slot*(barW+gap), y:pad.t + ph - pbh, width:barW, height:Math.max(0,pbh),
+          rx:Math.min(3, barW/2), fill: COL.pull,
+          opacity: selected ? 1 : (S.year===null ? 0.92 : 0.35)
+        }));
+      }
     }
 
     var showLab = (labelEvery === 1) || (k2 % labelEvery === 0) || selected || k2 === YEARS.length-1;
@@ -844,26 +863,6 @@ function renderYearChart(){
                           "font-size": narrow?"9.5":"10.5", "font-weight": selected ? "700" : "500"});
       t.textContent = narrow ? "'" + String(year).substr(2) : String(year);
       svg.appendChild(t);
-    }
-  }
-
-  // pull-up line on the right axis
-  if (hasPull){
-    var pts = [];
-    for (var k3=0; k3<YEARS.length; k3++){
-      var yv3 = YEARS[k3], pval = pv[String(yv3)];
-      if (pval === undefined) continue;
-      pts.push([pad.l + k3*band + band/2, pad.t + ph - ph*(pright > 0 ? pval/pright : 0)]);
-    }
-    if (pts.length > 1){
-      var dpath = "M";
-      for (var q1=0; q1<pts.length; q1++) dpath += (q1 ? " L" : "") + pts[q1][0].toFixed(1) + "," + pts[q1][1].toFixed(1);
-      svg.appendChild(sv("path", {d:dpath, fill:"none", stroke:COL.pull, "stroke-width":2,
-                                  "stroke-linejoin":"round", "stroke-linecap":"round",
-                                  opacity: (S.year === null ? 0.95 : 0.5)}));
-    }
-    for (var p4=0; p4<pts.length; p4++){
-      svg.appendChild(sv("circle", {cx:pts[p4][0], cy:pts[p4][1], r: narrow?2.3:3, fill:"#fff", stroke:COL.pull, "stroke-width":2}));
     }
   }
 
@@ -882,7 +881,7 @@ function renderYearChart(){
         var html = '<b>' + yv2 + '년</b>' + rows;
         if (series.length > 1) html += '<div class="trow" style="margin-top:3px;border-top:1px solid rgba(255,255,255,.14);padding-top:3px">합계<span class="tv">' + metricFmt(tot, mk) + '</span></div>';
         var pvv = pv[String(yv2)];
-        if (pvv !== undefined) html += '<div class="trow" style="margin-top:3px;border-top:1px solid rgba(255,255,255,.14);padding-top:3px"><span class="dot" style="background:' + COL.pull + '"></span>풀업 (오른쪽 눈금)<span class="tv">' + fInt(pvv) + '회</span></div>';
+        if (hasPull && pvv !== undefined) html += '<div class="trow" style="margin-top:3px;border-top:1px solid rgba(255,255,255,.14);padding-top:3px"><span class="dot" style="background:' + COL.pull + '"></span>풀업 (오른쪽 눈금)<span class="tv">' + fInt(pvv) + '회</span></div>';
         showTip(html, ev);
       });
       hit.addEventListener("mouseleave", hideTip);
@@ -917,35 +916,41 @@ function renderMonthChart(){
   var pw = Math.max(60, W - pad.l - pad.r);
   var ph = H - pad.t - pad.b;
   var mk = S.metric;
-  var series = monthSeries();
+  var showRun = (S.mode === "all" || S.mode === "run");
+  var showHike = (S.mode === "all" || S.mode === "hike");
+  var showOther = (S.mode === "other");
+  var showPull = (S.mode === "all");
+  var subs = (S.mode === "run" && S.sub !== "all") ? [S.sub] : SUBORDER;
 
-  var agg = {}, i, m;
-  for (m=1;m<=12;m++){
-    agg[m] = [];
-    for (i=0;i<series.length;i++) agg[m].push({v:0,n:0});
-  }
+  var MON = [], i, m;
+  for (m=1;m<=12;m++) MON.push({run:0, runN:0, hike:0, hikeN:0, other:0, otherN:0, subv:{}, subn:{}});
   for (var j=0;j<ACT.length;j++){
     var a = ACT[j];
     if (!inMode(a)) continue;
     if (S.year !== null && a.y !== S.year) continue;
-    var row = agg[a.m]; if (!row) continue;
-    for (i=0;i<series.length;i++){
-      var sr = series[i];
-      if (sr.cat === a.cat && (a.cat !== "run" || sr.sub === a.sub)){
-        row[i].v += metricVal(a, mk); row[i].n++; break;
-      }
+    var md = MON[a.m-1];
+    if (!md) continue;
+    var v = metricVal(a, mk);
+    if (a.cat === "run" && showRun && subs.indexOf(a.sub) >= 0){
+      md.run += v; md.runN++;
+      md.subv[a.sub] = (md.subv[a.sub] || 0) + v;
+      md.subn[a.sub] = (md.subn[a.sub] || 0) + 1;
+    } else if (a.cat === "hike" && showHike){
+      md.hike += v; md.hikeN++;
+    } else if (a.cat === "other" && showOther){
+      md.other += v; md.otherN++;
     }
   }
 
-  var seriesTot = [], maxV = 0;
-  for (i=0;i<series.length;i++) seriesTot.push(0);
-  for (m=1;m<=12;m++){
-    var tot = 0;
-    for (i=0;i<series.length;i++){ tot += agg[m][i].v; seriesTot[i] += agg[m][i].v; }
-    if (tot > maxV) maxV = tot;
+  var maxV = 0;
+  for (m=0;m<12;m++){
+    var mc = MON[m];
+    if (showRun && mc.run > maxV) maxV = mc.run;
+    if (showHike && mc.hike > maxV) maxV = mc.hike;
+    if (showOther && mc.other > maxV) maxV = mc.other;
   }
 
-  var pvm = pullMonthReps(S.year), pmax = 0;
+  var pvm = showPull ? pullMonthReps(S.year) : [0,0,0,0,0,0,0,0,0,0,0,0], pmax = 0;
   for (m=0;m<12;m++) if (pvm[m] > pmax) pmax = pvm[m];
   var hasPull = pmax > 0;
   var pright = hasPull ? niceMax(pmax) : 0;
@@ -953,8 +958,8 @@ function renderMonthChart(){
 
   $("monthTitle").textContent = S.year === null ? "월별 마일리지 · 전 기간 누적" : (S.year + "년 월별 마일리지");
   $("monthHint").textContent = S.year === null
-    ? "1~12월을 전 연도 합계로 · 러닝은 종목별 누적 막대, 풀업은 오른쪽 눈금"
-    : "러닝은 종목별 누적 막대, 풀업은 오른쪽 눈금 · 막대를 누르면 그 달로 필터링";
+    ? "1~12월을 전 연도 합계로 · 러닝(종목별 누적)·하이킹·풀업을 나란히, 풀업은 오른쪽 눈금"
+    : "러닝(종목별 누적)·하이킹·풀업을 나란히, 풀업은 오른쪽 눈금 · 막대를 누르면 그 달로 필터링";
 
   host.innerHTML = "";
   if (maxV <= 0 && pmax <= 0){
@@ -962,7 +967,7 @@ function renderMonthChart(){
     return;
   }
   var svg = sv("svg", {viewBox:"0 0 " + W + " " + H, width:W, height:H, role:"img",
-                       "aria-label":"월별 마일리지 · 러닝 종목별 누적과 풀업 반복"});
+                       "aria-label":"월별 마일리지 · 러닝 종목별 누적·하이킹·풀업 막대"});
 
   for (var g=0; g<=4; g++){
     var yv = ymax/4*g, gy = pad.t + ph - ph*(g/4);
@@ -980,28 +985,68 @@ function renderMonthChart(){
     }
   }
 
+  var slots = [];
+  if (showRun) slots.push("run");
+  if (showHike) slots.push("hike");
+  if (showOther) slots.push("other");
+  if (hasPull) slots.push("pull");
+
   var band = pw/12;
-  var barW = Math.min(band*0.54, 44);
+  var nsl = Math.max(1, slots.length);
+  var gap = nsl > 1 ? Math.min(2, band*0.05) : 0;
+  var barW = Math.min((band*0.86 - gap*(nsl-1))/nsl, 40);
+  if (barW < 2.5) barW = 2.5;
+  var groupW = barW*nsl + gap*(nsl-1);
   var labelEveryM = (band < 28) ? 2 : 1;
   var dim = (S.month === null) ? 0.9 : 0.38;
 
   for (var m3=1; m3<=12; m3++){
-    var bx = pad.l + (m3-1)*band + (band-barW)/2;
+    var d3 = MON[m3-1];
+    var bx = pad.l + (m3-1)*band + (band-groupW)/2;
     var selected = (S.month === m3);
     if (selected){
       svg.appendChild(sv("rect", {x:pad.l+(m3-1)*band+0.5, y:pad.t, width:Math.max(2,band-1), height:ph, rx:5, fill:"rgba(239,91,42,.07)", stroke:"rgba(239,91,42,.28)", "stroke-width":1}));
     }
-    var yCur = pad.t + ph;
-    for (var s3=0; s3<series.length; s3++){
-      var v3 = agg[m3][s3].v;
-      if (v3 <= 0) continue;
-      var bh2 = ph*(v3/ymax);
-      if (bh2 < 1.2) bh2 = 1.2;
-      yCur -= bh2;
-      svg.appendChild(sv("rect", {
-        x:bx, y:yCur, width:barW, height:Math.max(0,bh2), fill:series[s3].col,
-        stroke:"#fff", "stroke-width":0.6, opacity: selected ? 1 : dim
-      }));
+    for (var s3=0; s3<slots.length; s3++){
+      var kind = slots[s3];
+      var x3 = bx + s3*(barW+gap);
+      var op3 = selected ? 1 : dim;
+      if (kind === "run"){
+        var yCur = pad.t + ph;
+        for (var so=0; so<SUBORDER.length; so++){
+          var sk = SUBORDER[so];
+          if (subs.indexOf(sk) < 0) continue;
+          var sv3 = d3.subv[sk] || 0;
+          if (sv3 <= 0) continue;
+          var bh3 = ph*(sv3/ymax);
+          if (bh3 < 1.2) bh3 = 1.2;
+          yCur -= bh3;
+          svg.appendChild(sv("rect", {
+            x:x3, y:yCur, width:barW, height:Math.max(0,bh3), fill:SUBCOL[sk],
+            stroke:"#fff", "stroke-width":0.6, opacity: op3
+          }));
+        }
+      } else if (kind === "hike" || kind === "other"){
+        var vk = kind === "hike" ? d3.hike : d3.other;
+        if (vk > 0){
+          var bhk = ph*(vk/ymax);
+          if (bhk < 1.2) bhk = 1.2;
+          svg.appendChild(sv("rect", {
+            x:x3, y:pad.t + ph - bhk, width:barW, height:Math.max(0,bhk), rx:Math.min(3, barW/2),
+            fill: kind === "hike" ? COL.hike : COL.other, opacity: op3
+          }));
+        }
+      } else if (kind === "pull"){
+        var pv3 = pvm[m3-1];
+        if (pv3 > 0 && pright > 0){
+          var bhp = ph*(pv3/pright);
+          if (bhp < 1.2) bhp = 1.2;
+          svg.appendChild(sv("rect", {
+            x:x3, y:pad.t + ph - bhp, width:barW, height:Math.max(0,bhp), rx:Math.min(3, barW/2),
+            fill:COL.pull, opacity: op3
+          }));
+        }
+      }
     }
     var showLabM = labelEveryM === 1 || m3 % labelEveryM === 0 || m3 === 12 || selected;
     if (showLabM){
@@ -1013,35 +1058,35 @@ function renderMonthChart(){
     }
   }
 
-  if (hasPull){
-    var mpts = [];
-    for (var mm3=0; mm3<12; mm3++) mpts.push([pad.l + mm3*band + band/2, pad.t + ph - ph*(pvm[mm3]/pright)]);
-    var dpath2 = "M";
-    for (var q2=0; q2<mpts.length; q2++) dpath2 += (q2 ? " L" : "") + mpts[q2][0].toFixed(1) + "," + mpts[q2][1].toFixed(1);
-    svg.appendChild(sv("path", {d:dpath2, fill:"none", stroke:COL.pull, "stroke-width":2,
-                                "stroke-linejoin":"round", "stroke-linecap":"round",
-                                opacity: (S.month === null ? 0.95 : 0.5)}));
-    for (var p5=0; p5<mpts.length; p5++){
-      svg.appendChild(sv("circle", {cx:mpts[p5][0], cy:mpts[p5][1], r: narrow?2.2:2.8, fill:"#fff", stroke:COL.pull, "stroke-width":2,
-                                    opacity: (S.month === null ? 1 : (S.month === p5+1 ? 1 : 0.45))}));
-    }
-  }
-
   for (var m6=1; m6<=12; m6++){
     var hitm = sv("rect", {x:pad.l+(m6-1)*band, y:pad.t, width:band, height:ph, fill:"transparent", style:"cursor:pointer"});
     (function(m4){
       hitm.addEventListener("mousemove", function(ev){
-        var rows = "", tot2 = 0;
-        for (var q=0;q<series.length;q++){
-          var e4 = agg[m4][q];
-          tot2 += e4.v;
-          if (e4.v <= 0) continue;
-          rows += '<div class="trow"><span class="dot" style="background:' + series[q].col + '"></span>' + series[q].lab +
-                  '<span class="tv">' + metricFmt(e4.v, mk) + (mk === 'count' ? '' : ' · ' + e4.n + '회') + '</span></div>';
+        var d4 = MON[m4-1], rows = "", tot2 = 0;
+        if (showRun && d4.run > 0){
+          for (var q=0;q<SUBORDER.length;q++){
+            var sk2 = SUBORDER[q];
+            if (subs.indexOf(sk2) < 0) continue;
+            var vv = d4.subv[sk2] || 0;
+            if (vv <= 0) continue;
+            rows += '<div class="trow"><span class="dot" style="background:' + SUBCOL[sk2] + '"></span>' + (SUBLABEL[sk2]||sk2) + ' 러닝' +
+                    '<span class="tv">' + metricFmt(vv, mk) + (mk === 'count' ? '' : ' · ' + (d4.subn[sk2]||0) + '회') + '</span></div>';
+          }
+          tot2 += d4.run;
+        }
+        if (showHike && d4.hike > 0){
+          rows += '<div class="trow"><span class="dot" style="background:' + COL.hike + '"></span>하이킹' +
+                  '<span class="tv">' + metricFmt(d4.hike, mk) + (mk === 'count' ? '' : ' · ' + d4.hikeN + '회') + '</span></div>';
+          tot2 += d4.hike;
+        }
+        if (showOther && d4.other > 0){
+          rows += '<div class="trow"><span class="dot" style="background:' + COL.other + '"></span>기타' +
+                  '<span class="tv">' + metricFmt(d4.other, mk) + (mk === 'count' ? '' : ' · ' + d4.otherN + '회') + '</span></div>';
+          tot2 += d4.other;
         }
         var title = (S.year === null ? "매년 " : S.year + "년 ") + m4 + "월";
         var html = '<b>' + title + '</b>' + (rows || '<div class="trow">기록 없음</div>');
-        if (series.length>1 && tot2>0) html += '<div class="trow" style="margin-top:3px;border-top:1px solid rgba(255,255,255,.14);padding-top:3px">합계<span class="tv">' + metricFmt(tot2, mk) + '</span></div>';
+        if (showRun && showHike && tot2>0) html += '<div class="trow" style="margin-top:3px;border-top:1px solid rgba(255,255,255,.14);padding-top:3px">러닝+하이킹<span class="tv">' + metricFmt(tot2, mk) + '</span></div>';
         if (hasPull) html += '<div class="trow" style="margin-top:3px;border-top:1px solid rgba(255,255,255,.14);padding-top:3px"><span class="dot" style="background:' + COL.pull + '"></span>풀업 (오른쪽 눈금)<span class="tv">' + fInt(pvm[m4-1]) + '회</span></div>';
         showTip(html, ev);
       });
@@ -1139,7 +1184,7 @@ function modeName(){
 }
 function renderChips(){
   var f = filtered();
-  var h = "";
+  var h = '<button class="resetbtn" type="button" data-reset="1" title="모든 필터를 처음 상태로" aria-label="필터 초기화"><span class="ic" aria-hidden="true">↺</span>초기화</button>';
   h += '<span class="fchip" data-clear="mode">' + esc(modeName()) + '<span class="x">✕</span></span>';
   if (S.year !== null) h += '<span class="fchip" data-clear="year">' + S.year + '년<span class="x">✕</span></span>';
   if (S.month !== null) h += '<span class="fchip" data-clear="month">' + S.month + '월<span class="x">✕</span></span>';
@@ -1194,26 +1239,30 @@ function renderKPI(){
     if (b[c]) b[c].push(f[i]);
   }
   var R = catStat(b.run), H = catStat(b.hike), O = catStat(b.other);
+  var PL = pullList(), P = pullStat(PL);
   var rhKm = R.km + H.km;
 
+  var want;
+  if (S.mode === "all") want = ["run", "hike", "pull"];
+  else if (S.mode === "run") want = ["run"];
+  else if (S.mode === "hike") want = ["hike"];
+  else if (S.mode === "other") want = ["other"];
+  else want = ["pull"];
+  var nOf = {run:R.n, hike:H.n, other:O.n, pull:P.n};
+
   function card(key, s){
-    var m = CATM[key], on = s.n > 0;
-    var h = '<div class="spl' + (on ? '' : ' dim') + '" style="--c:' + m.col + '">' +
+    var m = CATM[key];
+    var h = '<div class="spl" style="--c:' + m.col + '">' +
               '<div class="sh"><span class="dot"></span><span class="em">' + m.em + '</span>' + m.lab +
-              '<span class="n">' + (on ? fInt(s.n) + '회' : '해당 없음') + '</span></div>' +
+              '<span class="n">' + fInt(s.n) + '회</span></div>' +
               '<div class="kg">' +
-                kpiCell('횟수', on ? fInt(s.n) : '—', '회', !on) +
-                kpiCell('거리', on ? f1(s.km) : '—', 'km', !on) +
-                kpiCell('시간', on ? f1(s.h) : '—', 'h', !on) +
-                kpiCell('상승고도', on ? fInt(s.e) : '—', 'm', !on) +
+                kpiCell('횟수', fInt(s.n), '회', false) +
+                kpiCell('거리', f1(s.km), 'km', false) +
+                kpiCell('시간', f1(s.h), 'h', false) +
+                kpiCell('상승고도', fInt(s.e), 'm', false) +
               '</div>';
     var sf;
-    if (!on){
-      if (S.mode === 'run' && key === 'hike') sf = '러닝 필터 중 · 하이킹은 제외';
-      else if (S.mode === 'hike' && key === 'run') sf = '하이킹 필터 중 · 러닝은 제외';
-      else if (S.mode === 'pull') sf = '풀업 필터 중 · ' + m.lab + '은 제외';
-      else sf = '이 조건에 ' + m.lab + ' 기록이 없습니다';
-    } else if (key === 'other'){
+    if (key === 'other'){
       var ob = ['총 거리 <b>' + f1(s.km) + ' km</b>'];
       if (s.maxKm) ob.push('최장 <b>' + f1(s.maxKm) + ' km</b>');
       sf = ob.join(' · ');
@@ -1226,33 +1275,35 @@ function renderKPI(){
     return h + '<div class="sf">' + sf + '</div></div>';
   }
 
-  function pullCard(){
-    var pl = pullList(), s = pullStat(pl), on = s.n > 0;
+  function pullCard(s){
     var avg = s.n ? Math.round(s.reps/s.n) : 0;
-    var h = '<div class="spl' + (on ? '' : ' dim') + '" style="--c:#4f46e5">' +
+    var h = '<div class="spl" style="--c:#4f46e5">' +
               '<div class="sh"><span class="dot"></span><span class="em">🏋🏻</span>풀업' +
-              '<span class="n">' + (on ? fInt(s.n) + '회' : '해당 없음') + '</span></div>' +
+              '<span class="n">' + fInt(s.n) + '회</span></div>' +
               '<div class="kg">' +
-                kpiCell('워크아웃', on ? fInt(s.n) : '—', '회', !on) +
-                kpiCell('총 반복', on ? fInt(s.reps) : '—', '회', !on) +
-                kpiCell('총 세트', on ? fInt(s.sets) : '—', '세트', !on) +
-                kpiCell('회당 평균', on ? fInt(avg) : '—', '회', !on) +
+                kpiCell('워크아웃', fInt(s.n), '회', false) +
+                kpiCell('총 반복', fInt(s.reps), '회', false) +
+                kpiCell('총 세트', fInt(s.sets), '세트', false) +
+                kpiCell('회당 평균', fInt(avg), '회', false) +
               '</div>';
-    var sf;
-    if (!on){
-      sf = '이 기간에 풀업 기록이 없습니다';
-    } else {
-      var bits = ['최다 1회 <b>' + fInt(s.best) + '회</b>'];
-      if (s.bestD) bits.push(dateText(s.bestD));
-      if (s.sets) bits.push('세트당 <b>' + f1(s.reps/s.sets) + '회</b>');
-      sf = bits.join(' · ');
-    }
-    return h + '<div class="sf">' + sf + '</div></div>';
+    var bits = ['최다 1회 <b>' + fInt(s.best) + '회</b>'];
+    if (s.bestD) bits.push(dateText(s.bestD));
+    if (s.sets) bits.push('세트당 <b>' + f1(s.reps/s.sets) + '회</b>');
+    return h + '<div class="sf">' + bits.join(' · ') + '</div></div>';
   }
 
-  var html = '<div class="split">' + card('run', R) + card('hike', H) + pullCard();
-  if (O.n && S.mode === 'other') html += card('other', O);
-  html += '</div>';
+  var cards = [];
+  for (var w=0; w<want.length; w++){
+    var key = want[w];
+    if (nOf[key] <= 0) continue;
+    cards.push(key === 'pull' ? pullCard(P) : card(key, key === 'run' ? R : (key === 'hike' ? H : O)));
+  }
+  var html;
+  if (cards.length){
+    html = '<div class="split" data-n="' + cards.length + '">' + cards.join('') + '</div>';
+  } else {
+    html = '<div class="split" data-n="0"><div class="kpiEmpty">이 조건에 표시할 활동이 없습니다</div></div>';
+  }
   $("kpis").innerHTML = html;
 }
 
@@ -1551,14 +1602,20 @@ function renderControls(){
     $("yearLegend").innerHTML = pl;
     $("monthLegend").innerHTML = pl;
   } else {
+    var showPullL = (S.mode === "all");
     var ys = yearSeries(), lh = "";
     for (var s=0;s<ys.length;s++) lh += '<span><i style="background:' + COL[ys[s].cat] + '"></i>' + ys[s].lab + '</span>';
-    lh += '<span><i class="line" style="background:' + COL.pull + '"></i>풀업 반복 (회 · 오른쪽 눈금)</span>';
+    if (showPullL) lh += '<span><i style="background:' + COL.pull + '"></i>풀업 반복 (회 · 오른쪽 눈금)</span>';
     $("yearLegend").innerHTML = lh;
 
-    var mser = monthSeries(), mh = "";
-    for (var s2=0;s2<mser.length;s2++) mh += '<span><i style="background:' + mser[s2].col + '"></i>' + mser[s2].lab + '</span>';
-    mh += '<span><i class="line" style="background:' + COL.pull + '"></i>풀업 반복 (회 · 오른쪽 눈금)</span>';
+    var mh = "";
+    if (S.mode === "all" || S.mode === "run"){
+      var subL = (S.mode === "run" && S.sub !== "all") ? [S.sub] : SUBORDER;
+      for (var s2=0;s2<subL.length;s2++) mh += '<span><i style="background:' + (SUBCOL[subL[s2]]||COL.run) + '"></i>' + (SUBLABEL[subL[s2]]||subL[s2]) + ' 러닝</span>';
+    }
+    if (S.mode === "all" || S.mode === "hike") mh += '<span><i style="background:' + COL.hike + '"></i>하이킹</span>';
+    if (S.mode === "other") mh += '<span><i style="background:' + COL.other + '"></i>기타</span>';
+    if (showPullL) mh += '<span><i style="background:' + COL.pull + '"></i>풀업 반복 (회 · 오른쪽 눈금)</span>';
     $("monthLegend").innerHTML = mh;
   }
   applyModeVisibility();
@@ -1819,6 +1876,8 @@ function closeDrawer(){
   }
 }
 $("chips").addEventListener("click", function(ev){
+  var r = ev.target.closest ? ev.target.closest("[data-reset]") : null;
+  if (r){ resetAll(); return; }
   var b = ev.target.closest ? ev.target.closest("[data-clear]") : null;
   if (!b) return;
   var what = b.getAttribute("data-clear");
@@ -1836,12 +1895,13 @@ $("monthSel").addEventListener("change", function(){
   S.month = this.value ? parseInt(this.value,10) : null;
   S.page = 1; S.open = null; renderAll();
 });
-$("resetBtn").addEventListener("click", function(){
+$("resetBtn").addEventListener("click", resetAll);
+function resetAll(){
   S.mode = "all"; S.sub = "all"; S.year = null; S.month = null;
   S.q = ""; S.dist = "all"; S.sortKey = "d"; S.sortDir = -1; S.page = 1; S.open = null;
   $("q").value = "";
   renderAll();
-});
+}
 $("pullSeg").addEventListener("click", function(ev){
   var b = ev.target.closest ? ev.target.closest("[data-pm]") : null;
   if (!b) return;
