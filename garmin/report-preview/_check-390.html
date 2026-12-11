@@ -5,16 +5,17 @@
 <title>390×844 검증용 프레임</title>
 <style>
   html,body{margin:0;height:100%;background:#151a22;font-family:system-ui,sans-serif}
-  .stage{height:100%;display:flex;align-items:center;justify-content:center;gap:28px}
+  .stage{height:100%;display:flex;align-items:center;justify-content:center;gap:80px}
   .phone{width:390px;height:844px;border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);background:#eef0f4}
   iframe{width:390px;height:844px;border:0;display:block}
-  .cap{color:#8d97a8;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .cap{color:#8d97a8;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+       padding:120px 40px;border:1px dashed #2c3442;border-radius:10px}
 </style>
 </head>
 <body>
 <div class="stage">
+  <div class="cap" tabindex="0" aria-label="드래그 테스트 지점">390 × 844<br>검증 · 드래그 지점</div>
   <div class="phone"><iframe id="fr" src="./index.html" title="월간 리포트 프리뷰 390x844"></iframe></div>
-  <div class="cap">390 × 844 검증</div>
 </div>
 <script>
   if (location.search) document.getElementById('fr').src = './index.html' + location.search;
