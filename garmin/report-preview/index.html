@@ -120,9 +120,9 @@
     flex:1 1 auto;
     min-height:0;
     display:flex;
-    align-items:center;
+    align-items:flex-start;
     justify-content:center;
-    padding:0 20px 0 16px;
+    padding:44px 20px 0 16px;
     touch-action:pan-y;
     user-select:none;
     -webkit-user-select:none;
@@ -485,7 +485,7 @@
     const w = deckWrap.clientWidth;
     const h = deckWrap.clientHeight;
     const availW = w - 16 - 32;        // 좌우 여백(오른쪽은 뒤 카드 몫)
-    const availH = h - 96;             // 아래 인디케이터 높이만큼 뻐
+    const availH = h - 44 - 96;        // 위 여백 + 아래 인디케이터 높이
     const bar = 64;
     const byH = (availH - bar) / 1.014;
     const W = Math.max(210, Math.min(availW, byH));
