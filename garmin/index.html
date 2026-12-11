@@ -1384,9 +1384,9 @@ function renderThead(){
   var thead = $("theadRow");
   if (!thead) return;
   if (S.mode === "pull"){
-    thead.innerHTML = '<tr><th data-k="d">날짜<span class="ar"></span></th><th data-k="cat">종목<span class="ar"></span></th>' +
+    thead.innerHTML = '<tr><th data-k="d">날짜<span class="ar"></span></th><th data-k="cat" class="hide-sm">종목<span class="ar"></span></th>' +
       '<th data-k="nm">활동명<span class="ar"></span></th><th data-k="sets" class="num">세트<span class="ar"></span></th>' +
-      '<th data-k="reps" class="num">횟수<span class="ar"></span></th><th data-k="sec" class="num">시간<span class="ar"></span></th>' +
+      '<th data-k="reps" class="num">횟수<span class="ar"></span></th><th data-k="sec" class="num hide-sm">시간<span class="ar"></span></th>' +
       '<th data-k="hr" class="num hide-sm">평균심박<span class="ar"></span></th></tr>';
   } else {
     thead.innerHTML = '<tr><th data-k="d">날짜<span class="ar"></span></th><th data-k="cat">종목<span class="ar"></span></th>' +
@@ -1412,11 +1412,11 @@ function renderPullTable(){
     var nmHtml = u ? '<a class="glink" href="' + u + '" target="_blank" rel="noopener noreferrer" title="가민 커넥트에서 열기">' + esc(w.nm) + '<span class="gext">↗</span></a>' : esc(w.nm);
     h += '<tr class="row' + (open?" open":"") + '" data-p="' + w.i + '">' +
            '<td class="dt">' + dateText(w.d) + '</td>' +
-           '<td><span class="badge pull">🏋🏻 풀업</span></td>' +
+           '<td class="hide-sm"><span class="badge pull">🏋🏻 풀업</span></td>' +
            '<td class="nm" title="' + esc(w.nm) + '">' + nmHtml + '</td>' +
            '<td class="num">' + (w.sets ? fInt(w.sets) : '<span class="dash">—</span>') + '</td>' +
            '<td class="num"><b>' + fInt(w.reps) + '</b></td>' +
-           '<td class="num">' + dur(w.sec/3600) + '</td>' +
+           '<td class="num hide-sm">' + dur(w.sec/3600) + '</td>' +
            '<td class="num hide-sm">' + (w.hr ? fInt(w.hr) : '<span class="dash">—</span>') + '</td>' +
          '</tr>';
     if (open){
