@@ -696,6 +696,7 @@ function yLabel(v, mk){
 /* ===== pull-up series helpers ===== */
 function pullShortText(v){
   if (v >= 1000) return f1(v/1000).replace(".0","") + "k";
+  if (v <= 0) return "0";
   return nf(v, v < 10 ? 1 : 0);
 }
 function pullByYearReps(){
@@ -898,7 +899,14 @@ function renderYearChart(){
 /* ===== monthly chart ===== */
 function renderMonthChart(){
   var host = $("monthChart");
-  if (S.mode === "pull"){ renderPullMonthBars(host); return; }
+  if (S.mode === "pull"){
+    $("monthTitle").textContent = S.year === null ? "월별 풀업 반복 · 전 기간 누적" : (S.year + "년 월별 풀업 반복");
+    $("monthHint").textContent = S.year === null
+      ? "1~12월을 전 연도 합계로 · 막대를 누르면 그 달로 필터링"
+      : "막대를 누르면 그 달로 필터링 · 다시 누르면 해제";
+    renderPullMonthBars(host);
+    return;
+  }
 
   var W = host.clientWidth || 640;
   var narrow = W < 460;
