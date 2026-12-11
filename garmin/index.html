@@ -1616,7 +1616,11 @@ function renderControls(){
     }
     if (S.mode === "all" || S.mode === "hike") mh += '<span><i style="background:' + COL.hike + '"></i>하이킹</span>';
     if (S.mode === "other") mh += '<span><i style="background:' + COL.other + '"></i>기타</span>';
-    if (showPullL) mh += '<span><i style="background:' + COL.pull + '"></i>풀업 반복 (회 · 오른쪽 눈금)</span>';
+    if (showPullL){
+      var pmv = pullMonthReps(S.year), mPull = false;
+      for (var mi=0; mi<12; mi++) if (pmv[mi] > 0){ mPull = true; break; }
+      if (mPull) mh += '<span><i style="background:' + COL.pull + '"></i>풀업 반복 (회 · 오른쪽 눈금)</span>';
+    }
     $("monthLegend").innerHTML = mh;
   }
   applyModeVisibility();
