@@ -311,6 +311,8 @@
     .head{gap:10px}
     .rangepill{font-size:11px;padding:6px 11px}
     .hide-sm{display:none!important}
+    .twrap.pullmode th,.twrap.pullmode td{padding-left:7px;padding-right:7px}
+    .twrap.pullmode .nm{max-width:130px}
     .dbox{grid-template-columns:repeat(2,minmax(0,1fr))}
     .card{padding:14px 13px 12px}
   }
@@ -1383,6 +1385,11 @@ function pullRows(){
 function renderThead(){
   var thead = $("theadRow");
   if (!thead) return;
+  var wrap = document.querySelector(".twrap");
+  if (wrap){
+    if (S.mode === "pull") wrap.classList.add("pullmode");
+    else wrap.classList.remove("pullmode");
+  }
   if (S.mode === "pull"){
     thead.innerHTML = '<tr><th data-k="d">날짜<span class="ar"></span></th><th data-k="cat" class="hide-sm">종목<span class="ar"></span></th>' +
       '<th data-k="nm">활동명<span class="ar"></span></th><th data-k="sets" class="num">세트<span class="ar"></span></th>' +
