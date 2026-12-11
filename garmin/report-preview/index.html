@@ -46,7 +46,10 @@
     overflow:hidden;
     box-shadow:0 0 0 1px rgba(20,26,40,.05), 0 24px 60px rgba(20,26,40,.10);
   }
-  @media (min-width:520px){ .app{height:min(920px,100dvh)} }
+  @media (min-width:520px){
+    body{display:flex;align-items:center;justify-content:center;min-height:100dvh}
+    .app{height:min(900px,calc(100dvh - 36px));border-radius:22px}
+  }
 
   /* 헤더 ----------------------------------------------------------------- */
   .topbar{
