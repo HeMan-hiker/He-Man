@@ -122,10 +122,17 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    padding:6px 26px 0 18px;
+    padding:0 20px 0 16px;
     touch-action:pan-y;
     user-select:none;
     -webkit-user-select:none;
+  }
+  .stack{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:15px;
   }
   .deck{
     position:relative;
@@ -216,13 +223,17 @@
   }
 
   /* 하단 컨트롤 ----------------------------------------------------------- */
-  .chrome{
-    flex:0 0 auto;
-    padding:14px 30px calc(18px + env(safe-area-inset-bottom));
+  .indicator{
+    width:100%;
     display:flex;
     flex-direction:column;
     align-items:center;
-    gap:11px;
+    gap:9px;
+  }
+  .foot{
+    flex:0 0 auto;
+    text-align:center;
+    padding:2px 0 calc(16px + env(safe-area-inset-bottom));
   }
   .count{
     display:flex;
@@ -248,7 +259,7 @@
   }
   .track{
     width:100%;
-    max-width:250px;
+    max-width:210px;
     height:3px;
     border-radius:99px;
     background:#dbdfe7;
@@ -347,21 +358,25 @@
   <div class="meta">
     <div class="cell">
       <div class="k">Archive</div>
-      <div class="v">2026 시즌</div>
+      <div class="v">2026.02 – 10</div>
     </div>
     <div class="cell">
       <div class="k">Reports</div>
-      <div class="v">7개 <em>· 2월–10월</em></div>
+      <div class="v">7개 리포트</div>
     </div>
   </div>
 
   <div class="deck-wrap" id="deckWrap">
-    <div class="deck" id="deck" aria-label="월간 리포트 카드"></div>
+    <div class="stack">
+      <div class="deck" id="deck" aria-label="월간 리포트 카드"></div>
+      <div class="indicator">
+        <div class="count"><b id="cur">1</b><span id="tot">/ 7</span></div>
+        <div class="track"><i id="fill"></i></div>
+      </div>
+    </div>
   </div>
 
-  <div class="chrome">
-    <div class="count"><b id="cur">1</b><span id="tot">/ 7</span></div>
-    <div class="track"><i id="fill"></i></div>
+  <div class="foot">
     <div class="hint" id="hint">카드를 좌우로 넘겨보세요</div>
   </div>
 
@@ -468,8 +483,8 @@
   function fit() {
     const w = deckWrap.clientWidth;
     const h = deckWrap.clientHeight;
-    const availW = w - 18 - 26;        // 좌우 여백(오른쪽은 뒤 카드 몫)
-    const availH = h - 10;
+    const availW = w - 16 - 34;        // 좌우 여백(오른쪽은 뒤 카드 몫)
+    const availH = h - 96;             // 아래 인디케이터 높이만큼 뻐
     const bar = 64;
     const byH = (availH - bar) / 1.014;
     const W = Math.max(210, Math.min(availW, byH));
