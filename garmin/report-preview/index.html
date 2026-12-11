@@ -576,7 +576,7 @@
   }
 
   /* --- 드래그 ------------------------------------------------------------ */
-  let dragging = false, startX = 0, startY = 0, startT = 0, dx = 0, locked = null;
+  let dragging = false, startX = 0, startY = 0, startT = 0, dx = 0, locked = null, pointerId = null;
 
   deckWrap.addEventListener("pointerdown", function (e) {
     if (animating) return;
@@ -584,7 +584,7 @@
     dragging = true; locked = null;
     startX = e.clientX; startY = e.clientY; startT = performance.now(); dx = 0;
     cards[current].classList.add("dragging");
-    if (deckWrap.setPointerCapture) { try { deckWrap.setPointerCapture(e.pointerId); } catch (err) {} }
+    pointerId = e.pointerId;
   });
 
   deckWrap.addEventListener("pointermove", function (e) {
@@ -596,6 +596,10 @@
       locked = Math.abs(mx) > Math.abs(my) ? "x" : "y";
     }
     if (locked !== "x") return;
+    if (pointerId !== null && deckWrap.setPointerCapture) {
+      try { deckWrap.setPointerCapture(pointerId); } catch (err) {}
+      pointerId = null;
+    }
     e.preventDefault();
     dx = mx;
     const front = cards[current];
