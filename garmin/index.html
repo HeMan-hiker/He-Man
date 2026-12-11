@@ -320,7 +320,7 @@
   /* ---------- 그래프 크게 보기: 여백 없는 전체 화면 고정 모달 ---------- */
   .zoomwrap{position:fixed;inset:0;width:100%;height:100%;z-index:80;display:none;background:#fff;overflow:hidden;overscroll-behavior:none;touch-action:none}
   .zoomwrap.show{display:block}
-  html.zoomopen,body.zoomopen{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none;height:100%}
+  html.zoomopen,body.zoomopen{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none}
   .zoomwrap ~ .tip, .tip{z-index:95}
   .zoompanel{
     position:fixed;left:0;top:0;right:auto;bottom:auto;margin:0;
@@ -775,9 +775,9 @@ function openZoom(id){
   var w = $("zoomWrap");
   w.classList.add("show");
   w.setAttribute("aria-hidden", "false");
+  lockPageScroll();
   if (document.documentElement && document.documentElement.classList) document.documentElement.classList.add("zoomopen");
   if (document.body && document.body.classList) document.body.classList.add("zoomopen");
-  lockPageScroll();
   zoomLayout(true);
   zoomSync();
   zoomRender();
