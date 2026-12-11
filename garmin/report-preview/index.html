@@ -581,7 +581,6 @@
   deckWrap.addEventListener("pointerdown", function (e) {
     if (animating) return;
     if (e.button !== undefined && e.button !== 0) return;
-    if (e.target && e.target.closest && e.target.closest(".more")) return;
     dragging = true; locked = null;
     startX = e.clientX; startY = e.clientY; startT = performance.now(); dx = 0;
     cards[current].classList.add("dragging");
