@@ -604,8 +604,8 @@
     var vw = Math.min(window.innerWidth, 430);
     var stageH = stage.clientHeight || (window.innerHeight - 200);
     /* 4:5 카드 + 아래 정보 패널이 한 화면에 들어오도록 폭을 맞춘다 */
-    var w = Math.min(vw * 0.72, (stageH - 206) / 1.25);
-    w = Math.max(168, Math.min(306, w));
+    var w = Math.min(vw * 0.75, (stageH - 206) / 1.25);
+    w = Math.max(168, Math.min(300, w));
     cardW = Math.round(w);
     cardH = Math.round(cardW * 1.25);
 
@@ -931,6 +931,7 @@
   /* 검증용 (헤드리스 브라우저에서 상태 확인) */
   window.__PREVIEW__ = {
     reports: REPORTS, bars: barEls.length, goTo: goTo,
+    jump: function (i) { pos = i; base = i; render(); },
     setPull: function (v) { pull = v; render(); },
     state: function () { return { pos: pos, pull: pull, index: ((Math.round(pos) % N) + N) % N }; },
     ctaHref: function () { return pCta.getAttribute("href"); }
