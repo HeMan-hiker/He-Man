@@ -532,7 +532,7 @@
       el.style.filter = bl > 0.01 ? "blur(" + bl.toFixed(2) + "px)" : "none";
       el.classList.toggle("front", ad < 0.5);
       el.style.pointerEvents = op < 0.08 ? "none" : "auto";
-      caps[i].style.opacity = (Math.max(0, 1 - ad * 2.4) * (1 - smooth(0.2, 0.8, p))).toFixed(3);
+      caps[i].style.opacity = (Math.max(0, 1 - ad * 3.0) * (1 - smooth(0.35, 0.9, p))).toFixed(3);
     }
 
     /* 인디케이터 ---------------------------------------------------------- */
@@ -549,12 +549,12 @@
 
     /* 패널 ---------------------------------------------------------------- */
       panel.style.transform = "translateY(" + ((1 - p) * panelShift).toFixed(1) + "px)";
-    layer(rowHead, 0.24, 0.56, 14);
-    layer(rowQuote, 0.34, 0.68, 16);
-    layer(rowStats, 0.44, 0.80, 20);
-    layer(pLink, 0.56, 0.96, 24);
-    pClose.style.opacity = smooth(0.55, 0.95, p).toFixed(3);
-    pClose.style.pointerEvents = p > 0.6 ? "auto" : "none";
+    layer(rowHead, 0.30, 0.70, 14);
+    layer(rowQuote, 0.40, 0.80, 16);
+    layer(rowStats, 0.50, 0.88, 20);
+    layer(pLink, 0.60, 1.00, 24);
+    pClose.style.opacity = smooth(0.62, 1.0, p).toFixed(3);
+    pClose.style.pointerEvents = p > 0.66 ? "auto" : "none";
 
     /* 넘버링 -------------------------------------------------------------- */
     var idx = ((Math.round(pos) % N) + N) % N;
