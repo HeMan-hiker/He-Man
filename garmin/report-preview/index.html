@@ -3,19 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f1eb">
-<title>월간 리포트 · 3D 스택 프리뷰</title>
+<meta name="theme-color" content="#f8f5ef">
+<title>월간 리포트 · 2026.02–2026.10</title>
 <style>
   :root{
-    --ink:#141110;
-    --ink-soft:rgba(30,25,20,.64);
-    --ink-dim:rgba(30,25,20,.40);
-    --line:rgba(20,15,10,.09);
+    --paper:#f8f5ef;
+    --page:#e6e1d7;
+    --ink:#1b1713;
+    --ink-2:rgba(38,30,23,.62);
+    --ink-3:rgba(38,30,23,.42);
+    --line:rgba(38,30,23,.10);
+    --accent:#e2632a;
+    --up:#cf4f1c;
+    --down:#5d80a4;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR",serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;margin:0;overflow:hidden}
   body{
-    background:#dcd6cb;
+    background:var(--page);
     color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Helvetica Neue",Arial,system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;
@@ -33,13 +39,12 @@
     flex-direction:column;
     overflow:hidden;
     background:
-      radial-gradient(120% 52% at 50% -8%, #ffffff 0%, rgba(255,255,255,0) 62%),
-      radial-gradient(96% 46% at 50% 104%, #dcd6cb 0%, rgba(220,214,203,0) 66%),
-      linear-gradient(180deg,#f8f6f2 0%,#f2efe9 46%,#edeae3 100%);
+      radial-gradient(120% 54% at 50% -6%, #fffdf9 0%, rgba(255,253,249,0) 60%),
+      radial-gradient(90% 44% at 50% 104%, #ddd6ca 0%, rgba(221,214,202,0) 64%),
+      linear-gradient(180deg,#fbf8f3 0%,#f8f5ef 48%,#f3efe7 100%);
     isolation:isolate;
   }
-  /* 배경 비네팅 — 화면 가장자리·모서리로 갈수록 은은하게 가라앉아
-     중앙 카드로 시선이 모인다. 콘텐츠(카드·숫자·텍스트)보다 아래에 깔린다. */
+  /* 배경 비네팅 — 가장자리로 갈수록 은은하게 가라앉아 카드로 시선이 모인다 */
   .app::before{
     content:"";
     position:absolute;
@@ -47,43 +52,58 @@
     z-index:0;
     pointer-events:none;
     background:
-      radial-gradient(ellipse 62% 60% at 50% 45%,
-        rgba(58,46,32,0) 30%,
-        rgba(58,46,32,.020) 50%,
-        rgba(56,44,30,.055) 70%,
-        rgba(52,41,28,.105) 85%,
-        rgba(46,36,24,.165) 100%);
+      radial-gradient(ellipse 64% 62% at 50% 44%,
+        rgba(58,46,32,0) 28%,
+        rgba(58,46,32,.018) 50%,
+        rgba(56,44,30,.050) 70%,
+        rgba(52,41,28,.095) 85%,
+        rgba(46,36,24,.150) 100%);
   }
   @media (min-width:520px){
     body{display:flex;align-items:center;justify-content:center;min-height:100dvh}
-    .app{height:min(900px,calc(100dvh - 36px));border-radius:26px;box-shadow:0 40px 90px rgba(60,50,40,.24),0 0 0 1px rgba(20,15,10,.07)}
+    .app{height:min(920px,calc(100dvh - 36px));border-radius:28px;box-shadow:0 40px 90px rgba(60,50,40,.22),0 0 0 1px rgba(20,15,10,.06)}
   }
 
   /* 헤더 ---------------------------------------------------------------- */
   .topbar{
     position:relative;
-    z-index:3;
-    flex:0 0 52px;
-    height:52px;
-    display:flex;
+    z-index:4;
+    flex:0 0 54px;
+    height:54px;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
     align-items:center;
-    justify-content:center;
-    will-change:opacity,transform;
+    gap:8px;
+    padding:0 20px;
+    padding-top:env(safe-area-inset-top);
   }
-  .topbar .brand{
-    position:absolute;left:20px;
-    font-size:8.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
-    color:rgba(30,25,20,.34);
+  .topbar::after{
+    content:"";
+    position:absolute;
+    left:18px;right:18px;bottom:0;
+    height:1px;
+    background:linear-gradient(90deg,rgba(38,30,23,.05),rgba(38,30,23,.13),rgba(38,30,23,.05));
   }
-  .topbar h1{
-    margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;
-    color:rgba(30,25,20,.60);
+  .brand{
+    justify-self:start;
+    font-size:9px;font-weight:800;letter-spacing:.26em;text-indent:.26em;
+    color:rgba(28,22,16,.70);
   }
-  .topbar .ticks{position:absolute;right:20px;display:flex;gap:3px;align-items:center}
-  .topbar .ticks i{display:block;width:3.5px;height:3.5px;border-radius:50%;background:rgba(30,25,20,.14)}
-  .topbar .ticks i.on{background:rgba(30,25,20,.55)}
+  .ttl{
+    justify-self:center;
+    font-size:12.5px;font-weight:600;letter-spacing:.10em;text-indent:.10em;
+    color:rgba(28,22,16,.58);
+    white-space:nowrap;
+  }
+  .range{
+    justify-self:end;
+    font-size:9.5px;font-weight:600;letter-spacing:.02em;
+    color:rgba(38,30,23,.34);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
 
-  /* 스테이지 ------------------------------------------------------------ */
+  /* 스테이지 ------------------------------------------------------------- */
   .stage{
     position:relative;
     z-index:2;
@@ -92,32 +112,27 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    padding-bottom:52px;
     touch-action:none;
     user-select:none;-webkit-user-select:none;
     cursor:grab;
   }
   .stage.grabbing{cursor:grabbing}
-  .group{display:flex;flex-direction:column;align-items:center}
-
   .aura{
     position:absolute;
-    left:50%;top:46%;
-    width:min(130vw,560px);height:min(130vw,560px);
-    margin:calc(min(130vw,560px) / -2) 0 0 calc(min(130vw,560px) / -2);
+    left:50%;top:42%;
+    width:min(132vw,560px);height:min(132vw,560px);
+    margin:calc(min(132vw,560px) / -2) 0 0 calc(min(132vw,560px) / -2);
     border-radius:50%;
-    background:radial-gradient(circle at 50% 50%, rgba(74,60,46,.20) 0%, rgba(74,60,46,.09) 44%, rgba(74,60,46,0) 72%);
+    background:radial-gradient(circle at 50% 50%, rgba(74,60,46,.18) 0%, rgba(74,60,46,.08) 44%, rgba(74,60,46,0) 72%);
     filter:blur(30px);
     pointer-events:none;
     will-change:opacity;
   }
-
   .deck{
     position:relative;
-    perspective:1080px;
+    perspective:1120px;
     perspective-origin:50% 50%;
   }
-  /* 카드 + 아래 텍스트 라벨 슬롯 — 라벨은 카드에 붙어 함께 회전·이동한다 */
   .slot{
     position:absolute;
     inset:0;
@@ -127,86 +142,55 @@
     -webkit-backface-visibility:hidden;
     backface-visibility:hidden;
   }
-  .slot .label{
-    position:absolute;
-    left:0;right:0;
-    top:calc(100% + 11px);
-    text-align:center;
-    font-size:12px;font-weight:600;
-    letter-spacing:.15em;text-indent:.15em;
-    font-variant-numeric:tabular-nums;
-    color:rgba(18,14,10,.74);
-    white-space:nowrap;
-    pointer-events:none;
-    will-change:opacity;
-  }
-  /* 이미지만 — 프레임·여백 없이 둥근 모서리와 은은한 그림자만 */
+  /* 이미지 카드 — 프레임 없이 4:5 비율, 둥근 모서리와 은은한 그림자만 */
   .card{
     position:absolute;
     inset:0;
+    aspect-ratio:4 / 5;
     border-radius:20px;
     background:#0d0b09;
     box-shadow:
-      0 22px 40px -18px rgba(40,32,24,.42),
-      0 7px 18px -10px rgba(40,32,24,.26),
-      0 0 0 1px rgba(20,15,10,.07);
+      0 22px 42px -20px rgba(40,32,24,.44),
+      0 7px 18px -10px rgba(40,32,24,.24),
+      0 0 0 1px rgba(20,15,10,.06);
     transform-origin:50% 50%;
     will-change:transform,opacity,filter;
     overflow:hidden;
     cursor:grab;
   }
+  /* 4:5 프레임을 채우는 블러 배경 — 원본 사진을 자르지 않고 그대로 얹기 위해 */
+  .card .fill{
+    position:absolute;
+    inset:-9%;
+    background-position:50% 50%;
+    background-size:cover;
+    background-repeat:no-repeat;
+    filter:blur(22px) saturate(1.04) brightness(.86);
+    transform:scale(1.02);
+    pointer-events:none;
+  }
+  .card .veil{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(16,13,10,.20) 0%, rgba(16,13,10,0) 14%),
+      linear-gradient(0deg, rgba(16,13,10,.22) 0%, rgba(16,13,10,0) 14%);
+  }
   .card img{
+    position:relative;
     display:block;width:100%;height:100%;
-    object-fit:cover;object-position:50% 50%;
+    object-fit:contain;object-position:50% 50%;
     pointer-events:none;-webkit-user-drag:none;
   }
   .card.front{
     box-shadow:
-      0 34px 60px -22px rgba(40,32,24,.52),
-      0 14px 30px -14px rgba(40,32,24,.30),
-      0 0 0 1px rgba(20,15,10,.10);
+      0 34px 62px -24px rgba(40,32,24,.52),
+      0 14px 30px -14px rgba(40,32,24,.28),
+      0 0 0 1px rgba(20,15,10,.09);
   }
 
-  /* 하단 인디케이터 ------------------------------------------------------ */
-  .indicator{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:10px;
-    margin-top:48px;
-    will-change:opacity,transform;
-  }
-  .hintbar{
-    position:absolute;
-    left:0;right:0;
-    bottom:calc(26px + env(safe-area-inset-bottom));
-    text-align:center;
-    z-index:1;
-  }
-  .count{
-    display:flex;align-items:baseline;gap:5px;
-    font-variant-numeric:tabular-nums;line-height:1;
-  }
-  .count b{font-size:15px;font-weight:700;letter-spacing:.01em;color:rgba(25,20,15,.82)}
-  .count span{font-size:11.5px;font-weight:600;color:rgba(30,25,20,.32);letter-spacing:.06em}
-  .track{
-    width:124px;height:2.5px;border-radius:99px;
-    background:rgba(20,15,10,.10);
-    overflow:hidden;
-  }
-  .track i{
-    display:block;height:100%;width:0%;border-radius:99px;
-    background:linear-gradient(90deg, rgba(60,50,40,.55), rgba(25,20,15,.82));
-    transition:width .35s cubic-bezier(.22,.61,.36,1);
-  }
-  .hint{
-    font-size:10.5px;letter-spacing:.02em;
-    color:rgba(30,25,20,.36);
-    transition:opacity .5s ease;
-  }
-  .hint.gone{opacity:0}
-
-  /* 정보 패널 ----------------------------------------------------------- */
+  /* 정보 패널 (위로 뽑았을 때 디졸브로 나타남) -------------------------- */
   .panel{
     position:absolute;
     left:0;right:0;
@@ -215,87 +199,220 @@
     pointer-events:none;
   }
   .p-row{opacity:0;will-change:opacity,transform}
-  .p-head{
+  .p-title{
     display:flex;
-    align-items:flex-start;
-    justify-content:space-between;
-    gap:12px;
+    align-items:baseline;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:14px;
   }
-  .p-kicker{
-    font-size:8.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
-    color:rgba(30,25,20,.38);
-    margin-bottom:7px;
-  }
-  .p-ym{display:flex;align-items:baseline;gap:8px}
-  .p-ym .yr{
-    font-size:12.5px;font-weight:600;letter-spacing:.16em;
-    color:rgba(30,25,20,.44);
+  .p-title h2{
+    margin:0;
+    font-family:var(--serif);
+    font-size:26px;
+    font-weight:500;
+    letter-spacing:-.01em;
+    color:#6e6257;
     font-variant-numeric:tabular-nums;
+    white-space:nowrap;
   }
-  .p-ym b{
-    font-size:46px;line-height:.86;font-weight:800;letter-spacing:-.05em;
-    color:#111;
-    font-variant-numeric:tabular-nums;
+  .p-badge{
+    font-size:9.5px;font-weight:800;letter-spacing:.14em;text-indent:.14em;
+    color:var(--accent);
+    white-space:nowrap;
   }
-  .p-close{
-    pointer-events:auto;
+  .p-kpis{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:13px 0 12px;
+  }
+  .p-kpis .k{
+    text-align:center;
+    padding:0 2px;
+    position:relative;
+  }
+  .p-kpis .k + .k::before{
+    content:"";
     position:absolute;
-    right:18px;top:calc(16px + env(safe-area-inset-top));
-    z-index:3;
-    width:34px;height:34px;border-radius:50%;
+    left:0;top:4px;bottom:4px;
+    width:1px;
+    background:var(--line);
+  }
+  .p-kpis .kl{
+    font-size:8.5px;font-weight:700;letter-spacing:.16em;text-indent:.16em;
+    color:rgba(38,30,23,.40);
+    margin-bottom:5px;
+  }
+  .p-kpis .kv{
+    font-size:24px;font-weight:800;letter-spacing:-.035em;
+    color:#16120f;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .p-kpis .kv small{
+    font-size:10px;font-weight:600;letter-spacing:0;
+    color:rgba(38,30,23,.44);
+    margin-left:3px;
+  }
+  .p-kpis .kd{
+    margin-top:6px;
+    font-size:10px;font-weight:600;
+    letter-spacing:-.01em;
+    color:var(--ink-3);
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+  .p-kpis .kd.up{color:var(--up)}
+  .p-kpis .kd.down{color:var(--down)}
+  .p-kpis .kd i{font-style:normal;font-size:9px;margin-right:2px}
+  .p-cta-row{
+    display:flex;
+    justify-content:center;
+    margin-top:18px;
+  }
+  .cta{
+    pointer-events:auto;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:13px 22px;
+    border-radius:999px;
+    background:#171310;
+    color:#fbf8f3;
+    font-size:12.5px;font-weight:600;letter-spacing:.01em;
+    text-decoration:none;
+    box-shadow:0 12px 24px -14px rgba(28,20,14,.75);
+    transition:transform .18s ease, box-shadow .18s ease;
+    white-space:nowrap;
+  }
+  .cta:active{transform:scale(.975);box-shadow:0 6px 14px -12px rgba(28,20,14,.7)}
+  .cta svg{display:block;flex:0 0 auto;opacity:.92}
+
+  .p-close{
+    pointer-events:none;
+    position:absolute;
+    right:16px;top:10px;
+    z-index:4;
+    width:32px;height:32px;border-radius:50%;
     display:grid;place-items:center;
-    border:1px solid rgba(20,15,10,.10);
-    background:rgba(255,255,255,.72);
+    border:1px solid rgba(38,30,23,.10);
+    background:rgba(255,255,255,.60);
     backdrop-filter:blur(10px);
     -webkit-backdrop-filter:blur(10px);
-    color:rgba(30,25,20,.62);
+    color:rgba(38,30,23,.52);
     cursor:pointer;
     padding:0;
     opacity:0;
     will-change:opacity;
-    box-shadow:0 6px 16px -8px rgba(40,32,24,.35);
   }
-  .p-close:active{background:rgba(255,255,255,.96)}
-  .p-quote{
-    margin:16px 0 0;
-    font-size:13.5px;line-height:1.6;
-    color:rgba(30,25,20,.68);
-    letter-spacing:-.005em;
-    word-break:keep-all;
+  .p-close:active{background:rgba(255,255,255,.92)}
+
+  /* 하단 — 내비게이션 + 미니 막대 차트 ---------------------------------- */
+  .foot{
+    position:relative;
+    z-index:3;
+    flex:0 0 auto;
+    padding:0 24px calc(10px + env(safe-area-inset-bottom));
   }
-  .p-stats{
-    margin-top:16px;
+  .navrow{
     display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:8px;
+    grid-template-columns:34px 1fr 34px;
+    align-items:center;
+    gap:12px;
+    will-change:opacity,transform;
   }
-  .p-stats .st{
-    border-radius:14px;
-    padding:10px 4px 9px;
-    text-align:center;
-    background:rgba(255,255,255,.78);
-    border:1px solid rgba(20,15,10,.07);
-    box-shadow:0 6px 16px -12px rgba(40,32,24,.5), inset 0 1px 0 rgba(255,255,255,.9);
+  .navbtn{
+    width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;
+    border:1px solid rgba(38,30,23,.13);
+    background:rgba(255,255,255,.42);
+    color:rgba(38,30,23,.62);
+    font-size:13px;line-height:1;
+    padding:0;
+    cursor:pointer;
+    transition:background .16s ease, transform .16s ease;
   }
-  .p-stats .l{
-    font-size:8.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
-    color:rgba(30,25,20,.40);
-    margin-bottom:5px;
+  .navbtn:active{background:rgba(255,255,255,.85);transform:scale(.94)}
+  .navmid{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+  .count{
+    display:flex;align-items:baseline;gap:4px;
+    font-variant-numeric:tabular-nums;line-height:1;
   }
-  .p-stats .n{
-    font-size:15px;font-weight:700;letter-spacing:-.02em;
-    color:#141110;
-    font-variant-numeric:tabular-nums;
+  .count b{font-size:12px;font-weight:700;letter-spacing:.02em;color:rgba(28,22,16,.80)}
+  .count span{font-size:10.5px;font-weight:600;color:rgba(38,30,23,.30);letter-spacing:.04em}
+  .track{
+    width:100%;height:1.5px;border-radius:99px;
+    background:rgba(38,30,23,.12);
+    overflow:hidden;
+  }
+  .track i{
+    display:block;height:100%;width:0%;border-radius:99px;
+    background:linear-gradient(90deg, rgba(60,50,40,.45), rgba(25,20,15,.78));
+    transition:width .35s cubic-bezier(.22,.61,.36,1);
   }
 
-  /* 짧은 화면 ------------------------------------------------------------- */
-  @media (max-height:700px){
-    .slot .label{top:calc(100% + 9px);font-size:11px}
-    .p-ym b{font-size:38px}
-    .p-kicker{margin-bottom:5px}
-    .p-quote{font-size:12.5px;line-height:1.5;margin-top:12px}
-    .p-stats{margin-top:12px}
-    .p-stats .st{padding:8px 3px 7px}
+  .chart{margin-top:16px;will-change:opacity,transform}
+  .chead{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    margin-bottom:9px;
+  }
+  .clab{font-size:10px;font-weight:700;letter-spacing:.02em;color:rgba(38,30,23,.56)}
+  .chint{font-size:9.5px;font-weight:600;color:rgba(38,30,23,.30)}
+  .bars{
+    display:flex;
+    align-items:flex-end;
+    gap:5px;
+    height:46px;
+  }
+  .bar{
+    flex:1 1 0;
+    min-width:0;
+    height:100%;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    background:none;
+    border:0;
+    padding:0 1px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .bar i{
+    display:block;
+    width:100%;
+    max-width:18px;
+    border-radius:3px 3px 1px 1px;
+    background:rgba(38,30,23,.16);
+    transition:background .2s ease, transform .2s ease;
+  }
+  .bar.on i{background:var(--accent)}
+  .bar:active i{transform:scaleY(.94)}
+  .baxis{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-top:6px;
+    font-size:9px;font-weight:600;letter-spacing:.02em;
+    color:rgba(38,30,23,.30);
+    font-variant-numeric:tabular-nums;
+  }
+  .hint{
+    margin-top:11px;
+    text-align:center;
+    font-size:10px;letter-spacing:.01em;
+    color:rgba(38,30,23,.32);
+    transition:opacity .5s ease;
+  }
+  .hint.gone{opacity:0}
+
+  /* 짧은 화면 ----------------------------------------------------------- */
+  @media (max-height:720px){
+    .topbar{flex-basis:48px;height:48px}
+    .p-title h2{font-size:23px}
+    .p-kpis .kv{font-size:21px}
+    .p-cta-row{margin-top:14px}
+    .chart{margin-top:12px}
+    .bars{height:38px}
   }
 </style>
 </head>
@@ -303,42 +420,73 @@
 <div class="app" id="app">
 
   <header class="topbar" id="topbar">
-    <span class="brand">He-Man</span>
-    <h1>월간 리포트</h1>
-    <span class="ticks"><i class="on"></i><i></i><i></i></span>
+    <span class="brand">HE-MAN</span>
+    <span class="ttl">월간 리포트</span>
+    <span class="range" id="range">2026.02 – 2026.10</span>
   </header>
 
-  <div class="stage" id="stage">
+  <main class="stage" id="stage">
     <div class="aura" id="aura"></div>
-    <div class="group">
-      <div class="deck" id="deck" aria-label="월간 리포트 카드 스택"></div>
-      <div class="indicator" id="indicator">
+    <div class="deck" id="deck" aria-label="월간 리포트 카드 스택"></div>
+
+    <section class="panel" id="panel">
+      <div class="p-row p-title" id="rowTitle">
+        <h2 id="pMonthKo">2026년 10월</h2>
+        <span class="p-badge" id="pBadge">OCT 2026</span>
+      </div>
+      <div class="p-row p-kpis" id="rowStats">
+        <div class="k">
+          <div class="kl">RUNNING</div>
+          <div class="kv"><b id="pRun">188.5</b><small>km</small></div>
+          <div class="kd" id="dRun">▼ 14.7km 전월</div>
+        </div>
+        <div class="k">
+          <div class="kl">HIKING</div>
+          <div class="kv"><b id="pHike">226.9</b><small>km</small></div>
+          <div class="kd" id="dHike">▲ 168.0km 전월</div>
+        </div>
+        <div class="k">
+          <div class="kl">PULL UP</div>
+          <div class="kv"><b id="pPull">677</b><small>회</small></div>
+          <div class="kd" id="dPull">▼ 223회 전월</div>
+        </div>
+      </div>
+      <div class="p-row p-cta-row" id="rowCta">
+        <a class="cta" id="pCta" href="../?year=2026&amp;month=10" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 13.5V9.2M6.2 13.5V5.6M9.8 13.5V8.1M13.5 13.5V2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <span id="pCtaLabel">2026년 10월 대시보드 보기</span>
+        </a>
+      </div>
+    </section>
+
+    <button class="p-close" id="pClose" type="button" aria-label="카드 내려놓기">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </main>
+
+  <footer class="foot" id="foot">
+    <div class="navrow" id="navrow">
+      <button class="navbtn" id="prevBtn" type="button" aria-label="이전 달">←</button>
+      <div class="navmid">
         <div class="count"><b id="cur">1</b><span id="tot">/ 7</span></div>
         <div class="track"><i id="fill"></i></div>
       </div>
+      <button class="navbtn" id="nextBtn" type="button" aria-label="다음 달">→</button>
     </div>
-  </div>
 
-  <div class="hintbar"><div class="hint" id="hint">옆으로 넘기고, 위로 뽑아 올려 보세요</div></div>
-
-  <div class="panel" id="panel">
-    <div class="p-row p-head" id="rowHead">
-      <div>
-        <div class="p-kicker">Monthly report</div>
-        <div class="p-ym"><span class="yr" id="pYear">2026</span><b id="pMonth">10</b></div>
+    <div class="chart" id="chart">
+      <div class="chead">
+        <span class="clab">월별 러닝 거리</span>
+        <span class="chint">막대를 눌러 이동</span>
       </div>
+      <div class="bars" id="bars"></div>
+      <div class="baxis"><span id="axNew">2026.10</span><span id="axOld">2026.02</span></div>
     </div>
-    <p class="p-row p-quote" id="rowQuote"></p>
-    <div class="p-row p-stats" id="rowStats">
-      <div class="st"><div class="l">Running</div><div class="n" id="pRun">–</div></div>
-      <div class="st"><div class="l">Hiking</div><div class="n" id="pHike">–</div></div>
-      <div class="st"><div class="l">Pull up</div><div class="n" id="pPull">–</div></div>
-    </div>
-  </div>
 
-  <button class="p-close" id="pClose" type="button" aria-label="카드 내려놓기">
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-  </button>
+    <div class="hint" id="hint">옆으로 넘기고, 위로 뽑아 올려 보세요</div>
+  </footer>
 
 </div>
 
@@ -346,69 +494,61 @@
 (function () {
   "use strict";
 
+  /* 가민 대시보드(garmin/index.html)의 A·PULL.by_month에서 뽑은 월별 실제 값.
+     run·hike = 해당 월 러닝/하이킹 거리 합(km), pull = 해당 월 풀업 총 반복,
+     p* = 전월 값. 증감은 화면에 보이는 값(소수 1자리)끼리의 차이로 계산한다. */
   var REPORTS = [
-    { year: "2026", month: "10", run: "188.5K", hike: "226.9K", pull: "677",
-      img: "assets/report-2026-10.jpg", alt: "2026년 10월 액티비티 리포트",
-      quote: "일단 숨 한번 돌리고~" },
-    { year: "2026", month: "07", run: "273.0K", hike: "39.1K", pull: "1,326",
-      img: "assets/report-2026-07.jpg", alt: "2026년 7월 액티비티 리포트",
-      quote: "얼마 남지 않은 메인 대회 시즌… 과연 어떻게 될까…?" },
-    { year: "2026", month: "06", run: "62.0K", hike: "46.0K", pull: "1,115",
-      img: "assets/report-2026-06.jpg", alt: "2026년 6월 액티비티 리포트",
-      quote: "걷기부터 다시 시작하는 6월🙏 이제는 진짜 100마일 준비해야 할 때… 비상!😫" },
-    { year: "2026", month: "05", run: "35.4K", hike: "71.1K", pull: "921",
-      img: "assets/report-2026-05.jpg", alt: "2026년 5월 액티비티 리포트",
-      quote: "걷기부터 다시 시작하는 6월🙏 하이브리드 파워 게임즈는 무조건 무사 완주…" },
-    { year: "2026", month: "04", run: "124.8K", hike: "64.0K", pull: "450",
-      img: "assets/report-2026-04.jpg", alt: "2026년 4월 액티비티 리포트",
-      quote: "정말 행복한 4월이었다!!🙏 벌써 다들 너무 보고 싶어🥹" },
-    { year: "2026", month: "03", run: "156.5K", hike: "132.2K", pull: "1,191",
-      img: "assets/report-2026-03.jpg", alt: "2026년 3월 액티비티 리포트",
-      quote: "트레일 시즌 오픈~ 신난다!!🙌" },
-    { year: "2026", month: "02", run: "197.0K", hike: "24.6K", pull: "1,160",
-      img: "assets/report-2026-02.jpg", alt: "2026년 2월 액티비티 리포트",
-      quote: "무사완주 하자🙏" }
+    { y:2026, m:10, run:188.5, hike:226.9, pull:677,  prun:203.2, phike:58.9,  ppull:900,  img:"assets/report-2026-10.jpg" },
+    { y:2026, m:7,  run:272.9, hike:39.1,  pull:1327, prun:62.0,  phike:46.0,  ppull:1259, img:"assets/report-2026-07.jpg" },
+    { y:2026, m:6,  run:62.0,  hike:46.0,  pull:1259, prun:35.4,  phike:71.1,  ppull:921,  img:"assets/report-2026-06.jpg" },
+    { y:2026, m:5,  run:35.4,  hike:71.1,  pull:921,  prun:124.8, phike:64.0,  ppull:450,  img:"assets/report-2026-05.jpg" },
+    { y:2026, m:4,  run:124.8, hike:64.0,  pull:450,  prun:156.5, phike:132.2, ppull:1449, img:"assets/report-2026-04.jpg" },
+    { y:2026, m:3,  run:156.5, hike:132.2, pull:1449, prun:197.0, phike:24.6,  ppull:1072, img:"assets/report-2026-03.jpg" },
+    { y:2026, m:2,  run:197.0, hike:24.6,  pull:1072, prun:180.3, phike:11.0,  ppull:946,  img:"assets/report-2026-02.jpg" }
   ];
 
   var N = REPORTS.length;
+  var MON3 = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
 
   /* 스택 기하 ------------------------------------------------------------
      카드는 일직선이 아니라 둥근 타원(원통) 궤도 위에 놓인다.
      각도 theta로 가로 위치(sin)와 깊이(cos - 1)를 함께 만들고,
      rotateY도 같은 각도로 기울여 곡면을 따라 감겨 들어가게 한다. */
-  var ARC_DEG = 32;     // 한 칸이 타원 위에서 도는 각도
+  var ARC_DEG = 32;
   var ARC     = ARC_DEG * Math.PI / 180;
-  var KX      = 0.78;   // 타원 가로 반지름 (카드 폭 대비)
-  var KZ      = 2.60;   // 타원 깊이 반지름 (카드 폭 대비)
-  var ROT_K   = 0.98;   // rotateY = theta × ROT_K
-  var PULL_DIST   = 120;
-  var PULL_RISE   = 78;
-  var PULL_SHRINK = 0.10;
+  var KX      = 0.78;
+  var KZ      = 2.60;
+  var ROT_K   = 0.98;
+  var PULL_DIST   = 118;
+  var PULL_RISE   = 70;
+  var PULL_SHRINK = 0.06;
 
-  var cardW = 296, cardH = 300, stepPx = 101, radX = 281, radZ = 880;
+  var cardW = 268, cardH = 335, stepPx = 92, radX = 209, radZ = 697;
 
   var app    = document.getElementById("app");
   var stage  = document.getElementById("stage");
   var deck   = document.getElementById("deck");
   var aura   = document.getElementById("aura");
-  var topbar = document.getElementById("topbar");
-  var indicator = document.getElementById("indicator");
   var panel  = document.getElementById("panel");
+  var foot   = document.getElementById("foot");
+  var navrow = document.getElementById("navrow");
+  var chart  = document.getElementById("chart");
+  var barsEl = document.getElementById("bars");
+  var pClose = document.getElementById("pClose");
   var curEl  = document.getElementById("cur");
   var fillEl = document.getElementById("fill");
   var hintEl = document.getElementById("hint");
-  var hintBar = document.querySelector(".hintbar");
-  var pClose = document.getElementById("pClose");
+  var pCta   = document.getElementById("pCta");
 
-  var rowHead  = document.getElementById("rowHead");
-  var rowQuote = document.getElementById("rowQuote");
+  var rowTitle = document.getElementById("rowTitle");
   var rowStats = document.getElementById("rowStats");
+  var rowCta   = document.getElementById("rowCta");
 
   var base = 0;
   var pos = 0;
   var pull = 0;
   var shownIndex = -1;
-  var panelShift = 78;
+  var panelShift = 88;
   var rafId = 0;
 
   /* --- 카드 DOM --------------------------------------------------------- */
@@ -421,44 +561,69 @@
     el.className = "card";
     el.dataset.i = String(i);
     el.innerHTML =
-      '<img src="' + r.img + '" alt="' + r.alt + '"' +
-        (i < 3 ? "" : ' loading="lazy"') + ' decoding="async">';
-
-    var label = document.createElement("div");
-    label.className = "label";
-    label.textContent = r.year + " / " + r.month;
+      '<div class="fill" style="background-image:url(' + r.img + ')"></div>' +
+      '<img src="' + r.img + '" alt="' + r.y + '년 ' + r.m + '월 가민 액티비티 리포트"' +
+        (i < 3 ? "" : ' loading="lazy"') + ' decoding="async">' +
+      '<div class="veil"></div>';
 
     slot.appendChild(el);
-    slot.appendChild(label);
     deck.appendChild(slot);
-    return { slot: slot, card: el, label: label, bl: -1 };
+    return { slot: slot, card: el, bl: -1 };
   });
   document.getElementById("tot").textContent = "/ " + N;
+  document.getElementById("range").textContent =
+    REPORTS[N - 1].y + "." + pad2(REPORTS[N - 1].m) + " – " + REPORTS[0].y + "." + pad2(REPORTS[0].m);
+  document.getElementById("axNew").textContent = REPORTS[0].y + "." + pad2(REPORTS[0].m);
+  document.getElementById("axOld").textContent = REPORTS[N - 1].y + "." + pad2(REPORTS[N - 1].m);
+
+  /* --- 하단 미니 막대 차트 ---------------------------------------------- */
+  var maxRun = 0;
+  REPORTS.forEach(function (r) { if (r.run > maxRun) maxRun = r.run; });
+
+  var barEls = REPORTS.map(function (r, i) {
+    var b = document.createElement("button");
+    b.className = "bar";
+    b.type = "button";
+    b.setAttribute("aria-label", r.y + "년 " + r.m + "월 · 러닝 " + fmt1(r.run) + " km");
+    var h = Math.max(15, Math.round((r.run / maxRun) * 100));
+    b.innerHTML = '<i style="height:' + h + '%"></i>';
+    b.addEventListener("click", function () {
+      hintEl.classList.add("gone");
+      animateTo(i, pull, 480);
+    });
+    barsEl.appendChild(b);
+    return b;
+  });
 
   /* --- 치수 -------------------------------------------------------------- */
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+  function fmt1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+  function fmtInt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
   function measure() {
     var vw = Math.min(window.innerWidth, 430);
-    var vh = window.innerHeight;
-    var w = Math.min(vw * 0.72, vh * 0.375);
-    w = Math.max(190, Math.min(300, w));
+    var stageH = stage.clientHeight || (window.innerHeight - 200);
+    /* 4:5 카드 + 아래 정보 패널이 한 화면에 들어오도록 폭을 맞춘다 */
+    var w = Math.min(vw * 0.72, (stageH - 206) / 1.25);
+    w = Math.max(168, Math.min(306, w));
     cardW = Math.round(w);
-    cardH = Math.round(cardW * 1.014);
+    cardH = Math.round(cardW * 1.25);
 
-    /* 타원 궤도 크기 — 카드 폭에 맞추고, 패닝 감도는 궤도상 한 칸 이동량 */
     radX = cardW * KX;
     radZ = cardW * KZ;
     stepPx = radX * ARC;
+    PULL_RISE = Math.round(cardH * 0.20);
 
     deck.style.width = cardW + "px";
     deck.style.height = cardH + "px";
 
     /* 뽑혔을 때 카드 아래에 정보가 놓이도록 패널 위치 계산 */
-    var appRect = app.getBoundingClientRect();
+    var stageRect = stage.getBoundingClientRect();
     var deckRect = deck.getBoundingClientRect();
-    var cardBottom = deckRect.bottom - appRect.top;
+    var cardBottom = deckRect.bottom - stageRect.top;
     var openBottom = cardBottom - PULL_RISE - cardH * PULL_SHRINK / 2;
-    panelShift = PULL_RISE + cardH * PULL_SHRINK / 2 + 12;
-    panel.style.top = Math.round(openBottom + 26) + "px";
+    panelShift = PULL_RISE + cardH * PULL_SHRINK / 2 + 14;
+    panel.style.top = Math.round(openBottom + 18) + "px";
   }
 
   function smooth(a, b, x) {
@@ -468,16 +633,35 @@
   }
 
   /* --- 정보 패널 --------------------------------------------------------- */
+  function deltaText(cur, prev, unit) {
+    var d = Math.round((cur - prev) * 10) / 10;
+    var up = d >= 0;
+    var mag = unit === "회" ? fmtInt(Math.abs(d)) : fmt1(Math.abs(d));
+    return { up: up, html: "<i>" + (up ? "▲" : "▼") + "</i>" + mag + unit + " 전월" };
+  }
+
+  function setDelta(el, cur, prev, unit) {
+    var d = deltaText(cur, prev, unit);
+    el.className = "kd " + (d.up ? "up" : "down");
+    el.innerHTML = d.html;
+  }
+
   function setInfo(i) {
     if (i === shownIndex) return;
     shownIndex = i;
     var r = REPORTS[i];
-    document.getElementById("pYear").textContent = r.year;
-    document.getElementById("pMonth").textContent = r.month;
-    rowQuote.textContent = "“" + r.quote + "”";
-    document.getElementById("pRun").textContent = r.run;
-    document.getElementById("pHike").textContent = r.hike;
-    document.getElementById("pPull").textContent = r.pull;
+    document.getElementById("pMonthKo").textContent = r.y + "년 " + r.m + "월";
+    document.getElementById("pBadge").textContent = MON3[r.m - 1] + " " + r.y;
+    document.getElementById("pRun").textContent = fmt1(r.run);
+    document.getElementById("pHike").textContent = fmt1(r.hike);
+    document.getElementById("pPull").textContent = fmtInt(r.pull);
+    setDelta(document.getElementById("dRun"), r.run, r.prun, "km");
+    setDelta(document.getElementById("dHike"), r.hike, r.phike, "km");
+    setDelta(document.getElementById("dPull"), r.pull, r.ppull, "회");
+    document.getElementById("pCtaLabel").textContent = r.y + "년 " + r.m + "월 대시보드 보기";
+    pCta.setAttribute("href", "../?year=" + r.y + "&month=" + r.m);
+
+    for (var b = 0; b < barEls.length; b++) barEls[b].classList.toggle("on", b === i);
   }
 
   function layer(el, a, b, dy) {
@@ -489,16 +673,11 @@
   /* --- 렌더 -------------------------------------------------------------- */
   function render() {
     var p = pull;
-    var i, slot, el, label, u, ad, th, x, y, z, sc, rot, op, bl, cw, labFade, labOp;
-
-    /* 라벨은 카드를 뽑아 올리면 아래 큰 월 숫자와 겹치지 않도록 사라지고,
-       뒤로 밀린 카드의 라벨은 가운데 것만 또렷하게 읽히도록 옅어진다 */
-    labFade = 1 - smooth(0.05, 0.44, p);
+    var i, slot, el, u, ad, th, x, y, z, sc, rot, op, bl, cw;
 
     for (i = 0; i < N; i++) {
       slot = cards[i].slot;
       el = cards[i].card;
-      label = cards[i].label;
       u = ((i - pos) % N + N) % N;
       if (u > N / 2) u -= N;
       ad = Math.abs(u);
@@ -508,17 +687,16 @@
       th = u * ARC;
       x = Math.sin(th) * radX;
       z = (Math.cos(th) - 1) * radZ;
-      rot = th * 180 / Math.PI * ROT_K;      // 곡면을 따라 기울어짐
-      sc = 1;                                 // 크기는 z 원근이 만든다
-      y = 4 * Math.min(ad, 2) + 14 * (1 - Math.cos(th));   // 살짝 내려앉는 타원 궤도
+      rot = th * 180 / Math.PI * ROT_K;
+      sc = 1;
+      y = 4 * Math.min(ad, 2) + 14 * (1 - Math.cos(th));
       op = ad > 2.35 ? Math.max(0, 1 - (ad - 2.35) / 0.9) : 1;
-      op *= 1 - 0.05 * Math.min(ad, 2.4);     // 뒤로 갈수록 살짝 가라앉게
-      /* 점진적 심도 — 정면(ad≈0)은 선명, 뒤로 갈수록 단계적으로 흐려진다
-         ad=±1 약 3.1px · ±2 약 7px · ±3 약 10px */
+      op *= 1 - 0.05 * Math.min(ad, 2.4);
+      /* 점진적 심도 — 정면은 선명, 뒤로 갈수록 단계적으로 흐려진다 */
       bl = 3.1 * Math.min(ad, 1)
          + 3.9 * Math.min(Math.max(ad - 1, 0), 1)
          + 2.2 * Math.max(0, ad - 2);
-      cw = Math.max(0, 1 - ad);          // 1 = 가운데, 0 = 옆 카드
+      cw = Math.max(0, 1 - ad);
       if (p > 0.0005) {
         if (cw > 0) {
           y  -= PULL_RISE * p * cw;
@@ -536,7 +714,6 @@
         "rotateY(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(4) + ")";
       slot.style.opacity = op.toFixed(3);
       slot.style.zIndex = String(Math.round(500 - ad * 60 + cw * p * 400));
-      /* 블러는 0.1px 단위로만 다시 쓴다 — 같은 값으로 매 프레임 레이어를 새로 굽지 않도록 */
       var bq = Math.round(bl * 10) / 10;
       if (bq !== cards[i].bl) {
         slot.style.filter = bq > 0 ? "blur(" + bq.toFixed(1) + "px)" : "none";
@@ -544,27 +721,26 @@
       }
       el.classList.toggle("front", ad < 0.5);
       el.style.pointerEvents = op < 0.08 ? "none" : "auto";
-      labOp = labFade * Math.max(0, 1 - ad * 0.80);
-      label.style.opacity = labOp.toFixed(3);
     }
 
-    /* 인디케이터 ---------------------------------------------------------- */
-    var vis = 1 - smooth(0.06, 0.62, p);
-    indicator.style.opacity = vis.toFixed(3);
-    indicator.style.transform = "translateY(" + (14 * p).toFixed(1) + "px)";
-    indicator.style.pointerEvents = vis < 0.3 ? "none" : "auto";
+    /* 하단 내비게이션 · 차트 ---------------------------------------------- */
+    var vis = 1 - smooth(0.03, 0.55, p);
+    navrow.style.opacity = vis.toFixed(3);
+    navrow.style.transform = "translateY(" + (10 * p).toFixed(1) + "px)";
+    navrow.style.pointerEvents = vis < 0.35 ? "none" : "auto";
+    chart.style.opacity = vis.toFixed(3);
+    chart.style.transform = "translateY(" + (12 * p).toFixed(1) + "px)";
+    chart.style.pointerEvents = vis < 0.35 ? "none" : "auto";
 
-    /* 헤더 / 오라 --------------------------------------------------------- */
-    topbar.style.opacity = (1 - smooth(0.0, 0.52, p)).toFixed(3);
-    topbar.style.transform = "translateY(" + (-8 * p).toFixed(1) + "px)";
-    aura.style.opacity = (0.55 + 0.45 * p).toFixed(3);
-    hintBar.style.opacity = (1 - smooth(0.05, 0.45, p)).toFixed(3);
+    /* 오라 · 안내문 ------------------------------------------------------- */
+    aura.style.opacity = (0.5 + 0.5 * p).toFixed(3);
+    hintEl.style.opacity = (vis * (hintEl.classList.contains("gone") ? 0 : 1)).toFixed(3);
 
-    /* 패널 ---------------------------------------------------------------- */
+    /* 정보 패널 ----------------------------------------------------------- */
     panel.style.transform = "translateY(" + ((1 - p) * panelShift).toFixed(1) + "px)";
-    layer(rowHead, 0.30, 0.70, 14);
-    layer(rowQuote, 0.40, 0.80, 16);
-    layer(rowStats, 0.50, 0.88, 20);
+    layer(rowTitle, 0.24, 0.62, 14);
+    layer(rowStats, 0.34, 0.74, 16);
+    layer(rowCta,   0.46, 0.86, 20);
     pClose.style.opacity = smooth(0.62, 1.0, p).toFixed(3);
     pClose.style.pointerEvents = p > 0.66 ? "auto" : "none";
 
@@ -602,6 +778,13 @@
       }
     };
     rafId = requestAnimationFrame(tick);
+  }
+
+  function goTo(i, keepPull) {
+    var t = Math.round(pos);
+    var u = ((i - t) % N + N) % N;
+    if (u > N / 2) u -= N;
+    animateTo(t + u, keepPull ? pull : 0, 480);
   }
 
   /* --- 드래그 ------------------------------------------------------------ */
@@ -642,7 +825,7 @@
     if (e.cancelable) e.preventDefault();
 
     if (d.axis === "x") {
-      if (d.startPull > 0.4) return;   // 뽑혀 있는 동안에는 좌우 패닝을 막는다
+      if (d.startPull > 0.4) return;   /* 뽑혀 있는 동안에는 좌우 패닝을 막는다 */
       pos = d.startPos - dx / stepPx;
       render();
     } else {
@@ -708,9 +891,21 @@
   stage.addEventListener("pointercancel", endDrag);
   stage.addEventListener("lostpointercapture", endDrag);
 
+  /* 링크·버튼은 드래그로 잡히지 않게 */
+  [pCta, pClose].forEach(function (node) {
+    node.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+  });
+
   pClose.addEventListener("click", function (e) {
     e.stopPropagation();
     animateTo(Math.round(pos), 0, 430);
+  });
+
+  document.getElementById("prevBtn").addEventListener("click", function () {
+    animateTo(Math.round(pos) - 1, pull, 430);
+  });
+  document.getElementById("nextBtn").addEventListener("click", function () {
+    animateTo(Math.round(pos) + 1, pull, 430);
   });
 
   window.addEventListener("keydown", function (e) {
@@ -731,8 +926,15 @@
   base = 0; pos = 0; pull = 0;
   render();
 
-  /* 카드 이미지가 늦게 로드돼도 패널 위치가 어긋나지 않도록 */
   window.addEventListener("load", function () { measure(); render(); });
+
+  /* 검증용 (헤드리스 브라우저에서 상태 확인) */
+  window.__PREVIEW__ = {
+    reports: REPORTS, bars: barEls.length, goTo: goTo,
+    setPull: function (v) { pull = v; render(); },
+    state: function () { return { pos: pos, pull: pull, index: ((Math.round(pos) % N) + N) % N }; },
+    ctaHref: function () { return pCta.getAttribute("href"); }
+  };
 })();
 </script>
 </body>

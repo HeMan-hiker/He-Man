@@ -2315,6 +2315,29 @@ window.__DASH__ = {A:A, ACT:ACT, S:S, filtered:filtered, tableRows:tableRows, re
                   setPullOpen:setPullOpen, renderYearChart:renderYearChart, renderMonthChart:renderMonthChart,
                   ZOOM:ZOOM, openZoom:openZoom, closeZoom:closeZoom, zoomSync:zoomSync, isPortraitPhone:isPortraitPhone};
 
+/* ===== 주소창 필터 (?year=YYYY&month=M) =================================
+   리포트 페이지의 '대시보드 보기' 버튼이 해당 연/월이 선택된 상태로
+   이 페이지를 연다. 값이 없거나 범위를 벗어나면 기존처럼 전체 기간. */
+function readURLFilter(){
+  var qs = (location.search || "").replace(/^\?/, "");
+  if (!qs) return;
+  var q = {};
+  var parts = qs.split("&");
+  for (var i=0; i<parts.length; i++){
+    if (!parts[i]) continue;
+    var eq = parts[i].indexOf("=");
+    var k = eq < 0 ? parts[i] : parts[i].slice(0, eq);
+    var v = eq < 0 ? "" : parts[i].slice(eq + 1);
+    try { k = decodeURIComponent(k); v = decodeURIComponent(v); } catch(e){}
+    q[k] = v;
+  }
+  var y = parseInt(q.year, 10), m = parseInt(q.month, 10);
+  if (/^\d{4}$/.test(String(q.year || "").trim()) && y >= YMIN && y <= YMAX) S.year = y;
+  if (/^\d{1,2}$/.test(String(q.month || "").trim()) && m >= 1 && m <= 12) S.month = m;
+  if (S.year !== null || S.month !== null){ S.page = 1; S.open = null; }
+}
+readURLFilter();
+
 bindZoom();
 renderAll();
 })();
