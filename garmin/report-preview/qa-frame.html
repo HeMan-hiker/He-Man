@@ -9,11 +9,12 @@
 </style>
 </head>
 <body>
-<iframe id="f" src="./index.html" title="report preview 390x844"></iframe>
+<iframe id="f" src="./index.html?v=0" title="report preview 390x844"></iframe>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
   var f = document.getElementById("f");
+  if (q.get("v")) f.src = "./index.html?v=" + q.get("v");
   function apply() {
     var W = f.contentWindow;
     if (!W || !W.__PREVIEW__) return;
