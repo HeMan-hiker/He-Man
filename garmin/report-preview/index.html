@@ -165,7 +165,7 @@
     background-position:50% 50%;
     background-size:cover;
     background-repeat:no-repeat;
-    filter:blur(22px) saturate(1.04) brightness(.86);
+    filter:blur(28px) saturate(.86) brightness(.52);
     transform:scale(1.02);
     pointer-events:none;
   }
@@ -174,8 +174,8 @@
     inset:0;
     pointer-events:none;
     background:
-      linear-gradient(180deg, rgba(16,13,10,.20) 0%, rgba(16,13,10,0) 14%),
-      linear-gradient(0deg, rgba(16,13,10,.22) 0%, rgba(16,13,10,0) 14%);
+      linear-gradient(180deg, rgba(12,9,7,.62) 0%, rgba(12,9,7,.16) 12%, rgba(12,9,7,0) 20%),
+      linear-gradient(0deg, rgba(12,9,7,.62) 0%, rgba(12,9,7,.16) 12%, rgba(12,9,7,0) 20%);
   }
   .card img{
     position:relative;
@@ -549,6 +549,8 @@
   var pull = 0;
   var shownIndex = -1;
   var panelShift = 88;
+  var deckShift = 0;
+  var pullDrop = 0;
   var rafId = 0;
 
   /* --- 카드 DOM --------------------------------------------------------- */
@@ -626,7 +628,12 @@
     var minTop = PULL_RISE + 10;
     var maxTop = stageH - panelH - 18 - cardH + PULL_RISE + shrink;
     var top = Math.max(minTop, Math.min(centeredTop, maxTop));
-    deck.style.transform = "translateY(" + (Math.round(top - centeredTop)) + "px)";
+    deckShift = Math.round(top - centeredTop);
+
+    /* 뽑았을 때는 카드 + 정보 블록이 화면 세로 가운데에 앉도록 약간 내린다 */
+    var blockH = (cardH - PULL_RISE - shrink) + 18 + panelH;
+    var wantTop = ((app.clientHeight - 54) - blockH) / 2;
+    pullDrop = Math.round(Math.max(0, Math.min(34, wantTop - (top - PULL_RISE + shrink))));
 
     /* 뽑혔을 때 카드 아래에 정보가 놓이도록 패널 위치 계산 */
     var stageRect = stage.getBoundingClientRect();
@@ -744,11 +751,13 @@
     chart.style.pointerEvents = vis < 0.35 ? "none" : "auto";
 
     /* 오라 · 안내문 ------------------------------------------------------- */
+    deck.style.transform = "translateY(" + (deckShift + pullDrop * p).toFixed(1) + "px)";
+    aura.style.transform = "translateY(" + (deckShift + pullDrop * p).toFixed(1) + "px)";
     aura.style.opacity = (0.5 + 0.5 * p).toFixed(3);
     hintEl.style.opacity = (vis * (hintEl.classList.contains("gone") ? 0 : 1)).toFixed(3);
 
     /* 정보 패널 ----------------------------------------------------------- */
-    panel.style.transform = "translateY(" + ((1 - p) * panelShift).toFixed(1) + "px)";
+    panel.style.transform = "translateY(" + ((1 - p) * panelShift + pullDrop * p).toFixed(1) + "px)";
     layer(rowTitle, 0.24, 0.62, 14);
     layer(rowStats, 0.34, 0.74, 16);
     layer(rowCta,   0.46, 0.86, 20);
