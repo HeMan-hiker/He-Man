@@ -101,7 +101,28 @@
     perspective:1180px;
     perspective-origin:50% 50%;
   }
-  /* 이미지만 — 프레임·여백·하단 라벨 없이 둥근 모서리와 은은한 그림자만 */
+  /* 카드 + 아래 텍스트 라벨 슬롯 — 라벨은 카드에 붙어 함께 회전·이동한다 */
+  .slot{
+    position:absolute;
+    inset:0;
+    transform-origin:50% 50%;
+    will-change:transform,opacity,filter;
+    pointer-events:none;
+  }
+  .slot .label{
+    position:absolute;
+    left:0;right:0;
+    top:calc(100% + 11px);
+    text-align:center;
+    font-size:12px;font-weight:600;
+    letter-spacing:.15em;text-indent:.15em;
+    font-variant-numeric:tabular-nums;
+    color:rgba(18,14,10,.74);
+    white-space:nowrap;
+    pointer-events:none;
+    will-change:opacity;
+  }
+  /* 이미지만 — 프레임·여백 없이 둥근 모서리와 은은한 그림자만 */
   .card{
     position:absolute;
     inset:0;
@@ -134,7 +155,7 @@
     flex-direction:column;
     align-items:center;
     gap:10px;
-    margin-top:24px;
+    margin-top:48px;
     will-change:opacity,transform;
   }
   .hintbar{
@@ -251,6 +272,7 @@
 
   /* 짧은 화면 ------------------------------------------------------------- */
   @media (max-height:700px){
+    .slot .label{top:calc(100% + 9px);font-size:11px}
     .p-ym b{font-size:38px}
     .p-kicker{margin-bottom:5px}
     .p-quote{font-size:12.5px;line-height:1.5;margin-top:12px}
@@ -370,14 +392,25 @@
 
   /* --- 카드 DOM --------------------------------------------------------- */
   var cards = REPORTS.map(function (r, i) {
+    var slot = document.createElement("div");
+    slot.className = "slot";
+    slot.dataset.i = String(i);
+
     var el = document.createElement("article");
     el.className = "card";
     el.dataset.i = String(i);
     el.innerHTML =
       '<img src="' + r.img + '" alt="' + r.alt + '"' +
         (i < 3 ? "" : ' loading="lazy"') + ' decoding="async">';
-    deck.appendChild(el);
-    return el;
+
+    var label = document.createElement("div");
+    label.className = "label";
+    label.textContent = r.year + " / " + r.month;
+
+    slot.appendChild(el);
+    slot.appendChild(label);
+    deck.appendChild(slot);
+    return { slot: slot, card: el, label: label };
   });
   document.getElementById("tot").textContent = "/ " + N;
 
@@ -431,10 +464,16 @@
   /* --- 렌더 -------------------------------------------------------------- */
   function render() {
     var p = pull;
-    var i, el, u, ad, sg, x, y, z, sc, rot, op, bl, cw;
+    var i, slot, el, label, u, ad, sg, x, y, z, sc, rot, op, bl, cw, labFade, labOp;
+
+    /* 라벨은 카드를 뽑아 올리면 아래 큰 월 숫자와 겹치지 않도록 사라지고,
+       뒤로 밀린 카드의 라벨은 가운데 것만 또렷하게 읽히도록 옅어진다 */
+    labFade = 1 - smooth(0.05, 0.44, p);
 
     for (i = 0; i < N; i++) {
-      el = cards[i];
+      slot = cards[i].slot;
+      el = cards[i].card;
+      label = cards[i].label;
       u = ((i - pos) % N + N) % N;
       if (u > N / 2) u -= N;
       ad = Math.abs(u);
@@ -461,14 +500,16 @@
         y  += 20 * p * (1 - cw);
       }
 
-      el.style.transform =
+      slot.style.transform =
         "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px," + z.toFixed(2) + "px) " +
         "rotateY(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(4) + ")";
-      el.style.opacity = op.toFixed(3);
-      el.style.zIndex = String(Math.round(500 - ad * 60 + cw * p * 400));
-      el.style.filter = bl > 0.01 ? "blur(" + bl.toFixed(2) + "px)" : "none";
+      slot.style.opacity = op.toFixed(3);
+      slot.style.zIndex = String(Math.round(500 - ad * 60 + cw * p * 400));
+      slot.style.filter = bl > 0.01 ? "blur(" + bl.toFixed(2) + "px)" : "none";
       el.classList.toggle("front", ad < 0.5);
       el.style.pointerEvents = op < 0.08 ? "none" : "auto";
+      labOp = labFade * Math.max(0, 1 - ad * 0.72);
+      label.style.opacity = labOp.toFixed(3);
     }
 
     /* 인디케이터 ---------------------------------------------------------- */
