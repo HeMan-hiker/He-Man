@@ -204,12 +204,12 @@
     align-items:baseline;
     justify-content:center;
     gap:10px;
-    margin-bottom:14px;
+    margin-bottom:12px;
   }
   .p-title h2{
     margin:0;
     font-family:var(--serif);
-    font-size:26px;
+    font-size:25px;
     font-weight:500;
     letter-spacing:-.01em;
     color:#6e6257;
@@ -226,7 +226,7 @@
     grid-template-columns:repeat(3,1fr);
     border-top:1px solid var(--line);
     border-bottom:1px solid var(--line);
-    padding:13px 0 12px;
+    padding:12px 0 11px;
   }
   .p-kpis .k{
     text-align:center;
@@ -246,7 +246,7 @@
     margin-bottom:5px;
   }
   .p-kpis .kv{
-    font-size:24px;font-weight:800;letter-spacing:-.035em;
+    font-size:23px;font-weight:800;letter-spacing:-.035em;
     color:#16120f;
     line-height:1;
     font-variant-numeric:tabular-nums;
@@ -257,7 +257,7 @@
     margin-left:3px;
   }
   .p-kpis .kd{
-    margin-top:6px;
+    margin-top:5px;
     font-size:10px;font-weight:600;
     letter-spacing:-.01em;
     color:var(--ink-3);
@@ -270,14 +270,14 @@
   .p-cta-row{
     display:flex;
     justify-content:center;
-    margin-top:18px;
+    margin-top:16px;
   }
   .cta{
     pointer-events:auto;
     display:inline-flex;
     align-items:center;
     gap:8px;
-    padding:13px 22px;
+    padding:12px 20px;
     border-radius:999px;
     background:#171310;
     color:#fbf8f3;
@@ -603,9 +603,11 @@
   function measure() {
     var vw = Math.min(window.innerWidth, 430);
     var stageH = stage.clientHeight || (window.innerHeight - 200);
-    /* 4:5 카드 + 아래 정보 패널이 한 화면에 들어오도록 폭을 맞춘다 */
-    var w = Math.min(vw * 0.75, (stageH - 206) / 1.25);
-    w = Math.max(168, Math.min(300, w));
+    var panelH = panel.offsetHeight || 180;
+    /* 4:5 카드 + 아래 정보 패널이 한 화면에 들어오는 폭 */
+    var maxH = (stageH - panelH - 46) / 0.97;
+    var w = Math.min(vw * 0.82, maxH / 1.25, 320);
+    w = Math.max(164, w);
     cardW = Math.round(w);
     cardH = Math.round(cardW * 1.25);
 
@@ -617,12 +619,21 @@
     deck.style.width = cardW + "px";
     deck.style.height = cardH + "px";
 
+    /* 카드는 기본 상태에서 세로 가운데, 다만 뽑아 올릴 여유와
+       아래 정보 패널 자리를 비우고 들어가는 범위 안에서만 */
+    var shrink = cardH * PULL_SHRINK / 2;
+    var centeredTop = (stageH - cardH) / 2;
+    var minTop = PULL_RISE + 10;
+    var maxTop = stageH - panelH - 18 - cardH + PULL_RISE + shrink;
+    var top = Math.max(minTop, Math.min(centeredTop, maxTop));
+    deck.style.transform = "translateY(" + (Math.round(top - centeredTop)) + "px)";
+
     /* 뽑혔을 때 카드 아래에 정보가 놓이도록 패널 위치 계산 */
     var stageRect = stage.getBoundingClientRect();
     var deckRect = deck.getBoundingClientRect();
     var cardBottom = deckRect.bottom - stageRect.top;
-    var openBottom = cardBottom - PULL_RISE - cardH * PULL_SHRINK / 2;
-    panelShift = PULL_RISE + cardH * PULL_SHRINK / 2 + 14;
+    var openBottom = cardBottom - PULL_RISE - shrink;
+    panelShift = PULL_RISE + shrink + 14;
     panel.style.top = Math.round(openBottom + 18) + "px";
   }
 
