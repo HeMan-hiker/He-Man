@@ -761,6 +761,8 @@
 
     /* 정보 패널 ----------------------------------------------------------- */
     panel.style.transform = "translateY(" + ((1 - p) * panelShift + pullDrop * p).toFixed(1) + "px)";
+    panel.setAttribute("aria-hidden", p > 0.45 ? "false" : "true");
+    pCta.setAttribute("tabindex", p > 0.45 ? "0" : "-1");
     layer(rowTitle, 0.24, 0.62, 14);
     layer(rowStats, 0.34, 0.74, 16);
     layer(rowCta,   0.46, 0.86, 20);
