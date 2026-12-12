@@ -3,22 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07060d">
+<meta name="theme-color" content="#f4f1eb">
 <title>월간 리포트 · 3D 스택 프리뷰</title>
 <style>
   :root{
-    --ink:#f4f2ff;
-    --ink-soft:rgba(233,230,255,.66);
-    --ink-dim:rgba(226,222,255,.40);
-    --line:rgba(255,255,255,.13);
-    --bar:46px;
+    --ink:#141110;
+    --ink-soft:rgba(30,25,20,.64);
+    --ink-dim:rgba(30,25,20,.40);
+    --line:rgba(20,15,10,.09);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;margin:0;overflow:hidden}
   body{
-    background:#050409;
+    background:#dcd6cb;
     color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Helvetica Neue",Arial,system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
     overscroll-behavior:none;
@@ -34,14 +33,14 @@
     flex-direction:column;
     overflow:hidden;
     background:
-      radial-gradient(120% 52% at 50% -6%, #322b60 0%, rgba(50,43,96,0) 62%),
-      radial-gradient(90% 44% at 50% 104%, #1b1739 0%, rgba(27,23,57,0) 64%),
-      linear-gradient(180deg,#0c0a18 0%,#07060d 46%,#08070f 100%);
+      radial-gradient(120% 52% at 50% -8%, #ffffff 0%, rgba(255,255,255,0) 62%),
+      radial-gradient(96% 46% at 50% 104%, #dcd6cb 0%, rgba(220,214,203,0) 66%),
+      linear-gradient(180deg,#f8f6f2 0%,#f2efe9 46%,#edeae3 100%);
     isolation:isolate;
   }
   @media (min-width:520px){
     body{display:flex;align-items:center;justify-content:center;min-height:100dvh}
-    .app{height:min(900px,calc(100dvh - 36px));border-radius:26px;box-shadow:0 40px 90px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.07)}
+    .app{height:min(900px,calc(100dvh - 36px));border-radius:26px;box-shadow:0 40px 90px rgba(60,50,40,.24),0 0 0 1px rgba(20,15,10,.07)}
   }
 
   /* 헤더 ---------------------------------------------------------------- */
@@ -58,15 +57,15 @@
   .topbar .brand{
     position:absolute;left:20px;
     font-size:8.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
-    color:rgba(233,230,255,.32);
+    color:rgba(30,25,20,.34);
   }
   .topbar h1{
     margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;
-    color:rgba(244,242,255,.72);
+    color:rgba(30,25,20,.60);
   }
   .topbar .ticks{position:absolute;right:20px;display:flex;gap:3px;align-items:center}
-  .topbar .ticks i{display:block;width:3.5px;height:3.5px;border-radius:50%;background:rgba(255,255,255,.16)}
-  .topbar .ticks i.on{background:rgba(185,170,255,.85)}
+  .topbar .ticks i{display:block;width:3.5px;height:3.5px;border-radius:50%;background:rgba(30,25,20,.14)}
+  .topbar .ticks i.on{background:rgba(30,25,20,.55)}
 
   /* 스테이지 ------------------------------------------------------------ */
   .stage{
@@ -91,8 +90,8 @@
     width:min(130vw,560px);height:min(130vw,560px);
     margin:calc(min(130vw,560px) / -2) 0 0 calc(min(130vw,560px) / -2);
     border-radius:50%;
-    background:radial-gradient(circle at 50% 50%, rgba(139,120,255,.40) 0%, rgba(120,96,255,.17) 44%, rgba(120,96,255,0) 70%);
-    filter:blur(28px);
+    background:radial-gradient(circle at 50% 50%, rgba(74,60,46,.20) 0%, rgba(74,60,46,.09) 44%, rgba(74,60,46,0) 72%);
+    filter:blur(30px);
     pointer-events:none;
     will-change:opacity;
   }
@@ -102,66 +101,31 @@
     perspective:1180px;
     perspective-origin:50% 50%;
   }
+  /* 이미지만 — 프레임·여백·하단 라벨 없이 둥근 모서리와 은은한 그림자만 */
   .card{
     position:absolute;
     inset:0;
-    display:flex;
-    flex-direction:column;
-    padding:8px;
-    border-radius:24px;
-    background:linear-gradient(168deg, rgba(255,255,255,.085) 0%, rgba(255,255,255,.032) 46%, rgba(255,255,255,.05) 100%);
-    border:1px solid rgba(255,255,255,.15);
+    border-radius:20px;
+    background:#0d0b09;
     box-shadow:
-      0 34px 64px -26px rgba(0,0,0,.92),
-      0 10px 30px -18px rgba(0,0,0,.8),
-      inset 0 1px 0 rgba(255,255,255,.16),
-      inset 0 -1px 0 rgba(255,255,255,.05);
-    backdrop-filter:blur(14px) saturate(115%);
-    -webkit-backdrop-filter:blur(14px) saturate(115%);
+      0 22px 40px -18px rgba(40,32,24,.42),
+      0 7px 18px -10px rgba(40,32,24,.26),
+      0 0 0 1px rgba(20,15,10,.07);
     transform-origin:50% 50%;
     will-change:transform,opacity,filter;
     overflow:hidden;
     cursor:grab;
   }
-  .card::after{
-    content:"";
-    position:absolute;inset:0;
-    border-radius:inherit;
-    background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 32%);
-    pointer-events:none;
-  }
-  .card .shot{
-    position:relative;
-    flex:1 1 auto;
-    min-height:0;
-    border-radius:16px;
-    overflow:hidden;
-    background:#141122;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
-  }
-  .card .shot img{
+  .card img{
     display:block;width:100%;height:100%;
     object-fit:cover;object-position:50% 50%;
     pointer-events:none;-webkit-user-drag:none;
   }
-  .card .cap{
-    flex:0 0 var(--bar);
-    height:var(--bar);
-    display:grid;place-items:center;
-    font-size:12.5px;
-    font-weight:600;
-    letter-spacing:.16em;
-    font-variant-numeric:tabular-nums;
-    color:rgba(244,242,255,.78);
-    text-shadow:0 1px 6px rgba(0,0,0,.45);
-  }
   .card.front{
-    border-color:rgba(255,255,255,.22);
     box-shadow:
-      0 40px 74px -26px rgba(0,0,0,.95),
-      0 14px 44px -20px rgba(96,72,210,.5),
-      inset 0 1px 0 rgba(255,255,255,.22),
-      inset 0 -1px 0 rgba(255,255,255,.06);
+      0 34px 60px -22px rgba(40,32,24,.52),
+      0 14px 30px -14px rgba(40,32,24,.30),
+      0 0 0 1px rgba(20,15,10,.10);
   }
 
   /* 하단 인디케이터 ------------------------------------------------------ */
@@ -184,21 +148,21 @@
     display:flex;align-items:baseline;gap:5px;
     font-variant-numeric:tabular-nums;line-height:1;
   }
-  .count b{font-size:15px;font-weight:700;letter-spacing:.01em;color:rgba(244,242,255,.9)}
-  .count span{font-size:11.5px;font-weight:600;color:rgba(226,222,255,.32);letter-spacing:.06em}
+  .count b{font-size:15px;font-weight:700;letter-spacing:.01em;color:rgba(25,20,15,.82)}
+  .count span{font-size:11.5px;font-weight:600;color:rgba(30,25,20,.32);letter-spacing:.06em}
   .track{
     width:124px;height:2.5px;border-radius:99px;
-    background:rgba(255,255,255,.12);
+    background:rgba(20,15,10,.10);
     overflow:hidden;
   }
   .track i{
     display:block;height:100%;width:0%;border-radius:99px;
-    background:linear-gradient(90deg, rgba(185,170,255,.9), rgba(255,255,255,.92));
+    background:linear-gradient(90deg, rgba(60,50,40,.55), rgba(25,20,15,.82));
     transition:width .35s cubic-bezier(.22,.61,.36,1);
   }
   .hint{
     font-size:10.5px;letter-spacing:.02em;
-    color:rgba(226,222,255,.34);
+    color:rgba(30,25,20,.36);
     transition:opacity .5s ease;
   }
   .hint.gone{opacity:0}
@@ -220,20 +184,19 @@
   }
   .p-kicker{
     font-size:8.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
-    color:rgba(226,222,255,.36);
+    color:rgba(30,25,20,.38);
     margin-bottom:7px;
   }
   .p-ym{display:flex;align-items:baseline;gap:8px}
   .p-ym .yr{
     font-size:12.5px;font-weight:600;letter-spacing:.16em;
-    color:rgba(226,222,255,.46);
+    color:rgba(30,25,20,.44);
     font-variant-numeric:tabular-nums;
   }
   .p-ym b{
-    font-size:46px;line-height:.86;font-weight:700;letter-spacing:-.045em;
-    color:#fff;
+    font-size:46px;line-height:.86;font-weight:800;letter-spacing:-.05em;
+    color:#111;
     font-variant-numeric:tabular-nums;
-    text-shadow:0 10px 34px rgba(120,96,255,.4);
   }
   .p-close{
     pointer-events:auto;
@@ -242,21 +205,22 @@
     z-index:3;
     width:34px;height:34px;border-radius:50%;
     display:grid;place-items:center;
-    border:1px solid rgba(255,255,255,.14);
-    background:rgba(18,16,30,.55);
+    border:1px solid rgba(20,15,10,.10);
+    background:rgba(255,255,255,.72);
     backdrop-filter:blur(10px);
     -webkit-backdrop-filter:blur(10px);
-    color:rgba(244,242,255,.7);
+    color:rgba(30,25,20,.62);
     cursor:pointer;
     padding:0;
     opacity:0;
     will-change:opacity;
+    box-shadow:0 6px 16px -8px rgba(40,32,24,.35);
   }
-  .p-close:active{background:rgba(255,255,255,.14)}
+  .p-close:active{background:rgba(255,255,255,.96)}
   .p-quote{
     margin:16px 0 0;
     font-size:13.5px;line-height:1.6;
-    color:rgba(233,230,255,.72);
+    color:rgba(30,25,20,.68);
     letter-spacing:-.005em;
     word-break:keep-all;
   }
@@ -270,33 +234,20 @@
     border-radius:14px;
     padding:10px 4px 9px;
     text-align:center;
-    background:rgba(255,255,255,.055);
-    border:1px solid rgba(255,255,255,.10);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+    background:rgba(255,255,255,.78);
+    border:1px solid rgba(20,15,10,.07);
+    box-shadow:0 6px 16px -12px rgba(40,32,24,.5), inset 0 1px 0 rgba(255,255,255,.9);
   }
   .p-stats .l{
     font-size:8.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
-    color:rgba(226,222,255,.40);
+    color:rgba(30,25,20,.40);
     margin-bottom:5px;
   }
   .p-stats .n{
     font-size:15px;font-weight:700;letter-spacing:-.02em;
-    color:rgba(244,242,255,.95);
+    color:#141110;
     font-variant-numeric:tabular-nums;
   }
-  .p-link{
-    pointer-events:auto;
-    margin-top:18px;
-    display:flex;align-items:center;justify-content:center;gap:7px;
-    height:45px;border-radius:14px;
-    background:rgba(248,246,255,.94);
-    color:#15121f;text-decoration:none;
-    font-size:12.5px;font-weight:700;letter-spacing:-.01em;
-    box-shadow:0 16px 34px -16px rgba(150,130,255,.75);
-    will-change:opacity,transform;
-  }
-  .p-link:active{background:#fff}
-  .p-link svg{display:block}
 
   /* 짧은 화면 ------------------------------------------------------------- */
   @media (max-height:700px){
@@ -305,7 +256,6 @@
     .p-quote{font-size:12.5px;line-height:1.5;margin-top:12px}
     .p-stats{margin-top:12px}
     .p-stats .st{padding:8px 3px 7px}
-    .p-link{margin-top:13px;height:42px}
   }
 </style>
 </head>
@@ -344,10 +294,6 @@
       <div class="st"><div class="l">Hiking</div><div class="n" id="pHike">–</div></div>
       <div class="st"><div class="l">Pull up</div><div class="n" id="pPull">–</div></div>
     </div>
-    <a class="p-row p-link" id="pLink" href="#" target="_blank" rel="noopener">
-      유튜브 원본 게시물
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4.2M9 3v4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
   </div>
 
   <button class="p-close" id="pClose" type="button" aria-label="카드 내려놓기">
@@ -361,34 +307,27 @@
   "use strict";
 
   var REPORTS = [
-    { ym: "2026 / 10", year: "2026", month: "10", run: "188.5K", hike: "226.9K", pull: "677",
+    { year: "2026", month: "10", run: "188.5K", hike: "226.9K", pull: "677",
       img: "assets/report-2026-10.jpg", alt: "2026년 10월 액티비티 리포트",
-      quote: "일단 숨 한번 돌리고~",
-      url: "https://www.youtube.com/post/UgkxhDtGDKAySTEb16Vx0QJOGvnhhuERh_BN" },
-    { ym: "2026 / 07", year: "2026", month: "07", run: "273.0K", hike: "39.1K", pull: "1,326",
+      quote: "일단 숨 한번 돌리고~" },
+    { year: "2026", month: "07", run: "273.0K", hike: "39.1K", pull: "1,326",
       img: "assets/report-2026-07.jpg", alt: "2026년 7월 액티비티 리포트",
-      quote: "얼마 남지 않은 메인 대회 시즌… 과연 어떻게 될까…?",
-      url: "https://www.youtube.com/post/Ugkx0XXB5vg_511_zrXMODq7ofmlY1txDzXE" },
-    { ym: "2026 / 06", year: "2026", month: "06", run: "62.0K", hike: "46.0K", pull: "1,115",
+      quote: "얼마 남지 않은 메인 대회 시즌… 과연 어떻게 될까…?" },
+    { year: "2026", month: "06", run: "62.0K", hike: "46.0K", pull: "1,115",
       img: "assets/report-2026-06.jpg", alt: "2026년 6월 액티비티 리포트",
-      quote: "걷기부터 다시 시작하는 6월🙏 이제는 진짜 100마일 준비해야 할 때… 비상!😫",
-      url: "https://www.youtube.com/post/Ugkxy5wn1QzE4Hr94OrmVksh9PU5xGTsDPMv" },
-    { ym: "2026 / 05", year: "2026", month: "05", run: "35.4K", hike: "71.1K", pull: "921",
+      quote: "걷기부터 다시 시작하는 6월🙏 이제는 진짜 100마일 준비해야 할 때… 비상!😫" },
+    { year: "2026", month: "05", run: "35.4K", hike: "71.1K", pull: "921",
       img: "assets/report-2026-05.jpg", alt: "2026년 5월 액티비티 리포트",
-      quote: "걷기부터 다시 시작하는 6월🙏 하이브리드 파워 게임즈는 무조건 무사 완주…",
-      url: "https://www.youtube.com/post/Ugkxi9u0Rs-u1w88ekWzCJqhu279oFRNLReD" },
-    { ym: "2026 / 04", year: "2026", month: "04", run: "124.8K", hike: "64.0K", pull: "450",
+      quote: "걷기부터 다시 시작하는 6월🙏 하이브리드 파워 게임즈는 무조건 무사 완주…" },
+    { year: "2026", month: "04", run: "124.8K", hike: "64.0K", pull: "450",
       img: "assets/report-2026-04.jpg", alt: "2026년 4월 액티비티 리포트",
-      quote: "정말 행복한 4월이었다!!🙏 벌써 다들 너무 보고 싶어🥹",
-      url: "https://www.youtube.com/post/UgkxsAVi6QIbJZemIcIcoIzyCkwFO-WqBBfc" },
-    { ym: "2026 / 03", year: "2026", month: "03", run: "156.5K", hike: "132.2K", pull: "1,191",
+      quote: "정말 행복한 4월이었다!!🙏 벌써 다들 너무 보고 싶어🥹" },
+    { year: "2026", month: "03", run: "156.5K", hike: "132.2K", pull: "1,191",
       img: "assets/report-2026-03.jpg", alt: "2026년 3월 액티비티 리포트",
-      quote: "트레일 시즌 오픈~ 신난다!!🙌",
-      url: "https://www.youtube.com/post/Ugkxk922IYWUsHktTucR6RfO3U8IQx1kO2qX" },
-    { ym: "2026 / 02", year: "2026", month: "02", run: "197.0K", hike: "24.6K", pull: "1,160",
+      quote: "트레일 시즌 오픈~ 신난다!!🙌" },
+    { year: "2026", month: "02", run: "197.0K", hike: "24.6K", pull: "1,160",
       img: "assets/report-2026-02.jpg", alt: "2026년 2월 액티비티 리포트",
-      quote: "무사완주 하자🙏",
-      url: "https://www.youtube.com/post/UgkxELmLBlZ-meyh_t0wjEtieY5kcpB07DQL" }
+      quote: "무사완주 하자🙏" }
   ];
 
   var N = REPORTS.length;
@@ -403,7 +342,7 @@
   var PULL_RISE   = 78;
   var PULL_SHRINK = 0.10;
 
-  var cardW = 296, cardH = 346, stepPx = 89;
+  var cardW = 296, cardH = 300, stepPx = 89;
 
   var app    = document.getElementById("app");
   var stage  = document.getElementById("stage");
@@ -421,7 +360,6 @@
   var rowHead  = document.getElementById("rowHead");
   var rowQuote = document.getElementById("rowQuote");
   var rowStats = document.getElementById("rowStats");
-  var pLink    = document.getElementById("pLink");
 
   var base = 0;
   var pos = 0;
@@ -436,23 +374,21 @@
     el.className = "card";
     el.dataset.i = String(i);
     el.innerHTML =
-      '<div class="shot"><img src="' + r.img + '" alt="' + r.alt + '"' +
-        (i < 3 ? "" : ' loading="lazy"') + ' decoding="async"></div>' +
-      '<div class="cap">' + r.ym + '</div>';
+      '<img src="' + r.img + '" alt="' + r.alt + '"' +
+        (i < 3 ? "" : ' loading="lazy"') + ' decoding="async">';
     deck.appendChild(el);
     return el;
   });
-  var caps = cards.map(function (el) { return el.querySelector(".cap"); });
   document.getElementById("tot").textContent = "/ " + N;
 
   /* --- 치수 -------------------------------------------------------------- */
   function measure() {
     var vw = Math.min(window.innerWidth, 430);
     var vh = window.innerHeight;
-    var w = Math.min(vw * 0.70, vh * 0.375);
+    var w = Math.min(vw * 0.72, vh * 0.375);
     w = Math.max(190, Math.min(300, w));
     cardW = Math.round(w);
-    cardH = Math.round(cardW * 1.014 + 46);
+    cardH = Math.round(cardW * 1.014);
     stepPx = cardW * STEP1;
 
     deck.style.width = cardW + "px";
@@ -484,7 +420,6 @@
     document.getElementById("pRun").textContent = r.run;
     document.getElementById("pHike").textContent = r.hike;
     document.getElementById("pPull").textContent = r.pull;
-    pLink.href = r.url;
   }
 
   function layer(el, a, b, dy) {
@@ -520,8 +455,8 @@
           sc *= 1 - PULL_SHRINK * p * cw;
           z  += 80 * p * cw;
         }
-        op *= 1 - 0.82 * p * (1 - cw);
-        bl  = 3.4 * p * (1 - cw);
+        op *= 1 - 0.93 * p * (1 - cw);
+        bl  = 6 * p * (1 - cw);
         sc *= 1 - 0.05 * p * (1 - cw);
         y  += 20 * p * (1 - cw);
       }
@@ -534,7 +469,6 @@
       el.style.filter = bl > 0.01 ? "blur(" + bl.toFixed(2) + "px)" : "none";
       el.classList.toggle("front", ad < 0.5);
       el.style.pointerEvents = op < 0.08 ? "none" : "auto";
-      caps[i].style.opacity = (Math.max(0, 1 - ad * 3.0) * (1 - smooth(0.35, 0.9, p))).toFixed(3);
     }
 
     /* 인디케이터 ---------------------------------------------------------- */
@@ -546,15 +480,14 @@
     /* 헤더 / 오라 --------------------------------------------------------- */
     topbar.style.opacity = (1 - smooth(0.0, 0.52, p)).toFixed(3);
     topbar.style.transform = "translateY(" + (-8 * p).toFixed(1) + "px)";
-    aura.style.opacity = (0.60 + 0.40 * p).toFixed(3);
+    aura.style.opacity = (0.55 + 0.45 * p).toFixed(3);
     hintBar.style.opacity = (1 - smooth(0.05, 0.45, p)).toFixed(3);
 
     /* 패널 ---------------------------------------------------------------- */
-      panel.style.transform = "translateY(" + ((1 - p) * panelShift).toFixed(1) + "px)";
+    panel.style.transform = "translateY(" + ((1 - p) * panelShift).toFixed(1) + "px)";
     layer(rowHead, 0.30, 0.70, 14);
     layer(rowQuote, 0.40, 0.80, 16);
     layer(rowStats, 0.50, 0.88, 20);
-    layer(pLink, 0.60, 1.00, 24);
     pClose.style.opacity = smooth(0.62, 1.0, p).toFixed(3);
     pClose.style.pointerEvents = p > 0.66 ? "auto" : "none";
 
@@ -720,6 +653,9 @@
   measure();
   base = 0; pos = 0; pull = 0;
   render();
+
+  /* 카드 이미지가 늦게 로드돼도 패널 위치가 어긋나지 않도록 */
+  window.addEventListener("load", function () { measure(); render(); });
 })();
 </script>
 </body>
