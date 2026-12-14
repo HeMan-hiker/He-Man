@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>막달리기 — 멤버십 콘솔 (시안)</title>
-<meta name="description" content="막달리기 월요 러닝 모임 출결 대시보드 시안 — 게스트 3회 퀘스트, 2인 승인 스탬프, 안씨막걸리 30% 멤버십 패스, 90일 유지 게이지.">
+<meta name="description" content="막달리기 월요 러닝 모임 출결 대시보드 시안 — 출석 체크 중심, 게스트 3회 출석 미션, 안씨막걸리 30% 멤버십 패스, 90일 유지 게이지.">
 <meta property="og:title" content="막달리기 — 멤버십 콘솔">
 <meta property="og:description" content="월요일 한 번의 러닝이 30% 패스를 지켜줍니다.">
 <meta property="og:type" content="website">
@@ -477,6 +477,70 @@ ul,ol{list-style:none}
 .att-meter .bar{flex:1;height:7px;border-radius:999px;background:#121c26;overflow:hidden;margin-left:6px;align-self:center}
 .att-meter .bar i{display:block;height:100%;border-radius:999px;background:var(--g-main);box-shadow:0 0 12px -3px rgba(47,228,255,.9)}
 
+/* ── 관리자: 출석 체크 히어로(주기능) ── */
+.hero-check{
+  margin-top:14px;padding:17px 15px 16px;
+  border-color:rgba(47,228,255,.34);
+  background:linear-gradient(180deg,#0f1b27 0%,#0b1219 58%,#0a1017 100%);
+  box-shadow:0 26px 60px -42px rgba(47,228,255,.95), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.hero-eyebrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hero-eyebrow span{font-family:var(--f-disp);font-size:10px;letter-spacing:.16em;color:var(--dim)}
+.hero-check h2{font-size:20px;letter-spacing:-.02em}
+.hero-check .datebar{margin-top:13px}
+.hero-check .datebox b{font-size:19px}
+.hero-check .att{width:34px;height:34px;font-size:15px}
+.hero-check .row-main{padding-top:11px;padding-bottom:11px}
+.quickadd{display:flex;gap:6px;margin-top:11px}
+.qa-in,.qa-code{
+  height:46px;border-radius:12px;background:#070d13;border:1px solid var(--line2);color:#fff;
+  font-size:14px;padding:0 12px;font-family:var(--f-body);min-width:0;
+}
+.qa-in{flex:1 1 auto}
+.qa-code{flex:0 0 74px;text-align:center;font-family:var(--f-disp);letter-spacing:.1em;padding:0 6px}
+.qa-in::placeholder,.qa-code::placeholder{color:#4b5c6d}
+.qa-in:focus,.qa-code:focus{outline:none;border-color:rgba(47,228,255,.55);box-shadow:0 0 0 3px rgba(47,228,255,.12)}
+.qa-btn{
+  flex:0 0 auto;height:46px;padding:0 13px;border-radius:12px;white-space:nowrap;
+  font-family:var(--f-head);font-size:12.5px;font-weight:800;color:#04120a;
+  background:var(--g-main);box-shadow:0 12px 26px -16px rgba(47,228,255,.95);
+}
+.qa-btn:active{transform:scale(.98)}
+.list-h{display:flex;align-items:baseline;gap:8px;margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+.list-h b{font-family:var(--f-head);font-size:12.5px;font-weight:800;color:#dbe7f1}
+.list-h .lh-r{margin-left:auto;font-family:var(--f-disp);font-size:10.5px;color:var(--dim);letter-spacing:.05em}
+
+/* ── 관리자: 운영진 내부 전용 ── */
+.internal{
+  border-color:rgba(160,125,255,.34);
+  background:linear-gradient(180deg,rgba(160,125,255,.08),rgba(120,95,180,.015) 62%,#0a1017 100%);
+}
+.int-row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.int-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  border:1px solid rgba(160,125,255,.45);background:rgba(160,125,255,.12);color:#ded2ff;
+  font-family:var(--f-disp);font-size:9.5px;font-weight:700;letter-spacing:.05em;
+}
+.int-toggle{
+  margin-left:auto;padding:5px 10px;border-radius:9px;
+  border:1px solid rgba(160,125,255,.38);background:rgba(160,125,255,.1);color:#cdbcff;
+  font-family:var(--f-disp);font-size:10.5px;letter-spacing:.04em;
+}
+.int-toggle:active{transform:scale(.97)}
+.internal .promo{border-color:rgba(160,125,255,.32);background:linear-gradient(170deg,rgba(160,125,255,.1),rgba(160,125,255,.01))}
+.internal .stamp.on{border-color:rgba(160,125,255,.5);background:linear-gradient(170deg,rgba(160,125,255,.16),rgba(160,125,255,.02));box-shadow:0 0 22px -12px rgba(160,125,255,.9)}
+
+/* ── 개인: 출석 요약 ── */
+.asum{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.asum > div{padding:10px 9px;border-radius:13px;background:#0a1119;border:1px solid var(--line);min-width:0}
+.asum span{display:block;font-family:var(--f-disp);font-size:9px;letter-spacing:.08em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asum b{display:block;font-size:13.5px;font-weight:800;color:#e7f1f8;margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asum b.on{color:var(--lime)}
+.asum b.off{color:var(--muted)}
+.asum b.cy{color:var(--cyan)}
+.asum b.am{color:var(--amber)}
+@media (max-width:359px){.asum{grid-template-columns:1fr 1fr}}
+
 /* ── 필터 탭 ── */
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:3px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -636,7 +700,7 @@ ul,ol{list-style:none}
 
     <h1 class="gate-title">월요일 밤,<br><b>패스가 열린다</b></h1>
     <p class="gate-lead">
-      게스트 <b>3회</b>를 채우고 두 분의 승인을 받으면 <b>안씨막걸리 30% 패스</b>가 열립니다.
+      게스트 <b>3회</b> 출석을 채우면 <b>안씨막걸리 30% 패스</b>가 열립니다.
       매주 월요일 한 번의 러닝이 그 자격을 지켜줍니다.
     </p>
 
@@ -718,6 +782,7 @@ ul,ol{list-style:none}
   function diffDays(a, b) { return Math.round((dt(b) - dt(a)) / 86400000); }
   function wd(s) { return WEEKDAYS[dt(s).getDay()]; }
   function fmt(s) { return s ? s.replace(/-/g, ".") : "-"; }
+  function fmtShort(s) { return s ? s.slice(5).replace("-", ".") : "-"; }
   function mondayOf(s) { var d = dt(s); var k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return isoOf(d); }
   function clamp(n, a, b) { return n < a ? a : (n > b ? b : n); }
   function esc(s) {
@@ -859,7 +924,7 @@ ul,ol{list-style:none}
   function statusLine(m, d) {
     if (d.state === "active") return "정식 멤버 · " + ddayText(d) + " 남음";
     if (d.state === "warn") return "정식 멤버 · " + ddayText(d) + " · 이번 주 참석 필요";
-    if (d.state === "pending") return (d.questDone ? "게스트 " + QUEST_NEED + "/" + QUEST_NEED + " 완료" : "게스트 " + d.count + "/" + QUEST_NEED) + " · 승인 대기";
+    if (d.state === "pending") return (d.questDone ? "게스트 " + QUEST_NEED + "/" + QUEST_NEED + " 완료" : "게스트 " + d.count + "/" + QUEST_NEED) + " · 운영진 확인 중";
     if (d.state === "guest") return "게스트 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED + " · " + d.left + "회 남음";
     return "자격 만료 · 게스트 재도전 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED;
   }
@@ -870,7 +935,8 @@ ul,ol{list-style:none}
     filter: "all",
     date: DEMO_TODAY,
     sheetId: null,
-    pendingCelebrate: null
+    pendingCelebrate: null,
+    internalOpen: true
   };
 
   function $(id) { return document.getElementById(id); }
@@ -880,7 +946,7 @@ ul,ol{list-style:none}
   var DEMO_CARDS = [
     { id: "m1", icon: "🟢", cls: "s-active",  line: "정식 멤버 · 안씨막걸리 30% 패스 활성" },
     { id: "m2", icon: "🟡", cls: "s-warn",    line: "D-13 · 자격 박탈 임박 경고" },
-    { id: "m3", icon: "🔵", cls: "s-pending", line: "3/3 퀘스트 클리어 · 승인 대기" },
+    { id: "m3", icon: "🔵", cls: "s-pending", line: "3/3 출석 미션 달성 · 운영진 확인 중" },
     { id: "m4", icon: "⚪", cls: "s-guest",   line: "게스트 2/3 · 1회만 더 달리면 됨" },
     { id: "m7", icon: "🔴", cls: "s-expired", line: "90일 미참여 · 자격 만료 상태" }
   ];
@@ -932,18 +998,46 @@ ul,ol{list-style:none}
         '<h1 class="hello-n">' + esc(m.name) + ' <span class="badge ' + st.badge + '">' + st.icon + ' ' + st.latin + '</span></h1>' +
         '<p class="hello-s">' + subline(m, d) + '</p>' +
       '</div>' +
-      passCard(m, d) +
-      hpCard(m, d) +
+      attSummary(m, d) +
       questCard(m, d) +
+      hpCard(m, d) +
       logCard(m, d) +
+      passCard(m, d) +
       rulesCard() +
       footNote(m);
+  }
+
+  /* 출석 현황 — 마이페이지 최상단 요약 */
+  function attSummary(m, d) {
+    var thisMonday = latestMonday();
+    var here = m.visits.indexOf(thisMonday) >= 0;
+    var lastBit = d.last ? fmtShort(d.last) : "-";
+    var fourthK, fourthV, fourthC = "";
+    if (d.state === "active" || d.state === "warn") {
+      fourthK = "남은 자격"; fourthV = ddayText(d); fourthC = d.state === "warn" ? "am" : "on";
+    } else if (d.state === "pending") {
+      fourthK = "심사"; fourthV = "확인 중"; fourthC = "cy";
+    } else if (d.state === "guest") {
+      fourthK = "3회 미션"; fourthV = Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED; fourthC = "cy";
+    } else {
+      fourthK = "재도전"; fourthV = Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED; fourthC = "am";
+    }
+    return '' +
+      '<section class="hud" style="padding:14px 14px 15px">' +
+        '<div class="sec-h"><h2>출석 현황</h2><em>ATTENDANCE</em><span class="right">이번 주 ' + (here ? "출석 완료" : "미출석") + '</span></div>' +
+        '<div class="asum">' +
+          '<div><span>이번 주</span><b class="' + (here ? "on" : "off") + '">' + (here ? "출석" : "미출석") + '</b></div>' +
+          '<div><span>누적 출석</span><b>' + m.visits.length + '회</b></div>' +
+          '<div><span>최근 출석</span><b>' + lastBit + '</b></div>' +
+          '<div><span>' + fourthK + '</span><b class="' + fourthC + '">' + fourthV + '</b></div>' +
+        '</div>' +
+      '</section>';
   }
 
   function subline(m, d) {
     if (d.state === "active") return fmt(m.memberSince) + " 입장 · 자격 유지 게이지 정상 (" + ddayText(d) + ")";
     if (d.state === "warn") return "자격 유지까지 <b style='color:#ffd99a'>" + d.dday + "일</b> · 이번 주 월요일 러닝이 필요해요";
-    if (d.state === "pending") return "게스트 퀘스트 완료 · 두 분의 승인 스탬프를 기다리는 중";
+    if (d.state === "pending") return "게스트 3회 출석 완료 · 운영진 확인 중";
     if (d.state === "guest") return "게스트 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED + " · " + d.left + "회 더 달리면 입장 자격이 생겨요";
     return "90일 참여 이력이 없어 자격이 만료됐어요 · 게스트로 다시 시작할 수 있습니다";
   }
@@ -967,11 +1061,11 @@ ul,ol{list-style:none}
     var lockTitle, lockNote, pct = 0;
     if (d.state === "pending") {
       lockTitle = "패스 발급 대기";
-      lockNote = "퀘스트는 완료됐어요. 히맨·사장님 두 분의 승인 스탬프가 모두 찍히면 이 자리가 열립니다.";
+      lockNote = "3/3 출석 미션 달성! 운영진 확인 후 오픈채팅방 초대 안내를 드립니다.";
       pct = 100;
     } else if (d.state === "guest") {
       lockTitle = "30% 패스 잠김";
-      lockNote = "게스트 3회를 채우고 두 분의 승인을 받으면 안씨막걸리 30% 패스가 발급됩니다.";
+      lockNote = "게스트 3회 출석을 채우면 안씨막걸리 30% 패스가 발급됩니다.";
       pct = Math.round(Math.min(d.count, QUEST_NEED) / QUEST_NEED * 100);
     } else {
       lockTitle = "만료된 패스";
@@ -1012,7 +1106,7 @@ ul,ol{list-style:none}
     }
 
     var msg;
-    if (d.state === "pending") msg = "두 분의 승인이 완료되면 이 게이지가 열리고 첫 D-90이 시작됩니다.";
+    if (d.state === "pending") msg = "운영진 확인이 끝나면 이 게이지가 열리고 첫 D-90이 시작됩니다.";
     else if (d.state === "guest") msg = "정식 멤버가 되면 90일 유지 게이지가 열립니다. 지금은 게스트 퀘스트만 보입니다.";
     else msg = "자격이 만료되어 게이지가 꺼졌습니다. 게스트 3회를 다시 채우면 새 게이지가 열립니다.";
 
@@ -1049,9 +1143,9 @@ ul,ol{list-style:none}
       slots += '<div class="slot ' + (i < d.count ? "on" : "") + '">' + (i < d.count ? "⚡" : "?") + '<span class="n">Q' + (i + 1) + '</span></div>';
     }
     var foot;
-    if (d.state === "pending") foot = '<div class="quest-clear"><b>3/3 QUEST CLEAR!</b><br>히맨 · 사장님 두 분의 승인 스탬프가 모두 찍히면 정식 멤버로 승격됩니다.</div>';
+    if (d.state === "pending") foot = '<div class="quest-clear"><b>3/3 출석 미션 달성!</b><br>운영진 확인 후 오픈채팅방 초대 안내를 드립니다.</div>';
     else if (d.state === "guest") foot = '<div class="quest-foot"><span>게스트 <b>' + Math.min(d.count, QUEST_NEED) + '/' + QUEST_NEED + '</b> · ' + (d.left > 0 ? "<b>" + d.left + "회</b> 남았어요!" : "완료!") + '</span></div>';
-    else foot = '<div class="quest-foot warnf"><span>재도전 <b>' + Math.min(d.count, QUEST_NEED) + '/' + QUEST_NEED + '</b> · 3회를 채우면 다시 승격 심사를 받을 수 있어요.</span></div>';
+    else foot = '<div class="quest-foot warnf"><span>재도전 <b>' + Math.min(d.count, QUEST_NEED) + '/' + QUEST_NEED + '</b> · 3회를 채우면 다시 심사를 받을 수 있어요.</span></div>';
 
     return '' +
       '<section class="hud">' +
@@ -1059,20 +1153,7 @@ ul,ol{list-style:none}
         '<p class="sec-d">월요 러닝 3회를 채우면 오픈채팅방 입장 자격이 생깁니다.</p>' +
         '<div class="quest">' + slots + '</div>' +
         foot +
-        '<div class="stamps">' +
-          stampHtml(d.heman, "히맨", d.state === "pending" ? "창시자" : (d.state === "expired" ? "재도전 3회 후" : "3회 완료 후"), d.state === "pending" ? "wait" : "locked") +
-          stampHtml(d.ahn, "사장님", d.state === "pending" ? "안씨막걸리" : (d.state === "expired" ? "재도전 3회 후" : "3회 완료 후"), d.state === "pending" ? "wait" : "locked") +
-        '</div>' +
-        (d.state === "pending" ? '<p class="hint">스탬프는 운영자 콘솔에서 찍을 수 있습니다. (시안에서는 히맨·사장님 화면 모두에서 두 스탬프를 눌러볼 수 있어요.)</p>' : '') +
       '</section>';
-  }
-
-  function stampHtml(on, name, sub, mode) {
-    var hint = mode === "locked" ? sub : "WAITING · " + sub;
-    return '<div class="stamp ' + (on ? "on" : "") + '">' +
-      '<span class="mark">' + (on ? "✓" : "?") + '</span>' +
-      '<span class="st-t"><b>' + esc(name) + '</b><span>' + (on ? "APPROVED" : esc(hint)) + '</span></span>' +
-      '</div>';
   }
 
   function logCard(m, d) {
@@ -1099,7 +1180,7 @@ ul,ol{list-style:none}
       '<section class="hud">' +
         '<div class="sec-h"><h2>모임 규칙</h2><em>RULES</em></div>' +
         '<ol class="rules">' +
-          '<li><span class="num">1</span><span class="tx">게스트 <b>3회 출석</b> 시 카톡 오픈채팅방 입장 자격이 생깁니다. <b>히맨</b>과 <b>안씨막걸리 사장님</b> 두 분이 모두 동의하면 정식 멤버로 승격됩니다.</span></li>' +
+          '<li><span class="num">1</span><span class="tx">게스트 <b>3회 출석</b> 시 카톡 오픈채팅방 입장 자격이 생깁니다. 운영진 확인 후 <b>정식 멤버</b>로 승격됩니다.</span></li>' +
           '<li><span class="num">2</span><span class="tx">정식 멤버는 <b>금·토를 제외한</b> 안씨막걸리 방문 시 <b>30% 할인</b>을 받습니다.</span></li>' +
           '<li><span class="num">3</span><span class="tx">매주 월요일 러닝 참석으로 자격을 유지합니다. <b>90일간 참여 이력이 없으면</b> 멤버 자격이 박탈되고 오픈채팅방에서 나가게 됩니다.</span></li>' +
           '<li><span class="num">4</span><span class="tx">참석 횟수 제한은 없습니다. 자격이 박탈돼도 게스트로 다시 <b>3회</b>를 채우면 재입장 자격이 주어집니다.</span></li>' +
@@ -1126,12 +1207,13 @@ ul,ol{list-style:none}
     var members = cnt.active + cnt.warn;
     var pend = rows.filter(function (r) { return r.d.state === "pending"; });
     var isLast = ui.date >= latestMonday();
+    var isToday = ui.date === latestMonday();
 
     var kpi = '' +
       '<div class="kpi">' +
         kpiCard(ui.date === latestMonday() ? "이번 주 출석" : fmt(ui.date) + " 출석", attended, "/" + total, "출석률 " + Math.round(attended / total * 100) + "%", "highlight") +
         kpiCard("정식 멤버", members, "명", "활성 " + cnt.active + " · 임박 " + cnt.warn, "") +
-        kpiCard("승격 대기", cnt.pending, "명", "2인 승인 대기", "cyan") +
+        kpiCard("승격 대기", cnt.pending, "명", "운영진 심사 대기", "cyan") +
         kpiCard("만료 임박", nearExpire, "명", "D-" + WARN_DAYS + " 이내", "amber") +
       '</div>' +
       '<div class="sbar">' +
@@ -1142,39 +1224,6 @@ ul,ol{list-style:none}
         leg("#b9ff3d", "멤버 " + cnt.active) + leg("#ffc24d", "임박 " + cnt.warn) + leg("#2fe4ff", "승격대기 " + cnt.pending) +
         leg("#3d4f61", "게스트 " + cnt.guest) + leg("#ff4f6d", "만료 " + cnt.expired) +
       '</div>';
-
-    var promoHtml = "";
-    if (pend.length) {
-      promoHtml = '<section class="hud">' +
-        '<div class="sec-h"><h2>승격 심사</h2><em>PROMOTION</em><span class="right">' + pend.length + '명</span></div>' +
-        '<p class="sec-d">게스트 3회를 완료한 멤버입니다. 두 분의 스탬프가 모두 찍히면 자동으로 정식 멤버가 됩니다.</p>' +
-        '<div class="promo-list">' + pend.map(function (r) {
-          return '<article class="promo">' +
-            '<div class="promo-h">' +
-              '<span class="av st-pending">' + esc(r.m.name.charAt(0)) + '</span>' +
-              '<div><b>' + esc(r.m.name) + '</b><span>#' + esc(r.m.code) + ' · 게스트 ' + Math.min(r.d.count, QUEST_NEED) + '/' + QUEST_NEED + ' 완료 · 최근 ' + fmt(r.d.last) + '</span></div>' +
-            '</div>' +
-            '<div class="stamps">' +
-              stampBtn(r.m.id, "heman", r.d.heman, "히맨", "창시자") +
-              stampBtn(r.m.id, "ahn", r.d.ahn, "사장님", "안씨막걸리") +
-            '</div>' +
-          '</article>';
-        }).join("") + '</div>' +
-        '<p class="hint">시안에서는 어느 운영자 화면에서든 두 스탬프를 모두 눌러 승격 전환을 확인할 수 있습니다.</p>' +
-      '</section>';
-    }
-
-    var checkHtml = '<section class="hud">' +
-      '<div class="sec-h"><h2>월요 출석 체크</h2><em>CHECK-IN</em><span class="right">' + fmt(ui.date) + '</span></div>' +
-      '<div class="datebar">' +
-        '<button class="step" data-act="date-prev" aria-label="이전 주" ' + (ui.date <= FIRST_MEETING ? "disabled" : "") + '>‹</button>' +
-        '<div class="datebox"><b>' + fmt(ui.date) + '</b><span>' + wd(ui.date) + '요일' + (ui.date === DEMO_TODAY ? " · 오늘" : (ui.date === latestMonday() ? " · 이번 주" : "")) + '</span></div>' +
-        '<button class="step" data-act="date-next" aria-label="다음 주" ' + (isLast ? "disabled" : "") + '>›</button>' +
-      '</div>' +
-      '<div class="chip-row"><button class="chip ' + (isLast ? "on" : "") + '" data-act="date-now">이번 주 월요일</button></div>' +
-      '<div class="att-meter"><b>' + attended + '</b><span>/ ' + total + ' 명 출석</span><span class="bar"><i style="width:' + (attended / total * 100) + '%"></i></span></div>' +
-      '<p class="hint">아래 목록에서 이름을 탭하면 이 날짜의 출석이 토글됩니다. (localStorage에 저장)</p>' +
-    '</section>';
 
     var tabs = '<div class="tabs">' + FILTERS.map(function (f) {
       var n = f.key === "all" ? total : cnt[f.key];
@@ -1202,18 +1251,66 @@ ul,ol{list-style:none}
       '</li>';
     }).join("") + '</ul>' : '<div class="empty"><span class="em">🗂</span>해당 상태의 멤버가 없습니다.</div>';
 
+    /* ① 월요 출석 체크 — 주기능 (KPI 바로 아래 최상단) */
+    var checkHtml = '<section class="hud hero-check">' +
+      '<div class="hero-eyebrow"><span class="badge st-active-t">⚡ MAIN</span><span>현장 10초 출석 체크</span></div>' +
+      '<div class="sec-h" style="margin-top:9px"><h2>월요 출석 체크</h2><em>CHECK-IN</em><span class="right">' + fmt(ui.date) + ' (' + wd(ui.date) + ')</span></div>' +
+      '<div class="datebar">' +
+        '<button class="step" data-act="date-prev" aria-label="이전 주" ' + (ui.date <= FIRST_MEETING ? "disabled" : "") + '>‹</button>' +
+        '<div class="datebox"><b>' + fmt(ui.date) + '</b><span>' + wd(ui.date) + '요일' + (isToday ? " · 오늘 모임" : (isLast ? " · 이번 주" : "")) + '</span></div>' +
+        '<button class="step" data-act="date-next" aria-label="다음 주" ' + (isLast ? "disabled" : "") + '>›</button>' +
+      '</div>' +
+      '<div class="chip-row"><button class="chip ' + (isToday ? "on" : "") + '" data-act="date-now">↻ 오늘 모임 바로가기 · ' + fmtShort(latestMonday()) + '</button></div>' +
+      '<div class="quickadd">' +
+        '<input id="newGuestName" class="qa-in" type="text" placeholder="새 게스트 이름" autocomplete="off" enterkeyhint="done">' +
+        '<input id="newGuestCode" class="qa-code" type="text" placeholder="코드" inputmode="numeric" maxlength="6" autocomplete="off">' +
+        '<button class="qa-btn" data-act="add-guest">등록 · 출석</button>' +
+      '</div>' +
+      '<p class="hint">이름만 넣고 누르면 이 날짜로 <b>게스트 등록 + 출석 체크</b>가 한 번에 됩니다. 코드는 비워두면 자동 발급되고, 이미 있는 이름은 그 멤버의 출석으로 처리됩니다.</p>' +
+      '<div class="att-meter"><b>' + attended + '</b><span>/ ' + total + ' 명 출석</span><span class="bar"><i style="width:' + (attended / total * 100) + '%"></i></span></div>' +
+      '<div class="list-h"><b>멤버 명단</b><span class="lh-r">' + listRows.length + '명 · 이름을 탭해 출석</span></div>' +
+      tabs + list +
+    '</section>';
+
+    /* ② 운영진 내부 심사 — 히맨·사장님 두 사람만 보는 내부 구역 */
+    var internalBody;
+    if (!ui.internalOpen) {
+      internalBody = '<p class="hint">접혀 있습니다. 히맨·사장님 두 분만 열어 보는 내부 심사입니다.</p>';
+    } else if (!pend.length) {
+      internalBody = '<div class="empty"><span class="em">📭</span>심사 대기 중인 멤버가 없습니다.<br>게스트가 3회를 채우면 이곳에 올라옵니다.</div>';
+    } else {
+      internalBody = '<p class="sec-d">게스트 3회를 채운 멤버입니다. 두 분의 스탬프가 모두 찍히면 자동으로 정식 멤버가 됩니다.</p>' +
+        '<div class="promo-list">' + pend.map(function (r) {
+          return '<article class="promo">' +
+            '<div class="promo-h">' +
+              '<span class="av st-pending">' + esc(r.m.name.charAt(0)) + '</span>' +
+              '<div><b>' + esc(r.m.name) + '</b><span>#' + esc(r.m.code) + ' · 게스트 ' + Math.min(r.d.count, QUEST_NEED) + '/' + QUEST_NEED + ' 완료 · 최근 ' + fmt(r.d.last) + '</span></div>' +
+            '</div>' +
+            '<div class="stamps">' +
+              stampBtn(r.m.id, "heman", r.d.heman, "히맨", "창시자") +
+              stampBtn(r.m.id, "ahn", r.d.ahn, "사장님", "안씨막걸리") +
+            '</div>' +
+          '</article>';
+        }).join("") + '</div>' +
+        '<p class="hint">시안에서는 어느 운영자 화면에서든 두 스탬프를 모두 눌러 승격 전환을 확인할 수 있습니다.</p>';
+    }
+    var promoHtml = '<section class="hud internal">' +
+      '<div class="sec-h"><h2>운영진 내부 심사</h2><em>INTERNAL</em><span class="right">' + pend.length + '명</span></div>' +
+      '<div class="int-row">' +
+        '<span class="int-badge">🔒 운영진 내부 전용 · 멤버 화면 비노출</span>' +
+        '<button class="int-toggle" data-act="internal-toggle" aria-expanded="' + (ui.internalOpen ? "true" : "false") + '">' + (ui.internalOpen ? "접기 ▲" : "펼치기 ▼") + '</button>' +
+      '</div>' +
+      internalBody +
+    '</section>';
+
     return '' +
       '<div class="hello">' +
         '<div class="hello-eyebrow">OPERATOR · ' + esc(s.roleLabel) + '</div>' +
         '<h1 class="hello-n">운영 콘솔 <span class="badge st-pending-t">⚡ LIVE DEMO</span></h1>' +
         '<p class="hello-s">' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ') 기준 샘플 데이터 · ' + total + '명 등록</p>' +
       '</div>' +
-      kpi + promoHtml + checkHtml +
-      '<section class="hud" style="padding:14px 14px 16px">' +
-        '<div class="sec-h"><h2>멤버 현황</h2><em>ROSTER</em><span class="right">' + listRows.length + '명</span></div>' +
-        tabs + list +
-      '</section>' +
-      '<div class="foot">시안 v0.1 · 출석·승인 조작은 이 브라우저에만 저장됩니다.' +
+      kpi + checkHtml + promoHtml +
+      '<div class="foot">시안 v0.1 · 출석·심사 조작은 이 브라우저에만 저장됩니다.' +
         '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
         '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button></div>';
   }
@@ -1272,7 +1369,7 @@ ul,ol{list-style:none}
       '</div>';
 
     if (d.state === "pending") {
-      html += '<div class="sheet-sub">승격 승인 · APPROVAL</div>' +
+      html += '<div class="sheet-sub">운영진 내부 승인 · INTERNAL</div>' +
         '<div class="stamps">' +
           stampBtn(m.id, "heman", d.heman, "히맨", "창시자") +
           stampBtn(m.id, "ahn", d.ahn, "사장님", "안씨막걸리") +
@@ -1430,6 +1527,60 @@ ul,ol{list-style:none}
     render();
   }
 
+  /* 새 게스트 즉석 추가 → 선택 날짜로 바로 출석 체크 */
+  function addGuest() {
+    var nameEl = $("newGuestName");
+    var codeEl = $("newGuestCode");
+    if (!nameEl) return;
+    var name = (nameEl.value || "").replace(/\s+/g, " ").trim();
+    var code = ((codeEl && codeEl.value) || "").replace(/\s+/g, "").toUpperCase();
+    if (!name) { toast("게스트 이름을 입력해 주세요"); nameEl.focus(); return; }
+
+    var norm = name.replace(/\s+/g, "");
+    var i, existing = null;
+    for (i = 0; i < state.members.length; i++) {
+      if (state.members[i].name.replace(/\s+/g, "") === norm) { existing = state.members[i]; break; }
+    }
+    if (existing) {
+      if (existing.visits.indexOf(ui.date) >= 0) {
+        toast(existing.name + " · " + fmt(ui.date) + " 이미 출석 처리되어 있습니다");
+        return;
+      }
+      existing.visits.push(ui.date);
+      existing.visits.sort();
+      save();
+      render();
+      focusGuestName();
+      toast("✓ " + existing.name + " · " + fmt(ui.date) + " 출석 체크");
+      return;
+    }
+
+    var used = state.members.concat(ADMINS).map(function (x) { return String(x.code).toUpperCase(); });
+    if (code && used.indexOf(code) >= 0) { toast("이미 쓰고 있는 코드입니다 · 다른 코드로 넣어 주세요"); return; }
+    if (!code) {
+      var guard = 0;
+      do { code = String(1000 + Math.floor(Math.random() * 9000)); guard++; }
+      while (used.indexOf(code) >= 0 && guard < 60);
+    }
+
+    state.members.push({
+      id: "g" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+      name: name, code: code, role: "guest",
+      memberSince: null,
+      approvals: { heman: false, ahn: false },
+      visits: [ui.date],
+      expiredAt: null
+    });
+    save();
+    render();
+    focusGuestName();
+    toast("✓ " + name + " 게스트 등록 · " + fmt(ui.date) + " (" + wd(ui.date) + ") 출석 체크");
+  }
+  function focusGuestName() {
+    var el = $("newGuestName");
+    if (el) { try { el.focus(); } catch (e) {} }
+  }
+
   /* ────────────────────────────  이벤트  ──────────────────────────── */
   document.addEventListener("click", function (e) {
     var el = e.target.closest ? e.target.closest("[data-act]") : null;
@@ -1449,6 +1600,8 @@ ul,ol{list-style:none}
       render();
     }
     else if (act === "toggle-att") { toggleAttendance(id, ui.date); }
+    else if (act === "add-guest") { addGuest(); }
+    else if (act === "internal-toggle") { ui.internalOpen = !ui.internalOpen; render(); }
     else if (act === "stamp") { toggleStamp(id, el.getAttribute("data-who")); }
     else if (act === "open") { ui.sheetId = id; renderSheet(); }
     else if (act === "sheet-close") { ui.sheetId = null; $("sheet").hidden = true; }
@@ -1462,7 +1615,7 @@ ul,ol{list-style:none}
         resetAll();
         state.members = seedMembers();
         state.sessionId = null;
-        ui = { view: "me", filter: "all", date: DEMO_TODAY, sheetId: null, pendingCelebrate: null };
+        ui = { view: "me", filter: "all", date: DEMO_TODAY, sheetId: null, pendingCelebrate: null, internalOpen: true };
         $("cel").hidden = true;
         $("sheet").hidden = true;
         render();
@@ -1471,6 +1624,11 @@ ul,ol{list-style:none}
   });
 
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target && e.target.id === "newGuestName") {
+      e.preventDefault();
+      addGuest();
+      return;
+    }
     if (e.key === "Escape") {
       if (!$("cel").hidden) { $("cel").hidden = true; return; }
       if (!$("sheet").hidden) { ui.sheetId = null; $("sheet").hidden = true; }
