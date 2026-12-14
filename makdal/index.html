@@ -715,7 +715,7 @@ ul,ol{list-style:none}
 .roomtab.on b{color:var(--cyan)}
 .chip b{font-family:var(--f-disp);font-size:10px;font-weight:600;color:var(--dim);margin-left:3px}
 .chip.on b{color:rgba(191,244,255,.75)}
-.list-h .sortb{margin-left:8px;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--muted);font-family:var(--f-disp);font-size:10px;letter-spacing:.04em}
+.list-h .sortb{margin-left:8px;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--muted);font-family:var(--f-disp);font-size:10px;letter-spacing:.04em;white-space:nowrap;flex:0 0 auto}
 .list-h .sortb:active{transform:scale(.97)}
 .list-h .sortb.on{border-color:rgba(255,194,77,.45);background:rgba(255,194,77,.12);color:#ffe6a8}
 
@@ -1113,13 +1113,13 @@ ul,ol{list-style:none}
   /* ────────────────────────────  게이트 렌더  ──────────────────────────── */
   var DEMO_GROUPS = {
     member: [
-      { id: "m1", icon: "🟢", cls: "s-active", line: "정식 멤버 · 30% 패스 활성 · 개인 코드" },
-      { id: "m2", icon: "🟡", cls: "s-warn",   line: "D-13 · 이번 주 참석 필요 · 개인 코드" }
+      { id: "m1", icon: "🟢", cls: "s-active", line: "정식 멤버 · 안씨막걸리 30% 패스 활성" },
+      { id: "m2", icon: "🟡", cls: "s-warn",   line: "D-13 · 이번 주 참석 필요" }
     ],
     guest: [
-      { id: "m3", icon: "🔵", cls: "s-pending", line: "3/3 출석 완료 · 승격 심사 대기 · 공통 코드" },
-      { id: "m4", icon: "⚪", cls: "s-guest",   line: "게스트 2/3 · 1회만 더 달리면 됨 · 공통 코드" },
-      { id: "m7", icon: "🔴", cls: "s-expired", line: "자격 만료 후 재도전 · 공통 코드" }
+      { id: "m3", icon: "🔵", cls: "s-pending", line: "3/3 출석 완료 · 승격 심사 대기" },
+      { id: "m4", icon: "⚪", cls: "s-guest",   line: "게스트 2/3 · 1회만 더 달리면 됨" },
+      { id: "m7", icon: "🔴", cls: "s-expired", line: "자격 만료 후 재도전 · 게스트 룸" }
     ]
   };
 
@@ -1443,7 +1443,7 @@ ul,ol{list-style:none}
 
   function footNote(m) {
     return '<div class="foot">' +
-      '시안 v0.1 · 샘플 데이터로 동작합니다.<br>조작 내용은 이 브라우저에만 저장됩니다.' +
+      '시안 v0.2 · 샘플 데이터로 동작합니다.<br>조작 내용은 이 브라우저에만 저장됩니다.' +
       '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
       '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button>' +
       '</div>';
@@ -1466,7 +1466,7 @@ ul,ol{list-style:none}
     var kpi = '' +
       '<div class="kpi">' +
         kpiCard(ui.date === latestMonday() ? "이번 주 출석" : fmt(ui.date) + " 출석", attended, "/" + total, "출석률 " + Math.round(attended / total * 100) + "%", "highlight") +
-        kpiCard("정식 멤버", members, "명", "활성 " + cnt.active + " · 임박 " + cnt.warn + " · 만료 " + cnt.expired, "") +
+        kpiCard("정식 멤버", members, "명", "활성 " + cnt.active + " · 임박 " + cnt.warn + " (+만료 " + cnt.expired + ")", "") +
         kpiCard("승격 대기", cnt.pending, "명", "게스트 룸 · 운영진 심사 대기", "cyan") +
         kpiCard("만료 임박", nearExpire, "명", "D-" + WARN_DAYS + " 이내", "amber") +
       '</div>' +
@@ -1595,7 +1595,7 @@ ul,ol{list-style:none}
         '<div class="hello-eyebrow">OPERATOR · ' + esc(s.roleLabel) + '</div>' +
         '<h1 class="hello-n">운영 콘솔 <span class="badge st-pending-t">⚡ LIVE DEMO</span>' +
           (codeState().due ? ' <span class="badge st-warn-t">⏰ 코드 변경 주기 도래</span>' : '') + '</h1>' +
-        '<p class="hello-s">' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ') 기준 샘플 데이터 · ' + total + '명 등록 · 멤버 ' + members + ' / 게스트 ' + (total - members) + '</p>' +
+        '<p class="hello-s">' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ') 기준 샘플 데이터 · 정식 멤버 ' + members + ' · 게스트 ' + (cnt.guest + cnt.pending) + ' · 재도전 ' + cnt.expired + '</p>' +
       '</div>' +
       kpi + checkHtml + codeCard() + promoHtml +
       '<div class="foot">시안 v0.2 · 출석·심사·코드 조작은 이 브라우저에만 저장됩니다.' +
