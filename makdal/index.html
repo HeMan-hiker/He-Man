@@ -679,6 +679,92 @@ ul,ol{list-style:none}
 .foot .reset:active{background:rgba(255,255,255,.04)}
 .foot .demo-date{margin-top:12px;font-family:var(--f-disp);letter-spacing:.1em;font-size:9.5px;color:#38495a}
 
+/* ── 룸 스위치 (게이트) ── */
+.room-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:22px;padding:5px;border-radius:16px;background:#070d13;border:1px solid var(--line)}
+.room-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 8px;border-radius:12px;border:1px solid transparent;
+  font-family:var(--f-head);font-size:12.5px;font-weight:800;color:var(--muted);
+  transition:color .15s, background .15s, border-color .15s;
+}
+.room-btn .rb-ico{font-size:12px;filter:grayscale(1);opacity:.65;transition:filter .15s,opacity .15s}
+.room-btn.on{color:#fff;background:rgba(255,255,255,.05);border-color:var(--line2)}
+.room-btn.on .rb-ico{filter:none;opacity:1}
+.room-btn[data-room="member"].on{background:linear-gradient(180deg,rgba(185,255,61,.17),rgba(185,255,61,.04));border-color:rgba(185,255,61,.42);box-shadow:0 0 26px -16px rgba(185,255,61,.95)}
+.room-btn[data-room="guest"].on{background:linear-gradient(180deg,rgba(47,228,255,.17),rgba(47,228,255,.04));border-color:rgba(47,228,255,.44);box-shadow:0 0 26px -16px rgba(47,228,255,.95)}
+.room-note{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6;padding:0 2px}
+.room-note b{color:#e2eef7;font-weight:700}
+
+/* ── 룸별 링크 공유 ── */
+.linkbox{margin-top:18px;padding:13px;border-radius:15px;border:1px dashed #2b3b4e;background:rgba(255,255,255,.014)}
+.linkbox .lb-h{display:flex;align-items:center;gap:7px;font-family:var(--f-head);font-size:12.5px;font-weight:800;color:#d7e4ee}
+.linkbox .lb-h span{font-family:var(--f-disp);font-size:9px;letter-spacing:.16em;color:var(--dim);font-weight:600}
+.linkbox p{margin-top:6px;font-size:11px;color:var(--dim);line-height:1.55}
+.linkbox p b{color:#b7c8d6;font-weight:700}
+.linkbox .lb-url{margin-top:8px;padding:7px 9px;border-radius:9px;background:#070d13;border:1px solid var(--line);font-family:var(--f-disp);font-size:10.5px;color:#8fd8e6;word-break:break-all;line-height:1.4}
+.linkbox .lb-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.linkbox button{height:40px;border-radius:11px;border:1px solid var(--line2);background:#0b1219;color:#cfdde8;font-size:11.5px;font-weight:700}
+.linkbox button:active{transform:scale(.98)}
+.linkbox button.hi{border-color:rgba(47,228,255,.42);background:rgba(47,228,255,.1);color:#bfeeff}
+
+/* ── 룸 탭 (운영자) ── */
+.roomtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:13px;padding:4px;border-radius:14px;background:#080f16;border:1px solid var(--line)}
+.roomtab{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;border-radius:11px;border:1px solid transparent;font-family:var(--f-head);font-size:12px;font-weight:800;color:var(--muted)}
+.roomtab b{font-family:var(--f-disp);font-size:10.5px;font-weight:600;color:var(--dim)}
+.roomtab.on{background:rgba(255,255,255,.055);border-color:var(--line2);color:#fff}
+.roomtab.on b{color:var(--cyan)}
+.chip b{font-family:var(--f-disp);font-size:10px;font-weight:600;color:var(--dim);margin-left:3px}
+.chip.on b{color:rgba(191,244,255,.75)}
+.list-h .sortb{margin-left:8px;padding:4px 8px;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--muted);font-family:var(--f-disp);font-size:10px;letter-spacing:.04em}
+.list-h .sortb:active{transform:scale(.97)}
+.list-h .sortb.on{border-color:rgba(255,194,77,.45);background:rgba(255,194,77,.12);color:#ffe6a8}
+
+/* ── 게스트 공통 코드 카드 ── */
+.code-card{border-color:rgba(47,228,255,.28);background:linear-gradient(180deg,rgba(47,228,255,.06),rgba(10,16,23,.97) 58%,#0a1017)}
+.code-now{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:11px 12px;border-radius:13px;background:#070d13;border:1px solid var(--line2)}
+.code-now .ck{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.16em;color:var(--dim);flex:0 0 auto}
+.code-now .cv{flex:1 1 110px;min-width:0;font-family:var(--f-disp);font-size:21px;font-weight:700;letter-spacing:.14em;color:#eaffc9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 22px rgba(185,255,61,.32)}
+.mini-btn{padding:0 12px;height:36px;border-radius:10px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:#cfdde8;font-size:11.5px;font-weight:700;white-space:nowrap}
+.mini-btn.primary{background:var(--g-main);color:#04120a;border-color:transparent;box-shadow:0 12px 24px -16px rgba(47,228,255,.95)}
+.mini-btn:active{transform:scale(.97)}
+.code-edit{display:flex;gap:6px;margin-top:9px}
+.code-in{flex:1 1 auto;min-width:0;height:42px;border-radius:11px;background:#070d13;border:1px solid var(--line2);color:#fff;font-size:13.5px;padding:0 12px;font-family:var(--f-disp);letter-spacing:.1em;text-transform:uppercase}
+.code-in::placeholder{color:#4b5c6d;letter-spacing:.03em;font-family:var(--f-body);text-transform:none;font-size:12.5px}
+.code-in:focus{outline:none;border-color:rgba(47,228,255,.55);box-shadow:0 0 0 3px rgba(47,228,255,.12)}
+.code-edit .mini-btn{height:42px}
+.code-meta{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.code-meta b{color:#dfeaf3;font-weight:700;font-family:var(--f-disp);font-variant-numeric:tabular-nums}
+.code-meta .due{color:var(--amber);font-weight:700}
+.code-meta .mini-btn{margin-left:auto}
+
+/* ── 정식 멤버 출석 랭킹 ── */
+.rank-card{border-color:rgba(255,194,77,.26);background:linear-gradient(180deg,rgba(255,194,77,.07),rgba(10,16,23,.97) 55%,#0a1017)}
+.rank-me-bar{display:flex;align-items:center;gap:9px;margin-top:11px;padding:10px 12px;border-radius:13px;background:linear-gradient(100deg,rgba(185,255,61,.17),rgba(47,228,255,.05));border:1px solid rgba(185,255,61,.42)}
+.rank-me-bar .k{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.16em;color:rgba(220,255,158,.82)}
+.rank-me-bar b{font-family:var(--f-disp);font-size:21px;font-weight:700;color:#eaffc9;line-height:1}
+.rank-me-bar b span{font-size:11px;color:rgba(220,255,158,.7);margin-left:2px}
+.rank-me-bar .r{margin-left:auto;font-family:var(--f-disp);font-size:11px;color:#bcd3e2}
+.rank-list{display:flex;flex-direction:column;gap:6px;margin-top:11px}
+.rk{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:#0a1119;min-width:0}
+.rk .rk-pos{width:26px;height:26px;flex:0 0 auto;border-radius:8px;display:grid;place-items:center;font-family:var(--f-disp);font-size:12px;font-weight:700;color:var(--dim);background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.rk.top .rk-pos{background:transparent;border:0;font-size:16px;line-height:1}
+.rk .rk-n{flex:1;min-width:0;font-size:13px;font-weight:700;color:#e9f2f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.rk .rk-n i{font-family:var(--f-head);font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.02em;color:#04120a;background:var(--lime);border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:2px}
+.rk .rk-c{flex:0 0 auto;font-family:var(--f-disp);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rk .rk-c b{font-size:15px;color:#fff;font-weight:700}
+.rk .rk-d{flex:0 0 auto;width:48px;text-align:right;font-family:var(--f-disp);font-size:10.5px;color:var(--dim);letter-spacing:.02em}
+.rk.me{border-color:rgba(185,255,61,.55);background:linear-gradient(100deg,rgba(185,255,61,.15),rgba(185,255,61,.02));box-shadow:0 0 24px -14px rgba(185,255,61,.9)}
+.rk.me .rk-n{color:#f2ffd9}
+.rk.me .rk-c b{color:#eaffc9}
+.rank-gap{text-align:center;color:var(--dim);font-family:var(--f-disp);font-size:10.5px;letter-spacing:.24em;padding:3px 0}
+.rank-tag{display:inline-flex;align-items:center;gap:3px;font-family:var(--f-disp);font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#ffe6a8;border:1px solid rgba(255,194,77,.4);background:rgba(255,194,77,.12);border-radius:999px;padding:1px 6px;margin-left:2px;vertical-align:1px}
+.rank-tag.p1{color:#fff3cf;border-color:rgba(255,214,102,.62);background:rgba(255,214,102,.18)}
+.rank-tag.p2{color:#eaf1f7;border-color:rgba(200,214,228,.42);background:rgba(200,214,228,.12)}
+.rank-tag.p3{color:#ffd9c0;border-color:rgba(230,160,110,.45);background:rgba(230,160,110,.14)}
+@media (max-width:359px){
+  .rk .rk-d{display:none}
+}
+
 @media (min-width:720px){
   .wrap{padding-top:22px}
   .gate-title{font-size:38px}
@@ -707,27 +793,35 @@ ul,ol{list-style:none}
       매주 월요일 한 번의 러닝이 그 자격을 지켜줍니다.
     </p>
 
+    <div class="room-switch" id="roomSwitch" role="tablist" aria-label="입장할 룸 선택"></div>
+    <p class="room-note" id="roomNote"></p>
+
     <form class="panel" id="loginForm" autocomplete="off">
       <div class="field">
         <label for="inName">성명 · NAME</label>
         <input id="inName" name="name" type="text" placeholder="초대받은 이름" autocapitalize="off" enterkeyhint="next">
       </div>
       <div class="field">
-        <label for="inCode">초대코드 · INVITE CODE</label>
-        <input id="inCode" class="code" name="code" type="text" placeholder="4자리" inputmode="text" autocapitalize="characters" enterkeyhint="go" maxlength="8">
+        <label for="inCode" id="codeLabel">멤버 코드 · MEMBER CODE</label>
+        <input id="inCode" class="code" name="code" type="text" placeholder="개인 코드" inputmode="text" autocapitalize="characters" enterkeyhint="go" maxlength="12">
       </div>
       <button class="btn-main" type="submit">출석 콘솔 입장</button>
-      <p class="err" id="loginErr"><span>⚠</span><span id="loginErrTx">성명과 초대코드를 확인해 주세요.</span></p>
+      <p class="err" id="loginErr"><span>⚠</span><span id="loginErrTx">성명과 코드를 확인해 주세요.</span></p>
     </form>
 
-    <div class="demo">
-      <div class="demo-h"><b>체험용 테스트 계정</b><span>DEMO</span></div>
-      <p class="demo-d">버튼을 누르면 해당 상태의 화면으로 바로 들어갑니다.</p>
-      <div class="demo-list" id="demoList"></div>
-      <div class="demo-admin" id="demoAdmin"></div>
+    <div class="demo" id="demoWrap"></div>
+
+    <div class="linkbox">
+      <div class="lb-h">🔗 룸별 링크 공유 <span>SHARE</span></div>
+      <p>카톡 멤버방·게스트방 공지에 각각 붙여 넣으면 해당 룸으로 바로 열립니다. 지금 보는 링크는 <b id="linkRoomLabel">정식 멤버 룸</b>입니다.</p>
+      <div class="lb-url" id="roomUrl"></div>
+      <div class="lb-btns">
+        <button data-act="copy-link" data-room="member">멤버 룸 링크 복사</button>
+        <button class="hi" data-act="copy-link" data-room="guest">게스트 룸 링크 복사</button>
+      </div>
     </div>
 
-    <p class="fine">막달리기 멤버십 콘솔 · 시안 v0.1<br>모든 수치는 샘플 데이터이며, 조작 내용은 이 브라우저에만 저장됩니다.</p>
+    <p class="fine">막달리기 멤버십 콘솔 · 시안 v0.2<br>모든 수치는 샘플 데이터이며, 조작 내용은 이 브라우저에만 저장됩니다.</p>
   </div>
 </div>
 
@@ -772,6 +866,36 @@ ul,ol{list-style:none}
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
   var STORE_KEY = "makdal.proto.v2";
+  var BASE_URL = "https://heman-hiker.github.io/He-Man/makdal/";
+
+  /* 게스트 공통 코드 기본값 — 운영자 콘솔에서 변경 가능 */
+  var GUEST_DEFAULT = { code: "RUN2027", cycle: "monthly", changedAt: "2027-03-01" };
+  var CYCLE_DEFS = [
+    { key: "monthly", label: "매월 1일" },
+    { key: "28",      label: "4주마다" },
+    { key: "14",      label: "격주(2주)" },
+    { key: "manual",  label: "수동 변경" }
+  ];
+  var ROOMS = {
+    member: {
+      key: "member", label: "정식 멤버 룸", icon: "🟢",
+      filters: [
+        { key: "all",     label: "전체" },
+        { key: "active",  label: "활성" },
+        { key: "warn",    label: "임박" },
+        { key: "expired", label: "만료" }
+      ]
+    },
+    guest: {
+      key: "guest", label: "게스트 룸", icon: "⚪",
+      filters: [
+        { key: "all",     label: "전체" },
+        { key: "guest",   label: "진행중" },
+        { key: "pending", label: "승격대기" }
+      ]
+    }
+  };
+  var ROOM_ORDER = ["member", "guest"];
 
   var WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -802,14 +926,7 @@ ul,ol{list-style:none}
     guest:   { key: "guest",   ko: "게스트",     latin: "GUEST QUEST",  icon: "⚪", cls: "st-guest",   badge: "st-guest-t"   },
     expired: { key: "expired", ko: "자격 만료",  latin: "PASS LOST",    icon: "🔴", cls: "st-expired", badge: "st-expired-t" }
   };
-  var FILTERS = [
-    { key: "all",     label: "전체",       icon: "" },
-    { key: "active",  label: "멤버",       icon: "🟢" },
-    { key: "warn",    label: "임박",       icon: "🟡" },
-    { key: "pending", label: "승격대기",   icon: "🔵" },
-    { key: "guest",   label: "게스트",     icon: "⚪" },
-    { key: "expired", label: "만료",       icon: "🔴" }
-  ];
+  var FILTERS_REMOVED = null;
 
   /* ────────────────────────────  샘플 데이터  ──────────────────────────── */
   function seedMembers() {
@@ -846,7 +963,16 @@ ul,ol{list-style:none}
   ];
 
   /* ────────────────────────────  저장 / 불러오기  ──────────────────────────── */
-  var state = { members: [], sessionId: null };
+  var state = { members: [], sessionId: null, guest: normalizeGuest(GUEST_DEFAULT) };
+
+  function normalizeGuest(g) {
+    g = g || {};
+    var cyc = GUEST_DEFAULT.cycle, i;
+    for (i = 0; i < CYCLE_DEFS.length; i++) if (CYCLE_DEFS[i].key === g.cycle) cyc = g.cycle;
+    var code = String(g.code || GUEST_DEFAULT.code).replace(/\s+/g, "").toUpperCase();
+    if (!code) code = GUEST_DEFAULT.code;
+    return { code: code, cycle: cyc, changedAt: g.changedAt || GUEST_DEFAULT.changedAt };
+  }
 
   function load() {
     try {
@@ -856,11 +982,12 @@ ul,ol{list-style:none}
       if (!p || !p.members || !p.members.length) return false;
       state.members = p.members;
       state.sessionId = p.sessionId || null;
+      state.guest = normalizeGuest(p.guest);
       return true;
     } catch (e) { return false; }
   }
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, members: state.members, sessionId: state.sessionId })); }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 2, members: state.members, sessionId: state.sessionId, guest: state.guest })); }
     catch (e) { /* 사파리 사생활 모드 등 */ }
   }
   function resetAll() {
@@ -929,13 +1056,51 @@ ul,ol{list-style:none}
     if (d.state === "warn") return "정식 멤버 · " + ddayText(d) + " · 이번 주 참석 필요";
     if (d.state === "pending") return (d.questDone ? "게스트 " + QUEST_NEED + "/" + QUEST_NEED + " 완료" : "게스트 " + d.count + "/" + QUEST_NEED) + " · 운영진 확인 중";
     if (d.state === "guest") return "게스트 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED + " · " + d.left + "회 남음";
-    return "자격 만료 · 게스트 재도전 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED;
+    return "자격 만료 · 게스트 재도전 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED + " · 공통 코드 입장";
+  }
+
+  /* ────────────────────────────  룸 구분  ──────────────────────────── */
+  /* 정식 멤버 룸 = 자격을 가진/가졌던 정식 멤버 (게이트는 개인 코드)
+     게스트 룸     = 게스트 · 승격대기 (게이트는 게스트 공통 코드)          */
+  function roomOf(d) {
+    if (d.state === "active" || d.state === "warn" || d.state === "expired") return "member";
+    return "guest";
+  }
+  function isPassHolder(d) { return d.state === "active" || d.state === "warn"; }
+  function usesSharedCode(d) { return !isPassHolder(d); }
+
+  /* ────────────────────────────  정식 멤버 출석 랭킹  ──────────────────────────── */
+  /* 누적 출석 횟수 내림차순 · 동점은 최근 출석일이 더 최신인 사람 우선 */
+  function memberRanking() {
+    var rows = allRows().filter(function (r) { return isPassHolder(r.d); });
+    rows.sort(function (a, b) {
+      if (b.m.visits.length !== a.m.visits.length) return b.m.visits.length - a.m.visits.length;
+      var la = a.d.last || "", lb = b.d.last || "";
+      if (la !== lb) return la < lb ? 1 : -1;
+      return a.m.name.localeCompare(b.m.name, "ko");
+    });
+    var rank = {};
+    rows.forEach(function (r, i) { rank[r.m.id] = i + 1; });
+    return { rows: rows, rank: rank, total: rows.length };
+  }
+  function rankBadge(rank) {
+    if (!rank) return "";
+    var cls = rank === 1 ? "p1" : rank === 2 ? "p2" : rank === 3 ? "p3" : "";
+    var mark = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "";
+    return '<i class="rank-tag ' + cls + '">' + (mark ? mark + " " : "") + rank + '위</i>';
+  }
+  function medalOf(rank) {
+    return rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "";
   }
 
   /* ────────────────────────────  UI 상태  ──────────────────────────── */
   var ui = {
     view: "me",
-    filter: "all",
+    gateRoom: "member",
+    room: "member",
+    filter: { member: "all", guest: "all" },
+    sort: "status",
+    codeDraft: "",
     date: DEMO_TODAY,
     sheetId: null,
     pendingCelebrate: null,
@@ -946,32 +1111,69 @@ ul,ol{list-style:none}
   function latestMonday() { return mondayOf(DEMO_TODAY); }
 
   /* ────────────────────────────  게이트 렌더  ──────────────────────────── */
-  var DEMO_CARDS = [
-    { id: "m1", icon: "🟢", cls: "s-active",  line: "정식 멤버 · 안씨막걸리 30% 패스 활성" },
-    { id: "m2", icon: "🟡", cls: "s-warn",    line: "D-13 · 자격 박탈 임박 경고" },
-    { id: "m3", icon: "🔵", cls: "s-pending", line: "3/3 출석 미션 달성 · 운영진 확인 중" },
-    { id: "m4", icon: "⚪", cls: "s-guest",   line: "게스트 2/3 · 1회만 더 달리면 됨" },
-    { id: "m7", icon: "🔴", cls: "s-expired", line: "90일 미참여 · 자격 만료 상태" }
-  ];
+  var DEMO_GROUPS = {
+    member: [
+      { id: "m1", icon: "🟢", cls: "s-active", line: "정식 멤버 · 30% 패스 활성 · 개인 코드" },
+      { id: "m2", icon: "🟡", cls: "s-warn",   line: "D-13 · 이번 주 참석 필요 · 개인 코드" }
+    ],
+    guest: [
+      { id: "m3", icon: "🔵", cls: "s-pending", line: "3/3 출석 완료 · 승격 심사 대기 · 공통 코드" },
+      { id: "m4", icon: "⚪", cls: "s-guest",   line: "게스트 2/3 · 1회만 더 달리면 됨 · 공통 코드" },
+      { id: "m7", icon: "🔴", cls: "s-expired", line: "자격 만료 후 재도전 · 공통 코드" }
+    ]
+  };
+
+  function linkFor(room) { return BASE_URL + "?room=" + room; }
 
   function renderGate() {
-    var host = $("demoList");
-    host.innerHTML = DEMO_CARDS.map(function (c) {
+    var r = ui.gateRoom === "guest" ? "guest" : "member";
+
+    $("roomSwitch").innerHTML = ROOM_ORDER.map(function (k) {
+      var d = ROOMS[k], on = r === k;
+      return '<button class="room-btn ' + (on ? "on" : "") + '" data-act="room" data-room="' + k + '" role="tab" aria-selected="' + (on ? "true" : "false") + '">' +
+        '<span class="rb-ico">' + d.icon + '</span>' + esc(d.label) + '</button>';
+    }).join("");
+
+    $("roomNote").innerHTML = r === "guest"
+      ? '게스트 룸 · <b>게스트 공통 코드</b> 하나로 입장합니다. 진행중·승격대기·만료 후 재도전 모두 같은 코드예요. 코드는 카톡 게스트방 공지에서 확인하세요.'
+      : '정식 멤버 룸 · <b>개인 멤버 코드</b>로 입장합니다. 자격이 만료되면 게스트 룸에서 공통 코드로 재도전할 수 있어요.';
+
+    $("codeLabel").textContent = r === "guest" ? "게스트 공통 코드 · GUEST CODE" : "멤버 코드 · MEMBER CODE";
+    var ci = $("inCode");
+    ci.placeholder = r === "guest" ? "공통 코드 (공지 확인)" : "개인 코드";
+    ci.setAttribute("inputmode", r === "guest" ? "text" : "numeric");
+
+    var head = r === "guest"
+      ? { t: "게스트 데모", d: "게스트 룸 · 현재 설정된 게스트 공통 코드가 자동으로 입력됩니다." }
+      : { t: "멤버 데모", d: "정식 멤버 룸 · 개인 멤버 코드로 바로 입장합니다." };
+
+    var cards = (DEMO_GROUPS[r] || []).map(function (c) {
       var m = byId(c.id);
       if (!m) return "";
-      return '<button class="dcard ' + c.cls + '" data-act="demo" data-id="' + m.id + '">' +
+      var tag = r === "guest" ? "공통 코드" : "#" + esc(m.code);
+      return '<button class="dcard ' + c.cls + '" data-act="demo" data-room="' + r + '" data-id="' + m.id + '">' +
         '<span class="ico">' + c.icon + '</span>' +
-        '<span class="who"><b>' + esc(m.name) + ' <i>' + esc(m.code) + '</i></b><span>' + esc(c.line) + '</span></span>' +
+        '<span class="who"><b>' + esc(m.name) + ' <i>' + tag + '</i></b><span>' + esc(c.line) + '</span></span>' +
         '<span class="go">›</span></button>';
     }).join("");
 
-    var adm = $("demoAdmin");
-    adm.innerHTML = ADMINS.map(function (a) {
+    var admins = ADMINS.map(function (a) {
       return '<button class="dcard s-admin" data-act="demo-admin" data-id="' + a.id + '">' +
         '<span class="ico">' + (a.who === "heman" ? "🧢" : "🍶") + '</span>' +
         '<span class="who"><b>' + esc(a.name) + ' <i>' + esc(a.code) + '</i></b><span>운영자 · ' + esc(a.roleLabel) + '</span></span>' +
         '</button>';
     }).join("");
+
+    $("demoWrap").innerHTML =
+      '<div class="demo-h"><b>' + head.t + '</b><span>DEMO</span></div>' +
+      '<p class="demo-d">' + head.d + '</p>' +
+      '<div class="demo-list">' + cards + '</div>' +
+      '<div class="demo-h" style="margin-top:14px"><b>운영자 데모</b><span>OPERATOR</span></div>' +
+      '<p class="demo-d">운영 콘솔은 히맨·사장님만 사용합니다.</p>' +
+      '<div class="demo-admin">' + admins + '</div>';
+
+    $("roomUrl").textContent = linkFor(r);
+    $("linkRoomLabel").textContent = ROOMS[r].label;
   }
 
   /* ────────────────────────────  상단바  ──────────────────────────── */
@@ -979,8 +1181,14 @@ ul,ol{list-style:none}
     var s = session();
     if (!s) return;
     $("whoName").textContent = s.name;
-    $("whoRole").textContent = s.role === "admin" ? (s.who === "heman" ? "ADMIN" : "ADMIN") : "MEMBER";
-    $("topSub").textContent = s.role === "admin" ? "OPERATOR CONSOLE" : "MEMBERSHIP CONSOLE";
+    if (s.role === "admin") {
+      $("whoRole").textContent = "ADMIN";
+      $("topSub").textContent = "OPERATOR CONSOLE";
+    } else {
+      var pass = isPassHolder(derive(s));
+      $("whoRole").textContent = pass ? "MEMBER" : "GUEST";
+      $("topSub").textContent = pass ? "MEMBERSHIP CONSOLE" : "GUEST CONSOLE";
+    }
   }
 
   /* ────────────────────────────  세션  ──────────────────────────── */
@@ -997,17 +1205,59 @@ ul,ol{list-style:none}
     var st = ST[d.state];
     return '' +
       '<div class="hello">' +
-        '<div class="hello-eyebrow">PLAYER · MK-' + esc(m.code) + '</div>' +
+        '<div class="hello-eyebrow">' + (isPassHolder(d) ? "PLAYER · MK-" + esc(m.code) : "GUEST PLAYER · 공통 코드 입장") + '</div>' +
         '<h1 class="hello-n">' + esc(m.name) + ' <span class="badge ' + st.badge + '">' + st.icon + ' ' + st.latin + '</span></h1>' +
         '<p class="hello-s">' + subline(m, d) + '</p>' +
       '</div>' +
       attSummary(m, d) +
+      rankCard(m, d) +
       questCard(m, d) +
       hpCard(m, d) +
       logCard(m, d) +
       passCard(m, d) +
       rulesCard() +
       footNote(m);
+  }
+
+  /* 출석 랭킹 — 정식 멤버 룸(횕성·임박) 전용, 게스트 룸에는 띄지 않습니다 */
+  function rankCard(m, d) {
+    if (!isPassHolder(d)) return "";
+    var R = memberRanking();
+    var myRank = R.rank[m.id] || 0;
+    if (!myRank) return "";
+    var top = R.rows.slice(0, 8);
+    var showMine = myRank > top.length;
+    var rowsHtml = top.map(function (r) {
+      var rk = R.rank[r.m.id];
+      var isMe = r.m.id === m.id;
+      return rankRow(r.m, r.d, rk, isMe);
+    }).join("");
+    if (showMine) {
+      rowsHtml += '<li class="rank-gap">· · ·</li>' + rankRow(m, d, myRank, true);
+    }
+    var topVisit = R.rows[0] ? R.rows[0].m.visits.length : 0;
+    var gap = topVisit - m.visits.length;
+    return '' +
+      '<section class="hud rank-card">' +
+        '<div class="sec-h"><h2>🏆 출석 랭킹</h2><em>LEADERBOARD</em><span class="right">누적 출석 기준</span></div>' +
+        '<div class="rank-me-bar">' +
+          '<span class="k">MY RANK</span>' +
+          '<b>' + myRank + '<span>위</span></b>' +
+          '<span class="r">전체 ' + R.total + '명 중 · ' + (topVisit ? (gap > 0 ? "1위까지 " + gap + "회" : "공동 1위") : "-") + '</span>' +
+        '</div>' +
+        '<p class="sec-d">정식 멤버 누적 출석 순위입니다. 동점이면 최근 출석일이 더 빠른 멤버가 앞섭니다.</p>' +
+        '<ol class="rank-list">' + rowsHtml + '</ol>' +
+        '<p class="hint">매주 월요일 출석이 쌓일수록 순위가 올라갑니다. 이번 주 출석 전이면 아래 미션을 확인하세요.</p>' +
+      '</section>';
+  }
+  function rankRow(m, d, rank, isMe) {
+    var medal = medalOf(rank);
+    return '<li class="rk ' + (medal ? "top" : "") + (isMe ? " me" : "") + '">' +
+      '<span class="rk-pos">' + (medal || rank) + '</span>' +
+      '<span class="rk-n">' + esc(m.name) + (isMe ? '<i>나</i>' : '') + '</span>' +
+      '<span class="rk-c"><b>' + m.visits.length + '</b>회</span>' +
+      '<span class="rk-d">' + (d.last ? fmtShort(d.last) : '-') + '</span>' +
+    '</li>';
   }
 
   /* 출석 현황 — 마이페이지 최상단 요약 */
@@ -1211,12 +1461,13 @@ ul,ol{list-style:none}
     var pend = rows.filter(function (r) { return r.d.state === "pending"; });
     var isLast = ui.date >= latestMonday();
     var isToday = ui.date === latestMonday();
+    var R = memberRanking();
 
     var kpi = '' +
       '<div class="kpi">' +
         kpiCard(ui.date === latestMonday() ? "이번 주 출석" : fmt(ui.date) + " 출석", attended, "/" + total, "출석률 " + Math.round(attended / total * 100) + "%", "highlight") +
-        kpiCard("정식 멤버", members, "명", "활성 " + cnt.active + " · 임박 " + cnt.warn, "") +
-        kpiCard("승격 대기", cnt.pending, "명", "운영진 심사 대기", "cyan") +
+        kpiCard("정식 멤버", members, "명", "활성 " + cnt.active + " · 임박 " + cnt.warn + " · 만료 " + cnt.expired, "") +
+        kpiCard("승격 대기", cnt.pending, "명", "게스트 룸 · 운영진 심사 대기", "cyan") +
         kpiCard("만료 임박", nearExpire, "명", "D-" + WARN_DAYS + " 이내", "amber") +
       '</div>' +
       '<div class="sbar">' +
@@ -1228,31 +1479,69 @@ ul,ol{list-style:none}
         leg("#3d4f61", "게스트 " + cnt.guest) + leg("#ff4f6d", "만료 " + cnt.expired) +
       '</div>';
 
-    var tabs = '<div class="tabs">' + FILTERS.map(function (f) {
-      var n = f.key === "all" ? total : cnt[f.key];
-      return '<button class="tab ' + (ui.filter === f.key ? "on" : "") + '" data-act="filter" data-f="' + f.key + '">' +
-        (f.icon ? f.icon + " " : "") + f.label + ' <b>' + n + '</b></button>';
+    /* ── 룸 탭 · 룸별 상태 필터 ── */
+    var roomRows = { member: [], guest: [] };
+    rows.forEach(function (r) { roomRows[roomOf(r.d)].push(r); });
+
+    var roomTabs = '<div class="roomtabs" role="tablist" aria-label="룸 선택">' + ROOM_ORDER.map(function (k) {
+      var rd = ROOMS[k], on = ui.room === k;
+      return '<button class="roomtab ' + (on ? "on" : "") + '" data-act="room-tab" data-room="' + k + '" role="tab" aria-selected="' + (on ? "true" : "false") + '">' +
+        rd.icon + ' ' + rd.label + ' <b>' + roomRows[k].length + '</b></button>';
     }).join("") + '</div>';
 
-    var listRows = rows.filter(function (r) { return ui.filter === "all" || r.d.state === ui.filter; })
-      .sort(function (a, b) { return sortWeight(a.d.state) - sortWeight(b.d.state) || a.m.name.localeCompare(b.m.name, "ko"); });
+    var rkDef = ROOMS[ui.room];
+    var inRoom = roomRows[ui.room];
+    var fKey = ui.filter[ui.room] || "all";
+    var roomAttended = inRoom.filter(function (r) { return r.m.visits.indexOf(ui.date) >= 0; }).length;
+
+    var tabs = '<div class="chip-row">' + rkDef.filters.map(function (f) {
+      var n = f.key === "all" ? inRoom.length : inRoom.filter(function (r) { return r.d.state === f.key; }).length;
+      return '<button class="chip ' + (fKey === f.key ? "on" : "") + '" data-act="filter" data-f="' + f.key + '">' +
+        f.label + ' <b>' + n + '</b></button>';
+    }).join("") + '</div>';
+
+    var listRows = inRoom.filter(function (r) { return fKey === "all" || r.d.state === fKey; });
+    if (ui.room === "member" && ui.sort === "rank") {
+      listRows.sort(function (a, b) { return (R.rank[a.m.id] || 99) - (R.rank[b.m.id] || 99); });
+    } else {
+      listRows.sort(function (a, b) { return sortWeight(a.d.state) - sortWeight(b.d.state) || a.m.name.localeCompare(b.m.name, "ko"); });
+    }
 
     var list = listRows.length ? '<ul class="rows">' + listRows.map(function (r) {
       var st = ST[r.d.state];
       var here = r.m.visits.indexOf(ui.date) >= 0;
+      var shared = usesSharedCode(r.d);
+      var rank = R.rank[r.m.id];
       return '<li class="row">' +
         '<span class="bar ' + st.cls + '"></span>' +
         '<button class="row-main" data-act="toggle-att" data-id="' + r.m.id + '" aria-pressed="' + here + '">' +
           '<span class="av ' + st.cls + '">' + esc(r.m.name.charAt(0)) + '</span>' +
           '<span class="row-m">' +
-            '<span class="row-n">' + esc(r.m.name) + ' <i>#' + esc(r.m.code) + '</i></span>' +
-            '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + '</span>' +
+            '<span class="row-n">' + esc(r.m.name) +
+              (shared ? ' <i>공통 코드</i>' : ' <i>#' + esc(r.m.code) + '</i>') +
+              (rank ? rankBadge(rank) : '') +
+            '</span>' +
+            '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + (rank ? ' · 누적 ' + r.m.visits.length + '회' : '') + '</span>' +
           '</span>' +
           '<span class="att ' + (here ? "on" : "") + '">' + (here ? "✓" : "+") + '</span>' +
         '</button>' +
         '<button class="row-more" data-act="open" data-id="' + r.m.id + '" aria-label="' + esc(r.m.name) + ' 상세">›</button>' +
       '</li>';
-    }).join("") + '</ul>' : '<div class="empty"><span class="em">🗂</span>해당 상태의 멤버가 없습니다.</div>';
+    }).join("") + '</ul>' : '<div class="empty"><span class="em">🗂</span>' +
+      (ui.room === "member" ? "해당 상태의 정식 멤버가 없습니다." : "해당 상태의 게스트가 없습니다.") + '</div>';
+
+    /* 즉석 게스트 추가 — 게스트 룸 탭에서만 (개인 코드 발급 없음) */
+    var quick = ui.room === "guest"
+      ? '<div class="quickadd">' +
+          '<input id="newGuestName" class="qa-in" type="text" placeholder="새 게스트 이름" autocomplete="off" enterkeyhint="done">' +
+          '<button class="qa-btn" data-act="add-guest">등록 · 출석</button>' +
+        '</div>' +
+        '<p class="hint">이름만 넣고 누르면 이 날짜로 <b>게스트 룸 등록 + 출석</b>이 한 번에 됩니다. 개인 코드 없이 <b>게스트 공통 코드(' + esc(state.guest.code) + ')</b>로 입장합니다.</p>'
+      : '<p class="hint">새 게스트는 <b>⚪ 게스트 룸</b> 탭에서 이름만 넣으면 바로 등록·출석됩니다. 정식 멤버는 이름을 탭해 출석을 체크하세요.</p>';
+
+    var sortBtn = ui.room === "member"
+      ? '<button class="sortb ' + (ui.sort === "rank" ? "on" : "") + '" data-act="sort">' + (ui.sort === "rank" ? "🏆 랭킹순" : "상태순 ↕") + '</button>'
+      : '';
 
     /* ① 월요 출석 체크 — 주기능 (KPI 바로 아래 최상단) */
     var checkHtml = '<section class="hud hero-check">' +
@@ -1264,14 +1553,9 @@ ul,ol{list-style:none}
         '<button class="step" data-act="date-next" aria-label="다음 주" ' + (isLast ? "disabled" : "") + '>›</button>' +
       '</div>' +
       '<div class="chip-row"><button class="chip ' + (isToday ? "on" : "") + '" data-act="date-now">↻ 오늘 모임 바로가기 · ' + fmtShort(latestMonday()) + '</button></div>' +
-      '<div class="quickadd">' +
-        '<input id="newGuestName" class="qa-in" type="text" placeholder="새 게스트 이름" autocomplete="off" enterkeyhint="done">' +
-        '<input id="newGuestCode" class="qa-code" type="text" placeholder="코드" inputmode="numeric" maxlength="6" autocomplete="off">' +
-        '<button class="qa-btn" data-act="add-guest">등록 · 출석</button>' +
-      '</div>' +
-      '<p class="hint">이름만 넣고 누르면 이 날짜로 <b>게스트 등록 + 출석 체크</b>가 한 번에 됩니다. 코드는 비워두면 자동 발급되고, 이미 있는 이름은 그 멤버의 출석으로 처리됩니다.</p>' +
-      '<div class="att-meter"><b>' + attended + '</b><span>/ ' + total + ' 명 출석</span><span class="bar"><i style="width:' + (attended / total * 100) + '%"></i></span></div>' +
-      '<div class="list-h"><b>멤버 명단</b><span class="lh-r">' + listRows.length + '명 · 이름을 탭해 출석</span></div>' +
+      roomTabs + quick +
+      '<div class="att-meter"><b>' + roomAttended + '</b><span>/ ' + inRoom.length + ' 명 · ' + rkDef.label + ' 출석</span><span class="bar"><i style="width:' + (inRoom.length ? roomAttended / inRoom.length * 100 : 0) + '%"></i></span></div>' +
+      '<div class="list-h"><b>' + rkDef.label + ' 명단</b>' + sortBtn + '<span class="lh-r">' + listRows.length + '명 · 이름 탭 = 출석</span></div>' +
       tabs + list +
     '</section>';
 
@@ -1287,7 +1571,7 @@ ul,ol{list-style:none}
           return '<article class="promo">' +
             '<div class="promo-h">' +
               '<span class="av st-pending">' + esc(r.m.name.charAt(0)) + '</span>' +
-              '<div><b>' + esc(r.m.name) + '</b><span>#' + esc(r.m.code) + ' · 게스트 ' + Math.min(r.d.count, QUEST_NEED) + '/' + QUEST_NEED + ' 완료 · 최근 ' + fmt(r.d.last) + '</span></div>' +
+              '<div><b>' + esc(r.m.name) + '</b><span>' + (usesSharedCode(r.d) ? "게스트 공통 코드" : "#" + esc(r.m.code)) + ' · 게스트 ' + Math.min(r.d.count, QUEST_NEED) + '/' + QUEST_NEED + ' 완료 · 최근 ' + fmt(r.d.last) + '</span></div>' +
             '</div>' +
             '<div class="stamps">' +
               stampBtn(r.m.id, "heman", r.d.heman, "히맨", "창시자") +
@@ -1309,13 +1593,72 @@ ul,ol{list-style:none}
     return '' +
       '<div class="hello">' +
         '<div class="hello-eyebrow">OPERATOR · ' + esc(s.roleLabel) + '</div>' +
-        '<h1 class="hello-n">운영 콘솔 <span class="badge st-pending-t">⚡ LIVE DEMO</span></h1>' +
-        '<p class="hello-s">' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ') 기준 샘플 데이터 · ' + total + '명 등록</p>' +
+        '<h1 class="hello-n">운영 콘솔 <span class="badge st-pending-t">⚡ LIVE DEMO</span>' +
+          (codeState().due ? ' <span class="badge st-warn-t">⏰ 코드 변경 주기 도래</span>' : '') + '</h1>' +
+        '<p class="hello-s">' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ') 기준 샘플 데이터 · ' + total + '명 등록 · 멤버 ' + members + ' / 게스트 ' + (total - members) + '</p>' +
       '</div>' +
-      kpi + checkHtml + promoHtml +
-      '<div class="foot">시안 v0.1 · 출석·심사 조작은 이 브라우저에만 저장됩니다.' +
+      kpi + checkHtml + codeCard() + promoHtml +
+      '<div class="foot">시안 v0.2 · 출석·심사·코드 조작은 이 브라우저에만 저장됩니다.' +
         '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
         '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button></div>';
+  }
+
+  /* ── 게스트 공통 코드 카드 ── */
+  function nextChangeDate(changedAt, cycle) {
+    if (!changedAt || cycle === "manual") return null;
+    if (cycle === "monthly") {
+      var d = dt(changedAt), y = d.getFullYear(), m = d.getMonth() + 1;
+      if (m > 11) { y += 1; m = 0; }
+      return isoOf(new Date(y, m, 1));
+    }
+    if (cycle === "28") return addDays(changedAt, 28);
+    if (cycle === "14") return addDays(changedAt, 14);
+    return null;
+  }
+  function cycleLabel(k) {
+    for (var i = 0; i < CYCLE_DEFS.length; i++) if (CYCLE_DEFS[i].key === k) return CYCLE_DEFS[i].label;
+    return "수동 변경";
+  }
+  function codeState() {
+    var g = state.guest;
+    var next = nextChangeDate(g.changedAt, g.cycle);
+    var dd = next ? diffDays(DEMO_TODAY, next) : null;
+    return { g: g, next: next, dday: dd, due: dd !== null && dd <= 0 };
+  }
+  function codeCard() {
+    var cs = codeState(), g = cs.g, next = cs.next, dd = cs.dday;
+    var meta = '<span>마지막 변경 <b>' + fmt(g.changedAt) + ' (' + wd(g.changedAt) + ')</b></span>';
+    if (next) {
+      meta += '<span>다음 변경 <b>' + fmt(next) + ' (' + wd(next) + ')</b> ' +
+        (cs.due ? '<span class="due">· ' + (-dd) + '일 지남</span>' : '· D-' + dd) + '</span>';
+    } else {
+      meta += '<span>다음 변경 <b>수동</b> · 자동 주기 없음</span>';
+    }
+    meta += '<button class="mini-btn" data-act="mark-rotated">오늘로 변경 기록</button>';
+
+    return '' +
+      '<section class="hud code-card">' +
+        '<div class="sec-h"><h2>게스트 공통 코드</h2><em>GUEST CODE</em>' +
+          '<span class="right">' + (cs.due
+            ? '<span class="badge st-warn-t">⏰ 코드 변경 주기 도래</span>'
+            : '<span class="badge st-active-t">🟢 정상 운영</span>') + '</span></div>' +
+        '<p class="sec-d">게스트 룸 입장에 쓰는 단일 공통 코드입니다. 진행중·승격대기·만료 후 재도전 게스트 모두 이 코드 하나로 들어오고, 개인별 코드는 발급하지 않습니다.</p>' +
+        '<div class="code-now">' +
+          '<span class="ck">현재 코드</span>' +
+          '<b class="cv">' + esc(g.code) + '</b>' +
+          '<button class="mini-btn" data-act="copy-code">현재 코드 복사</button>' +
+        '</div>' +
+        '<div class="code-edit">' +
+          '<input id="guestCodeIn" class="code-in" type="text" placeholder="새 코드 (예: MAKDAL01)" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" value="' + esc(ui.codeDraft) + '">' +
+          '<button class="mini-btn" data-act="gen-code">랜덤 생성</button>' +
+          '<button class="mini-btn primary" data-act="save-code">저장</button>' +
+        '</div>' +
+        '<p class="hint">저장하면 게스트 로그인에 즉시 반영되고 마지막 변경일이 오늘로 기록됩니다. 4자 이상.</p>' +
+        '<div class="chip-row">' + CYCLE_DEFS.map(function (c) {
+          return '<button class="chip ' + (g.cycle === c.key ? "on" : "") + '" data-act="cycle" data-k="' + c.key + '">' + c.label + '</button>';
+        }).join("") + '</div>' +
+        '<div class="code-meta">' + meta + '</div>' +
+      '</section>';
   }
 
   function kpiCard(label, num, suffix, sub, kind) {
@@ -1356,7 +1699,7 @@ ul,ol{list-style:none}
       '<div class="sheet-grip"></div>' +
       '<div class="sheet-h">' +
         '<span class="av ' + st.cls + '">' + esc(m.name.charAt(0)) + '</span>' +
-        '<div><b>' + esc(m.name) + '</b><span>#' + esc(m.code) + ' · ' + st.icon + ' ' + st.ko + '</span></div>' +
+        '<div><b>' + esc(m.name) + '</b><span>' + (usesSharedCode(d) ? "게스트 공통 코드" : "#" + esc(m.code)) + ' · ' + st.icon + ' ' + st.ko + '</span></div>' +
         '<button class="sheet-x" data-act="sheet-close" aria-label="닫기">✕</button>' +
       '</div>' +
       '<div class="kv">' +
@@ -1446,7 +1789,9 @@ ul,ol{list-style:none}
   function loginAs(id) {
     state.sessionId = id;
     save();
-    ui.filter = "all";
+    ui.room = "member";
+    ui.filter = { member: "all", guest: "all" };
+    ui.sort = "status";
     ui.date = latestMonday();
     ui.sheetId = null;
     $("sheet").hidden = true;
@@ -1454,22 +1799,101 @@ ul,ol{list-style:none}
     render();
   }
 
-  function tryLogin(name, code) {
-    var nm = (name || "").replace(/\s+/g, "");
-    var cd = (code || "").replace(/\s+/g, "").toUpperCase();
-    if (!nm || !cd) return null;
+  /* ── 룸 선택 · URL(?room=member|guest) 동기화 ── */
+  function roomFromUrl() {
+    var m = /[?&]room=(member|guest)/.exec(location.search || "");
+    if (m) return m[1];
+    var h = /^#(member|guest)$/i.exec(location.hash || "");
+    return h ? h[1].toLowerCase() : "member";
+  }
+  function syncUrl() {
+    try {
+      var p = new URLSearchParams(location.search || "");
+      p.set("room", ui.gateRoom);
+      history.replaceState(null, "", location.pathname + "?" + p.toString() + location.hash.replace(/^#(member|guest)$/i, ""));
+    } catch (e) { /* 구브라우저 무시 */ }
+  }
+  function setGateRoom(r) {
+    ui.gateRoom = r === "guest" ? "guest" : "member";
+    clearLoginErr();
+    syncUrl();
+    renderGate();
+  }
 
-    for (var i = 0; i < ADMINS.length; i++) {
-      var a = ADMINS[i];
-      var names = [a.name].concat(a.aliases || []);
+  /* ── 로그인 검증 (룸별로 다른 코드) ── */
+  function attemptLogin(rawName, rawCode, room) {
+    var nm = (rawName || "").replace(/\s+/g, "");
+    var cd = (rawCode || "").replace(/\s+/g, "").toUpperCase();
+    if (!nm) return { ok: false, reason: "name" };
+    if (!cd) return { ok: false, reason: "code" };
+    var i, a, names, m, d;
+
+    for (i = 0; i < ADMINS.length; i++) {
+      a = ADMINS[i];
+      names = [a.name].concat(a.aliases || []);
       var hit = names.some(function (n) { return n.replace(/\s+/g, "") === nm; });
-      if (hit && a.code === cd) return a;
+      if (hit && String(a.code).toUpperCase() === cd) return { ok: true, user: a };
     }
-    for (var j = 0; j < state.members.length; j++) {
-      var m = state.members[j];
-      if (m.name.replace(/\s+/g, "") === nm && String(m.code).toUpperCase() === cd) return m;
+
+    if (room === "guest") {
+      var shared = String(state.guest.code).toUpperCase();
+      for (i = 0; i < state.members.length; i++) {
+        m = state.members[i];
+        if (m.name.replace(/\s+/g, "") !== nm) continue;
+        d = derive(m);
+        if (isPassHolder(d)) return { ok: false, reason: "memberOnly" };
+        return cd === shared ? { ok: true, user: m } : { ok: false, reason: "code", room: "guest" };
+      }
+      return { ok: false, reason: "name" };
     }
-    return null;
+
+    for (i = 0; i < state.members.length; i++) {
+      m = state.members[i];
+      if (m.name.replace(/\s+/g, "") !== nm) continue;
+      d = derive(m);
+      if (d.state === "guest" || d.state === "pending") return { ok: false, reason: "guestOnly" };
+      if (d.state === "expired") return { ok: false, reason: "expired" };
+      return String(m.code).toUpperCase() === cd ? { ok: true, user: m } : { ok: false, reason: "code", room: "member" };
+    }
+    return { ok: false, reason: "name" };
+  }
+  function loginErrorText(res, room) {
+    var r = room || res.room;
+    if (res.reason === "name") return "등록된 이름을 찾을 수 없어요. 카톡 공지의 이름 표기와 같게 입력해 주세요.";
+    if (res.reason === "code") return r === "guest"
+      ? "게스트 공통 코드가 맞지 않아요. 카톡 게스트방 공지의 최신 코드를 확인해 주세요."
+      : "멤버 코드가 맞지 않아요. 개인 코드를 다시 확인해 주세요.";
+    if (res.reason === "memberOnly") return "정식 멤버는 '🟢 정식 멤버 룸'에서 개인 코드로 입장해 주세요.";
+    if (res.reason === "guestOnly") return "게스트는 '⚪ 게스트 룸'에서 게스트 공통 코드로 입장해 주세요.";
+    if (res.reason === "expired") return "자격이 만료된 멤버예요. 게스트 룸에서 게스트 공통 코드로 재도전할 수 있어요.";
+    return "성명과 코드를 확인해 주세요.";
+  }
+  function showLoginErr(msg) {
+    $("loginErrTx").textContent = msg;
+    $("loginErr").classList.add("on");
+    var f = $("loginForm");
+    f.classList.remove("shake");
+    void f.offsetWidth;
+    f.classList.add("shake");
+  }
+  function clearLoginErr() { $("loginErr").classList.remove("on"); }
+
+  /* 데모 카드 — 룸에 맞는 코드를 자동으로 채워 같은 검증 경로로 입장 */
+  function demoLogin(id, room) {
+    if (room === "member" || room === "guest") setGateRoom(room);
+    var person = null, code = "", i;
+    for (i = 0; i < ADMINS.length; i++) if (ADMINS[i].id === id) { person = ADMINS[i]; code = ADMINS[i].code; }
+    if (!person) {
+      person = byId(id);
+      if (!person) return;
+      code = ui.gateRoom === "guest" ? state.guest.code : String(person.code);
+    }
+    $("inName").value = person.name;
+    $("inCode").value = code;
+    var res = attemptLogin(person.name, code, ui.gateRoom);
+    if (!res.ok) { renderGate(); showLoginErr(loginErrorText(res, ui.gateRoom)); return; }
+    clearLoginErr();
+    loginAs(res.user.id);
   }
 
   function toggleAttendance(id, date) {
@@ -1530,14 +1954,12 @@ ul,ol{list-style:none}
     render();
   }
 
-  /* 새 게스트 즉석 추가 → 선택 날짜로 바로 출석 체크 */
+  /* 새 게스트 즉석 추가 → 선택 날짜로 바로 출석 체크 (게스트 룸 · 개인 코드 없음) */
   function addGuest() {
     var nameEl = $("newGuestName");
-    var codeEl = $("newGuestCode");
     if (!nameEl) return;
     var name = (nameEl.value || "").replace(/\s+/g, " ").trim();
-    var code = ((codeEl && codeEl.value) || "").replace(/\s+/g, "").toUpperCase();
-    if (!name) { toast("게스트 이름을 입력해 주세요"); nameEl.focus(); return; }
+    if (!name) { toast("게스트 이름을 입력해 주세요"); try { nameEl.focus(); } catch (e) {} return; }
 
     var norm = name.replace(/\s+/g, "");
     var i, existing = null;
@@ -1558,30 +1980,84 @@ ul,ol{list-style:none}
       return;
     }
 
-    var used = state.members.concat(ADMINS).map(function (x) { return String(x.code).toUpperCase(); });
-    if (code && used.indexOf(code) >= 0) { toast("이미 쓰고 있는 코드입니다 · 다른 코드로 넣어 주세요"); return; }
-    if (!code) {
-      var guard = 0;
-      do { code = String(1000 + Math.floor(Math.random() * 9000)); guard++; }
-      while (used.indexOf(code) >= 0 && guard < 60);
-    }
-
     state.members.push({
       id: "g" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
-      name: name, code: code, role: "guest",
+      name: name, code: "", role: "guest",
       memberSince: null,
       approvals: { heman: false, ahn: false },
       visits: [ui.date],
       expiredAt: null
     });
+    ui.filter.guest = "all";
     save();
     render();
     focusGuestName();
-    toast("✓ " + name + " 게스트 등록 · " + fmt(ui.date) + " (" + wd(ui.date) + ") 출석 체크");
+    toast("✓ " + name + " · 게스트 룸 등록 + 출석 · 공통 코드 " + state.guest.code);
   }
   function focusGuestName() {
     var el = $("newGuestName");
     if (el) { try { el.focus(); } catch (e) {} }
+  }
+
+  /* ── 게스트 공통 코드 · 복사 · 주기 ── */
+  function randomCode() {
+    var s = "", i;
+    do {
+      s = "RUN";
+      for (i = 0; i < 4; i++) s += String(Math.floor(Math.random() * 10));
+    } while (s === state.guest.code);
+    return s;
+  }
+  function fallbackCopy(txt, cb) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      cb();
+    } catch (e) { toast("복사가 안 됐어요 · 직접 선택해 주세요"); }
+  }
+  function copyText(txt, okMsg) {
+    var done = function () { toast(okMsg); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
+        return;
+      }
+    } catch (e) { /* fallback */ }
+    fallbackCopy(txt, done);
+  }
+  function saveGuestCode() {
+    var el = $("guestCodeIn");
+    if (!el) return;
+    var v = (el.value || "").replace(/\s+/g, "").toUpperCase();
+    if (v.length < 4) { toast("코드는 4자 이상으로 정해 주세요"); try { el.focus(); } catch (e) {} return; }
+    if (v === state.guest.code) { toast("이미 사용 중인 코드입니다"); return; }
+    state.guest.code = v;
+    state.guest.changedAt = DEMO_TODAY;
+    ui.codeDraft = "";
+    save();
+    render();
+    toast("✓ 게스트 공통 코드 변경 · " + v + " (게스트 로그인에 즉시 반영)");
+  }
+  function setCycle(k) {
+    state.guest.cycle = (k === "28" || k === "14" || k === "manual") ? k : "monthly";
+    save();
+    render();
+    toast("변경 주기 · " + cycleLabel(state.guest.cycle));
+  }
+  function markRotated() {
+    state.guest.changedAt = DEMO_TODAY;
+    save();
+    render();
+    var cs = codeState();
+    toast("✓ " + fmt(DEMO_TODAY) + " 변경으로 기록" + (cs.next ? " · 다음 " + fmt(cs.next) : " · 수동 변경"));
   }
 
   /* ────────────────────────────  이벤트  ──────────────────────────── */
@@ -1591,8 +2067,14 @@ ul,ol{list-style:none}
     var act = el.getAttribute("data-act");
     var id = el.getAttribute("data-id");
 
-    if (act === "demo") { loginAs(id); }
-    else if (act === "demo-admin") { loginAs(id); }
+    if (act === "demo") { demoLogin(id, el.getAttribute("data-room")); }
+    else if (act === "demo-admin") { demoLogin(id, ui.gateRoom); }
+    else if (act === "room") { setGateRoom(el.getAttribute("data-room")); }
+    else if (act === "room-tab") { ui.room = el.getAttribute("data-room") === "guest" ? "guest" : "member"; render(); }
+    else if (act === "copy-link") {
+      var rm = el.getAttribute("data-room") === "guest" ? "guest" : "member";
+      copyText(linkFor(rm), "✓ " + ROOMS[rm].label + " 링크 복사");
+    }
     else if (act === "logout") {
       state.sessionId = null;
       save();
@@ -1600,6 +2082,7 @@ ul,ol{list-style:none}
       $("sheet").hidden = true;
       $("inName").value = "";
       $("inCode").value = "";
+      clearLoginErr();
       render();
     }
     else if (act === "toggle-att") { toggleAttendance(id, ui.date); }
@@ -1608,7 +2091,16 @@ ul,ol{list-style:none}
     else if (act === "stamp") { toggleStamp(id, el.getAttribute("data-who")); }
     else if (act === "open") { ui.sheetId = id; renderSheet(); }
     else if (act === "sheet-close") { ui.sheetId = null; $("sheet").hidden = true; }
-    else if (act === "filter") { ui.filter = el.getAttribute("data-f"); render(); }
+    else if (act === "filter") { ui.filter[ui.room] = el.getAttribute("data-f"); render(); }
+    else if (act === "sort") { ui.sort = ui.sort === "rank" ? "status" : "rank"; render(); }
+    else if (act === "copy-code") { copyText(state.guest.code, "✓ 게스트 공통 코드 복사 · " + state.guest.code); }
+    else if (act === "gen-code") {
+      var gi = $("guestCodeIn");
+      if (gi) { gi.value = randomCode(); ui.codeDraft = gi.value; try { gi.focus(); } catch (e2) {} }
+    }
+    else if (act === "save-code") { saveGuestCode(); }
+    else if (act === "cycle") { setCycle(el.getAttribute("data-k")); }
+    else if (act === "mark-rotated") { markRotated(); }
     else if (act === "date-prev") { changeDate(-1); }
     else if (act === "date-next") { changeDate(1); }
     else if (act === "date-now") { ui.date = latestMonday(); render(); }
@@ -1618,7 +2110,10 @@ ul,ol{list-style:none}
         resetAll();
         state.members = seedMembers();
         state.sessionId = null;
-        ui = { view: "me", filter: "all", date: DEMO_TODAY, sheetId: null, pendingCelebrate: null, internalOpen: true };
+        state.guest = normalizeGuest(GUEST_DEFAULT);
+        var gRoom = ui.gateRoom;
+        ui = { view: "me", gateRoom: gRoom, room: "member", filter: { member: "all", guest: "all" },
+               sort: "status", codeDraft: "", date: DEMO_TODAY, sheetId: null, pendingCelebrate: null, internalOpen: true };
         $("cel").hidden = true;
         $("sheet").hidden = true;
         render();
@@ -1626,10 +2121,19 @@ ul,ol{list-style:none}
     }
   });
 
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "guestCodeIn") ui.codeDraft = e.target.value;
+  });
+
   document.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target && e.target.id === "newGuestName") {
       e.preventDefault();
       addGuest();
+      return;
+    }
+    if (e.key === "Enter" && e.target && e.target.id === "guestCodeIn") {
+      e.preventDefault();
+      saveGuestCode();
       return;
     }
     if (e.key === "Escape") {
@@ -1640,19 +2144,15 @@ ul,ol{list-style:none}
 
   $("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var found = tryLogin($("inName").value, $("inCode").value);
-    var err = $("loginErr");
-    if (!found) {
-      $("loginErrTx").textContent = "성명 또는 초대코드가 맞지 않아요. 카톡 공지의 코드를 확인해 주세요.";
-      err.classList.add("on");
-      var f = $("loginForm");
-      f.classList.remove("shake");
-      void f.offsetWidth;
-      f.classList.add("shake");
-      return;
-    }
-    err.classList.remove("on");
-    loginAs(found.id);
+    var res = attemptLogin($("inName").value, $("inCode").value, ui.gateRoom);
+    if (!res.ok) { showLoginErr(loginErrorText(res, ui.gateRoom)); return; }
+    clearLoginErr();
+    loginAs(res.user.id);
+  });
+
+  window.addEventListener("popstate", function () {
+    var r = roomFromUrl();
+    if (r !== ui.gateRoom && !session()) { ui.gateRoom = r; renderGate(); }
   });
 
   /* ────────────────────────────  시작  ──────────────────────────── */
@@ -1660,10 +2160,11 @@ ul,ol{list-style:none}
     if (!load()) {
       state.members = seedMembers();
       state.sessionId = null;
+      state.guest = normalizeGuest(GUEST_DEFAULT);
       save();
     }
-    var demo = ui.date;
-    if (demo > latestMonday()) ui.date = latestMonday();
+    ui.gateRoom = roomFromUrl();
+    if (ui.date > latestMonday()) ui.date = latestMonday();
     render();
   }
   init();
