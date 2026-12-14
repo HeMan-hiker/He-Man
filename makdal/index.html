@@ -277,6 +277,11 @@ ul,ol{list-style:none}
 .pass-off{font-family:var(--f-disp);font-size:52px;line-height:.82;font-weight:700;letter-spacing:-.03em;color:#04140a}
 .pass-off span{font-size:24px;margin-left:2px}
 .pass-off-l{font-family:var(--f-disp);font-size:10.5px;font-weight:700;letter-spacing:.1em;padding-bottom:5px;color:rgba(4,20,10,.78)}
+.pass-holo{
+  margin-left:auto;align-self:center;width:56px;height:56px;border-radius:50%;
+  background:conic-gradient(from 190deg,rgba(47,228,255,.65),rgba(185,255,61,.6),rgba(255,255,255,.9),rgba(160,125,255,.5),rgba(47,228,255,.65));
+  opacity:.5;box-shadow:inset 0 0 14px rgba(255,255,255,.75);filter:blur(.2px);
+}
 .pass-bot{position:relative;display:flex;gap:14px;margin-top:16px;padding-top:12px;border-top:1px dashed rgba(4,20,10,.28)}
 .pass-bot div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pass-bot span{font-family:var(--f-disp);font-size:8.5px;letter-spacing:.14em;color:rgba(4,20,10,.6)}
@@ -329,9 +334,9 @@ ul,ol{list-style:none}
 .warn-banner b{color:#fff1d4}
 
 /* ── 퀘스트 ── */
-.quest{display:flex;gap:9px;margin-top:13px}
+.quest{display:flex;gap:9px;margin-top:13px;justify-content:center;align-items:stretch}
 .quest .slot{
-  flex:1;aspect-ratio:1/1;border-radius:16px;display:grid;place-items:center;position:relative;
+  flex:1;max-width:118px;aspect-ratio:1/1;border-radius:16px;display:grid;place-items:center;position:relative;
   border:1px dashed #2b3b4e;background:rgba(255,255,255,.015);color:#38495a;
   font-family:var(--f-disp);font-size:22px;font-weight:700;
   transition:all .25s;
@@ -345,6 +350,11 @@ ul,ol{list-style:none}
   position:absolute;right:7px;bottom:5px;font-family:var(--f-disp);font-size:8.5px;letter-spacing:.1em;color:rgba(233,242,249,.45)
 }
 .quest .slot.on .n{color:rgba(234,255,201,.6)}
+.quest .slot.mon{flex:0 0 104px;max-width:104px}
+.quest-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding-left:14px;border-left:1px solid var(--line);margin-left:4px}
+.quest-info .qi-k{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.18em;color:var(--dim)}
+.quest-info .qi-v{font-family:var(--f-disp);font-size:16px;letter-spacing:.02em;color:#e7f2f9}
+.quest-info .qi-s{font-size:11px;color:var(--muted)}
 .quest-foot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}
 .quest-foot b{color:var(--lime);font-weight:700}
 .quest-foot.warnf b{color:var(--amber)}
@@ -690,7 +700,7 @@ ul,ol{list-style:none}
   var WARN_DAYS = 14;                      // 임박 경고 기준
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
-  var STORE_KEY = "makdal.proto.v1";
+  var STORE_KEY = "makdal.proto.v2";
 
   var WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -741,19 +751,20 @@ ul,ol{list-style:none}
         expiredAt: opts.expiredAt === undefined || opts.expiredAt === null ? null : addDays(DEMO_TODAY, opts.expiredAt)
       };
     }
+    // 모든 날짜는 2027-01-04(첫 모임) 이후의 '월요일'만 사용합니다.
     return [
-      person("m1", "이러너", "1024", "member", { since: -90, heman: true, ahn: true, visits: [-90, -76, -62, -48, -34, -20, -6, 0] }),
-      person("m2", "박마감", "3301", "member", { since: -150, heman: true, ahn: true, visits: [-150, -131, -112, -96, -83] }),
-      person("m3", "최달림", "7788", "guest",  { heman: true,  visits: [-42, -28, -14] }),
+      person("m1", "이러너", "1024", "member", { since: -91, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -21, -7, 0] }),
+      person("m2", "박마감", "3301", "member", { since: -91, heman: true, ahn: true, visits: [-91, -84, -77] }),
+      person("m3", "최달림", "7788", "guest",  { heman: true, visits: [-42, -28, -14] }),
       person("m4", "정신입", "2027", "guest",  { visits: [-21, -7] }),
-      person("m5", "김달리", "0517", "member", { since: -240, heman: true, ahn: true, visits: [-240, -197, -168, -140, -112, -84, -56, -28, -13] }),
+      person("m5", "김달리", "0517", "member", { since: -91, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -21, -14] }),
       person("m6", "한주말", "8802", "guest",  { visits: [-35] }),
-      person("m7", "오월요", "1203", "member", { since: -300, heman: true, ahn: true, visits: [-300, -250, -200, -150, -100, -97], expiredAt: -7 }),
-      person("m8", "윤번개", "4411", "member", { since: -180, heman: true, ahn: true, visits: [-180, -150, -120, -90, -60, -30, 0] }),
-      person("m9", "배산행", "6620", "member", { since: -220, heman: true, ahn: true, visits: [-220, -180, -140, -100, -78] }),
+      person("m7", "오월요", "1203", "member", { since: -91, heman: true, ahn: true, visits: [-91] }),
+      person("m8", "윤번개", "4411", "member", { since: -91, heman: true, ahn: true, visits: [-91, -70, -49, -28, 0] }),
+      person("m9", "배산행", "6620", "member", { since: -91, heman: true, ahn: true, visits: [-91, -84] }),
       person("m10", "서출석", "9910", "guest", { visits: [] }),
       person("m11", "강하천", "3737", "guest", { ahn: true, visits: [-56, -42, -14, 0] }),
-      person("m12", "문트레일", "5505", "member", { since: -160, heman: true, ahn: true, visits: [-160, -120, -88, -45] })
+      person("m12", "문트레일", "5505", "member", { since: -91, heman: true, ahn: true, visits: [-91, -63, -35] })
     ];
   }
 
@@ -862,7 +873,7 @@ ul,ol{list-style:none}
   /* ────────────────────────────  게이트 렌더  ──────────────────────────── */
   var DEMO_CARDS = [
     { id: "m1", icon: "🟢", cls: "s-active",  line: "정식 멤버 · 안씨막걸리 30% 패스 활성" },
-    { id: "m2", icon: "🟡", cls: "s-warn",    line: "D-7 · 자격 박탈 임박 경고" },
+    { id: "m2", icon: "🟡", cls: "s-warn",    line: "D-13 · 자격 박탈 임박 경고" },
     { id: "m3", icon: "🔵", cls: "s-pending", line: "3/3 퀘스트 클리어 · 승인 대기" },
     { id: "m4", icon: "⚪", cls: "s-guest",   line: "게스트 2/3 · 1회만 더 달리면 됨" }
   ];
@@ -937,7 +948,7 @@ ul,ol{list-style:none}
       return '' +
         '<div class="pass ' + cls + '">' +
           '<div class="pass-top"><span class="pass-brand">안씨막걸리 × MAKDAL</span><span class="pass-chip">' + chip + '</span></div>' +
-          '<div class="pass-mid"><div class="pass-off">30<span>%</span></div><div class="pass-off-l">OFF<br>금·토 제외</div></div>' +
+          '<div class="pass-mid"><div class="pass-off">30<span>%</span></div><div class="pass-off-l">OFF<br>금·토 제외</div><div class="pass-holo" aria-hidden="true"></div></div>' +
           '<div class="pass-bot">' +
             '<div><span>HOLDER</span><b>' + esc(m.name) + '</b></div>' +
             '<div><span>MEMBER NO.</span><b>MK-' + esc(m.code) + '</b></div>' +
@@ -1013,10 +1024,11 @@ ul,ol{list-style:none}
       return '' +
         '<section class="hud">' +
           '<div class="sec-h"><h2>이번 주 미션</h2><em>WEEKLY QUEST</em><span class="right">' + (attended ? "CLEAR" : "OPEN") + '</span></div>' +
-          '<div class="quest"><div class="slot ' + (attended ? "on" : "") + '">' + (attended ? "✓" : "?") + '<span class="n">MON</span></div>' +
-            '<div class="slot" style="aspect-ratio:auto;flex:3;border-style:solid;border-color:#1f2d3d;background:rgba(255,255,255,.02);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 14px;gap:3px;text-align:left">' +
-              '<span style="font-family:var(--f-disp);font-size:10px;letter-spacing:.16em;color:#5d6f81">NEXT MEETING</span>' +
-              '<span style="font-family:var(--f-disp);font-size:15px;color:#e7f2f9;letter-spacing:.02em">' + fmt(addDays(thisMonday, 7)) + ' (' + wd(addDays(thisMonday, 7)) + ')</span>' +
+          '<div class="quest"><div class="slot mon ' + (attended ? "on" : "") + '">' + (attended ? "✓" : "?") + '<span class="n">MON</span></div>' +
+            '<div class="quest-info">' +
+              '<span class="qi-k">NEXT MEETING</span>' +
+              '<span class="qi-v">' + fmt(addDays(thisMonday, 7)) + ' (' + wd(addDays(thisMonday, 7)) + ')</span>' +
+              '<span class="qi-s">' + (attended ? "이번 주 출석 완료" : "이번 주 출석 전") + '</span>' +
             '</div>' +
           '</div>' +
           '<div class="quest-foot">' + (attended
