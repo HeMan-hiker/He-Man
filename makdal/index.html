@@ -209,6 +209,7 @@ ul,ol{list-style:none}
 .dcard.s-active{border-color:rgba(185,255,61,.22)}
 .dcard.s-warn{border-color:rgba(255,194,77,.24)}
 .dcard.s-pending{border-color:rgba(47,228,255,.24)}
+.dcard.s-expired{border-color:rgba(255,79,109,.22)}
 .dcard.s-admin{border-color:rgba(160,125,255,.26)}
 .demo-admin{margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .demo-admin .dcard{padding:9px 10px}
@@ -875,7 +876,8 @@ ul,ol{list-style:none}
     { id: "m1", icon: "🟢", cls: "s-active",  line: "정식 멤버 · 안씨막걸리 30% 패스 활성" },
     { id: "m2", icon: "🟡", cls: "s-warn",    line: "D-13 · 자격 박탈 임박 경고" },
     { id: "m3", icon: "🔵", cls: "s-pending", line: "3/3 퀘스트 클리어 · 승인 대기" },
-    { id: "m4", icon: "⚪", cls: "s-guest",   line: "게스트 2/3 · 1회만 더 달리면 됨" }
+    { id: "m4", icon: "⚪", cls: "s-guest",   line: "게스트 2/3 · 1회만 더 달리면 됨" },
+    { id: "m7", icon: "🔴", cls: "s-expired", line: "90일 미참여 · 자격 만료 상태" }
   ];
 
   function renderGate() {
@@ -1115,13 +1117,14 @@ ul,ol{list-style:none}
     var total = rows.length;
     var attended = rows.filter(function (r) { return r.m.visits.indexOf(ui.date) >= 0; }).length;
     var nearExpire = cnt.warn;
+    var members = cnt.active + cnt.warn;
     var pend = rows.filter(function (r) { return r.d.state === "pending"; });
     var isLast = ui.date >= latestMonday();
 
     var kpi = '' +
       '<div class="kpi">' +
-        kpiCard("이번 주 출석", attended, "/" + total, "출석률 " + Math.round(attended / total * 100) + "%", "highlight") +
-        kpiCard("정식 멤버", cnt.active, "명", "활성 패스 보유", "") +
+        kpiCard(ui.date === latestMonday() ? "이번 주 출석" : fmt(ui.date) + " 출석", attended, "/" + total, "출석률 " + Math.round(attended / total * 100) + "%", "highlight") +
+        kpiCard("정식 멤버", members, "명", "활성 " + cnt.active + " · 임박 " + cnt.warn, "") +
         kpiCard("승격 대기", cnt.pending, "명", "2인 승인 대기", "cyan") +
         kpiCard("만료 임박", nearExpire, "명", "D-" + WARN_DAYS + " 이내", "amber") +
       '</div>' +
