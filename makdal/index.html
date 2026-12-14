@@ -1001,7 +1001,7 @@ ul,ol{list-style:none}
       var deadline = addDays(d.base, HP_DAYS);
       return '' +
         '<section class="hud">' +
-          '<div class="sec-h"><h2>자격 유지 게이지</h2><em>KEEP ALIVE</em><span class="right">' + ddayText(d) + '</span></div>' +
+          '<div class="sec-h"><h2>자격 유지 게이지</h2><em>KEEP ALIVE</em><span class="right">' + HP_DAYS + '일</span></div>' +
           '<div class="hp-dday"><b style="color:' + (d.state === "warn" ? "#ffc24d" : "#b9ff3d") + '">' + ddayText(d) + '</b><span>남은 자격</span></div>' +
           '<div class="hp ' + (d.state === "warn" ? "warn" : "") + '">' + cells + '</div>' +
           '<div class="hp-meta"><span>마지막 출석 <b>' + fmt(d.last) + ' (' + wd(d.last) + ')</b></span><span>마감 <b>' + fmt(deadline) + '</b></span></div>' +
