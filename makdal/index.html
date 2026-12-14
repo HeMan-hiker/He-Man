@@ -1034,8 +1034,8 @@ ul,ol{list-style:none}
           '<div class="quest"><div class="slot mon ' + (attended ? "on" : "") + '">' + (attended ? "✓" : "?") + '<span class="n">MON</span></div>' +
             '<div class="quest-info">' +
               '<span class="qi-k">NEXT MEETING</span>' +
-              '<span class="qi-v">' + fmt(addDays(thisMonday, 7)) + ' (' + wd(addDays(thisMonday, 7)) + ')</span>' +
-              '<span class="qi-s">' + (attended ? "이번 주 출석 완료" : "이번 주 출석 전") + '</span>' +
+              '<span class="qi-v">' + fmt(attended ? addDays(thisMonday, 7) : thisMonday) + ' (' + wd(attended ? addDays(thisMonday, 7) : thisMonday) + ')</span>' +
+              '<span class="qi-s">' + (attended ? "이번 주 출석 완료" : "오늘 모임 · 아직 미출석") + '</span>' +
             '</div>' +
           '</div>' +
           '<div class="quest-foot">' + (attended
