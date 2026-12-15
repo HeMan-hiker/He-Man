@@ -526,6 +526,31 @@ ul,ol{list-style:none}
 .av.st-warn{background:rgba(255,194,77,.12);border-color:rgba(255,194,77,.34);color:#ffe3ae}
 .av.st-pending{background:rgba(47,228,255,.12);border-color:rgba(47,228,255,.34);color:#c6f6ff}
 .av.st-expired{background:rgba(255,79,109,.10);border-color:rgba(255,79,109,.3);color:#ffc2cd}
+
+/* ── 프로필 사진 (개별 등록 · 원형 아바타) ── */
+.av{overflow:hidden}
+.av img,.rk-av img,.prof-av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.has-img{border-radius:50%;background:#0d151e}
+.sheet-h .av.has-img,.promo-h .av.has-img,.appr-row .av.has-img{border-radius:50%}
+.rk .rk-av{
+  width:24px;height:24px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+  background:#16212d;border:1px solid #253548;
+  font-family:var(--f-head);font-weight:800;font-size:10.5px;color:#dbe9f3;
+}
+.rk.top .rk-av{border-color:rgba(255,214,102,.5)}
+.prof-card{border-color:rgba(47,228,255,.22)}
+.prof{display:flex;align-items:center;gap:14px;margin-top:13px}
+.prof-av{
+  width:88px;height:88px;flex:0 0 auto;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:#16212d;border:1px solid #2a3d52;
+  font-family:var(--f-head);font-weight:900;font-size:32px;color:#c6d8e6;
+  box-shadow:0 14px 30px -22px #000, inset 0 1px 0 rgba(255,255,255,.06);
+}
+.prof-t{flex:1;min-width:0}
+.prof-t b{display:block;font-family:var(--f-head);font-size:15px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.prof-t span{display:block;margin-top:4px;font-size:11px;color:var(--dim);line-height:1.5}
+.prof-btns{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.prof-btns .mini-btn{height:34px;font-size:11px}
 .row-m{flex:1;min-width:0}
 .row-n{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:#eef6fb;letter-spacing:-.01em}
 .row-n i{font-family:var(--f-disp);font-style:normal;font-size:10px;font-weight:500;color:var(--dim);letter-spacing:.06em}
@@ -639,16 +664,6 @@ ul,ol{list-style:none}
 .gate-note{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6;padding:0 2px}
 .gate-note b{color:#e2eef7;font-weight:700}
 .gate-note + .panel{margin-top:12px}
-/* ── 게이트: 처음 방문한 사람 게스트 안내 ── */
-.gate-guide{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-top:18px;padding:13px 13px 12px;border-radius:15px;border:1px solid rgba(160,125,255,.4);background:linear-gradient(180deg,rgba(160,125,255,.14),rgba(160,125,255,.02))}
-.gate-guide .gg-ico{width:34px;height:34px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;font-size:16px;background:rgba(160,125,255,.16);border:1px solid rgba(160,125,255,.46)}
-.gate-guide .gg-t{flex:1 1 160px;min-width:0}
-.gate-guide .gg-t b{display:block;font-family:var(--f-head);font-size:13.5px;font-weight:800;color:#f1eaff;letter-spacing:-.01em}
-.gate-guide .gg-t p{margin-top:5px;font-size:11.5px;line-height:1.62;color:#c3b6e6}
-.gate-guide .gg-t p b{color:#ece2ff;font-weight:800}
-.gate-guide .gg-btn{flex:1 1 100%;height:42px;border-radius:12px;border:1px solid rgba(160,125,255,.5);background:rgba(160,125,255,.16);color:#efe8ff;font-family:var(--f-head);font-size:12.5px;font-weight:800}
-.gate-guide .gg-btn:active{transform:scale(.98)}
-.gate-guide + .gate-tabs{margin-top:12px}
 .field input.pw{letter-spacing:.18em;font-family:var(--f-disp)}
 .req-note{margin-top:10px;font-size:11.5px;color:var(--dim);line-height:1.55}
 .req-note b{color:#c9d8e4;font-weight:700}
@@ -716,18 +731,6 @@ ul,ol{list-style:none}
 .cap-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:13px;background:rgba(255,194,77,.07);border:1px solid rgba(255,194,77,.32);font-size:11.5px;color:var(--muted)}
 .cap-bar b{color:#ffe6a8;font-weight:800}
 .cap-bar .em{font-size:13px}
-
-/* ── 룸별 링크 공유 ── */
-.linkbox{margin-top:18px;padding:13px;border-radius:15px;border:1px dashed #2b3b4e;background:rgba(255,255,255,.014)}
-.linkbox .lb-h{display:flex;align-items:center;gap:7px;font-family:var(--f-head);font-size:12.5px;font-weight:800;color:#d7e4ee}
-.linkbox .lb-h span{font-family:var(--f-disp);font-size:9px;letter-spacing:.16em;color:var(--dim);font-weight:600}
-.linkbox p{margin-top:6px;font-size:11px;color:var(--dim);line-height:1.55}
-.linkbox p b{color:#b7c8d6;font-weight:700}
-.linkbox .lb-url{margin-top:8px;padding:7px 9px;border-radius:9px;background:#070d13;border:1px solid var(--line);font-family:var(--f-disp);font-size:10.5px;color:#8fd8e6;word-break:break-all;line-height:1.4}
-.linkbox .lb-btns{display:grid;grid-template-columns:1fr;gap:6px;margin-top:9px}
-.linkbox button{height:40px;border-radius:11px;border:1px solid var(--line2);background:#0b1219;color:#cfdde8;font-size:11.5px;font-weight:700}
-.linkbox button:active{transform:scale(.98)}
-.linkbox button.hi{border-color:rgba(47,228,255,.42);background:rgba(47,228,255,.1);color:#bfeeff}
 
 /* ── 룸 탭 (운영자) ── */
 .roomtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:13px;padding:4px;border-radius:14px;background:#080f16;border:1px solid var(--line)}
@@ -873,40 +876,22 @@ body.locked{overflow:hidden}
     <div class="gate-tabs" id="gateTabs" role="tablist" aria-label="입장 방법 선택"></div>
     <p class="gate-note" id="gateNote"></p>
 
-    <div class="gate-guide" id="gateGuide">
-      <span class="gg-ico">🚪</span>
-      <div class="gg-t">
-        <b>처음 오셨나요?</b>
-        <p><b>게스트 입장</b>에서 이름과 게스트 공통 코드를 넣으면 바로 참여됩니다. 3회 출석하면 막달러 자격이 열립니다.</p>
-      </div>
-      <button class="gg-btn" data-act="gate-guest">게스트 입장으로 가기 →</button>
-    </div>
-
     <form class="panel" id="loginForm" autocomplete="off">
       <div class="field">
         <label for="inName">성명 · NAME</label>
-        <input id="inName" name="name" type="text" placeholder="이름 (공지와 같게)" autocapitalize="off" enterkeyhint="next">
+        <input id="inName" name="name" type="text" autocapitalize="off" enterkeyhint="next">
       </div>
       <div class="field" id="fldPw">
         <label for="inPw">비밀번호 · PASSWORD</label>
-        <input id="inPw" class="pw" name="pw" type="password" placeholder="본인이 정한 비밀번호" autocomplete="current-password" enterkeyhint="go" maxlength="32">
+        <input id="inPw" class="pw" name="pw" type="password" autocomplete="current-password" enterkeyhint="go" maxlength="32">
       </div>
       <div class="field" id="fldCode" hidden>
         <label for="inCode" id="codeLabel">게스트 공통 코드 · GUEST CODE</label>
-        <input id="inCode" class="code" name="code" type="text" placeholder="공통 코드 (공지 확인)" autocapitalize="characters" enterkeyhint="go" maxlength="12">
+        <input id="inCode" class="code" name="code" type="text" autocapitalize="characters" enterkeyhint="go" maxlength="12">
       </div>
       <button class="btn-main" type="submit" id="loginBtn">막달러 로그인</button>
       <p class="err" id="loginErr"><span>⚠</span><span id="loginErrTx">성명과 비밀번호를 확인해 주세요.</span></p>
     </form>
-
-    <div class="linkbox">
-      <div class="lb-h">🔗 공유 링크 <span>SHARE</span></div>
-      <p>링크 <b>하나</b>를 공지에 붙여 넣으면 됩니다. 처음 온 사람은 <b>게스트 입장</b>, 이미 막달러인데 비밀번호가 없으면 <b>☰ → 막달러 입장 요청</b>으로 신청합니다.</p>
-      <div class="lb-url" id="roomUrl"></div>
-      <div class="lb-btns">
-        <button class="hi" data-act="copy-link">링크 복사</button>
-      </div>
-    </div>
 
     <p class="fine">입력한 내용은 이 브라우저에만 저장됩니다.</p>
   </div>
@@ -963,15 +948,15 @@ body.locked{overflow:hidden}
     <form class="panel" id="reqForm" autocomplete="off">
       <div class="field">
         <label for="reqName">성명 · NAME</label>
-        <input id="reqName" type="text" placeholder="이름 (공지와 같게)" autocapitalize="off" enterkeyhint="next">
+        <input id="reqName" type="text" autocapitalize="off" enterkeyhint="next">
       </div>
       <div class="field">
         <label for="reqPw">비밀번호 설정 · PASSWORD</label>
-        <input id="reqPw" class="pw" type="password" placeholder="4자 이상" autocomplete="new-password" enterkeyhint="next" maxlength="32">
+        <input id="reqPw" class="pw" type="password" autocomplete="new-password" enterkeyhint="next" maxlength="32">
       </div>
       <div class="field">
         <label for="reqPw2">비밀번호 확인 · CONFIRM</label>
-        <input id="reqPw2" class="pw" type="password" placeholder="한 번 더 입력" autocomplete="new-password" enterkeyhint="go" maxlength="32">
+        <input id="reqPw2" class="pw" type="password" autocomplete="new-password" enterkeyhint="go" maxlength="32">
       </div>
       <button class="btn-main" type="submit">입장 요청</button>
       <p class="err" id="reqErr"><span>⚠</span><span id="reqErrTx">이름과 비밀번호를 확인해 주세요.</span></p>
@@ -983,11 +968,11 @@ body.locked{overflow:hidden}
     <form class="panel" id="admForm" autocomplete="off" hidden>
       <div class="field">
         <label for="admName">성명 · NAME</label>
-        <input id="admName" type="text" placeholder="운영자 이름" autocapitalize="off" enterkeyhint="next">
+        <input id="admName" type="text" autocapitalize="off" enterkeyhint="next">
       </div>
       <div class="field">
         <label for="admCode">운영자 코드 · OPERATOR CODE</label>
-        <input id="admCode" class="pw" type="password" placeholder="운영자 코드" autocomplete="off" enterkeyhint="go" maxlength="16">
+        <input id="admCode" class="pw" type="password" autocomplete="off" enterkeyhint="go" maxlength="16">
       </div>
       <button class="btn-main" type="submit">운영자 로그인</button>
       <p class="err" id="admErr"><span>⚠</span><span id="admErrTx">운영자 정보를 확인해 주세요.</span></p>
@@ -1005,6 +990,9 @@ body.locked{overflow:hidden}
 <!-- 토스트 -->
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<!-- 프로필 사진 선택 (숨김) -->
+<input id="avatarFile" type="file" accept="image/*" hidden aria-hidden="true">
+
 <!-- 승격 연출 -->
 <div id="cel" class="cel" hidden>
   <div class="cel-card" id="celCard"></div>
@@ -1020,8 +1008,8 @@ body.locked{overflow:hidden}
   var WARN_DAYS = 14;                      // 임박 경고 기준
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
-  var STORE_KEY = "makdal.proto.v6";
-  var BASE_URL = "https://heman-hiker.github.io/He-Man/makdal/";
+  var STORE_KEY = "makdal.proto.v7";
+  var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
 
   /* 게스트 공통 코드 기본값 — 운영자 콘솔에서 변경 가능 */
   var GUEST_DEFAULT = { code: "RUN2027", cycle: "monthly", changedAt: "2027-03-01" };
@@ -1089,6 +1077,7 @@ body.locked{overflow:hidden}
       opts = opts || {};
       return {
         id: id, name: name, code: code, role: role,
+        avatar: null,
         pw: opts.pw === undefined ? "1234" : opts.pw,
         captain: !!opts.captain,
         memberSince: opts.since === undefined || opts.since === null ? null : addDays(DEMO_TODAY, opts.since),
@@ -1154,6 +1143,8 @@ body.locked{overflow:hidden}
         if (m.pw === undefined) m.pw = null;
         if (!m.approvals) m.approvals = { heman: false, ahn: false };
         if (!m.visits) m.visits = [];
+        if (m.avatar === undefined) m.avatar = null;
+        if (m.avatar && !/^data:image\/(jpeg|png|webp);base64,/.test(m.avatar)) m.avatar = null;
         return m;
       });
       state.requests = p.requests || [];
@@ -1163,8 +1154,11 @@ body.locked{overflow:hidden}
     } catch (e) { return false; }
   }
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 6, members: state.members, requests: state.requests, sessionId: state.sessionId, guest: state.guest })); }
-    catch (e) { /* 사파리 사생활 모드 등 */ }
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 7, members: state.members, requests: state.requests, sessionId: state.sessionId, guest: state.guest }));
+      return true;
+    }
+    catch (e) { return false; /* 사용량 초과·사파리 사생활 모드 등 */ }
   }
   function resetAll() {
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
@@ -1215,6 +1209,18 @@ body.locked{overflow:hidden}
   function byId(id) {
     for (var i = 0; i < state.members.length; i++) if (state.members[i].id === id) return state.members[i];
     return null;
+  }
+
+  /* ── 아바타 렌더 (사진이 있으면 원형 사진, 없으면 성씨 첫 글자) ── */
+  function avatarHtml(m, cls) {
+    var st = cls ? " " + cls : "";
+    if (m && m.avatar) return '<span class="av' + st + ' has-img"><img src="' + m.avatar + '" alt=""></span>';
+    var n = m && m.name ? String(m.name) : "?";
+    return '<span class="av' + st + '">' + esc(n.charAt(0)) + '</span>';
+  }
+  function rankAvatarHtml(m) {
+    if (m && m.avatar) return '<span class="rk-av"><img src="' + m.avatar + '" alt=""></span>';
+    return '<span class="rk-av">' + esc(String(m && m.name ? m.name : "?").charAt(0)) + '</span>';
   }
   function ddayText(d) {
     if (d.state === "expired" || d.dday === null) return "만료";
@@ -1311,16 +1317,12 @@ body.locked{overflow:hidden}
     }).join("");
 
     $("gateNote").innerHTML = tab === "guest"
-      ? '게스트는 <b>게스트 공통 코드</b>로 입장합니다. 코드는 카톡 게스트방 공지에서 확인해 주세요.'
-      : '등록된 <b>이름과 본인이 정한 비밀번호</b>로 입장합니다. 처음 오셨다면 <b>게스트 입장</b> 탭에서 참여해 주세요.';
+      ? '게스트는 <b>게스트 공통 코드</b>로 입장합니다. 코드는 카톡 게스트방 공지에 있습니다.'
+      : '등록된 <b>이름과 비밀번호</b>로 입장합니다.';
 
     $("fldPw").hidden = tab === "guest";
     $("fldCode").hidden = tab !== "guest";
-    $("inPw").placeholder = "본인이 정한 비밀번호";
-    $("inCode").placeholder = "게스트 공통 코드 (공지 확인)";
     $("loginBtn").textContent = tab === "guest" ? "게스트 입장" : "막달러 로그인";
-
-    $("roomUrl").textContent = BASE_URL;
   }
 
   /* ── 삼선 메뉴 · 전체 화면 오버레이 ──
@@ -1447,6 +1449,7 @@ body.locked{overflow:hidden}
           (m.captain ? ' <span class="badge st-active-t">🎖️ CAPTAIN</span>' : '') + '</h1>' +
         '<p class="hello-s">' + subline(m, d) + '</p>' +
       '</div>' +
+      profileCard(m) +
       attSummary(m, d) +
       rsvpCard(m, d) +
       rankCard(m, d) +
@@ -1456,6 +1459,26 @@ body.locked{overflow:hidden}
       passCard(m, d) +
       rulesCard() +
       footNote(m);
+  }
+
+  /* ── 내 프로필 사진 — 막달러·게스트가 직접 등록·변경·삭제 ── */
+  function profileCard(m) {
+    var has = !!m.avatar;
+    return '' +
+      '<section class="hud prof-card">' +
+        '<div class="sec-h"><h2>내 프로필 사진</h2><em>PROFILE</em><span class="right">' + (has ? "등록됨" : "미등록") + '</span></div>' +
+        '<div class="prof">' +
+          '<div class="prof-av">' + (has ? '<img src="' + m.avatar + '" alt="">' : esc(m.name.charAt(0))) + '</div>' +
+          '<div class="prof-t">' +
+            '<b>' + esc(m.name) + '</b>' +
+            '<span>' + (has ? "출석 명단·랭킹·심사 화면에 이 사진이 나옵니다." : "등록하면 출석 명단·랭킹에 원형 사진으로 나옵니다.") + '</span>' +
+            '<div class="prof-btns">' +
+              '<button class="mini-btn primary" data-act="avatar-pick">📷 ' + (has ? "사진 변경" : "사진 등록") + '</button>' +
+              (has ? '<button class="mini-btn" data-act="avatar-clear">삭제</button>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
   }
 
   /* 임시 캡틴은 '내 패스'와 '캡틴 출석 체크' 탭을 오갈 수 있습니다 */
@@ -1540,6 +1563,7 @@ body.locked{overflow:hidden}
     var medal = medalOf(rank);
     return '<li class="rk ' + (medal ? "top" : "") + (isMe ? " me" : "") + '">' +
       '<span class="rk-pos">' + (medal || rank) + '</span>' +
+      rankAvatarHtml(m) +
       '<span class="rk-n">' + esc(m.name) + (isMe ? '<i>나</i>' : '') + '</span>' +
       '<span class="rk-c"><b>' + m.visits.length + '</b>회</span>' +
       '<span class="rk-d">' + (d.last ? fmtShort(d.last) : '-') + '</span>' +
@@ -1729,7 +1753,7 @@ body.locked{overflow:hidden}
 
   function footNote(m) {
     return '<div class="foot">' +
-      '시안 v0.6 · 샘플 데이터로 동작합니다. 참석 신청·입장 요청은 이 브라우저에만 저장됩니다.' +
+      '시안 v0.7 · 샘플 데이터로 동작합니다. 참석 신청·입장 요청은 이 브라우저에만 저장됩니다.' +
       '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
       '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button>' +
       '</div>';
@@ -1760,7 +1784,7 @@ body.locked{overflow:hidden}
             match = '<b>신규 이름</b> · 승인 시 막달러로 등록';
           }
           return '<div class="appr-row">' +
-            '<span class="av st-pending">' + esc(r.name.charAt(0)) + '</span>' +
+            avatarHtml(m || { name: r.name }, "st-pending") +
             '<span class="am"><b>' + esc(r.name) + (m ? '' : '<i class="new">신규</i>') + '</b>' +
               '<span>요청 ' + esc(r.at) + ' · ' + match + '</span></span>' +
             '<span class="appr-act">' +
@@ -1814,7 +1838,7 @@ body.locked{overflow:hidden}
       return '<li class="row">' +
         '<span class="bar ' + st.cls + '"></span>' +
         '<button class="row-main" data-act="toggle-att" data-id="' + r.m.id + '" aria-pressed="' + here + '">' +
-          '<span class="av ' + st.cls + '">' + esc(r.m.name.charAt(0)) + '</span>' +
+          avatarHtml(r.m, st.cls) +
           '<span class="row-m">' +
             '<span class="row-n">' + esc(r.m.name) +
               ' <i class="' + (isGuestRow ? "room-tag g" : "room-tag m") + '">' + (isGuestRow ? "게스트" : "막달러") + '</i>' +
@@ -1840,7 +1864,7 @@ body.locked{overflow:hidden}
 
     var walkin = ui.walkin
       ? '<div class="quickadd">' +
-          '<input id="newGuestName" class="qa-in" type="text" placeholder="현장에 온 사람 이름" autocomplete="off" enterkeyhint="done">' +
+          '<input id="newGuestName" class="qa-in" type="text" aria-label="현장에 온 사람 이름" autocomplete="off" enterkeyhint="done">' +
           '<button class="qa-btn" data-act="add-guest">출석 체크</button>' +
         '</div>' +
         '<p class="hint">이름을 넣고 누르면 이 날짜로 <b>출석</b> 처리됩니다. 명단에 없는 이름은 <b>게스트로 새로 등록</b>되고 이 명단에도 함께 표시됩니다. 개인 코드 없이 <b>게스트 공통 코드(' + esc(state.guest.code) + ')</b>로 입장합니다.</p>'
@@ -1913,7 +1937,7 @@ body.locked{overflow:hidden}
         return '<li class="row">' +
           '<span class="bar ' + st.cls + '"></span>' +
           '<button class="row-main" data-act="open" data-id="' + r.m.id + '">' +
-            '<span class="av ' + st.cls + '">' + esc(r.m.name.charAt(0)) + '</span>' +
+            avatarHtml(r.m, st.cls) +
             '<span class="row-m">' +
               '<span class="row-n">' + esc(r.m.name) + (rank ? rankBadge(rank) : '') + (r.m.captain ? ' <i class="cap-tag">🎖️ 캡틴</i>' : '') + '</span>' +
               '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + ' · 누적 ' + r.m.visits.length + '회</span>' +
@@ -1973,7 +1997,7 @@ body.locked{overflow:hidden}
         '<div class="promo-list">' + pend.map(function (r) {
           return '<article class="promo">' +
             '<div class="promo-h">' +
-              '<span class="av st-pending">' + esc(r.m.name.charAt(0)) + '</span>' +
+              avatarHtml(r.m, "st-pending") +
               '<div><b>' + esc(r.m.name) + '</b><span>' + (usesSharedCode(r.d) ? "게스트 공통 코드" : "#" + esc(r.m.code)) + ' · 게스트 ' + Math.min(r.d.count, QUEST_NEED) + '/' + QUEST_NEED + ' 완료 · 최근 ' + fmt(r.d.last) + '</span></div>' +
             '</div>' +
             '<div class="stamps">' +
@@ -2002,7 +2026,7 @@ body.locked{overflow:hidden}
       '</div>' +
       approvalCard() +
       kpi + checkPanelHtml(false) + rosterCardHtml() + codeCard() + promoHtml +
-      '<div class="foot">시안 v0.6 · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장됩니다.' +
+      '<div class="foot">시안 v0.7 · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장됩니다.' +
         '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
         '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button></div>';
   }
@@ -2053,7 +2077,7 @@ body.locked{overflow:hidden}
           '<button class="mini-btn" data-act="copy-code">현재 코드 복사</button>' +
         '</div>' +
         '<div class="code-edit">' +
-          '<input id="guestCodeIn" class="code-in" type="text" placeholder="새 코드 (예: MAKDAL01)" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" value="' + esc(ui.codeDraft) + '">' +
+          '<input id="guestCodeIn" class="code-in" type="text" aria-label="새 게스트 공통 코드" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" value="' + esc(ui.codeDraft) + '">' +
           '<button class="mini-btn" data-act="gen-code">랜덤 생성</button>' +
           '<button class="mini-btn primary" data-act="save-code">저장</button>' +
         '</div>' +
@@ -2102,7 +2126,7 @@ body.locked{overflow:hidden}
     var html = '' +
       '<div class="sheet-grip"></div>' +
       '<div class="sheet-h">' +
-        '<span class="av ' + st.cls + '">' + esc(m.name.charAt(0)) + '</span>' +
+        avatarHtml(m, st.cls) +
         '<div><b>' + esc(m.name) + '</b><span>' + (usesSharedCode(d) ? "게스트 공통 코드" : "#" + esc(m.code)) + ' · ' + st.icon + ' ' + st.ko + '</span></div>' +
         '<button class="sheet-x" data-act="sheet-close" aria-label="닫기">✕</button>' +
       '</div>' +
@@ -2469,7 +2493,7 @@ body.locked{overflow:hidden}
     } else {
       m = {
         id: "p" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
-        name: r.name, code: nextMemberCode(), pw: r.pw, role: "member",
+        name: r.name, code: nextMemberCode(), pw: r.pw, role: "member", avatar: null,
         memberSince: DEMO_TODAY, approvals: { heman: false, ahn: false },
         visits: [], rsvps: [], expiredAt: null, captain: false
       };
@@ -2520,6 +2544,66 @@ body.locked{overflow:hidden}
     save();
     render();
     toast("✓ 참석 신청자 " + list.length + "명 출석 처리 · 온 사람만 남기고 개별 취소 가능");
+  }
+
+  /* ── 프로필 사진: 선택 → 160×160 정사각 크롭 → JPEG dataURL 저장 ── */
+  function pickAvatar() {
+    var s = session();
+    if (!s || s.role === "admin") { toast("막달러·게스트만 프로필 사진을 등록할 수 있어요"); return; }
+    var el = $("avatarFile");
+    if (!el) { toast("사진 선택을 열 수 없어요"); return; }
+    el.value = "";
+    try { el.click(); } catch (e) { toast("사진 선택을 열 수 없어요"); }
+  }
+  function clearAvatar() {
+    var s = session();
+    if (!s || s.role === "admin") return;
+    var m = byId(s.id);
+    if (!m || !m.avatar) return;
+    m.avatar = null;
+    save();
+    render();
+    toast("프로필 사진 삭제 · 이니셜로 표시됩니다");
+  }
+  function resizeAvatar(file) {
+    var s = session();
+    if (!s || s.role === "admin" || !file) return;
+    if (!/^image\//.test(file.type || "")) { toast("이미지 파일만 올릴 수 있어요"); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var m = byId(s.id);
+        if (!m) return;
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error("empty");
+          var side = Math.min(w, h);
+          var cv = document.createElement("canvas");
+          cv.width = AVATAR_PX; cv.height = AVATAR_PX;
+          var cx = cv.getContext("2d");
+          cx.fillStyle = "#0c121a";
+          cx.fillRect(0, 0, AVATAR_PX, AVATAR_PX);
+          cx.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, AVATAR_PX, AVATAR_PX);
+          var url = cv.toDataURL("image/jpeg", 0.82);
+          if (!/^data:image\/jpeg/.test(url)) throw new Error("encode");
+          m.avatar = url;
+          if (!save()) {
+            m.avatar = null;
+            toast("저장 공간이 부족해 사진을 저장하지 못했어요");
+            return;
+          }
+          render();
+          toast("✓ 프로필 사진 등록 · 명단·랭킹에 표시됩니다");
+        } catch (e) {
+          toast("사진을 처리하지 못했어요 · 다른 사진으로 시도해 주세요");
+        }
+      };
+      img.onerror = function () { toast("사진을 열 수 없어요 · 다른 사진으로 시도해 주세요"); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { toast("사진을 읽지 못했어요 · 다시 시도해 주세요"); };
+    reader.readAsDataURL(file);
   }
 
   /* ── 임시 캡틴 지정 / 해제 ── */
@@ -2631,7 +2715,7 @@ body.locked{overflow:hidden}
 
     state.members.push({
       id: "g" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
-      name: name, code: "", role: "guest",
+      name: name, code: "", role: "guest", avatar: null,
       memberSince: null,
       approvals: { heman: false, ahn: false },
       visits: [ui.date],
@@ -2720,7 +2804,6 @@ body.locked{overflow:hidden}
     var id = el.getAttribute("data-id");
 
     if (act === "gate-tab") { setGateTab(el.getAttribute("data-tab")); }
-    else if (act === "gate-guest") { setGateTab("guest"); }
     else if (act === "menu-open") { ui.menu = true; renderMenu(); }
     else if (act === "menu-close") { ui.menu = false; renderMenu(); }
     else if (act === "menu-roster") { ui.menu = false; renderMenu(); goRoster(); }
@@ -2738,9 +2821,6 @@ body.locked{overflow:hidden}
     else if (act === "me-tab") { ui.meTab = el.getAttribute("data-tab") === "captain" ? "captain" : "me"; render(); }
     else if (act === "captain-toggle") { toggleCaptain(id); }
     else if (act === "check-filter") { ui.checkFilter = el.getAttribute("data-f"); render(); }
-    else if (act === "copy-link") {
-      copyText(BASE_URL, "✓ 공유 링크 복사 · " + BASE_URL);
-    }
     else if (act === "logout") {
       state.sessionId = null;
       save();
@@ -2757,6 +2837,8 @@ body.locked{overflow:hidden}
       clearLoginErr();
       render();
     }
+    else if (act === "avatar-pick") { pickAvatar(); }
+    else if (act === "avatar-clear") { clearAvatar(); }
     else if (act === "toggle-att") { toggleAttendance(id, ui.date); }
     else if (act === "add-guest") { addGuest(); }
     else if (act === "walkin-toggle") {
@@ -2849,6 +2931,13 @@ body.locked{overflow:hidden}
     if (!res.ok) { showLoginErr(loginErrorText(res)); return; }
     clearLoginErr();
     loginAs(res.user.id);
+  });
+
+  var avatarFileEl = $("avatarFile");
+  if (avatarFileEl) avatarFileEl.addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (f) resizeAvatar(f);
   });
 
   $("reqForm").addEventListener("submit", function (e) {
