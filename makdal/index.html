@@ -152,6 +152,26 @@ ul,ol{list-style:none}
 .field input::placeholder{color:#A69B8D}
 .field input:focus{outline:none;border-color:rgba(110,90,115,.6);box-shadow:0 0 0 3px rgba(31,29,26,.14)}
 .field input.code{font-family:var(--f-disp);letter-spacing:.24em;text-transform:uppercase}
+/* v2.2 — 로그인 버튼 바로 위 '자동 로그인' 체크박스 (기본 체크) */
+.remember-row{
+  display:flex;align-items:center;gap:8px;margin:2px 2px 10px;cursor:pointer;
+  font-family:var(--f-head);font-weight:700;font-size:12.5px;color:#3A332B;-webkit-user-select:none;user-select:none;
+}
+.remember-row input{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.remember-row .rb-box{
+  width:18px;height:18px;flex:0 0 auto;border-radius:6px;border:1.5px solid rgba(31,29,26,.32);
+  background:#FFFDF9;display:flex;align-items:center;justify-content:center;
+  transition:background .15s,border-color .15s;
+}
+.remember-row .rb-box::after{
+  content:"";width:9px;height:5px;margin-top:-2px;
+  border-left:2px solid #F8F4EA;border-bottom:2px solid #F8F4EA;transform:rotate(-45deg) scale(.4);opacity:0;
+  transition:opacity .12s,transform .12s;
+}
+.remember-row input:checked + .rb-box{background:#3F5D49;border-color:#3F5D49}
+.remember-row input:checked + .rb-box::after{opacity:1;transform:rotate(-45deg) scale(1)}
+.remember-row input:focus-visible + .rb-box{box-shadow:0 0 0 3px rgba(63,93,73,.22)}
+.remember-row .rb-tx{letter-spacing:-.01em}
 .btn-main{
   width:100%;height:50px;margin-top:4px;border-radius:13px;
   font-family:var(--f-head);font-weight:800;font-size:15px;color:#F8F4EA;
@@ -1014,20 +1034,22 @@ body.locked{overflow:hidden}
 }
 /* v2.2 — 아이콘+라벨 묶음을 탭 버튼 안에서 위아래 여백이 같도록 정중앙에 둡니다.
    · 고정 높이 + justify-content:center 로 박스 자체는 정확히 중앙.
-   · 이모지 글리프는 자기 줄상자보다 위로 삐져나오고 라벨은 글자선 아래에 여백이 남아
-     박스만 맞추면 눈으로는 아이콘이 위로 붙어 보입니다. 그래서 위쪽 패딩만 7px 주어
-     '보이는 잉크'의 위·아래 여백을 7px/7px 로 맞춥니다(390px 기준 실측). */
+   · 라벨은 글자선(캡) 아래에 줄상자 여백이 남아 박스만 맞추면 눈으로는 위로 붙어 보입니다.
+     그래서 위쪽 패딩만 3px 주어 '보이는 잉크'의 위·아래 여백을 맞춥니다(390px 기준 실측). */
 .tb{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  height:48px;padding:7px 4px 0;border-radius:13px;border:1px solid transparent;
+  height:48px;padding:3px 4px 0;border-radius:13px;border:1px solid transparent;
   color:var(--dim);transition:color .15s, background .15s, border-color .15s;
 }
-.tb-ico{position:relative;display:block;font-size:17px;line-height:1;filter:grayscale(1) opacity(.72);transition:filter .15s}
+.tb-ico{position:relative;display:block;font-size:17px;line-height:1;color:inherit;transition:color .15s}
+/* v2.2 — 단색 실루엣 SVG: currentColor를 쓰고 색은 탭(.tb)의 color를 그대로 물려받습니다. */
+.tb-ico svg{display:block;width:19px;height:19px;fill:currentColor}
+.tb.on .tb-ico svg{fill:currentColor}
 .tb-l{font-family:var(--f-disp);font-size:9.5px;font-weight:700;letter-spacing:.13em}
 .tb-lock{position:absolute;right:-8px;top:-4px;font-size:9px;filter:none}
 /* v2.2 — 활성 탭 상단 가로 바(.tb.on::after)를 없앴습니다. 아이콘도 위로 밀지 않습니다. */
 .tb.on{color:#1F1D1A;background:rgba(31,29,26,0.05);border-color:var(--line2)}
-.tb.on .tb-ico{filter:none}
+.tb.on .tb-ico{color:inherit}
 .tb.on .tb-l{color:#2E4636;text-shadow:0 0 16px rgba(63,93,73,.45)}
 
 /* ── 운영자·캡틴 상단 화면 전환 바 ── */
@@ -1348,8 +1370,8 @@ body{
 .tabbar::before{background:linear-gradient(90deg, rgba(31,29,26,0), rgba(31,29,26,.18), rgba(31,29,26,0));opacity:1}
 .tb.on{background:#FFFFFF;border-color:var(--line2);color:#1F1D1A;box-shadow:0 1px 0 #fff inset}
 .tb.on .tb-l{color:#2E4636;text-shadow:none}
-.tb-ico{filter:grayscale(.85) opacity(.62)}
-.tb.on .tb-ico{filter:grayscale(.55) opacity(1)}
+.tb-ico{color:var(--dim)}
+.tb.on .tb-ico{color:#1F1D1A}
 .sb span{filter:grayscale(.75) opacity(.75)}
 .sb.on span{filter:grayscale(.35) opacity(1)}
 .screenbar{background:#F7F2E8;border-color:var(--line2)}
@@ -1768,7 +1790,7 @@ body{
 
     <form class="panel" id="loginForm" autocomplete="off">
       <div class="field">
-        <label for="inId">아이디(ID) · ID</label>
+        <label for="inId">아이디(ID) · 영문/한글 가능</label>
         <input id="inId" name="id" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16">
       </div>
       <div class="field" id="fldName" hidden>
@@ -1783,6 +1805,11 @@ body{
         <label for="inCode" id="codeLabel">게스트 코드 · GUEST CODE</label>
         <input id="inCode" class="code" name="code" type="text" autocapitalize="characters" enterkeyhint="go" maxlength="12">
       </div>
+      <label class="remember-row" id="rememberRow">
+        <input type="checkbox" id="inRemember" checked>
+        <span class="rb-box" aria-hidden="true"></span>
+        <span class="rb-tx">자동 로그인</span>
+      </label>
       <button class="btn-main" type="submit" id="loginBtn">로그인</button>
       <p class="err" id="loginErr"><span>⚠</span><span id="loginErrTx">아이디와 비밀번호를 확인해 주세요.</span></p>
     </form>
@@ -1859,8 +1886,8 @@ body{
 
     <form class="panel" id="reqForm" autocomplete="off">
       <div class="field">
-        <label for="reqId">아이디(ID · 닉네임) · ID</label>
-        <input id="reqId" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16" placeholder="예: runner_lee">
+        <label for="reqId">아이디(ID · 닉네임) · 영문/한글 가능</label>
+        <input id="reqId" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16">
       </div>
       <div class="field">
         <label for="reqName">이름 · NAME</label>
@@ -2476,7 +2503,8 @@ body{
     events: [],           // 추가 이벤트 방 [{ id, title, date, time, location, note, target, countForQual, closed }]
     rsvps: {},            // 참석 신청 { "reg:2027-04-05": ["m1", ...], "ev:e1": [...] }
     attended: {},         // 이벤트 방 출석 { "ev:e1": ["m1", ...] } — 정기런은 출석 기록(visits)을 그대로 씁니다.
-    comments: []          // v2.1 모임 댓글 [{ id, eventKey, authorId, authorName, authorRole, body, createdAt }]
+    comments: [],         // v2.1 모임 댓글 [{ id, eventKey, authorId, authorName, authorRole, body, createdAt }]
+    remember: true        // v2.2 로그인 '자동 로그인' 체크 — true면 localStorage, false면 sessionStorage에만 저장
   };
   state.regular = normalizeRegular(REGULAR_DEFAULT);
 
@@ -2520,10 +2548,13 @@ body{
 
   function load() {
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      /* v2.2 — '자동 로그인' 체크를 꺼고 로그인한 경우 sessionStorage에만 남습니다.
+         둘 중 남아 있는 저장본을 읽습니다(저장할 때 반대쪽은 지웁니다). */
+      var raw = localStorage.getItem(STORE_KEY) || sessionStorage.getItem(STORE_KEY);
       if (!raw) return false;
       var p = JSON.parse(raw);
       if (!p || !p.members || !p.members.length) return false;
+      state.remember = p.remember !== false;
       state.members = p.members.map(function (m) {
         m.rsvps = m.rsvps || [];
         m.isAdmin = !!m.isAdmin;
@@ -2585,13 +2616,24 @@ body{
   }
   function save() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({
+      var payload = JSON.stringify({
         v: 20, members: state.members, requests: state.requests, sessionId: state.sessionId,
         token: state.token,
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
         events: state.events, rsvps: state.rsvps, attended: state.attended,
-        comments: (state.comments || []).slice(-400)
-      }));
+        comments: (state.comments || []).slice(-400),
+        remember: state.remember !== false
+      });
+      /* v2.2 — '자동 로그인' 체크: 켜져 있으면 localStorage(창을 닫아도 유지),
+         꺼져 있으면 sessionStorage에만(창을 닫으면 자동 로그아웃) 저장하고
+         반대쪽에 남아 있던 예전 저장본은 반드시 지웁니다. */
+      if (state.remember === false) {
+        try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+        sessionStorage.setItem(STORE_KEY, payload);
+      } else {
+        try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
+        localStorage.setItem(STORE_KEY, payload);
+      }
       return true;
     }
     catch (e) { return false; /* 사용량 초과·사파리 사생활 모드 등 */ }
@@ -3060,6 +3102,8 @@ body{
     $("fldPw").hidden = tab === "guest";
     $("fldCode").hidden = tab !== "guest";
     $("loginBtn").textContent = tab === "guest" ? "게스트 입장" : "로그인";
+    var remEl = $("inRemember");
+    if (remEl) remEl.checked = state.remember !== false;
   }
 
   /* ── 삼선 메뉴 · 전체 화면 오버레이 ──
@@ -3695,7 +3739,7 @@ body{
       pct = Math.round(Math.min(d.count, QUEST_NEED) / QUEST_NEED * 100);
     } else {
       lockTitle = "만료된 패스";
-      lockNote = "게스트로 다시 3회를 채우면 재입장 심사를 받을 수 있어요. 참석 횟수 제한은 없습니다.";
+      lockNote = "게스트로 다시 3회를 채우면 재입장 심사를 받을 수 있어요.";
       pct = Math.round(Math.min(d.count, QUEST_NEED) / QUEST_NEED * 100);
     }
     return '' +
@@ -4620,22 +4664,30 @@ body{
     renderOvl();
   }
 
-  /* 하단 3탭 — RUN · RANKING · MY */
+  /* 하단 3탭 — RUN · RANKING · MY
+     v2.2 — 컬러 이모지 대신 currentColor를 쓰는 단색 실루엣 SVG로 교체.
+     (달리는 사람 · 트로피 · 사람 상반신 — Material Symbols 경로) */
+  var TAB_ICONS = {
+    run: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>',
+    ranking: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>',
+    my: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>'
+  };
+
   function renderTabbar() {
     var s = session(), bar = $("tabbar");
     if (!s) { bar.hidden = true; bar.innerHTML = ""; return; }
     var pass = canSeeRanking(s);
     var items = [
-      { k: "run", em: "🏃", label: "RUN" },
-      { k: "ranking", em: "🏆", label: "RANKING", lock: !pass },
-      { k: "my", em: "👤", label: "MY" }
+      { k: "run", label: "RUN" },
+      { k: "ranking", label: "RANKING", lock: !pass },
+      { k: "my", label: "MY" }
     ];
     bar.hidden = false;
     bar.innerHTML = items.map(function (t) {
       var on = ui.screen === t.k;
       return '<button class="tb' + (on ? " on" : "") + '" data-act="tab" data-t="' + t.k + '"' +
         (on ? ' aria-current="page"' : '') + '>' +
-        '<span class="tb-ico">' + t.em + (t.lock ? '<i class="tb-lock" aria-label="멤버 전용">🔒</i>' : '') + '</span>' +
+        '<span class="tb-ico">' + (TAB_ICONS[t.k] || "") + (t.lock ? '<i class="tb-lock" aria-label="멤버 전용">🔒</i>' : '') + '</span>' +
         '<span class="tb-l">' + t.label + '</span></button>';
     }).join("");
   }
@@ -6259,6 +6311,10 @@ body{
     btn.disabled = true;
     btn.textContent = "확인 중…";
     var guest = ui.gateTab === "guest";
+    /* v2.2 — '자동 로그인' 체크 상태를 먼저 저장 방식에 반영합니다.
+       체크: localStorage 유지 / 해제: sessionStorage에만(창을 닫으면 자동 로그아웃). */
+    var remEl = $("inRemember");
+    state.remember = remEl ? !!remEl.checked : true;
     var p = guest
       ? attemptGuestLogin($("inId").value, $("inName").value, $("inCode").value)
       : attemptMemberLogin($("inId").value, $("inPw").value);
