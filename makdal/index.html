@@ -1556,7 +1556,7 @@ ul,ol{list-style:none}
           '<div class="sec-h"><h2>자격 유지 게이지</h2><em>KEEP ALIVE</em><span class="right">' + HP_DAYS + '일</span></div>' +
           '<div class="hp-dday"><b style="color:' + (d.state === "warn" ? "#ffc24d" : "#b9ff3d") + '">' + ddayText(d) + '</b><span>남은 자격</span></div>' +
           '<div class="hp ' + (d.state === "warn" ? "warn" : "") + '">' + cells + '</div>' +
-          '<div class="hp-meta"><span>마지막 출석 <b>' + fmt(d.last) + ' (' + wd(d.last) + ')</b></span><span>마감 <b>' + fmt(deadline) + '</b></span></div>' +
+          '<div class="hp-meta"><span>마지막 출석 <b>' + (d.last ? fmt(d.last) + ' (' + wd(d.last) + ')' : "기록 없음") + '</b></span><span>마감 <b>' + fmt(deadline) + '</b></span></div>' +
           (d.state === "warn"
             ? '<div class="warn-banner"><span class="em">⚠️</span><span>이번 주 월요일 러닝에 참석하지 않으면 <b>' + fmt(deadline) + '</b>에 자격이 사라지고 오픈채팅방에서 나가게 됩니다.</span></div>'
             : '<p class="hint">매주 월요일 러닝 1회면 게이지가 가득 찹니다. 90일 동안 참여 이력이 없으면 자격이 박탈됩니다.</p>') +
@@ -2063,10 +2063,7 @@ ul,ol{list-style:none}
       ui.view = "me";
       $("viewMe").hidden = false;
       $("viewAdmin").hidden = true;
-      $("viewMe").innerHTML = (function () {
-        try { return renderMemberView(s); }
-        catch (err) { return '<pre style="color:#ff4f6d;font-size:12px;white-space:pre-wrap">' + esc(String(err && err.stack || err)) + '</pre>'; }
-      })();
+      $("viewMe").innerHTML = renderMemberView(s);
     }
     renderSheet();
   }
