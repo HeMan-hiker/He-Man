@@ -1307,7 +1307,10 @@ body{
 .tb.on{background:#FFFFFF;border-color:var(--line2);color:#1F1D1A;box-shadow:0 1px 0 #fff inset}
 .tb.on .tb-l{color:#2E4636;text-shadow:none}
 .tb.on::after{background:linear-gradient(90deg,#4C6B55,#7A5C48);box-shadow:none;opacity:.9}
-.tb-ico{filter:grayscale(.25);opacity:.9}
+.tb-ico{filter:grayscale(.85) opacity(.62)}
+.tb.on .tb-ico{filter:grayscale(.55) opacity(1)}
+.sb span{filter:grayscale(.75) opacity(.75)}
+.sb.on span{filter:grayscale(.35) opacity(1)}
 .screenbar{background:#F7F2E8;border-color:var(--line2)}
 .sb.on{background:#FFFFFF;border-color:var(--line2);color:#1F1D1A}
 .sb[data-s="check"].on,.sb[data-s="console"].on{border-color:rgba(169,119,46,.42);background:rgba(169,119,46,.10);color:#6B4A14}
@@ -1817,8 +1820,8 @@ body{
       key: "member", label: "막달러", icon: "🟢",
       filters: [
         { key: "all",     label: "전체" },
-        { key: "active",  label: "활성" },
-        { key: "warn",    label: "임박" },
+        { key: "active",  label: "유지" },
+        { key: "warn",    label: "미출석" },
         { key: "expired", label: "만료" }
       ]
     },
@@ -2091,7 +2094,7 @@ body{
   /* ────────────────────────────  상태 정의  ──────────────────────────── */
   var ST = {
     active:  { key: "active",  ko: "막달러",     latin: "MAKDALER",     icon: "🟢", cls: "st-active",  badge: "st-active-t"  },
-    warn:    { key: "warn",    ko: "자격 임박",  latin: "WARNING",      icon: "🟡", cls: "st-warn",    badge: "st-warn-t"    },
+    warn:    { key: "warn",    ko: "미출석",     latin: "NOT YET",      icon: "🟡", cls: "st-warn",    badge: "st-warn-t"    },
     pending: { key: "pending", ko: "승격 대기",  latin: "QUEST CLEAR",  icon: "🔵", cls: "st-pending", badge: "st-pending-t" },
     guest:   { key: "guest",   ko: "게스트",     latin: "GUEST QUEST",  icon: "⚪", cls: "st-guest",   badge: "st-guest-t"   },
     expired: { key: "expired", ko: "자격 만료",  latin: "PASS LOST",    icon: "🔴", cls: "st-expired", badge: "st-expired-t" }
@@ -2522,15 +2525,15 @@ body{
   }
   function statusLine(m, d) {
     if (d.state === "active") {
-      if (m.isAdmin) return "유지 · 운영자 상시 자격 · " + d.q.name + " " + d.qCount + "회 출석";
+      if (m.isAdmin) return "유지 · 운영자 상시 자격 · " + d.q.short + " " + d.qCount + "회";
       return d.qCount > 0
-        ? "유지 · " + d.q.name + " 출석 완료 · " + d.nq.short + " 유지 확정"
-        : "유지 · " + d.q.name + " 출석 전 · 이번 분기 1회 필요";
+        ? "유지 · " + d.q.short + " 출석 완료 · " + d.nq.short + " 확정"
+        : "유지 · " + d.q.short + " 1회 참석 필요";
     }
-    if (d.state === "warn") return "미출석(마감 임박) · " + fmt(d.deadline) + "까지 D-" + d.dday + " · 1회 필요";
+    if (d.state === "warn") return "미출석(마감 임박) · D-" + d.dday + " · " + fmtShort(d.deadline) + " 마감";
     if (d.state === "pending") return (d.questDone ? "게스트 " + QUEST_NEED + "/" + QUEST_NEED + " 완료" : "게스트 " + d.count + "/" + QUEST_NEED) + " · 운영진 확인 중";
     if (d.state === "guest") return "게스트 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED + " · " + d.left + "회 남음";
-    return "자격 만료 · " + d.pq.name + " 출석 0회 · 재도전 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED;
+    return "자격 만료 · " + d.pq.short + " 0회 · 재도전 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED;
   }
 
   /* ────────────────────────────  룸 구분  ──────────────────────────── */
@@ -3421,7 +3424,7 @@ body{
               (rank ? rankBadge(rank) : '') +
               (r.m.captain ? ' <i class="cap-tag">🎖️ 캡틴</i>' : '') +
             '</span>' +
-            '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + (rank ? ' · 누적 ' + r.m.visits.length + '회' : '') + '</span>' +
+            '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + (rank ? ' · ' + rank + '위' : '') + '</span>' +
           '</span>' +
           '<span class="att ' + (here ? "on" : "") + '">' + (here ? "✓" : "+") + '</span>' +
         '</button>' +
@@ -3580,7 +3583,7 @@ body{
             avatarHtml(r.m, st.cls) +
             '<span class="row-m">' +
               '<span class="row-n">' + esc(displayName(r.m)) + (rank ? rankBadge(rank) : '') + (r.m.captain ? ' <i class="cap-tag">🎖️ 캡틴</i>' : '') + '</span>' +
-              '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + ' · 누적 ' + r.m.visits.length + '회</span>' +
+              '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + '</span>' +
             '</span>' +
           '</button>' +
           '<button class="row-more" data-act="open" data-id="' + r.m.id + '" aria-label="' + esc(displayName(r.m)) + ' 상세">›</button>' +
