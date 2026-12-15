@@ -1779,11 +1779,12 @@ ul,ol{list-style:none}
     /* 참석 신청 요약 — 명단 위 상단 */
     var rsvpMemberN = rsvpPeople(ui.date, "member").length;
     var rsvpGuestN = rsvpPeople(ui.date, "guest").length;
+    var rsvpTodo = rsvpInRoom.filter(function (r) { return r.m.visits.indexOf(ui.date) < 0; }).length;
     var rsvpSum = '<div class="rsvp-sum">' +
       '<div class="rs-top"><span class="em">✋</span><b>이번 주 참석 신청 명단</b>' +
         '<span class="rs-c">멤버 <b>' + rsvpMemberN + '명</b> · 게스트 <b>' + rsvpGuestN + '명</b></span></div>' +
       '<p>' + fmt(ui.date) + ' (' + wd(ui.date) + ') 신청자를 명단 위쪽에 모아 보여줍니다. 실제로 온 사람만 탭해서 출석 체크하세요.</p>' +
-      '<button class="mini-btn primary" data-act="rsvp-all"' + (rsvpInRoom.length ? "" : " disabled") + '>✓ ' + rkDef.label + ' 신청자 일괄 출석 · ' + rsvpInRoom.length + '명</button>' +
+      '<button class="mini-btn primary" data-act="rsvp-all"' + (rsvpTodo ? "" : " disabled") + '>✓ ' + rkDef.label + ' 신청자 일괄 출석 · ' + (rsvpTodo ? rsvpTodo + "명" : "없음") + '</button>' +
     '</div>';
 
     var captainBar = captain ? "" :
