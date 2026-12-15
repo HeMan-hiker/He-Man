@@ -1,4 +1,4 @@
-# 남산 막달리기 · 출결 대시보드 v2.0 (실서비스)
+# 남산 막달리기 · 출결 대시보드 v2.3 (실서비스)
 
 - 화면: https://heman-hiker.github.io/He-Man/makdal/
 - DB(구글 시트): **막달리기 출결 DB** — https://docs.google.com/spreadsheets/d/1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4/edit
@@ -12,7 +12,7 @@
 | `index.html` | 화면(단일 파일). 상단 `API_URL` 이 비어 있으면 로컬 모드, 채우면 서버 모드 |
 | `apps-script.js` | Apps Script 웹앱 코드 (`doGet` / `doPost`) |
 
-시트 탭: `members` · `pending` · `events` · `rsvps` · `attendance` · `regNotes` · `config`
+시트 탭: `members` · `pending` · `events` · `rsvps` · `attendance` · `regNotes` · `config` · `comments` · `photos`
 (1행 헤더는 바꾸지 마세요. 2행부터 데이터입니다.)
 
 ## 배포 순서 (처음 한 번)
@@ -27,6 +27,19 @@
 5. 운영자 콘솔 → **☁ 서버 연결** 카드에서 `연결 테스트`로 확인
 
 코드를 고칠 때마다 **배포 → 배포 관리 → 수정 → 새 버전**으로 올려야 반영됩니다.
+
+## v2.3 — 모임 상세 📸 단체사진 (드라이브 저장)
+
+- 모임 상세(`#mdetail`)의 진행 내용·버튼 아래, 참석자 명단 위에 **📸 단체사진** 섹션이 있습니다.
+  한 모임에 한 장이고, 올리면 모두에게 같은 사진이 보입니다(누르면 크게 보기).
+- 등록은 **막달러(정식 멤버)·운영자**, 삭제는 **올린 본인·운영자**만 할 수 있습니다.
+  올리기 전 브라우저에서 **가로 1200px · JPEG 품질 0.82**로 줄여 보냅니다(보통 150~250KB).
+- 사진 파일은 드라이브 루트의 **`막달리기 단체사진`** 폴더에 저장되고(폴더 ID는 `config.photoFolderId`에 캐시),
+  시트 `photos` 탭에는 `eventKey · fileId · imageUrl · uploaderId · uploaderName · updatedAt` 한 줄만 남습니다.
+  같은 모임에 새 사진을 올리면 이전 드라이브 파일은 자동으로 휴지통으로 갑니다.
+- **v2.3 재배포 시 DriveApp 권한 승인이 필요합니다.** 배포 → 새 버전 → 승인 화면에서
+  `고급 → 안전하지 않음으로 이동 → 허용`(내 드라이브의 파일 만들기·공유)을 한 번 눌러 주세요.
+  승인 전에는 `uploadEventPhoto` 가 실패하고 화면에 배포 안내 토스트가 뜹니다.
 
 ## 계정
 

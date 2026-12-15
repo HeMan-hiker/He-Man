@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- *  남산 막달리기 · 출결 DB API  v2.1
+ *  남산 막달리기 · 출결 DB API  v2.3
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
@@ -19,6 +19,11 @@
  *   SPREADSHEET_ID 아래 스프레드시트의 members / pending / events / rsvps /
  *   attendance / regNotes / config / comments 탭을 그대로 씁니다. 헤더(1행)는 바꾸지 마세요.
  *   (v2.1 — 모임 상세 댓글: comments 탭 · addComment / deleteComment)
+ *   (v2.3 — 모임 상세 단체사진: photos 탭 · uploadEventPhoto / deleteEventPhoto,
+ *           사진 파일은 구글 드라이브 '막달리기 단체사진' 폴더에 저장하고 링크로 봅니다)
+ *
+ *  [v2.3 배포 시]  DriveApp 권한(내 드라이브의 파일 만들기·공유) 승인이 새로 필요합니다.
+ *   배포 → 새 버전 → 승인 화면에서 '고급 → 안전하지 않음으로 이동 → 허용'을 한 번 눌러 주세요.
  *
  *  [보안]
  *   · 비밀번호는 salt + SHA-256 해시로만 저장하고, sync 응답에는 해시·salt를 담지 않습니다.
@@ -28,7 +33,9 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.2";   // 2.2 — 게스트 첫 입장 시 자동 등록(게스트 코드 확인 후 members 행 생성)
+var API_VERSION = "2.3";   // 2.3 — 모임 상세 단체사진(드라이브 저장·photos 탭)
+var PHOTO_FOLDER_NAME = "막달리기 단체사진";   // 구글 드라이브 루트의 사진 폴더
+var PHOTO_MAX_BASE64 = 4000000;               // 이미지 base64 최대 길이(약 3MB 원본) — 화면은 1200px·JPEG 0.82로 줄여 보냅니다
 var TOKEN_DAYS = 30;
 var SESSION_PROP = "MAKDAL_SESSIONS_V2";
 var TZ = "Asia/Seoul";
@@ -42,7 +49,8 @@ var SHEETS = {
   attendance: ["eventKey", "memberId", "roleAtVisit", "checkedAt", "checkedBy"],
   regNotes:   ["date", "note", "updatedAt", "updatedBy"],
   config:     ["key", "value", "updatedAt"],
-  comments:   ["id", "eventKey", "authorId", "authorName", "authorRole", "body", "createdAt"]
+  comments:   ["id", "eventKey", "authorId", "authorName", "authorRole", "body", "createdAt"],
+  photos:     ["eventKey", "fileId", "imageUrl", "uploaderId", "uploaderName", "updatedAt"]
 };
 
 var COMMENT_MAX = 500;   // 댓글 1건 최대 글자 수
@@ -72,7 +80,8 @@ function doGet(e) {
         attendance: readTable_("attendance").length,
         regNotes: readTable_("regNotes").length,
         config: readTable_("config").length,
-        comments: commentsRows_().length
+        comments: commentsRows_().length,
+        photos: photosRows_().length
       } });
     }
     return json_({ ok: false, error: "unknown action: " + action, code: "action" });
@@ -128,6 +137,8 @@ function routePost_(action, b) {
     case "addWalkIn":        return actAddWalkIn_(b);
     case "addComment":       return actAddComment_(b);
     case "deleteComment":    return actDeleteComment_(b);
+    case "uploadEventPhoto": return actUploadEventPhoto_(b);
+    case "deleteEventPhoto": return actDeleteEventPhoto_(b);
     default:
       return { ok: false, error: "unknown action: " + action, code: "action" };
   }
@@ -362,6 +373,121 @@ function commentsRows_() {
   try { return readTable_("comments"); } catch (e) { return []; }
 }
 
+/* ─────────────────────────────  단체사진 (v2.3)  ─────────────────────────────
+   사진은 구글 드라이브의 '막달리기 단체사진' 폴더에 파일로 올리고, 시트(photos)에는
+   eventKey · fileId · imageUrl 만 남깁니다. 한 모임에 한 장만 유지하며(새로 올리면 기존 파일은 휴지통),
+   지울 때도 드라이브 파일을 휴지통으로 보내 용량을 낭비하지 않습니다. */
+
+/* photos 탭이 아직 없거나 헤더가 비어 있어도 sync 전체가 깨지지 않게 합니다. */
+function photosRows_() {
+  try { return readTable_("photos"); } catch (e) { return []; }
+}
+
+function photoOut_(r) {
+  if (!r) return null;
+  var key = str_(r.eventKey);
+  if (!key) return null;
+  var url = str_(r.imageUrl);
+  if (!url) {
+    var fid = str_(r.fileId);
+    if (fid) url = "https://lh3.googleusercontent.com/d/" + fid + "=w1200";
+  }
+  if (!url) return null;
+  return {
+    eventKey: key,
+    fileId: str_(r.fileId),
+    imageUrl: url,
+    uploaderId: str_(r.uploaderId),
+    uploaderName: str_(r.uploaderName),
+    updatedAt: str_(r.updatedAt)
+  };
+}
+
+/* 드라이브 루트의 사진 폴더 — 폴더 ID를 config(photoFolderId)에 캐싱해 다시 찾지 않습니다. */
+function photoFolder_() {
+  var cached = getConfig_("photoFolderId", "");
+  if (cached) {
+    try {
+      var f = DriveApp.getFolderById(cached);
+      if (f) return f;
+    } catch (e) { /* 삭제·이동된 폴더 — 아래에서 다시 만듭니다 */ }
+  }
+  var it = DriveApp.getFoldersByName(PHOTO_FOLDER_NAME);
+  var folder = null;
+  if (it.hasNext()) folder = it.next();
+  else folder = DriveApp.createFolder(PHOTO_FOLDER_NAME);
+  setConfig_("photoFolderId", folder.getId());
+  return folder;
+}
+
+function actUploadEventPhoto_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var key = str_(b.eventKey);
+  if (!key) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  if (!meetingByKey_(key)) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+
+  var data = String(b.base64 == null ? "" : b.base64).replace(/^data:image\/[a-z]+;base64,/i, "").replace(/\s+/g, "");
+  if (!data) return { ok: false, error: "사진 데이터가 없습니다.", code: "photo" };
+  if (data.length > PHOTO_MAX_BASE64) return { ok: false, error: "사진 용량이 너무 큽니다. 더 작은 사진으로 시도해 주세요.", code: "photo" };
+
+  var bytes;
+  try { bytes = Utilities.base64Decode(data); } catch (e) { return { ok: false, error: "사진 데이터를 읽지 못했습니다.", code: "photo" }; }
+  if (!bytes || !bytes.length) return { ok: false, error: "사진 데이터를 읽지 못했습니다.", code: "photo" };
+
+  var folder = photoFolder_();
+  var safeKey = key.replace(/[^0-9A-Za-z]+/g, "_");
+  var fileName = "makdal_" + safeKey + "_" + Utilities.formatDate(new Date(), TZ, "yyyyMMdd_HHmmss") + ".jpg";
+  var file = folder.createFile(Utilities.newBlob(bytes, "image/jpeg", fileName));
+  var fileId = file.getId();
+  /* 링크를 아는 사람이면 보기 가능 — 실패해도 등록은 계속합니다(그림이 안 보일 뿐). */
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (se) {}
+
+  var imageUrl = "https://lh3.googleusercontent.com/d/" + fileId + "=w1200";
+  var uploaderName = str_(who.row.name) || who.id;
+  var prev = findRow_("photos", "eventKey", key);
+
+  if (prev) {
+    var oldId = str_(prev.fileId);
+    if (oldId && oldId !== fileId) {
+      try { DriveApp.getFileById(oldId).setTrashed(true); } catch (e2) {}
+    }
+    prev.fileId = fileId;
+    prev.imageUrl = imageUrl;
+    prev.uploaderId = who.id;
+    prev.uploaderName = uploaderName;
+    prev.updatedAt = now_();
+    writeRow_("photos", prev, prev.__row);
+  } else {
+    writeRow_("photos", {
+      eventKey: key, fileId: fileId, imageUrl: imageUrl,
+      uploaderId: who.id, uploaderName: uploaderName, updatedAt: now_()
+    });
+  }
+
+  return { ok: true, eventKey: key, photo: photoOut_(findRow_("photos", "eventKey", key)), you: who.id, state: fullState_() };
+}
+
+function actDeleteEventPhoto_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var key = str_(b.eventKey);
+  if (!key) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  var row = findRow_("photos", "eventKey", key);
+  if (!row) return { ok: false, error: "등록된 단체사진이 없습니다.", code: "notfound" };
+
+  var mine = normId_(str_(row.uploaderId)) === normId_(who.id);
+  if (!mine && !isAdminRow_(who.row)) {
+    return { ok: false, error: "올린 사람과 운영자만 삭제할 수 있습니다.", code: "deny" };
+  }
+  var fid = str_(row.fileId);
+  if (fid) {
+    try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {}
+  }
+  deleteRow_("photos", row.__row);
+  return { ok: true, eventKey: key, you: who.id, state: fullState_() };
+}
+
 function commentOut_(r) {
   var id = str_(r.id);
   if (!id) return null;
@@ -449,6 +575,14 @@ function fullState_() {
     return a.createdAt < b.createdAt ? -1 : 1;
   });
 
+  /* 단체사진 — eventKey → 사진 1장 (photos 탭이 없어도 빈 맵으로 동작) */
+  var phrows = photosRows_();
+  var photos = {};
+  for (var ph = 0; ph < phrows.length; ph++) {
+    var pf = photoOut_(phrows[ph]);
+    if (pf) photos[pf.eventKey] = pf;
+  }
+
   var config = {
     guestCode: cfg.guestCode || "RUN2027",
     guestCodePeriod: cfg.guestCodePeriod || "monthly",
@@ -472,7 +606,8 @@ function fullState_() {
     attended: attended,
     regNotes: regNotes,
     config: config,
-    comments: comments
+    comments: comments,
+    photos: photos
   };
 }
 
@@ -929,6 +1064,14 @@ function actDeleteEvent_(b) {
   deleteRows_("rsvps", function (r) { return str_(r.eventKey) === key; });
   deleteRows_("attendance", function (r) { return str_(r.eventKey) === key; });
   try { deleteRows_("comments", function (c) { return str_(c.eventKey) === key; }); } catch (e) {}
+  try {
+    deleteRows_("photos", function (p) {
+      if (str_(p.eventKey) !== key) return false;
+      var fid = str_(p.fileId);
+      if (fid) { try { DriveApp.getFileById(fid).setTrashed(true); } catch (e2) {} }
+      return true;
+    });
+  } catch (e3) {}
   deleteRow_("events", row.__row);
   return { ok: true, you: who.id, state: fullState_() };
 }

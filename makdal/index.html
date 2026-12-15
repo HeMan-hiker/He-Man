@@ -1664,6 +1664,34 @@ body{
 .cmt-btn{flex:0 0 auto;padding:10px 14px;border-radius:12px;border:1px solid transparent;background:var(--g-main);color:#F8F4EA;font-family:var(--f-head);font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:none}
 .cmt-btn:active{transform:scale(.97)}
 
+/* ── v2.3 모임 상세 · 📸 단체사진 ── */
+.ph-sec{padding-bottom:12px}
+.ph-frame{display:block;width:100%;padding:0;margin:0;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:#EFE8DC;cursor:zoom-in;position:relative;line-height:0;-webkit-appearance:none;appearance:none}
+.ph-frame img{display:block;width:100%;height:auto;max-height:min(56vh,420px);object-fit:cover}
+.ph-frame:active{transform:scale(.995)}
+.ph-zoom{position:absolute;right:8px;bottom:8px;padding:3px 7px;border-radius:8px;background:rgba(31,29,26,.55);color:#FFF9EE;font-family:var(--f-disp);font-size:9px;font-weight:700;letter-spacing:.06em;line-height:1.35}
+.ph-meta{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-top:8px;font-size:10.5px;color:var(--dim);font-family:var(--f-disp)}
+.ph-meta .ph-up{font-family:var(--f-head);font-size:11.5px;font-weight:700;color:var(--muted)}
+.ph-acts{margin-left:auto;display:inline-flex;gap:6px}
+.ph-btn{height:32px;padding:0 11px;border-radius:9px;border:1px solid var(--line2);background:#FFFFFF;color:#2B2825;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ph-btn.primary{background:var(--g-main);color:#F8F4EA;border-color:transparent}
+.ph-btn.danger{color:#8E2F2A;border-color:rgba(156,59,50,.28);background:rgba(156,59,50,.06)}
+.ph-btn:active{transform:scale(.97)}
+.ph-up-row{display:flex;align-items:center;gap:9px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+.ph-up-row .ph-hint{flex:1 1 auto;min-width:0;font-size:10.5px;color:var(--dim);line-height:1.45}
+.ph-empty{padding:18px 4px 4px}
+.ph-busy{padding:20px 8px;display:flex;flex-direction:column;align-items:center;gap:9px;border-radius:14px;background:#F7F2E9;border:1px dashed rgba(110,90,115,.35);color:var(--muted);font-size:12px;font-weight:700}
+.ph-busy-sub{font-size:10.5px;font-weight:400;color:var(--dim)}
+.ph-spin{width:22px;height:22px;border-radius:50%;border:2px solid rgba(110,90,115,.2);border-top-color:#6E5A73;animation:phSpin .8s linear infinite}
+@keyframes phSpin{to{transform:rotate(360deg)}}
+/* 단체사진 라이트박스 */
+.lbx{position:fixed;inset:0;z-index:120;background:rgba(18,16,14,.93);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}
+.lbx[hidden]{display:none}
+.lbx img{max-width:100%;max-height:calc(100% - 60px);border-radius:8px;display:block;box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
+.lbx-x{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#FFF9EE;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lbx-x:active{transform:scale(.94)}
+.lbx-cap{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;font-family:var(--f-disp);font-size:10px;letter-spacing:.08em;color:rgba(255,249,238,.6)}
+
 /* ── v1.1 마무리 보정 ── */
 .top-in{gap:8px}
 .top-brand{font-size:15px;letter-spacing:-.01em}
@@ -1957,6 +1985,15 @@ body{
 
 <!-- 프로필 사진 선택 (숨김) -->
 <input id="avatarFile" type="file" accept="image/*" hidden aria-hidden="true">
+<!-- 모임 단체사진 선택 (숨김) · v2.3 -->
+<input id="photoFile" type="file" accept="image/*" hidden aria-hidden="true">
+
+<!-- 단체사진 크게 보기 (라이트박스) · v2.3 -->
+<div id="lbx" class="lbx" data-act="photo-zoom-close" hidden aria-label="단체사진 크게 보기">
+  <img id="lbxImg" alt="단체사진 크게 보기">
+  <button type="button" class="lbx-x" data-act="photo-zoom-close" aria-label="닫기">✕</button>
+  <span class="lbx-cap">화면을 누르면 닫혀요</span>
+</div>
 
 <!-- 승격 연출 -->
 <div id="cel" class="cel" hidden>
@@ -1978,7 +2015,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.2";
+  var APP_VER = "v2.3";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -1986,6 +2023,8 @@ body{
   var API_URL = "https://script.google.com/macros/s/AKfycbyvdBMyvRafdKjebxK_PGe-95qddRKYW3SJS3yvOdkvX9hYZ9BWrhsMGaw9sDWYBb_z/exec";
   var API_STORE = "makdal.api.url";
   var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
+  var PHOTO_MAX_W = 1200;                  // v2.3 단체사진 — 가로 최대 1200px(비율 유지)
+  var PHOTO_QUALITY = 0.82;                // 단체사진 JPEG 압축 품질
   var HASH_ALGO = "SHA-256";                // 비밀번호 단방향 해시
   var HASH_SALT_BYTES = 16;                 // 사람마다 다른 salt
   var PW_MIN = 4;                           // 비밀번호 최소 길이
@@ -2262,6 +2301,43 @@ body{
   function commentsOf(key) {
     return (state.comments || []).filter(function (c) { return c.eventKey === key; });
   }
+
+  /* ────────────────────────────  모임 단체사진 (v2.3)  ────────────────────────────
+     모임 상세의 📸 단체사진 — 한 모임에 한 장. 사진은 서버(Apps Script)가 구글 드라이브
+     '막달리기 단체사진' 폴더에 올리고, 화면에는 링크(imageUrl)만 옵니다.
+     로컬 모드(또는 모킹)에서는 이 기기에만 base64(data URL)로 저장됩니다. */
+  function normalizePhoto(p, key) {
+    if (!p) return null;
+    var k = String(p.eventKey || key || "");
+    if (!k) return null;
+    var url = String(p.imageUrl || "");
+    if (!url && p.fileId) url = "https://lh3.googleusercontent.com/d/" + p.fileId + "=w1200";
+    if (!url) return null;
+    return {
+      eventKey: k,
+      fileId: String(p.fileId || ""),
+      imageUrl: url,
+      uploaderId: String(p.uploaderId || ""),
+      uploaderName: String(p.uploaderName || ""),
+      updatedAt: String(p.updatedAt || "")
+    };
+  }
+  /* 서버는 eventKey → 사진 맵, 예전/모킹 저장본은 배열일 수 있어 둘 다 받습니다. */
+  function normalizePhotos(raw) {
+    var out = {};
+    if (!raw) return out;
+    if (Object.prototype.toString.call(raw) === "[object Array]") {
+      (raw || []).forEach(function (p) { var n = normalizePhoto(p); if (n) out[n.eventKey] = n; });
+      return out;
+    }
+    for (var k in raw) if (raw.hasOwnProperty(k)) {
+      var n2 = normalizePhoto(raw[k], k);
+      if (n2) out[n2.eventKey] = n2;
+    }
+    return out;
+  }
+  function photoOf(key) { return (state.photos || {})[key] || null; }
+  function canUploadPhoto(s) { return !!s && (s.isAdmin === true || s.role === "member"); }
   function commentById(id) {
     var list = state.comments || [];
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
@@ -2333,6 +2409,53 @@ body{
               '<button type="button" class="cmt-btn" data-act="comment-add" data-key="' + esc(mt.key) + '">등록</button>'
             : '<p class="hint">로그인하면 댓글을 남길 수 있어요.</p>') +
         '</div>' +
+      '</section>';
+  }
+
+  /* 모임 상세 — 📸 단체사진 (진행 내용·버튼 아래, 참석자 명단 위)
+     한 모임에 한 장만 유지합니다. 새로 올리면 서버가 기존 드라이브 파일을 휴지통으로 보냅니다.
+     등록은 막달러·운영자, 삭제는 올린 본인과 운영자에게만 보입니다. */
+  function photosSectionHtml(mt, s) {
+    var ph = photoOf(mt.key);
+    var busy = !!ui.photoBusy && ui.photoKey === mt.key;
+    var canUp = canUploadPhoto(s);
+    var mine = !!(ph && s && String(ph.uploaderId) === String(s.id));
+    var canDel = !!(ph && s && (mine || isAdminSession()));
+    var body;
+
+    if (busy) {
+      body = '<div class="ph-busy" role="status" aria-live="polite">' +
+          '<span class="ph-spin" aria-hidden="true"></span>' +
+          '<span>사진을 올리는 중…</span>' +
+          '<span class="ph-busy-sub">가로 1200px · JPEG로 줄여서 보내고 있어요</span>' +
+        '</div>';
+    } else if (ph) {
+      body = '<button type="button" class="ph-frame" data-act="photo-zoom" data-key="' + esc(mt.key) + '" aria-label="단체사진 크게 보기">' +
+          '<img src="' + esc(ph.imageUrl) + '" alt="' + esc(mt.title) + ' 단체사진" loading="lazy">' +
+          '<span class="ph-zoom">🔍 크게 보기</span>' +
+        '</button>' +
+        '<div class="ph-meta">' +
+          '<span class="ph-up">📷 ' + esc(ph.uploaderName || "멤버") + '</span>' +
+          '<span>' + cmtTime(ph.updatedAt) + ' 등록</span>' +
+          '<span class="ph-acts">' +
+            (canUp ? '<button type="button" class="ph-btn" data-act="photo-pick" data-key="' + esc(mt.key) + '">📷 사진 변경</button>' : '') +
+            (canDel ? '<button type="button" class="ph-btn danger" data-act="photo-del" data-key="' + esc(mt.key) + '">삭제</button>' : '') +
+          '</span>' +
+        '</div>';
+    } else {
+      body = '<div class="empty ph-empty"><span class="em">📸</span>아직 등록된 단체사진이 없어요.</div>' +
+        (canUp
+          ? '<div class="ph-up-row">' +
+              '<span class="ph-hint">모임 사진 한 장이 모두에게 보입니다. 가로 1200px로 자동 축소해 올라가요.</span>' +
+              '<button type="button" class="ph-btn primary" data-act="photo-pick" data-key="' + esc(mt.key) + '">📷 사진 올리기</button>' +
+            '</div>'
+          : '<p class="hint" style="margin-top:8px;text-align:center">' +
+              (s ? "단체사진 등록은 막달러·운영자가 할 수 있어요." : "로그인하면 단체사진을 볼 수 있어요.") + '</p>');
+    }
+
+    return '<section class="md-sec ph-sec" id="phSec">' +
+        '<div class="md-sec-h"><b>📸 단체사진</b><span>' + (ph ? "1장" : "0장") + '</span></div>' +
+        body +
       '</section>';
   }
 
@@ -2504,6 +2627,7 @@ body{
     rsvps: {},            // 참석 신청 { "reg:2027-04-05": ["m1", ...], "ev:e1": [...] }
     attended: {},         // 이벤트 방 출석 { "ev:e1": ["m1", ...] } — 정기런은 출석 기록(visits)을 그대로 씁니다.
     comments: [],         // v2.1 모임 댓글 [{ id, eventKey, authorId, authorName, authorRole, body, createdAt }]
+    photos: {},           // v2.3 단체사진 { "ev:e1": { eventKey, fileId, imageUrl, uploaderId, uploaderName, updatedAt } }
     remember: true        // v2.2 로그인 '자동 로그인' 체크 — true면 localStorage, false면 sessionStorage에만 저장
   };
   state.regular = normalizeRegular(REGULAR_DEFAULT);
@@ -2600,6 +2724,7 @@ body{
       state.rsvps = p.rsvps || {};
       state.attended = p.attended || {};
       state.comments = normalizeComments(p.comments);
+      state.photos = normalizePhotos(p.photos);
       /* v0.8 이전에는 사람마다 rsvps(날짜 배열)로 신청을 들고 있었습니다.
          그 신청을 그날 정기런 방의 신청으로 옮깁니다. */
       if (!p.rsvps) {
@@ -2622,6 +2747,7 @@ body{
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
         events: state.events, rsvps: state.rsvps, attended: state.attended,
         comments: (state.comments || []).slice(-400),
+        photos: state.photos || {},
         remember: state.remember !== false
       });
       /* v2.2 — '자동 로그인' 체크: 켜져 있으면 localStorage(창을 닫아도 유지),
@@ -2798,6 +2924,8 @@ body{
     mdEdit: false,              // 모임 상세 안에서 내용 수정 폼 열림
     mtKey: null,                // 모임 상세 페이지로 보고 있는 모임 키
     checkFrom: null,            // 출석 체크로 들어온 자리 { from: "run"|"detail", key } — 뒤로가기용
+    photoKey: null,             // 사진을 올리는 중인 모임 키 (v2.3)
+    photoBusy: false,           // 사진 업로드 진행 중 표시
     sheetId: null,
     pendingCelebrate: null,
     internalOpen: true
@@ -2924,6 +3052,7 @@ body{
     state.regNotes = {};
     for (k in (st.regNotes || {})) if (st.regNotes.hasOwnProperty(k)) state.regNotes[k] = String(st.regNotes[k] || "");
     state.comments = normalizeComments(st.comments);
+    state.photos = normalizePhotos(st.photos);
     var cfg = st.config || {};
     state.guest = normalizeGuest({ code: cfg.guestCode, cycle: cfg.guestCodePeriod, changedAt: cfg.guestCodeChangedAt });
     state.regular = normalizeRegular({
@@ -4518,6 +4647,7 @@ body{
         '<div class="md-mark" aria-hidden="true">' + namsanSvg() + '</div>' +
         (ui.mdEdit ? meetFormHtml(mt, s, "detail") : kvHtml) +
       '</article>' +
+      photosSectionHtml(mt, s) +
       '<section class="md-sec">' +
         '<div class="md-sec-h"><b>' + (can ? "참석자 명단" : "참석 인원") + '</b><span>' + people.length + '명</span></div>' +
         peopleHtml +
@@ -5442,6 +5572,153 @@ body{
     });
   }
 
+  /* ── 모임 단체사진 (v2.3) — 선택 → 가로 1200px 리사이즈 · JPEG 0.82 → 서버(드라이브) 저장 ── */
+  function pickEventPhoto(key) {
+    var s = session();
+    if (!s) { toast("로그인하면 단체사진을 올릴 수 있어요"); return; }
+    if (!meetingByKey(key)) return;
+    if (!canUploadPhoto(s)) { toast("단체사진 등록은 막달러·운영자가 할 수 있어요"); return; }
+    var el = $("photoFile");
+    if (!el) { toast("사진 선택을 열 수 없어요"); return; }
+    ui.photoKey = key;
+    el.value = "";
+    try { el.click(); } catch (e) { toast("사진 선택을 열 수 없어요"); }
+  }
+  function uploadEventPhotoFile(file, key) {
+    var s = session();
+    if (!s || !file || !key) { ui.photoBusy = false; return; }
+    if (!/^image\//.test(file.type || "")) { toast("이미지 파일만 올릴 수 있어요"); return; }
+    ui.photoKey = key;
+    ui.photoBusy = true;
+    render();
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var dataUrl;
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error("empty");
+          /* 가로 최대 1200px · 비율 유지(작은 사진은 늘리지 않음) */
+          var scale = Math.min(1, PHOTO_MAX_W / w);
+          var tw = Math.max(1, Math.round(w * scale)), th = Math.max(1, Math.round(h * scale));
+          var cv = document.createElement("canvas");
+          cv.width = tw; cv.height = th;
+          var cx = cv.getContext("2d");
+          cx.fillStyle = "#0c121a";
+          cx.fillRect(0, 0, tw, th);
+          cx.drawImage(img, 0, 0, w, h, 0, 0, tw, th);
+          dataUrl = cv.toDataURL("image/jpeg", PHOTO_QUALITY);
+          if (!/^data:image\/jpeg/.test(dataUrl)) throw new Error("encode");
+        } catch (e) {
+          ui.photoBusy = false; ui.photoKey = null;
+          render();
+          toast("사진을 처리하지 못했어요 · 다른 사진으로 시도해 주세요");
+          return;
+        }
+        sendEventPhoto(key, dataUrl);
+      };
+      img.onerror = function () {
+        ui.photoBusy = false; ui.photoKey = null;
+        render();
+        toast("사진을 열 수 없어요 · 다른 사진으로 시도해 주세요");
+      };
+      img.src = reader.result;
+    };
+    reader.onerror = function () {
+      ui.photoBusy = false; ui.photoKey = null;
+      render();
+      toast("사진을 읽지 못했어요 · 다시 시도해 주세요");
+    };
+    reader.readAsDataURL(file);
+  }
+  function sendEventPhoto(key, dataUrl) {
+    var s = session();
+    var key2 = key;
+    var base64 = String(dataUrl || "").replace(/^data:image\/jpeg;base64,/, "");
+    if (!s || !meetingByKey(key2) || !base64) { ui.photoBusy = false; ui.photoKey = null; render(); return; }
+    var done = function () { ui.photoBusy = false; ui.photoKey = null; render(); };
+
+    /* 로컬 모드(서버 미연결) — 이 기기에만 data URL로 저장 */
+    if (!api.url || !state.token) {
+      state.photos[key2] = {
+        eventKey: key2, fileId: "", imageUrl: dataUrl,
+        uploaderId: String(s.id), uploaderName: String(s.name || s.nickname || ""),
+        updatedAt: seoulStamp()
+      };
+      if (!save()) {
+        delete state.photos[key2];
+        done();
+        toast("저장 공간이 부족해 사진을 저장하지 못했어요");
+        return;
+      }
+      done();
+      toast("📸 단체사진을 등록했어요 · 이 기기에만 저장됩니다");
+      return;
+    }
+
+    apiPost("uploadEventPhoto", { eventKey: key2, base64: base64 }).then(function (res) {
+      if (!res || !res.ok) {
+        done();
+        if (res && res.code === "auth") { authLost(res.error || "세션이 만료되었습니다."); return; }
+        if (res && res.code === "action") { toast("🛠 단체사진 기능은 Apps Script 새 버전 배포가 필요해요"); return; }
+        toast("⚠ 사진 등록 실패 · " + ((res && res.error) || "서버에 연결하지 못했습니다"));
+        return;
+      }
+      api.online = true; api.error = null; api.lastSync = new Date();
+      if (res.state) applyServerState(res.state, res.you);
+      done();
+      toast("📸 단체사진을 등록했어요");
+    }, function () {
+      done();
+      toast("⚠ 서버 연결 실패 · 사진을 올리지 못했어요");
+    });
+  }
+  function removeEventPhoto(key) {
+    var s = session();
+    var ph = photoOf(key);
+    if (!s || !ph) return;
+    var mine = String(ph.uploaderId) === String(s.id);
+    if (!mine && !isAdminSession()) { toast("올린 사람과 운영자만 삭제할 수 있어요"); return; }
+    if (!window.confirm("이 모임의 단체사진을 삭제할까요?\n\n" + (ph.uploaderName || "") + " 등록 · 모든 멤버에게서 사라집니다.")) return;
+
+    var removed = ph;
+    var restore = function () { state.photos[key] = removed; save(); render(); };
+    delete state.photos[key];
+    save();
+    render();
+
+    if (!api.url || !state.token) { toast("🗑 단체사진을 삭제했어요"); return; }
+    apiPost("deleteEventPhoto", { eventKey: key }).then(function (res) {
+      if (!res || !res.ok) {
+        if (res && res.code === "auth") { restore(); authLost(res.error || "세션이 만료되었습니다."); return; }
+        restore();
+        if (res && res.code === "action") { toast("🛠 단체사진 기능은 Apps Script 새 버전 배포가 필요해요"); return; }
+        toast("⚠ 사진 삭제 실패 · " + ((res && res.error) || "서버에 연결하지 못했습니다"));
+        return;
+      }
+      api.online = true; api.error = null; api.lastSync = new Date();
+      if (res.state) applyServerState(res.state, res.you);
+      render();
+      toast("🗑 단체사진을 삭제했어요");
+    }, function () {
+      restore();
+      toast("⚠ 서버 연결 실패 · 사진을 지우지 못했어요");
+    });
+  }
+  function openPhotoZoom(key) {
+    var ph = photoOf(key);
+    var box = $("lbx"), img = $("lbxImg");
+    if (!ph || !box || !img) return;
+    img.src = ph.imageUrl;
+    box.hidden = false;
+  }
+  function closePhotoZoom() {
+    var box = $("lbx"), img = $("lbxImg");
+    if (box) box.hidden = true;
+    if (img) { try { img.removeAttribute("src"); } catch (e) {} }
+  }
+
   function changeMyPw() {
     var s = session();
     if (!s) return;
@@ -6083,7 +6360,11 @@ body{
     else if (act === "go-my") { goMy(); }
     else if (act === "home") { goHome(); }
     else if (act === "comment-add") { addComment(el.getAttribute("data-key")); }
-    else if (act === "comment-del") { deleteComment(id); }
+    else if (act === "comment-del") { deleteComment(el.getAttribute("data-id")); }
+    else if (act === "photo-pick") { pickEventPhoto(el.getAttribute("data-key")); }
+    else if (act === "photo-del") { removeEventPhoto(el.getAttribute("data-key")); }
+    else if (act === "photo-zoom") { openPhotoZoom(el.getAttribute("data-key")); }
+    else if (act === "photo-zoom-close") { closePhotoZoom(); }
     else if (act === "save-id") { saveMyId(); }
     else if (act === "save-admin-id") { saveAdminId(); }
     else if (act === "save-admin-code") { saveAdminCode(); }
@@ -6294,6 +6575,7 @@ body{
       return;
     }
     if (e.key === "Escape") {
+      if (!$("lbx").hidden) { closePhotoZoom(); return; }
       if (ui.calPop) { closeCalPop(); return; }
       if (ui.menu) { ui.menu = false; renderMenu(); return; }
       if (ui.ovl) { closeOvl(); return; }
@@ -6336,6 +6618,13 @@ body{
     var f = this.files && this.files[0];
     this.value = "";
     if (f) resizeAvatar(f);
+  });
+
+  var photoFileEl = $("photoFile");
+  if (photoFileEl) photoFileEl.addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (f) uploadEventPhotoFile(f, ui.photoKey || ui.mtKey);
   });
 
   $("reqForm").addEventListener("submit", function (e) {
