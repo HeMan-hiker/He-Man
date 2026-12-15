@@ -875,7 +875,7 @@ ul,ol{list-style:none}
       </div>
     </div>
 
-    <p class="fine">막달리기 막달러 콘솔 · 시안 v0.4<br>샘플 데이터로 동작하며, 입력·조작 내용은 이 브라우저에만 저장됩니다.</p>
+    <p class="fine">막달리기 · 막달러 콘솔 시안 v0.4<br>입력한 내용은 이 브라우저에만 저장됩니다.</p>
   </div>
 </div>
 
@@ -898,7 +898,7 @@ ul,ol{list-style:none}
 <!-- 상세 시트 -->
 <div id="sheet" class="sheet" hidden>
   <div class="sheet-bg" data-act="sheet-close"></div>
-  <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-label="멤버 상세"></div>
+  <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-label="참가자 상세"></div>
 </div>
 
 <!-- 토스트 -->
@@ -1194,7 +1194,7 @@ ul,ol{list-style:none}
   var GATE_TABS = [
     { k: "login",   em: "🔑", label: "막달러 로그인" },
     { k: "request", em: "✍️", label: "막달러 입장 요청" },
-    { k: "guest",   em: "⚪", label: "게스트 입장" }
+    { k: "guest",   em: "🚪", label: "게스트 입장" }
   ];
 
   function renderGate() {
@@ -1295,7 +1295,7 @@ ul,ol{list-style:none}
       return '<div class="hello">' +
           '<div class="hello-eyebrow">CAPTAIN · 임시 캡틴</div>' +
           '<h1 class="hello-n">🎖️ ' + esc(m.name) + ' <span class="badge st-active-t">출석 체크 대행</span></h1>' +
-          '<p class="hello-s">운영자 부재 시 멤버·게스트 출석 체크를 대신합니다. 승인·코드·캡틴 지정 같은 운영진 메뉴는 보이지 않아요.</p>' +
+          '<p class="hello-s">운영자 부재 시 막달러·게스트 출석 체크를 대신합니다. 승인·코드·캡틴 지정 같은 운영진 메뉴는 보이지 않아요.</p>' +
         '</div>' +
         tabs + checkPanelHtml(true) + footNote(m);
     }
@@ -1354,7 +1354,7 @@ ul,ol{list-style:none}
         '<div class="rank-me-bar">' +
           '<span class="k">MY RANK</span>' +
           '<b>' + myRank + '<span>위</span></b>' +
-          '<span class="r">전체 ' + R.total + '명 중 · ' + (topVisit ? (gap > 0 ? "1위까지 " + gap + "회" : "공동 1위") : "-") + '</span>' +
+          '<span class="r">전체 ' + R.total + '명 중 · ' + (topVisit ? (gap > 0 ? "1위까지 " + gap + "회" : "최다 출석과 같음") : "-") + '</span>' +
         '</div>' +
         '<p class="sec-d">막달러 누적 출석 순위입니다. 동점이면 최근 출석일이 더 빠른 막달러가 앞섭니다.</p>' +
         '<ol class="rank-list">' + rowsHtml + '</ol>' +
@@ -1513,7 +1513,7 @@ ul,ol{list-style:none}
 
     return '' +
       '<section class="hud">' +
-        '<div class="sec-h"><h2>게스트 퀘스트</h2><em>GUEST → MEMBER</em><span class="right">' + Math.min(d.count, QUEST_NEED) + '/' + QUEST_NEED + '</span></div>' +
+        '<div class="sec-h"><h2>게스트 퀘스트</h2><em>GUEST → MAKDALER</em><span class="right">' + Math.min(d.count, QUEST_NEED) + '/' + QUEST_NEED + '</span></div>' +
         '<p class="sec-d">월요 러닝 3회를 채우면 오픈채팅방 입장 자격이 생깁니다.</p>' +
         '<div class="quest">' + slots + '</div>' +
         foot +
@@ -1910,7 +1910,7 @@ ul,ol{list-style:none}
       html += '<div class="sheet-sub">운영진 도구 · CAPTAIN</div>' +
         '<div class="sheet-act"><button class="' + (m.captain ? "danger" : "") + '" data-act="captain-toggle" data-id="' + m.id + '">' +
           (m.captain ? "🎖️ 임시 캡틴 해제" : "🎖️ 임시 캡틴 지정") + '</button></div>' +
-        '<p class="hint">지정하면 이 멤버가 본인 비번으로 로그인해 <b>출석 체크만</b> 대행합니다. 승인·코드·캡틴 지정 메뉴는 보이지 않습니다.</p>';
+        '<p class="hint">지정하면 이 막달러가 본인 비번으로 로그인해 <b>출석 체크만</b> 대행합니다. 승인·코드·캡틴 지정 메뉴는 보이지 않습니다.</p>';
     }
 
     html += '<div class="sheet-sub">출석 기록 · ' + visits.length + '회</div>' +
@@ -2130,8 +2130,8 @@ ul,ol{list-style:none}
     if (res.reason === "name") return guest
       ? "등록된 게스트 이름을 찾을 수 없어요. 카톡 공지의 이름 표기와 같게 입력해 주세요."
       : "등록된 이름이 없어요. 이름 표기를 확인하거나 [막달러 입장 요청]으로 신청해 주세요.";
-    if (res.reason === "memberOnly") return "막달러는 '🟢 막달러 로그인' 탭에서 이름·비밀번호로 입장해 주세요.";
-    if (res.reason === "guestOnly") return "게스트는 '⚪ 게스트 입장' 탭에서 게스트 공통 코드로 입장해 주세요.";
+    if (res.reason === "memberOnly") return "막달러는 '막달러 로그인' 탭에서 이름·비밀번호로 입장해 주세요.";
+    if (res.reason === "guestOnly") return "게스트는 '게스트 입장' 탭에서 게스트 공통 코드로 입장해 주세요.";
     if (res.reason === "expired") return "자격이 만료된 막달러예요. '게스트 입장' 탭에서 게스트 공통 코드로 재도전할 수 있어요.";
     return "이름과 비밀번호를 확인해 주세요.";
   }
