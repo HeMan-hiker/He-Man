@@ -178,7 +178,7 @@ ul,ol{list-style:none}
 .who-chip{
   display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
   background:rgba(255,255,255,.04);border:1px solid var(--line2);
-  font-size:11.5px;color:#d7e4ee;max-width:40vw;
+  font-size:11px;color:#d7e4ee;max-width:48vw;
 }
 .who-chip b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who-chip i{font-family:var(--f-disp);font-style:normal;font-size:9px;letter-spacing:.12em;color:var(--dim)}
@@ -637,6 +637,8 @@ ul,ol{list-style:none}
 .kv div{padding:10px 11px;border-radius:12px;background:#0a1119;border:1px solid var(--line)}
 .kv span{display:block;font-family:var(--f-disp);font-size:9px;letter-spacing:.14em;color:var(--dim)}
 .kv b{display:block;font-size:13px;font-weight:700;color:#e7f1f8;margin-top:4px;font-variant-numeric:tabular-nums}
+.kv .wide{grid-column:1/-1}
+.kv .wide .pwstate{color:#9fd8c9;font-family:var(--f-body);font-size:12px;letter-spacing:0}
 .sheet-act{display:flex;gap:8px;margin-top:12px}
 .sheet-act button{
   flex:1;height:44px;border-radius:12px;font-size:13px;font-weight:700;
@@ -958,6 +960,162 @@ body.locked{overflow:hidden}
   100%{box-shadow:0 0 0 0 rgba(47,228,255,0)}
 }
 
+/* ════════════════════ v1.0 · 하단 3탭 · 캘린더 · 계정 설정 ════════════════════ */
+.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+
+/* ── 하단 탭 바 ── */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:2px;
+  max-width:620px;margin:0 auto;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg, rgba(8,12,18,.86) 0%, rgba(6,9,14,.985) 62%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  border-top:1px solid rgba(39,56,76,.9);
+  box-shadow:0 -14px 34px -26px #000;
+}
+.tabbar::before{
+  content:"";position:absolute;left:0;right:0;top:-1px;height:1px;
+  background:linear-gradient(90deg, rgba(47,228,255,0), rgba(47,228,255,.5), rgba(185,255,61,.45), rgba(47,228,255,0));
+  opacity:.65;
+}
+.tb{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:7px 4px 5px;border-radius:13px;border:1px solid transparent;
+  color:var(--dim);transition:color .15s, background .15s, border-color .15s;
+}
+.tb-ico{position:relative;font-size:17px;line-height:1;filter:grayscale(1) opacity(.72);transition:filter .15s, transform .15s}
+.tb-l{font-family:var(--f-disp);font-size:9.5px;font-weight:700;letter-spacing:.13em}
+.tb-lock{position:absolute;right:-8px;top:-4px;font-size:9px;filter:none}
+.tb.on{color:#fff;background:rgba(255,255,255,.055);border-color:var(--line2)}
+.tb.on .tb-ico{filter:none;transform:translateY(-1px)}
+.tb.on .tb-l{color:#eaffc9;text-shadow:0 0 16px rgba(185,255,61,.45)}
+.tb.on::after{
+  content:"";position:absolute;top:2px;left:50%;width:22px;height:2px;margin-left:-11px;border-radius:2px;
+  background:linear-gradient(90deg,#b9ff3d,#2fe4ff);box-shadow:0 0 12px rgba(47,228,255,.8);
+}
+
+/* ── 운영자·캡틴 상단 화면 전환 바 ── */
+.screenbar{
+  display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;padding:5px;border-radius:14px;
+  background:#080f16;border:1px solid var(--line);
+}
+.sb{
+  flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  padding:8px 8px;border-radius:10px;border:1px solid transparent;
+  font-family:var(--f-head);font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap;
+  min-width:0;
+}
+.sb span{font-size:12px;filter:grayscale(1) opacity(.7)}
+.sb.on{background:rgba(255,255,255,.06);border-color:var(--line2);color:#fff}
+.sb.on span{filter:none}
+.sb[data-s="check"].on,.sb[data-s="console"].on{border-color:rgba(255,194,77,.42);background:linear-gradient(180deg,rgba(255,194,77,.16),rgba(255,194,77,.03));color:#ffe6a8}
+
+/* ── RUN: 월간 캘린더 ── */
+.cal-card{border-color:rgba(47,228,255,.22);background:linear-gradient(180deg,rgba(47,228,255,.05),rgba(10,16,23,.97) 55%,#0a1017)}
+.cal-h{display:flex;align-items:center;gap:8px;margin-top:2px}
+.cal-nav{
+  width:36px;height:36px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;
+  border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--muted);font-family:var(--f-disp);font-size:17px;
+}
+.cal-nav:disabled{opacity:.3}
+.cal-nav:active:not(:disabled){transform:scale(.95)}
+.cal-t{flex:1;text-align:center;font-family:var(--f-disp);font-size:17px;font-weight:700;letter-spacing:.06em;color:#fff}
+.cal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:10px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.cal-wd span{text-align:center;font-family:var(--f-disp);font-size:9.5px;letter-spacing:.08em;color:var(--dim)}
+.cal-wd span.sun{color:#ff9aa9}
+.cal-wd span.sat{color:#9fd0ff}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:5px}
+.cal-d{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;
+  min-height:42px;padding:6px 0 4px;border-radius:10px;border:1px solid transparent;
+}
+.cal-d .cd{font-family:var(--f-disp);font-size:12.5px;color:#cfdde8;font-variant-numeric:tabular-nums;line-height:1}
+.cal-d.out .cd{color:#3f5063}
+.cal-d .dots{display:flex;gap:2px;height:5px;align-items:center}
+.cal-d .dots i{width:4px;height:4px;border-radius:50%;display:block}
+.cal-d:active{background:rgba(255,255,255,.05)}
+.cal-d.today{border-color:rgba(47,228,255,.4);background:rgba(47,228,255,.07)}
+.cal-d.today .cd{color:#d8fbff;font-weight:700}
+.cal-d.sel{border-color:rgba(185,255,61,.62);background:linear-gradient(180deg,rgba(185,255,61,.2),rgba(185,255,61,.05));box-shadow:0 0 20px -10px rgba(185,255,61,.95)}
+.cal-d.sel .cd{color:#eaffc9;font-weight:700}
+.cal-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:10.5px;color:var(--dim)}
+.cal-leg span{display:inline-flex;align-items:center;gap:5px}
+.cal-leg i{width:6px;height:6px;border-radius:50%;display:block}
+
+/* ── RUN: 종류 필터 ── */
+.cat-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+.cat-chip{
+  flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 6px;border-radius:999px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--muted);font-size:11px;white-space:nowrap;
+}
+.cat-chip b{font-family:var(--f-disp);font-size:10px;font-weight:600;color:var(--dim)}
+.cat-chip .cd{width:6px;height:6px;border-radius:50%;background:var(--cat,#2fe4ff);display:block;flex:0 0 auto}
+.cat-chip.on{border-color:var(--cat,rgba(47,228,255,.5));background:color-mix(in srgb, var(--cat,#2fe4ff) 16%, transparent);color:#fff}
+.cat-chip.on b{color:rgba(255,255,255,.75)}
+.cat-chip.on.all{border-color:rgba(47,228,255,.5);background:rgba(47,228,255,.12);color:#bff4ff}
+.run-date{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(185,255,61,.08);border:1px solid rgba(185,255,61,.3);font-size:11.5px;color:#dfeaf3}
+.run-date b{color:#eaffc9}
+.run-date .mini-btn{margin-left:auto;height:30px;font-size:10.5px}
+
+/* ── RUN: 모임 카드 종류 컬러 ── */
+.mt-card.cat-regular{border-color:rgba(185,255,61,.28);background:linear-gradient(180deg,rgba(185,255,61,.05),#080f16 62%)}
+.mt-card.cat-event{border-color:rgba(160,125,255,.34);background:linear-gradient(180deg,rgba(160,125,255,.08),#080f16 62%)}
+.mt-card.cat-trail{border-color:rgba(63,240,192,.34);background:linear-gradient(180deg,rgba(63,240,192,.08),#080f16 62%)}
+.mt-card.cat-race{border-color:rgba(255,176,61,.34);background:linear-gradient(180deg,rgba(255,176,61,.09),#080f16 62%)}
+.mt-badge i.cd{width:5px;height:5px;border-radius:50%;display:block;background:currentColor;opacity:.9}
+.mt-badge.b-regular{color:#d6ff9e;background:rgba(185,255,61,.14);border-color:rgba(185,255,61,.4)}
+.mt-badge.b-event{color:#e2d6ff;background:rgba(160,125,255,.18);border-color:rgba(160,125,255,.46)}
+.mt-badge.b-trail{color:#c8fff0;background:rgba(63,240,192,.16);border-color:rgba(63,240,192,.44)}
+.mt-badge.b-race{color:#ffe3b8;background:rgba(255,176,61,.16);border-color:rgba(255,176,61,.46)}
+.mt-names{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;font-style:normal}
+.mt-names .nm{display:inline-block;padding:2px 6px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:10px;color:#a9bccd;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mt-names .nm.more{color:var(--dim);border-style:dashed}
+.mt-done.op{background:rgba(255,255,255,.06);border-color:var(--line2);color:var(--muted)}
+.mt-done.op::before{content:"🛠"}
+
+/* ── RANKING: 멤버 전용 잠금 ── */
+.lock-card{border-color:rgba(160,125,255,.3);background:linear-gradient(180deg,rgba(160,125,255,.08),#0a1017 70%);text-align:center;padding:26px 18px}
+.lock-ico{font-size:32px;line-height:1;filter:drop-shadow(0 0 18px rgba(160,125,255,.55))}
+.lock-t{display:block;margin-top:12px;font-family:var(--f-head);font-size:14.5px;font-weight:800;color:#efe8ff;line-height:1.45}
+.lock-s{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6}
+.lock-bar{margin:16px auto 0;max-width:240px;height:8px;border-radius:999px;background:#131c27;overflow:hidden}
+.lock-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#a07dff,#2fe4ff)}
+.lock-n{margin-top:9px;font-size:11.5px;color:var(--dim)}
+.lock-n b{color:#dcd0ff;font-family:var(--f-disp)}
+.rk .rk-n{display:block;line-height:1.25}
+.rk-split{display:block;font-style:normal;font-size:10px;color:var(--dim);margin-top:2px;letter-spacing:0}
+.rk.me .rk-split{color:rgba(234,255,201,.62)}
+
+/* ── MY: 계정 설정 ── */
+.set-card{border-color:rgba(47,228,255,.24)}
+.set-row{display:flex;align-items:center;gap:12px;margin-top:13px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.set-av{
+  width:56px;height:56px;flex:0 0 auto;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:#16212d;border:1px solid #2a3d52;font-family:var(--f-head);font-weight:900;font-size:22px;color:#c6d8e6;
+}
+.set-av img{width:100%;height:100%;object-fit:cover}
+.set-m{flex:1;min-width:0}
+.set-m b{display:block;font-size:13px;font-weight:800;color:#fff}
+.set-m span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.set-btns{display:flex;gap:5px;flex-wrap:wrap;flex:0 0 auto}
+.set-btns .mini-btn{height:32px;font-size:10.5px;padding:0 10px}
+.set-block{margin-top:13px}
+.set-block > label{display:block;font-family:var(--f-disp);font-size:9.5px;letter-spacing:.16em;color:var(--dim);margin-bottom:6px}
+.set-line{display:flex;gap:6px;margin-bottom:6px}
+.set-line:last-child{margin-bottom:0}
+.set-line input{
+  flex:1;min-width:0;height:42px;padding:0 12px;border-radius:11px;
+  background:#070c12;border:1px solid var(--line2);color:#fff;font-size:13.5px;font-family:var(--f-body);
+}
+.set-line input.pw{letter-spacing:.14em;font-family:var(--f-disp)}
+.set-line input::placeholder{color:#4b5c6d;letter-spacing:0;font-family:var(--f-body);font-size:12.5px}
+.set-line input:focus{outline:none;border-color:rgba(47,228,255,.55);box-shadow:0 0 0 3px rgba(47,228,255,.12)}
+.set-line .mini-btn{height:42px;flex:0 0 auto}
+.set-full{width:100%;height:42px;margin-top:2px}
+.mini-btn.danger{color:#ffc2cd;border-color:rgba(255,79,109,.35);background:rgba(255,79,109,.08)}
+
 @media (min-width:720px){
   .wrap{padding-top:22px}
   .kpi{grid-template-columns:repeat(4,1fr)}
@@ -984,8 +1142,12 @@ body.locked{overflow:hidden}
 
     <form class="panel" id="loginForm" autocomplete="off">
       <div class="field">
-        <label for="inName">성명 · NAME</label>
-        <input id="inName" name="name" type="text" autocapitalize="off" enterkeyhint="next">
+        <label for="inId">아이디(ID) · ID</label>
+        <input id="inId" name="id" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16">
+      </div>
+      <div class="field" id="fldName" hidden>
+        <label for="inName">이름 · NAME</label>
+        <input id="inName" name="name" type="text" autocapitalize="off" enterkeyhint="next" maxlength="20">
       </div>
       <div class="field" id="fldPw">
         <label for="inPw">비밀번호 · PASSWORD</label>
@@ -996,10 +1158,10 @@ body.locked{overflow:hidden}
         <input id="inCode" class="code" name="code" type="text" autocapitalize="characters" enterkeyhint="go" maxlength="12">
       </div>
       <button class="btn-main" type="submit" id="loginBtn">로그인</button>
-      <p class="err" id="loginErr"><span>⚠</span><span id="loginErrTx">성명과 비밀번호를 확인해 주세요.</span></p>
+      <p class="err" id="loginErr"><span>⚠</span><span id="loginErrTx">아이디와 비밀번호를 확인해 주세요.</span></p>
     </form>
 
-    <p class="fine">입력한 내용은 이 브라우저에만 저장됩니다.</p>
+    <p class="fine">비밀번호는 평문으로 저장하지 않습니다 · SHA-256 해시로만 보관합니다.<br>입력한 내용은 이 브라우저에만 저장됩니다.</p>
   </div>
 </div>
 
@@ -1017,6 +1179,7 @@ body.locked{overflow:hidden}
   </header>
   <main id="viewMe" class="wrap" hidden></main>
   <main id="viewAdmin" class="wrap" hidden></main>
+  <nav id="tabbar" class="tabbar" aria-label="주요 화면" hidden></nav>
 </div>
 
 <!-- 삼선 메뉴 -->
@@ -1026,12 +1189,22 @@ body.locked{overflow:hidden}
     <div class="menuw-h"><b>MENU</b><button class="sheet-x" data-act="menu-close" aria-label="메뉴 닫기">✕</button></div>
     <button class="menu-i" data-act="menu-request" aria-haspopup="dialog">
       <span class="mi-ico">✍️</span>
-      <span class="mi-t"><b>막달러 등록</b><span>처음 오셨다면 이름·비밀번호로 등록</span></span>
+      <span class="mi-t"><b>막달러 등록</b><span>아이디 → 이름 → 비밀번호 순서로 등록</span></span>
       <span class="mi-arrow">›</span>
     </button>
     <button class="menu-i" data-act="menu-roster" id="menuRoster" hidden>
       <span class="mi-ico">🗂</span>
       <span class="mi-t"><b>막달러 명단</b><span>전체 명단 · 임시 캡틴 지정</span></span>
+      <span class="mi-arrow">›</span>
+    </button>
+    <button class="menu-i" data-act="screen" data-s="check" id="menuCheck" hidden>
+      <span class="mi-ico">⚡</span>
+      <span class="mi-t"><b>출석 체크</b><span>현장 10초 출석 체크 화면</span></span>
+      <span class="mi-arrow">›</span>
+    </button>
+    <button class="menu-i" data-act="screen" data-s="console" id="menuConsole" hidden>
+      <span class="mi-ico">🛠</span>
+      <span class="mi-t"><b>운영 콘솔</b><span>KPI · 내부 심사 · 코드 관리</span></span>
       <span class="mi-arrow">›</span>
     </button>
     <button class="menu-i" data-act="menu-admin" aria-haspopup="dialog">
@@ -1053,8 +1226,12 @@ body.locked{overflow:hidden}
 
     <form class="panel" id="reqForm" autocomplete="off">
       <div class="field">
-        <label for="reqName">성명 · NAME</label>
-        <input id="reqName" type="text" autocapitalize="off" enterkeyhint="next">
+        <label for="reqId">아이디(ID · 닉네임) · ID</label>
+        <input id="reqId" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16" placeholder="예: runner_lee">
+      </div>
+      <div class="field">
+        <label for="reqName">이름 · NAME</label>
+        <input id="reqName" type="text" autocapitalize="off" enterkeyhint="next" maxlength="20" placeholder="예: 이러너">
       </div>
       <div class="field">
         <label for="reqPw">비밀번호 설정 · PASSWORD</label>
@@ -1065,20 +1242,20 @@ body.locked{overflow:hidden}
         <input id="reqPw2" class="pw" type="password" autocomplete="new-password" enterkeyhint="go" maxlength="32">
       </div>
       <button class="btn-main" type="submit">막달러 등록</button>
-      <p class="err" id="reqErr"><span>⚠</span><span id="reqErrTx">이름과 비밀번호를 확인해 주세요.</span></p>
-      <p class="req-note">등록 요청은 <b>운영진 승인 후</b> 효력이 생깁니다. 승인이 끝나면 <b>이 이름과 비밀번호</b>로 [막달러] 탭에서 로그인하세요.</p>
+      <p class="err" id="reqErr"><span>⚠</span><span id="reqErrTx">아이디와 이름을 확인해 주세요.</span></p>
+      <p class="req-note">등록 요청은 <b>운영진 승인 후</b> 효력이 생깁니다. 승인이 끝나면 <b>이 아이디와 비밀번호</b>로 [막달러] 탭에서 로그인하세요.<br>비밀번호는 <b>SHA-256 + salt 해시</b>로만 저장되어 아무도 원문을 볼 수 없습니다.</p>
     </form>
 
     <div class="panel req-done" id="reqDone" hidden></div>
 
     <form class="panel" id="admForm" autocomplete="off" hidden>
       <div class="field">
-        <label for="admName">성명 · NAME</label>
-        <input id="admName" type="text" autocapitalize="off" enterkeyhint="next">
+        <label for="admName">아이디(ID) · ID</label>
+        <input id="admName" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16" placeholder="heman · ahn">
       </div>
       <div class="field">
         <label for="admCode">운영자 코드 · OPERATOR CODE</label>
-        <input id="admCode" class="pw" type="password" autocomplete="off" enterkeyhint="go" maxlength="16">
+        <input id="admCode" class="pw" type="password" autocomplete="off" enterkeyhint="go" maxlength="24">
       </div>
       <button class="btn-main" type="submit">운영자 로그인</button>
       <p class="err" id="admErr"><span>⚠</span><span id="admErrTx">운영자 정보를 확인해 주세요.</span></p>
@@ -1114,8 +1291,20 @@ body.locked{overflow:hidden}
   var WARN_DAYS = 14;                      // 임박 경고 기준
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
-  var STORE_KEY = "makdal.proto.v9";
+  var STORE_KEY = "makdal.proto.v10";
   var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
+  var HASH_ALGO = "SHA-256";                // 비밀번호 단방향 해시
+  var HASH_SALT_BYTES = 16;                 // 사람마다 다른 salt
+  var PW_MIN = 4;                           // 비밀번호 최소 길이
+
+  /* 이벤트 종류 — 캘린더 점 · 필터 칩 · 카드 배지가 같은 컬러를 씁니다. */
+  var CATS = {
+    regular: { key: "regular", label: "정기런",  short: "MON",  color: "#b9ff3d" },
+    event:   { key: "event",   label: "이벤트",  short: "EVT",  color: "#a07dff" },
+    trail:   { key: "trail",   label: "트레일런", short: "TRL",  color: "#3ff0c0" },
+    race:    { key: "race",    label: "대회",    short: "RACE", color: "#ffb03d" }
+  };
+  var CAT_ORDER = ["regular", "event", "trail", "race"];
 
   /* 기본 정기런 방 기본값 — 운영자 콘솔 '내용 수정'에서 바꿀 수 있습니다. */
   var REGULAR_DEFAULT = {
@@ -1174,6 +1363,119 @@ body.locked{overflow:hidden}
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+
+  /* ────────────────────────────  비밀번호 해시 (SHA-256 + salt)  ────────────────────────────
+     비밀번호는 어디에도 평문으로 남기지 않습니다. 사람마다 다른 salt 를 붙여
+     SHA-256 단방향 해시만 저장하고, 로그인할 때 입력값을 같은 방식으로 해싱해
+     저장된 해시와 비교합니다. (복호화 불가 · 저장소에는 다이제스트만 남음) */
+  function hexOf(buf) {
+    var b = new Uint8Array(buf), s = "", i;
+    for (i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2);
+    return s;
+  }
+  function randSalt() {
+    var b = new Uint8Array(HASH_SALT_BYTES), i;
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(b);
+    else for (i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256);
+    return hexOf(b);
+  }
+  /* crypto.subtle 은 https · localhost 에서만 열립니다. 그 밖(파일로 열기 등)에서도
+     같은 결과가 나오도록 SHA-256 순수 구현을 함께 둡니다. */
+  function sha256Fallback(bytes) {
+    var K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    function rrot(x, n) { return (x >>> n) | (x << (32 - n)); }
+    var l = bytes.length;
+    var total = ((l + 9 + 63) >> 6) << 6;
+    var buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[l] = 0x80;
+    var bits = l * 8;
+    buf[total - 4] = (bits >>> 24) & 0xff;
+    buf[total - 3] = (bits >>> 16) & 0xff;
+    buf[total - 2] = (bits >>> 8) & 0xff;
+    buf[total - 1] = bits & 0xff;
+    var w = new Uint32Array(64), i, off;
+    for (off = 0; off < total; off += 64) {
+      for (i = 0; i < 16; i++) {
+        w[i] = (buf[off + i * 4] << 24) | (buf[off + i * 4 + 1] << 16) | (buf[off + i * 4 + 2] << 8) | buf[off + i * 4 + 3];
+      }
+      for (i = 16; i < 64; i++) {
+        var s0 = rrot(w[i - 15], 7) ^ rrot(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        var s1 = rrot(w[i - 2], 17) ^ rrot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        var S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = "";
+    for (i = 0; i < 8; i++) out += ("00000000" + (H[i] >>> 0).toString(16)).slice(-8);
+    return out;
+  }
+  function utf8Bytes(str) {
+    if (window.TextEncoder) return new TextEncoder().encode(str);
+    var s = unescape(encodeURIComponent(str)), b = new Uint8Array(s.length), i;
+    for (i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    return b;
+  }
+  function sha256Hex(str) {
+    var bytes = utf8Bytes(String(str));
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+      return window.crypto.subtle.digest("SHA-256", bytes).then(hexOf, function () { return sha256Fallback(bytes); });
+    }
+    return Promise.resolve(sha256Fallback(bytes));
+  }
+  /* 저장된 값: { pwHash, pwSalt, pwAlgo } — 평문(pw)은 남기지 않습니다. */
+  function hashPw(pw, salt) { return sha256Hex(String(salt || "") + ":" + String(pw == null ? "" : pw)); }
+  function setPw(rec, pw) {
+    var salt = randSalt();
+    return hashPw(pw, salt).then(function (h) {
+      rec.pwSalt = salt;
+      rec.pwHash = h;
+      rec.pwAlgo = HASH_ALGO;
+      delete rec.pw;
+      return rec;
+    });
+  }
+  function checkPw(rec, pw) {
+    if (!rec || !rec.pwHash) return Promise.resolve(false);
+    return hashPw(pw, rec.pwSalt || "").then(function (h) { return h === rec.pwHash; });
+  }
+  function hasPw(rec) { return !!(rec && rec.pwHash); }
+  function pwLabel(rec) { return hasPw(rec) ? "🔐 해시 암호화됨 (" + HASH_ALGO + ")" : "미설정 · 게스트 공통 코드 입장"; }
+
+  /* ────────────────────────────  표시 이름 = ID(이름)  ──────────────────────────── */
+  function displayName(u) {
+    if (!u) return "-";
+    var nick = String(u.nickname || "").trim();
+    var nm = String(u.name || "").trim();
+    if (!nick) return nm || "-";
+    if (!nm || normId(nick) === normName(nm)) return nick;
+    return nick + "(" + nm + ")";
+  }
+  function reqName(r) {
+    if (!r) return "-";
+    return displayName({ nickname: r.nickname, name: r.name });
   }
 
   /* ────────────────────────────  출석 기록 (날짜 + 그날의 등급)  ────────────────────────────
@@ -1249,15 +1551,17 @@ body.locked{overflow:hidden}
     guest:  { key: "guest",  ko: "게스트", latin: "GUEST",    cls: "g-guest"  }
   };
 
-  /* ────────────────────────────  샘플 데이터  ──────────────────────────── */
+  /* ────────────────────────────  샘플 데이터  ────────────────────────────
+     모든 사람은 아이디(ID·닉네임, 중복 불가) + 이름(실명) + 비밀번호 해시를 가집니다.
+     화면에 보이는 이름은 항상 ID(이름) 형태입니다. */
   function seedMembers() {
-    function person(id, name, code, role, opts) {
+    function person(id, nickname, name, code, role, opts) {
       opts = opts || {};
       var sinceOff = (opts.since === undefined || opts.since === null) ? null : opts.since;
-      return {
-        id: id, name: name, code: code, role: role,
+      var p = {
+        id: id, nickname: nickname, name: name, code: code, role: role,
         avatar: null,
-        pw: opts.pw === undefined ? "1234" : opts.pw,
+        pwHash: null, pwSalt: null, pwAlgo: null,
         captain: !!opts.captain,
         memberSince: sinceOff === null ? null : addDays(DEMO_TODAY, sinceOff),
         approvals: { heman: !!opts.heman, ahn: !!opts.ahn },
@@ -1272,49 +1576,85 @@ body.locked{overflow:hidden}
         rsvps: (opts.rsvps || []).map(function (o) { return addDays(DEMO_TODAY, o); }).sort(),
         expiredAt: opts.expiredAt === undefined || opts.expiredAt === null ? null : addDays(DEMO_TODAY, opts.expiredAt)
       };
+      if (opts.pw !== null) p.__seedPw = opts.pw === undefined ? "1234" : opts.pw;
+      return p;
     }
     // 모든 날짜는 2027-01-04(첫 모임) 이후의 '월요일'만 사용합니다.
     // rsvps: 이번 주 모임(DEMO_TODAY) 참석 신청을 미리 넣어 둔 사람들
-    // m1 이러너: 게스트로 3회(-91·-77·-63) 출석한 뒤 -49에 승격 → 승격 후 5회는 막달러 컬러로 보입니다.
-    return [
-      person("m1", "이러너", "1024", "member", { since: -49, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -21, -7, 0], rsvps: [0], captain: true }),
-      person("m2", "박마감", "3301", "member", { since: -91, heman: true, ahn: true, visits: [-91, -84, -77], rsvps: [0] }),
-      person("m3", "최달림", "7788", "guest",  { heman: true, visits: [-42, -28, -14], rsvps: [0] }),
-      person("m4", "정신입", "2027", "guest",  { visits: [-21, -7], rsvps: [0] }),
-      person("m5", "김달리", "0517", "member", { since: -91, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -21, -14], rsvps: [0] }),
-      person("m6", "한주말", "8802", "guest",  { visits: [-35] }),
-      person("m7", "오월요", "1203", "member", { since: -91, heman: true, ahn: true, visits: [-91, -7], pw: null }),
-      person("m8", "윤번개", "4411", "member", { since: -91, heman: true, ahn: true, visits: [-91, -70, -49, -28, 0], rsvps: [0] }),
-      person("m9", "배산행", "6620", "member", { since: -91, heman: true, ahn: true, visits: [-91, -84] }),
-      person("m10", "서출석", "9910", "guest", { visits: [] }),
-      person("m11", "강하천", "3737", "guest", { ahn: true, visits: [-56, -42, -14, 0] }),
-      person("m12", "문트레일", "5505", "member", { since: -91, heman: true, ahn: true, visits: [-91, -63, -35] })
+    // m1 runner_lee: 게스트로 3회(-91·-77·-63) 출석한 뒤 -49에 승격 → 승격 후 5회는 막달러 컬러로 보입니다.
+    var rows = [
+      person("m1", "runner_lee", "이러너", "1024", "member", { since: -49, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -21, -7, 0], rsvps: [0], captain: true }),
+      person("m2", "finish_park", "박마감", "3301", "member", { since: -91, heman: true, ahn: true, visits: [-91, -84, -77], rsvps: [0] }),
+      person("m3", "trail_choi", "최달림", "7788", "guest",  { heman: true, visits: [-42, -28, -14], rsvps: [0] }),
+      person("m4", "new_jung", "정신입", "2027", "guest",  { visits: [-21, -7], rsvps: [0] }),
+      person("m5", "run_kim", "김달리", "0517", "member", { since: -91, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -21, -14], rsvps: [0] }),
+      person("m6", "weekend_han", "한주말", "8802", "guest",  { visits: [-35] }),
+      person("m7", "mon_oh", "오월요", "1203", "member", { since: -91, heman: true, ahn: true, visits: [-91, -7], pw: null }),
+      person("m8", "flash_yoon", "윤번개", "4411", "member", { since: -91, heman: true, ahn: true, visits: [-91, -70, -49, -28, 0], rsvps: [0] }),
+      person("m9", "hike_bae", "배산행", "6620", "member", { since: -91, heman: true, ahn: true, visits: [-91, -84] }),
+      person("m10", "attend_seo", "서출석", "9910", "guest", { visits: [] }),
+      person("m11", "river_kang", "강하천", "3737", "guest", { ahn: true, visits: [-56, -42, -14, 0] }),
+      person("m12", "trail_moon", "문트레일", "5505", "member", { since: -91, heman: true, ahn: true, visits: [-91, -63, -35] })
     ];
+    /* 시드 비밀번호도 평문으로 남기지 않고 salt + SHA-256 해시로만 저장합니다. */
+    return Promise.all(rows.filter(function (p) { return p.__seedPw; }).map(function (p) {
+      var pw = p.__seedPw;
+      return setPw(p, pw).then(function () { delete p.__seedPw; return p; });
+    })).then(function () {
+      rows.forEach(function (p) { delete p.__seedPw; });
+      return rows;
+    });
   }
 
   /* 막달러 등록 시드 — 운영자 화면에서 바로 보이도록 2건을 대기 상태로 둡니다.
      · 한승우  : 명단에 없는 새 이름 → 승인하면 막달러로 신규 등록
      · 오월요  : 기존 명단(m7)에 있는 이름 → 승인하면 출석 기록은 그대로, 비번만 활성화   */
   function seedRequests() {
-    return [
-      { id: "r2", name: "오월요", pw: "1234", at: DEMO_TODAY + " 19:48", memberId: "m7" },
-      { id: "r1", name: "한승우", pw: "1234", at: DEMO_TODAY + " 20:12", memberId: null }
+    var rows = [
+      { id: "r2", nickname: "may_oh", name: "오월요", at: DEMO_TODAY + " 19:48", memberId: "m7" },
+      { id: "r1", nickname: "seungwoo", name: "한승우", at: DEMO_TODAY + " 20:12", memberId: null }
     ];
+    return Promise.all(rows.map(function (r) { return setPw(r, "1234").then(function () { return r; }); }));
   }
 
   /* ────────────────────────────  모임(방) 시드  ────────────────────────────
-     기본은 월요일 정기런이고, 추가 이벤트 방을 여러 개 개설할 수 있습니다. */
+     기본은 월요일 정기런이고, 종류(정기런·이벤트·트레일런·대회)를 달리해 여러 방을 개설할 수 있습니다. */
   function seedEvents() {
-    return [normalizeEvent({
-      id: "e1",
-      title: "🍺 연말 송년 번개런 & 안씨막걸리",
-      date: addDays(DEMO_TODAY, 6),
-      time: "17:00",
-      location: "남산 남측순환로 → 안씨막걸리",
-      note: "주말 번개런으로 진행합니다. 17:00 남산 남측순환로 집합 → 가볍게 5km → 18:30 안씨막걸리 송년회. 회식 인원 파악을 위해 꼭 신청해 주세요.",
-      target: "all",
-      countForQual: false
-    })];
+    return [
+      normalizeEvent({
+        id: "e1",
+        cat: "event",
+        title: "🍺 연말 송년 번개런 & 안씨막걸리",
+        date: addDays(DEMO_TODAY, 6),
+        time: "17:00",
+        location: "남산 남측순환로 → 안씨막걸리",
+        note: "주말 번개런으로 진행합니다. 17:00 남산 남측순환로 집합 → 가볍게 5km → 18:30 안씨막걸리 송년회. 회식 인원 파악을 위해 꼭 신청해 주세요.",
+        target: "all",
+        countForQual: false
+      }),
+      normalizeEvent({
+        id: "e2",
+        cat: "trail",
+        title: "⛰️ 북한산 트레일런 · 15K",
+        date: addDays(DEMO_TODAY, 13),
+        time: "07:00",
+        location: "북한산성 탐방지원센터",
+        note: "정기런 대신 주말 트레일런으로 진행합니다. 15K · 누적 상승 900m, 07:00 북한산성 집합. 스틱·물 500ml 이상 필수.",
+        target: "member",
+        countForQual: true
+      }),
+      normalizeEvent({
+        id: "e3",
+        cat: "race",
+        title: "🏁 서울 100K 릴레이 (팀 출전)",
+        date: addDays(DEMO_TODAY, 20),
+        time: "08:00",
+        location: "여의도 한강공원 → 남산 → 뚝섬",
+        note: "막달리기 팀으로 100K 릴레이 출전합니다. 참가 신청은 4/18까지, 팀 구성은 신청자 보고 맞춥니다. 출석(자격)에는 반영되지 않는 대회 일정입니다.",
+        target: "all",
+        countForQual: false
+      })
+    ];
   }
 
   /* 정기런 특이사항 시드 — 이번 주는 비워 두고, 다음 주에 예시 한 줄 */
@@ -1343,9 +1683,16 @@ body.locked{overflow:hidden}
   }
 
   var ADMINS = [
-    { id: "a1", name: "김희남", code: "HEMAN", role: "admin", who: "heman", roleLabel: "창시자", aliases: ["히맨"] },
-    { id: "a2", name: "안상현", code: "AHN30", role: "admin", who: "ahn", roleLabel: "안씨막걸리", aliases: ["안사장", "안사장님", "안씨막걸리"] }
+    { id: "a1", nickname: "heman", name: "김희남", code: "HEMAN", role: "admin", who: "heman", roleLabel: "창시자", aliases: ["히맨"] },
+    { id: "a2", nickname: "ahn", name: "안상현", code: "AHN30", role: "admin", who: "ahn", roleLabel: "안씨막걸리", aliases: ["안사장", "안사장님", "안씨막걸리"] }
   ];
+  /* 운영자 코드도 평문으로 두지 않고 해시로만 비교합니다. */
+  function initAdmins() {
+    return Promise.all(ADMINS.map(function (a) {
+      if (a.pwHash) return a;
+      return setPw(a, a.code);
+    }));
+  }
 
   /* ────────────────────────────  저장 / 불러오기  ──────────────────────────── */
   var state = {
@@ -1370,8 +1717,10 @@ body.locked{overflow:hidden}
   }
   function normalizeEvent(e) {
     e = e || {};
+    var cat = CATS[e.cat] ? e.cat : (e.cat === undefined ? "event" : "event");
     return {
       id: String(e.id || ("e" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36))),
+      cat: cat,
       title: String(e.title || "새 이벤트"),
       date: /^\d{4}-\d{2}-\d{2}$/.test(String(e.date || "")) ? e.date : latestMonday(),
       time: String(e.time || "19:00"),
@@ -1400,7 +1749,11 @@ body.locked{overflow:hidden}
       if (!p || !p.members || !p.members.length) return false;
       state.members = p.members.map(function (m) {
         m.rsvps = m.rsvps || [];
-        if (m.pw === undefined) m.pw = null;
+        /* 비밀번호는 해시만 남깁니다. (평문 필드가 있으면 버립니다) */
+        delete m.pw;
+        if (m.pwHash === undefined) m.pwHash = null;
+        if (m.pwSalt === undefined) m.pwSalt = null;
+        if (!m.nickname) m.nickname = slugify(m.name) || "user_" + String(m.id);
         if (!m.approvals) m.approvals = { heman: false, ahn: false };
         if (!m.visits) m.visits = [];
         if (m.avatar === undefined) m.avatar = null;
@@ -1412,7 +1765,13 @@ body.locked{overflow:hidden}
         }).filter(function (v) { return !!v.d; }).sort(byVisit);
         return m;
       });
-      state.requests = p.requests || [];
+      state.requests = (p.requests || []).map(function (r) {
+        delete r.pw;
+        if (r.pwHash === undefined) r.pwHash = null;
+        if (r.pwSalt === undefined) r.pwSalt = null;
+        if (!r.nickname) r.nickname = slugify(r.name) || "req_" + String(r.id);
+        return r;
+      });
       state.sessionId = p.sessionId || null;
       state.guest = normalizeGuest(p.guest);
       state.regular = normalizeRegular(p.regular);
@@ -1437,7 +1796,7 @@ body.locked{overflow:hidden}
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 9, members: state.members, requests: state.requests, sessionId: state.sessionId,
+        v: 10, members: state.members, requests: state.requests, sessionId: state.sessionId,
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
         events: state.events, rsvps: state.rsvps, attended: state.attended
       }));
@@ -1565,12 +1924,17 @@ body.locked{overflow:hidden}
 
   /* ────────────────────────────  UI 상태  ──────────────────────────── */
   var ui = {
+    screen: "run",             // 하단 탭: run · ranking · my (+ 운영자·캡틴: check · console)
     view: "me",
     gateTab: "login",
     reqDone: null,
     menu: false,
     ovl: null,
     ovlScroll: 0,
+    calY: dt(DEMO_TODAY).getFullYear(),
+    calM: dt(DEMO_TODAY).getMonth(),   // 0 = 1월
+    runCat: "all",             // RUN 필터: all · regular · event · trail · race
+    runDate: null,             // 캘린더에서 고른 날짜 (다시 누르면 해제)
     meTab: "me",
     checkFilter: "all",        // 출석체크 필터: all · member · guest
     walkin: false,             // 현장 추가 입력 열림
@@ -1610,10 +1974,11 @@ body.locked{overflow:hidden}
 
     $("gateNote").className = tab === "guest" ? "gate-note" : "gate-note gate-guide";
     $("gateNote").innerHTML = tab === "guest"
-      ? '게스트는 <b>게스트 공통 코드</b>로 입장합니다. 코드는 카톡 게스트방 공지에 있습니다.'
-      : '<span class="gl">처음 오신 분은 <b>게스트</b>로 입장해주세요.</span>' +
-        '<span class="gl">기존 멤버 등록은 메뉴 내 <b>\'막달러 등록\'</b>으로 요청해주세요.</span>';
+      ? '게스트는 <b>아이디(ID) · 이름 · 게스트 공통 코드</b>로 입장합니다. 코드는 카톡 게스트방 공지에 있습니다.'
+      : '<span class="gl"><b>아이디(ID)</b>와 <b>비밀번호</b>로 로그인합니다.</span>' +
+        '<span class="gl">처음 오신 분은 <b>게스트</b>로 입장하거나, 메뉴의 <b>\'막달러 등록\'</b>에서 아이디·이름·비밀번호를 보내 주세요.</span>';
 
+    $("fldName").hidden = tab !== "guest";
     $("fldPw").hidden = tab === "guest";
     $("fldCode").hidden = tab !== "guest";
     $("loginBtn").textContent = tab === "guest" ? "게스트 입장" : "로그인";
@@ -1630,6 +1995,8 @@ body.locked{overflow:hidden}
   function renderMenu() {
     $("menu").hidden = !ui.menu;
     $("menuRoster").hidden = !isAdminSession();
+    $("menuCheck").hidden = !(isAdminSession() || isCaptainSession());
+    $("menuConsole").hidden = !isAdminSession();
     if (ui.menu) placeMenu();
     setLock();
   }
@@ -1668,8 +2035,8 @@ body.locked{overflow:hidden}
     var isReq = o === "request";
     $("ovlTitle").textContent = isReq ? "막달러 등록" : "운영자 설정";
     $("ovlLead").innerHTML = isReq
-      ? '이름과 <b>본인이 쓸 비밀번호</b>를 보내 주세요. 운영진이 등록을 승인하면 [막달러] 탭에서 <b>로그인</b>합니다.'
-      : '운영자 계정으로 <b>이름과 운영자 코드</b>를 입력하세요. 승인되면 운영 콘솔의 설정 영역으로 이동합니다.';
+      ? '<b>아이디(ID) → 이름 → 비밀번호</b> 순서로 보내 주세요. 운영진이 승인하면 [막달러] 탭에서 <b>아이디·비밀번호</b>로 로그인합니다. 비밀번호는 평문이 아니라 <b>SHA-256 해시</b>로만 저장됩니다.'
+      : '운영자 <b>아이디(ID)</b>와 <b>운영자 코드</b>를 입력하세요. 승인되면 운영 콘솔의 설정 영역으로 이동합니다.';
     $("reqForm").hidden = !isReq || !!ui.reqDone;
     $("reqDone").hidden = !isReq || !ui.reqDone;
     $("admForm").hidden = isReq;
@@ -1681,9 +2048,9 @@ body.locked{overflow:hidden}
       '<div class="rd-h"><span class="rd-ico">✋</span><div>' +
         '<b class="rd-t">막달러 등록 접수 완료</b><span class="rd-s">REQUEST SENT · 운영진 확인 대기</span>' +
       '</div></div>' +
-      '<p><b>' + esc(r.name) + '</b> 님, 막달러 등록 요청이 접수됐어요. 운영진 승인 후 로그인할 수 있어요.</p>' +
+      '<p><b>' + esc(reqName(r)) + '</b> 님, 막달러 등록 요청이 접수됐어요. 운영진 승인 후 <b>아이디·비밀번호</b>로 로그인할 수 있어요.</p>' +
       '<div class="rd-meta"><span>요청 시간 <b>' + esc(r.at) + '</b></span><span>상태 <b>승인 대기</b></span></div>' +
-      '<p class="req-note">승인이 끝나면 [막달러] 탭에서 <b>이 이름과 방금 정한 비밀번호</b>로 로그인하세요.</p>' +
+      '<p class="req-note">승인이 끝나면 [막달러] 탭에서 <b>이 아이디와 방금 정한 비밀번호</b>로 로그인하세요.</p>' +
       '<div class="rd-btns"><button data-act="ovl-to-login">막달러 탭으로 가기</button>' +
         '<button data-act="ovl-close">닫기</button></div>';
   }
@@ -1701,6 +2068,7 @@ body.locked{overflow:hidden}
   /* ☰ → 막달러 명단 — 카드를 펼쳐 그 위치로 이동 */
   function goRoster() {
     ui.rosterOpen = true;
+    if (isAdminSession()) ui.screen = "console";
     render();
     var el = $("rosterCard");
     if (!el) return;
@@ -1715,7 +2083,7 @@ body.locked{overflow:hidden}
   function renderTop() {
     var s = session();
     if (!s) return;
-    $("whoName").textContent = s.name;
+    $("whoName").textContent = displayName(s);
     if (s.role === "admin") {
       $("whoRole").textContent = "ADMIN";
     } else {
@@ -1732,7 +2100,7 @@ body.locked{overflow:hidden}
     return null;
   }
 
-  /* ────────────────────────────  마이페이지(HUD)  ──────────────────────────── */
+  /* ────────────────────────────  MY 탭 — 내 대시보드  ──────────────────────────── */
   function renderMe(m) {
     var d = derive(m);
     var st = ST[d.state];
@@ -1742,152 +2110,297 @@ body.locked{overflow:hidden}
           '<span class="hello-eyebrow">' + (isPassHolder(d) ? "PLAYER · MK-" + esc(m.code) : "GUEST PLAYER · 공통 코드 입장") + '</span>' +
           gradeBadge(d, true) +
         '</div>' +
-        '<h1 class="hello-n">' + esc(m.name) + ' <span class="badge ' + st.badge + '">' + st.icon + ' ' + st.latin + '</span>' +
+        '<h1 class="hello-n">' + esc(displayName(m)) + ' <span class="badge ' + st.badge + '">' + st.icon + ' ' + st.latin + '</span>' +
           (m.captain ? ' <span class="badge st-active-t">🎖️ CAPTAIN</span>' : '') + '</h1>' +
         '<p class="hello-s">' + subline(m, d) + '</p>' +
       '</div>' +
-      profileCard(m, d) +
       attSummary(m, d) +
-      rsvpCard(m, d) +
-      rankCard(m, d) +
-      questCard(m, d) +
       hpCard(m, d) +
       logCard(m, d) +
       passCard(m, d) +
+      questCard(m, d) +
+      settingsCard(m, d) +
       rulesCard() +
       footNote(m);
   }
 
-  /* ── 내 프로필 사진 — 막달러·게스트가 직접 등록·변경·삭제 ── */
-  function profileCard(m, d) {
-    var has = !!m.avatar;
+  /* ── ⚙️ 계정 설정 — 프로필 사진 · 이름 · 비밀번호 · 로그아웃 ── */
+  function settingsCard(m, d) {
+    var pass = isPassHolder(d);
+    var initial = String(m.name || "?").charAt(0);
     return '' +
-      '<section class="hud prof-card">' +
-        '<div class="sec-h"><h2>내 프로필 사진</h2><em>PROFILE</em><span class="right">' + (has ? "등록됨" : "미등록") + '</span></div>' +
-        '<div class="prof">' +
-          '<div class="prof-av">' + (has ? '<img src="' + m.avatar + '" alt="">' : esc(m.name.charAt(0))) + '</div>' +
-          '<div class="prof-t">' +
-            '<b>' + esc(m.name) + '</b>' +
-            '<span class="prof-grade">현재 등급 ' + gradeBadge(d) + '</span>' +
-            '<span>' + (has ? "출석 명단·랭킹·심사 화면에 이 사진이 나옵니다." : "등록하면 출석 명단·랭킹에 원형 사진으로 나옵니다.") + '</span>' +
-            '<div class="prof-btns">' +
-              '<button class="mini-btn primary" data-act="avatar-pick">📷 ' + (has ? "사진 변경" : "사진 등록") + '</button>' +
-              (has ? '<button class="mini-btn" data-act="avatar-clear">삭제</button>' : '') +
-            '</div>' +
+      '<section class="hud set-card">' +
+        '<div class="sec-h"><h2>⚙️ 계정 설정</h2><em>ACCOUNT</em><span class="right">' + esc(m.nickname) + '</span></div>' +
+        '<div class="set-row">' +
+          '<div class="set-av">' + (m.avatar ? '<img src="' + m.avatar + '" alt="">' : esc(initial)) + '</div>' +
+          '<div class="set-m"><b>프로필 사진</b><span>' + (m.avatar ? "등록됨 · 명단·랭킹에 표시" : "미등록 · 이니셜로 표시") + '</span></div>' +
+          '<div class="set-btns">' +
+            '<button class="mini-btn primary" data-act="avatar-pick">📷 ' + (m.avatar ? "변경" : "등록") + '</button>' +
+            (m.avatar ? '<button class="mini-btn" data-act="avatar-clear">삭제</button>' : '') +
           '</div>' +
         '</div>' +
+        '<div class="set-block">' +
+          '<label for="setName">표시 이름 · NAME ' + esc(displayName(m)) + '</label>' +
+          '<div class="set-line"><input id="setName" type="text" maxlength="20" value="' + esc(m.name) + '" enterkeyhint="done">' +
+            '<button class="mini-btn primary" data-act="save-name">저장</button></div>' +
+          '<p class="hint">아이디(ID)는 <b>' + esc(m.nickname) + '</b> 로 고정입니다(중복 방지). 이름만 바꿀 수 있어요.</p>' +
+        '</div>' +
+        (pass
+          ? '<div class="set-block">' +
+              '<label>비밀번호 변경 · PASSWORD</label>' +
+              '<div class="set-line"><input id="setPwCur" class="pw" type="password" placeholder="현재 비밀번호" maxlength="32" autocomplete="current-password"></div>' +
+              '<div class="set-line"><input id="setPwNew" class="pw" type="password" placeholder="새 비밀번호 (' + PW_MIN + '자 이상)" maxlength="32" autocomplete="new-password"></div>' +
+              '<div class="set-line"><input id="setPwNew2" class="pw" type="password" placeholder="새 비밀번호 확인" maxlength="32" autocomplete="new-password"></div>' +
+              '<button class="mini-btn primary set-full" data-act="save-pw">비밀번호 변경</button>' +
+              '<p class="hint">바꾼 비밀번호도 <b>SHA-256 + salt 해시</b>로만 저장됩니다 · ' + (hasPw(m) ? "현재 등록됨" : "아직 미설정") + '</p>' +
+            '</div>'
+          : '<div class="set-block"><label>비밀번호</label><p class="hint">게스트는 비밀번호 없이 <b>아이디 + 이름 + 게스트 공통 코드</b>로 입장합니다. 막달러가 되면 비밀번호를 설정할 수 있어요.</p></div>') +
+        '<div class="set-block"><label>세션</label><button class="mini-btn set-full danger" data-act="logout">⏻ 로그아웃</button></div>' +
       '</section>';
   }
 
   /* 임시 캡틴은 '내 패스'와 '캡틴 출석 체크' 탭을 오갈 수 있습니다 */
-  function renderMemberView(m) {
-    if (!m.captain) { ui.meTab = "me"; return renderMe(m); }
-    var tab = ui.meTab === "captain" ? "captain" : "me";
-    var tabs = '<div class="metabs" role="tablist" aria-label="화면 선택">' +
-      '<button class="metab ' + (tab === "me" ? "on" : "") + '" data-act="me-tab" data-tab="me" role="tab" aria-selected="' + (tab === "me") + '">🎫 내 패스</button>' +
-      '<button class="metab ' + (tab === "captain" ? "on" : "") + '" data-act="me-tab" data-tab="captain" role="tab" aria-selected="' + (tab === "captain") + '">🎖️ 캡틴 출석 체크</button>' +
-    '</div>';
-    if (tab === "captain") {
-      return '<div class="hello">' +
-          '<div class="hello-eyebrow">CAPTAIN · 임시 캡틴</div>' +
-          '<h1 class="hello-n">🎖️ ' + esc(m.name) + ' <span class="badge st-active-t">출석 체크 대행</span></h1>' +
-          '<p class="hello-s">운영자 부재 시 막달러·게스트 출석 체크를 대신합니다. 승인·코드·캡틴 지정 같은 운영진 메뉴는 보이지 않아요.</p>' +
-        '</div>' +
-        tabs + checkPanelHtml(true) + footNote(m);
-    }
-    return tabs + renderMe(m);
+  /* ────────────────────────────  하단 3탭 화면  ──────────────────────────── */
+  function renderMemberScreen(s) {
+    if (ui.screen === "ranking") return rankingScreen(s);
+    if (ui.screen === "my") return myScreen(s);
+    return runScreen(s);
   }
 
-  /* 참석 신청 카드 — 열려 있는 모임(방) 목록을 보여주고, 방마다 따로 신청합니다.
-     이번 주·다음 주 정기런 방과 운영자가 개설한 이벤트 방이 함께 나옵니다. */
-  function rsvpCard(m, d) {
-    var list = meetingListForMember();
-    var total = 0;
-    list.forEach(function (mt) { if (isRsvpedBy(mt.key, m)) total++; });
-
-    var cards = list.map(function (mt) {
-      var on = isRsvpedBy(mt.key, m);
-      var here = isAttendedIn(mt, m);
-      var people = rsvpPeopleOf(mt);
-      var others = people.filter(function (r) { return r.m.id !== m.id; }).map(function (r) { return r.m.name; });
-      var names = others.slice(0, 3).join(", ") + (others.length > 3 ? " 외 " + (others.length - 3) + "명" : "");
-      var closed = mt.closed;
-      var locked = mt.target === "member" && !isPassHolder(d);
-      var badgeCls = mt.kind === "regular" ? "reg" : "ev";
-      var badgeTxt = mt.kind === "regular" ? "정기런" : "이벤트";
-      var btn;
-      if (closed) btn = '<button class="rsvp-btn" disabled style="opacity:.55">마감된 모임</button>';
-      else if (here) btn = '<span class="mt-done">✓ 출석 완료</span>';
-      else if (locked) btn = '<button class="rsvp-btn" disabled style="opacity:.55">막달러 전용</button>';
-      else btn = '<button class="rsvp-btn ' + (on ? "on" : "") + '" data-act="rsvp-toggle" data-key="' + esc(mt.key) + '" aria-pressed="' + on + '"><span class="em">' + (on ? "✓" : "✋") + '</span>' + (on ? "신청 완료" : "참석 신청") + '</button>';
-      return '<article class="mt-card ' + badgeCls + '">' +
-          '<div class="mt-top">' +
-            '<span class="mt-badge ' + badgeCls + '">' + badgeTxt + '</span>' +
-            (closed ? '<span class="mt-badge done">마감</span>' : '') +
-            '<b class="mt-title">' + esc(mt.title) + '</b>' +
-            '<span class="mt-date">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span>' +
-          '</div>' +
-          '<div class="mt-meta">' +
-            '<span>🕖 ' + esc(mt.time) + '</span>' +
-            (mt.location ? '<span>📍 ' + esc(mt.location) + '</span>' : '') +
-            (mt.target === "member" ? '<span>🎖️ 막달러 전용</span>' : '') +
-          '</div>' +
-          (mt.note ? '<div class="mt-note"><span class="mk">진행 내용 · 특이사항</span>' + nl2br(mt.note) + '</div>' : '') +
-          '<div class="mt-foot">' +
-            '<span class="mt-people">신청 <b>' + people.length + '</b>명' +
-              (names ? ' · 함께 신청 ' + esc(names) : '') +
-              (on && !here ? ' · 현장에서 출석 체크' : '') + '</span>' +
-            btn +
-          '</div>' +
-        '</article>';
-    }).join("");
-
+  /* MY — 운영자·캡틴 개인 화면 */
+  function myScreen(s) {
+    if (s.role === "admin") return adminMyScreen(s);
+    return renderMe(s);
+  }
+  function adminMyScreen(s) {
     return '' +
-      '<section class="hud rsvp-card">' +
-        '<div class="sec-h"><h2>✋ 참석 신청</h2><em>RSVP</em><span class="right">모임 ' + list.length + '개' + (total ? " · 신청 " + total : "") + '</span></div>' +
-        '<div class="mt-list">' + cards + '</div>' +
-        '<p class="hint">방마다 따로 신청할 수 있어요. 신청은 모임 준비에만 쓰이고, 실제 출석은 운영진(또는 임시 캡틴)이 확인합니다.' +
-          (total ? '<br>내가 신청한 모임 <b style="color:#dfeaf3">' + total + '개</b>' : '') + '</p>' +
+      '<div class="hello">' +
+        '<div class="hello-top">' +
+          '<span class="hello-eyebrow">OPERATOR · ' + esc(s.roleLabel) + '</span>' +
+          '<span class="grade-badge g-member lg"><span class="gd"></span>운영자</span>' +
+        '</div>' +
+        '<h1 class="hello-n">' + esc(displayName(s)) + ' <span class="badge st-pending-t">ADMIN</span></h1>' +
+        '<p class="hello-s">운영자 계정입니다. 출석 현황·랭킹은 명단과 운영 콘솔에서 보고, 여기서는 계정·화면 설정을 다룹니다.</p>' +
+      '</div>' +
+      '<section class="hud set-card">' +
+        '<div class="sec-h"><h2>⚙️ 계정 설정</h2><em>ACCOUNT</em><span class="right">' + esc(s.nickname) + '</span></div>' +
+        '<div class="set-row">' +
+          '<div class="set-av">' + esc(String(s.name || "?").charAt(0)) + '</div>' +
+          '<div class="set-m"><b>' + esc(displayName(s)) + '</b><span>운영자 · ID 고정 · 비밀번호 ' + (hasPw(s) ? HASH_ALGO + " 해시 저장됨" : "미설정") + '</span></div>' +
+        '</div>' +
+        '<div class="set-block"><label>화면 전환</label>' +
+          '<div class="set-line"><button class="mini-btn primary set-full" data-act="screen" data-s="console">🛠 운영 콘솔 열기</button></div>' +
+          '<div class="set-line"><button class="mini-btn set-full" data-act="screen" data-s="check">⚡ 출석 체크 열기</button></div>' +
+        '</div>' +
+        '<div class="set-block"><label>세션</label><button class="mini-btn set-full danger" data-act="logout">⏻ 로그아웃</button></div>' +
+      '</section>' +
+      footNote(s);
+  }
+
+  /* ════════════════  RUN — 캘린더 · 필터 · 모임 목록  ════════════════ */
+  function calLimits() {
+    var a = dt(FIRST_MEETING), b = dt(addDays(DEMO_TODAY, 92));
+    return { minY: a.getFullYear(), minM: a.getMonth(), maxY: b.getFullYear(), maxM: b.getMonth() };
+  }
+  function calCatsOn(iso, dow) {
+    var out = [];
+    if (dow === 1 && iso >= FIRST_MEETING) out.push("regular");
+    state.events.forEach(function (e) {
+      if (e.date !== iso) return;
+      var c = CATS[e.cat] ? e.cat : "event";
+      if (out.indexOf(c) < 0) out.push(c);
+    });
+    return out;
+  }
+  function calendarHtml() {
+    var y = ui.calY, mo = ui.calM;
+    var L = calLimits();
+    var atMin = (y === L.minY && mo === L.minM), atMax = (y === L.maxY && mo === L.maxM);
+    var first = new Date(y, mo, 1);
+    var gridStart = new Date(y, mo, 1 - first.getDay());
+    var cells = "", i, d, iso, cats, dow;
+    for (i = 0; i < 42; i++) {
+      d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+      iso = isoOf(d);
+      dow = d.getDay();
+      cats = calCatsOn(iso, dow);
+      var cls = "cal-d" + (d.getMonth() === mo ? " in" : " out") + (iso === DEMO_TODAY ? " today" : "") + (ui.runDate === iso ? " sel" : "");
+      var dots = cats.slice(0, 3).map(function (c) {
+        return '<i style="background:' + CATS[c].color + '"></i>';
+      }).join("");
+      cells += '<button class="' + cls + '" data-act="cal-day" data-d="' + iso + '" aria-label="' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' +
+        (cats.length ? " · " + cats.map(function (c) { return CATS[c].label; }).join(" ") : " · 일정 없음") + '">' +
+        '<span class="cd">' + d.getDate() + '</span>' +
+        '<span class="dots">' + dots + '</span></button>';
+    }
+    var wdRow = WEEKDAYS.map(function (w, k) {
+      return '<span class="' + (k === 0 ? "sun" : (k === 6 ? "sat" : "")) + '">' + w + '</span>';
+    }).join("");
+    return '' +
+      '<section class="hud cal-card">' +
+        '<div class="cal-h">' +
+          '<button class="cal-nav" data-act="cal-prev" aria-label="이전 달"' + (atMin ? " disabled" : "") + '>‹</button>' +
+          '<b class="cal-t">' + y + '. ' + (mo + 1 < 10 ? "0" : "") + (mo + 1) + '</b>' +
+          '<button class="cal-nav" data-act="cal-next" aria-label="다음 달"' + (atMax ? " disabled" : "") + '>›</button>' +
+        '</div>' +
+        '<div class="cal-wd">' + wdRow + '</div>' +
+        '<div class="cal-grid">' + cells + '</div>' +
+        '<div class="cal-leg">' + CAT_ORDER.map(function (c) {
+          return '<span><i style="background:' + CATS[c].color + '"></i>' + CATS[c].label + '</span>';
+        }).join("") + '</div>' +
+        '<p class="hint">날짜를 탭하면 그날 일정만 모아 봅니다. 다시 누르면 전체로 돌아갑니다.</p>' +
       '</section>';
   }
 
-  /* 출석 랭킹 — 막달러(활성·임박) 전용, 게스트에게는 띄지 않습니다 */
-  function rankCard(m, d) {
-    if (!isPassHolder(d)) return "";
+  function runScreen(s) {
+    var isAdmin = s.role === "admin";
+    var viewerPass = isAdmin || isPassHolder(derive(s));
+    var all = runMeetings();
+    var counts = { all: all.length, regular: 0, event: 0, trail: 0, race: 0 };
+    all.forEach(function (mt) { counts[catOf(mt)]++; });
+
+    var catKey = CATS[ui.runCat] ? ui.runCat : "all";
+    var list = all.filter(function (mt) {
+      if (catKey !== "all" && catOf(mt) !== catKey) return false;
+      if (ui.runDate && mt.date !== ui.runDate) return false;
+      return true;
+    });
+    var mine = 0;
+    if (!isAdmin) all.forEach(function (mt) { if (isRsvpedBy(mt.key, s)) mine++; });
+
+    var chips = '<div class="cat-row" role="tablist" aria-label="모임 종류 필터">' +
+      '<button class="cat-chip ' + (catKey === "all" ? "on all" : "") + '" data-act="run-cat" data-c="all" role="tab" aria-selected="' + (catKey === "all") + '" title="전체 ' + counts.all + '개">전체</button>' +
+      CAT_ORDER.map(function (c) {
+        var on = catKey === c;
+        return '<button class="cat-chip ' + (on ? "on" : "") + '" data-act="run-cat" data-c="' + c + '" role="tab" aria-selected="' + on + '" style="--cat:' + CATS[c].color + '" title="' + CATS[c].label + ' ' + counts[c] + '개">' +
+          '<i class="cd"></i>' + CATS[c].label + '</button>';
+      }).join("") + '</div>';
+
+    var dateChip = ui.runDate
+      ? '<div class="run-date"><span>📅 <b>' + fmt(ui.runDate) + ' (' + wd(ui.runDate) + ')</b> 일정만 보는 중</span>' +
+        '<button class="mini-btn" data-act="cal-clear">전체 보기 ✕</button></div>'
+      : '';
+
+    var cards = list.length
+      ? '<div class="mt-list">' + list.map(function (mt) { return runMeetCard(mt, s, viewerPass); }).join("") + '</div>'
+      : '<div class="empty"><span class="em">🗺</span>' + (ui.runDate ? "이 날짜에는 해당 종류의 일정이 없습니다." : "이 종류의 모임이 없습니다.") + '</div>';
+
+    return '' +
+      '<div class="hello">' +
+        '<div class="hello-eyebrow">RUN · 정기런 & 이벤트</div>' +
+        '<h1 class="hello-n">🏃 달릴 일정' + (mine ? ' <span class="badge st-active-t">신청 ' + mine + '</span>' : '') + '</h1>' +
+        '<p class="hello-s">' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ') 기준 · 캘린더로 일정을 보고, 아래에서 참석 신청합니다.</p>' +
+      '</div>' +
+      calendarHtml() +
+      '<section class="hud run-list">' +
+        '<div class="sec-h"><h2>모임 일정</h2><em>UPCOMING</em><span class="right">' + list.length + '개' + (catKey === "all" ? '' : ' · ' + CATS[catKey].label) + '</span></div>' +
+        chips + dateChip + cards +
+        '<p class="hint">방마다 따로 신청할 수 있어요. 신청은 모임 준비에만 쓰이고, 실제 출석은 운영진(또는 임시 캡틴)이 확인합니다.</p>' +
+      '</section>' +
+      footNote(s);
+  }
+
+  /* 모임 카드 — 종류 컬러 배지 · 진행 내용 · 신청 인원(ID(이름)) · 신청 토글 */
+  function runMeetCard(mt, s, viewerPass) {
+    var isAdmin = s.role === "admin";
+    var cat = catOf(mt), C = CATS[cat];
+    var on = isAdmin ? false : isRsvpedBy(mt.key, s);
+    var here = isAdmin ? false : isAttendedIn(mt, s);
+    var people = rsvpPeopleOf(mt);
+    var names = people.map(function (r) { return displayName(r.m); });
+    var nameLine = names.length
+      ? names.slice(0, 3).map(function (n) { return '<span class="nm">' + esc(n) + '</span>'; }).join("") +
+        (names.length > 3 ? '<span class="nm more">외 ' + (names.length - 3) + '명</span>' : '')
+      : '<span class="nm more">아직 신청자가 없습니다</span>';
+    var closed = mt.closed;
+    var locked = mt.target === "member" && !viewerPass;
+    var btn;
+    if (isAdmin) btn = '<span class="mt-done op">운영자 모드</span>';
+    else if (closed) btn = '<button class="rsvp-btn" disabled style="opacity:.55">마감된 모임</button>';
+    else if (here) btn = '<span class="mt-done">✓ 출석 완료</span>';
+    else if (locked) btn = '<button class="rsvp-btn" disabled style="opacity:.55">막달러 전용</button>';
+    else btn = '<button class="rsvp-btn ' + (on ? "on" : "") + '" data-act="rsvp-toggle" data-key="' + esc(mt.key) + '" aria-pressed="' + on + '"><span class="em">' + (on ? "✓" : "✋") + '</span>' + (on ? "신청 완료" : "참석 신청") + '</button>';
+    return '<article class="mt-card cat-' + cat + '" style="--cat:' + C.color + '">' +
+        '<div class="mt-top">' +
+          '<span class="mt-badge b-' + cat + '"><i class="cd"></i>' + C.label + '</span>' +
+          (closed ? '<span class="mt-badge done">마감</span>' : '') +
+          '<b class="mt-title">' + esc(mt.title) + '</b>' +
+          '<span class="mt-date">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span>' +
+        '</div>' +
+        '<div class="mt-meta">' +
+          '<span>🕖 ' + esc(mt.time) + '</span>' +
+          (mt.location ? '<span>📍 ' + esc(mt.location) + '</span>' : '') +
+          (mt.target === "member" ? '<span>🎖️ 막달러 전용</span>' : '') +
+          (mt.countForQual ? '' : '<span>자격 미반영</span>') +
+        '</div>' +
+        (mt.note ? '<div class="mt-note"><span class="mk">진행 내용 · 특이사항</span>' + nl2br(mt.note) + '</div>' : '') +
+        '<div class="mt-foot">' +
+          '<span class="mt-people">신청 <b>' + people.length + '</b>명' +
+            (on && !here ? ' · 현장에서 출석 체크' : '') +
+            '<em class="mt-names">' + nameLine + '</em></span>' +
+          btn +
+        '</div>' +
+      '</article>';
+  }
+
+  /* ════════════════  RANKING — 막달러에게만 공개  ════════════════ */
+  function canSeeRanking(s) {
+    if (!s) return false;
+    if (s.role === "admin") return true;
+    return isPassHolder(derive(s));
+  }
+  function rankingScreen(s) {
+    if (!canSeeRanking(s)) {
+      var d = derive(s);
+      return '' +
+        '<div class="hello">' +
+          '<div class="hello-eyebrow">RANKING · LOCKED</div>' +
+          '<h1 class="hello-n">🏆 출석 랭킹 <span class="badge st-guest-t">🔒 멤버 전용</span></h1>' +
+          '<p class="hello-s">이 화면은 막달러(정식 멤버)에게만 공개됩니다.</p>' +
+        '</div>' +
+        '<section class="hud lock-card">' +
+          '<div class="lock-ico" aria-hidden="true">🔒</div>' +
+          '<b class="lock-t">🏆 랭킹은 막달러(정식 멤버)에게만 공개됩니다</b>' +
+          '<p class="lock-s">게스트 3회 출석 뒤 운영진 승인을 받으면 막달러 누적 출석 랭킹이 여기에 열립니다.</p>' +
+          '<div class="lock-bar"><i style="width:' + Math.round(Math.min(d.count, QUEST_NEED) / QUEST_NEED * 100) + '%"></i></div>' +
+          '<p class="lock-n">내 게스트 퀘스트 <b>' + Math.min(d.count, QUEST_NEED) + '/' + QUEST_NEED + '</b>' +
+            (d.state === "pending" ? " · 운영진 확인 중" : " · " + d.left + "회 남음") + '</p>' +
+        '</section>' +
+        footNote(s);
+    }
     var R = memberRanking();
-    var myRank = R.rank[m.id] || 0;
-    if (!myRank) return "";
-    var top = R.rows.slice(0, 8);
-    var showMine = myRank > top.length;
-    var rowsHtml = top.map(function (r) {
-      var rk = R.rank[r.m.id];
-      var isMe = r.m.id === m.id;
-      return rankRow(r.m, r.d, rk, isMe);
-    }).join("");
-    if (showMine) {
-      rowsHtml += '<li class="rank-gap">· · ·</li>' + rankRow(m, d, myRank, true);
-    }
+    var myRank = s.role === "admin" ? 0 : (R.rank[s.id] || 0);
     var topVisit = R.rows[0] ? R.rows[0].m.visits.length : 0;
-    var gap = topVisit - m.visits.length;
+    var gap = s.role === "admin" ? 0 : (topVisit - (s.visits || []).length);
+    var rowsHtml = R.rows.map(function (r) { return rankRow(r.m, r.d, R.rank[r.m.id], s.role !== "admin" && r.m.id === s.id); }).join("");
     return '' +
+      '<div class="hello">' +
+        '<div class="hello-eyebrow">RANKING · MAKDALER ONLY</div>' +
+        '<h1 class="hello-n">🏆 막달러 출석 랭킹 <span class="badge st-active-t">🔒 멤버 전용</span></h1>' +
+        '<p class="hello-s">누적 출석 순위입니다. 동점이면 최근 출석일이 더 빠른 막달러가 앞섭니다.</p>' +
+      '</div>' +
       '<section class="hud rank-card">' +
-        '<div class="sec-h"><h2>🏆 막달러 출석 랭킹</h2><em>LEADERBOARD</em><span class="right">누적 출석 기준</span></div>' +
-        '<div class="rank-me-bar">' +
-          '<span class="k">MY RANK</span>' +
-          '<b>' + myRank + '<span>위</span></b>' +
-          '<span class="r">전체 ' + R.total + '명 중 · ' + (topVisit ? (gap > 0 ? "1위까지 " + gap + "회" : "최다 출석과 같음") : "-") + '</span>' +
-        '</div>' +
-        '<p class="sec-d">막달러 누적 출석 순위입니다. 동점이면 최근 출석일이 더 빠른 막달러가 앞섭니다.</p>' +
+        '<div class="sec-h"><h2>리더보드</h2><em>LEADERBOARD</em><span class="right">전체 ' + R.total + '명</span></div>' +
+        (myRank
+          ? '<div class="rank-me-bar">' +
+              '<span class="k">MY RANK</span>' +
+              '<b>' + myRank + '<span>위</span></b>' +
+              '<span class="r">전체 ' + R.total + '명 중 · ' + (topVisit ? (gap > 0 ? "1위까지 " + gap + "회" : "최다 출석과 같음") : "-") + '</span>' +
+            '</div>'
+          : '<p class="sec-d">운영자 시점입니다. 모든 막달러가 누적 출석 순으로 나옵니다.</p>') +
         '<ol class="rank-list">' + rowsHtml + '</ol>' +
-        '<p class="hint">매주 월요일 출석이 쌓일수록 순위가 올라갑니다. 이번 주 출석 전이면 아래 미션을 확인하세요.</p>' +
-      '</section>';
+        '<p class="hint">막달러 누적 출석 · 최근 출석일 기준입니다. 게스트 출석도 횟수에는 포함되지만, 등급은 출석한 날 기준으로 남습니다.</p>' +
+      '</section>' +
+      footNote(s);
   }
   function rankRow(m, d, rank, isMe) {
     var medal = medalOf(rank);
+    var split = visitSplit(m);
     return '<li class="rk ' + (medal ? "top" : "") + (isMe ? " me" : "") + '">' +
       '<span class="rk-pos">' + (medal || rank) + '</span>' +
       rankAvatarHtml(m) +
-      '<span class="rk-n">' + esc(m.name) + (isMe ? '<i>나</i>' : '') + '</span>' +
+      '<span class="rk-n">' + esc(displayName(m)) + (isMe ? '<i>나</i>' : '') +
+        '<em class="rk-split">막달러 ' + split.member + ' · 게스트 ' + split.guest + '</em></span>' +
       '<span class="rk-c"><b>' + m.visits.length + '</b>회</span>' +
       '<span class="rk-d">' + (d.last ? fmtShort(d.last) : '-') + '</span>' +
     '</li>';
@@ -1943,7 +2456,7 @@ body.locked{overflow:hidden}
           '<div class="pass-top"><span class="pass-brand">안씨막걸리 × MAKDAL</span><span class="pass-chip">' + chip + '</span></div>' +
           '<div class="pass-mid"><div class="pass-off">30<span>%</span></div><div class="pass-off-l">OFF<br>금·토 제외</div><div class="pass-holo" aria-hidden="true"></div></div>' +
           '<div class="pass-bot">' +
-            '<div><span>HOLDER</span><b>' + esc(m.name) + '</b></div>' +
+            '<div><span>HOLDER</span><b>' + esc(displayName(m)) + '</b></div>' +
             '<div><span>MEMBER NO.</span><b>MK-' + esc(m.code) + '</b></div>' +
             '<div class="grow"><span>VALID</span><b>' + ddayText(d) + '</b></div>' +
           '</div>' +
@@ -2115,7 +2628,7 @@ body.locked{overflow:hidden}
 
   function footNote(m) {
     return '<div class="foot">' +
-      '시안 v0.9 · 샘플 데이터로 동작합니다. 참석 신청·막달러 등록·모임 개설은 이 브라우저에만 저장됩니다.' +
+      '시안 v1.0 · 샘플 데이터로 동작합니다. 참석 신청·막달러 등록·모임 개설은 이 브라우저에만 저장되고, 비밀번호는 SHA-256 해시로만 보관됩니다.' +
       '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
       '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button>' +
       '</div>';
@@ -2126,7 +2639,7 @@ body.locked{overflow:hidden}
     for (var i = 0; i < state.members.length; i++) if (state.members[i].captain) return state.members[i];
     return null;
   }
-  function captainName() { var c = captainMember(); return c ? c.name : ""; }
+  function captainName() { var c = captainMember(); return c ? displayName(c) : ""; }
 
   /* ── 🔔 멤버 입장 승인 대기 (운영자 전용) ── */
   function approvalCard() {
@@ -2135,7 +2648,7 @@ body.locked{overflow:hidden}
     if (!reqs.length) {
       body = '<div class="empty" style="margin-top:10px"><span class="em">📭</span>대기 중인 막달러 등록 요청이 없습니다.<br>막달러가 [막달러 등록]을 신청하면 이곳에 올라옵니다.</div>';
     } else {
-      body = '<p class="sec-d">요청한 <b>이름 그대로</b> 승인하면, 본인이 정한 비밀번호로 바로 로그인할 수 있습니다.</p>' +
+      body = '<p class="sec-d">요청한 <b>아이디(ID·이름)</b> 그대로 승인하면, 본인이 정한 비밀번호로 바로 로그인할 수 있습니다.</p>' +
         reqs.map(function (r) {
           var m = r.memberId ? byId(r.memberId) : findMemberByName(r.name);
           var match;
@@ -2147,7 +2660,7 @@ body.locked{overflow:hidden}
           }
           return '<div class="appr-row">' +
             avatarHtml(m || { name: r.name }, "st-pending") +
-            '<span class="am"><b>' + esc(r.name) + (m ? '' : '<i class="new">신규</i>') + '</b>' +
+            '<span class="am"><b>' + esc(reqName(r)) + (m ? '' : '<i class="new">신규</i>') + '</b>' +
               '<span>요청 ' + esc(r.at) + ' · ' + match + '</span></span>' +
             '<span class="appr-act">' +
               '<button class="ok" data-act="req-approve" data-id="' + r.id + '">승인</button>' +
@@ -2187,7 +2700,7 @@ body.locked{overflow:hidden}
 
     /* ── 모임(방) 선택기 — 정기런 주차와 개설된 이벤트 방을 전환 ── */
     var options = meetingListForCheck().map(function (o) {
-      var label = (o.kind === "regular" ? "🟢 정기런" : "🎉 이벤트") + " · " + fmt(o.date) + "(" + wd(o.date) + ") · " + o.title + (o.closed ? " · 마감" : "");
+      var label = (o.kind === "regular" ? "🟢" : (o.cat === "trail" ? "⛰️" : (o.cat === "race" ? "🏁" : "🎉"))) + " " + catLabel(o) + " · " + fmt(o.date) + "(" + wd(o.date) + ") · " + o.title + (o.closed ? " · 마감" : "");
       return '<option value="' + esc(o.key) + '"' + (o.key === mt.key ? " selected" : "") + '>' + esc(label) + '</option>';
     }).join("");
     var picker = '<div class="meet-pick">' +
@@ -2196,7 +2709,8 @@ body.locked{overflow:hidden}
       '</div>';
 
     /* ── 선택한 방 요약 — 정기런도 이번 주 진행 내용을 바로 보여줍니다 ── */
-    var badge = mt.kind === "regular" ? '<span class="mt-badge reg">정기런</span>' : '<span class="mt-badge ev">이벤트</span>';
+    var mcat = catOf(mt);
+    var badge = '<span class="mt-badge b-' + mcat + '"><i class="cd"></i>' + CATS[mcat].label + '</span>';
     var sumActs = '<div class="mt-sum-acts">' +
       '<button class="mini-btn" data-act="meet-edit">✏️ 내용 수정</button>' +
       (manage ? '<button class="mini-btn primary" data-act="meet-new">+ 이벤트 방 개설</button>' : '') +
@@ -2237,7 +2751,7 @@ body.locked{overflow:hidden}
         '<button class="row-main" data-act="toggle-att" data-id="' + r.m.id + '" aria-pressed="' + here + '">' +
           avatarHtml(r.m, st.cls) +
           '<span class="row-m">' +
-            '<span class="row-n">' + esc(r.m.name) +
+            '<span class="row-n">' + esc(displayName(r.m)) +
               ' <i class="' + (isGuestRow ? "room-tag g" : "room-tag m") + '">' + (isGuestRow ? "게스트" : "막달러") + '</i>' +
               (rank ? rankBadge(rank) : '') +
               (r.m.captain ? ' <i class="cap-tag">🎖️ 캡틴</i>' : '') +
@@ -2246,7 +2760,7 @@ body.locked{overflow:hidden}
           '</span>' +
           '<span class="att ' + (here ? "on" : "") + '">' + (here ? "✓" : "+") + '</span>' +
         '</button>' +
-        '<button class="row-more" data-act="open" data-id="' + r.m.id + '" aria-label="' + esc(r.m.name) + ' 상세">›</button>' +
+        '<button class="row-more" data-act="open" data-id="' + r.m.id + '" aria-label="' + esc(displayName(r.m)) + ' 상세">›</button>' +
       '</li>';
     }).join("") + '</ul>' : '<div class="empty"><span class="em">✋</span>' +
       (cnt.all === 0
@@ -2264,7 +2778,7 @@ body.locked{overflow:hidden}
           '<input id="newGuestName" class="qa-in" type="text" aria-label="현장에 온 사람 이름" autocomplete="off" enterkeyhint="done">' +
           '<button class="qa-btn" data-act="add-guest">출석 체크</button>' +
         '</div>' +
-        '<p class="hint">이름을 넣고 누르면 <b>' + esc(mt.title) + ' · ' + fmt(mt.date) + '</b> 출석으로 처리됩니다. 명단에 없는 이름은 <b>게스트로 새로 등록</b>되고 이 명단에도 함께 표시됩니다' + (mt.countForQual ? '' : ' (자격에는 반영되지 않습니다)') + '.</p>'
+        '<p class="hint">이름을 넣고 누르면 <b>' + esc(mt.title) + ' · ' + fmt(mt.date) + '</b> 출석으로 처리됩니다. 명단에 없는 이름은 <b>게스트로 새로 등록</b>되고, 이름에서 <b>아이디(ID)</b>를 자동으로 만들어 게스트 입장에 쓸 수 있습니다' + (mt.countForQual ? '' : ' (자격에는 반영되지 않습니다)') + '.</p>'
       : '';
 
     var footHint = captain
@@ -2317,6 +2831,14 @@ body.locked{overflow:hidden}
     var target = creating ? "all" : mt.target;
     var qual = creating ? true : mt.countForQual;
     var ro = manage ? "" : " disabled";
+    var cat = creating ? "event" : catOf(mt);
+
+    var catField = isEvent
+      ? '<div class="mf-field"><label for="mfCat">종류</label><select id="mfCat"' + ro + '>' +
+          CAT_ORDER.filter(function (c) { return c !== "regular"; }).map(function (c) {
+            return '<option value="' + c + '"' + (cat === c ? " selected" : "") + '>' + CATS[c].label + '</option>';
+          }).join("") + '</select></div>'
+      : '<div class="mf-field"><label>종류</label><input value="정기런" disabled></div>';
 
     var dateField = isEvent
       ? '<div class="mf-field"><label for="mfDate">날짜</label><input id="mfDate" type="date" value="' + esc(date) + '"' + ro + '></div>'
@@ -2328,10 +2850,11 @@ body.locked{overflow:hidden}
       : '<div class="mf-field"><label>참여 대상</label><input value="' + (target === "member" ? "막달러 전용" : "전체 참여") + '" disabled></div>';
 
     return '<div class="meet-form">' +
-        '<div class="mf-h">' + (creating ? "🎉 새 이벤트 방" : "✏️ 모임 내용 수정") +
+        '<div class="mf-h">' + (creating ? "🎉 새 모임(방) 개설" : "✏️ 모임 내용 수정") +
           '<button class="sheet-x" data-act="meet-cancel" aria-label="닫기">✕</button></div>' +
         '<div class="mf-grid">' +
           '<div class="mf-field full"><label for="mfTitle">방 제목</label><input id="mfTitle" type="text" value="' + esc(title) + '" placeholder="예: 🍺 연말 송년 번개런 & 회식" maxlength="60"></div>' +
+          catField +
           dateField +
           '<div class="mf-field"><label for="mfTime">시간</label><input id="mfTime" type="text" value="' + esc(time) + '" placeholder="19:00" maxlength="20"></div>' +
           '<div class="mf-field full"><label for="mfLoc">장소</label><input id="mfLoc" type="text" value="' + esc(loc) + '" placeholder="예: 남산 남측순환로 / 안씨막걸리" maxlength="60"></div>' +
@@ -2391,17 +2914,17 @@ body.locked{overflow:hidden}
           '<button class="row-main" data-act="open" data-id="' + r.m.id + '">' +
             avatarHtml(r.m, st.cls) +
             '<span class="row-m">' +
-              '<span class="row-n">' + esc(r.m.name) + (rank ? rankBadge(rank) : '') + (r.m.captain ? ' <i class="cap-tag">🎖️ 캡틴</i>' : '') + '</span>' +
+              '<span class="row-n">' + esc(displayName(r.m)) + (rank ? rankBadge(rank) : '') + (r.m.captain ? ' <i class="cap-tag">🎖️ 캡틴</i>' : '') + '</span>' +
               '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + ' · 누적 ' + r.m.visits.length + '회</span>' +
             '</span>' +
           '</button>' +
-          '<button class="row-more" data-act="open" data-id="' + r.m.id + '" aria-label="' + esc(r.m.name) + ' 상세">›</button>' +
+          '<button class="row-more" data-act="open" data-id="' + r.m.id + '" aria-label="' + esc(displayName(r.m)) + ' 상세">›</button>' +
         '</li>';
       }).join("") + '</ul>' : '<div class="empty"><span class="em">🗂</span>' +
         (room === "member" ? "해당 상태의 막달러가 없습니다." : "해당 상태의 게스트가 없습니다.") + '</div>';
 
       body = roomTabs + chips + list +
-        '<p class="hint">이름 또는 › 를 누르면 상세가 열립니다. 막달러 상세에서 <b>🎖️ 임시 캡틴 지정·해제</b>, 승격 대기 상세에서 운영진 <b>2인 스탬프</b>를 다룹니다.</p>';
+        '<p class="hint">ID(이름) 또는 › 를 누르면 상세가 열립니다. 막달러 상세에서 <b>🎖️ 임시 캡틴 지정·해제</b>, 승격 대기 상세에서 운영진 <b>2인 스탬프</b>를 다룹니다.<br>비밀번호는 이 화면에서도 보이지 않습니다 — <b>SHA-256 해시</b>로만 저장됩니다.</p>';
     }
 
     return '<section class="hud roster-card" id="rosterCard">' +
@@ -2451,7 +2974,7 @@ body.locked{overflow:hidden}
           return '<article class="promo">' +
             '<div class="promo-h">' +
               avatarHtml(r.m, "st-pending") +
-              '<div><b>' + esc(r.m.name) + '</b><span>' + (usesSharedCode(r.d) ? "게스트 공통 코드" : "#" + esc(r.m.code)) + ' · 게스트 ' + Math.min(r.d.count, QUEST_NEED) + '/' + QUEST_NEED + ' 완료 · 최근 ' + fmt(r.d.last) + '</span></div>' +
+              '<div><b>' + esc(displayName(r.m)) + '</b><span>' + (usesSharedCode(r.d) ? "게스트 공통 코드" : "#" + esc(r.m.code)) + ' · 게스트 ' + Math.min(r.d.count, QUEST_NEED) + '/' + QUEST_NEED + ' 완료 · 최근 ' + fmt(r.d.last) + '</span></div>' +
             '</div>' +
             '<div class="stamps">' +
               stampBtn(r.m.id, "heman", r.d.heman, "히맨", "창시자") +
@@ -2479,7 +3002,7 @@ body.locked{overflow:hidden}
       '</div>' +
       approvalCard() +
       kpi + checkPanelHtml(false) + rosterCardHtml() + codeCard() + promoHtml +
-      '<div class="foot">시안 v0.9 · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장됩니다.' +
+      '<div class="foot">시안 v1.0 · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장되고, 비밀번호는 SHA-256 해시로만 보관됩니다.' +
         '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
         '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button></div>';
   }
@@ -2583,7 +3106,7 @@ body.locked{overflow:hidden}
       '<div class="sheet-grip"></div>' +
       '<div class="sheet-h">' +
         avatarHtml(m, st.cls) +
-        '<div><b>' + esc(m.name) + '</b><span>' + (usesSharedCode(d) ? "게스트 공통 코드" : "#" + esc(m.code)) + ' · ' + st.icon + ' ' + st.ko + '</span></div>' +
+        '<div><b>' + esc(displayName(m)) + '</b><span>' + (usesSharedCode(d) ? "게스트 공통 코드" : "#" + esc(m.code)) + ' · ' + st.icon + ' ' + st.ko + '</span></div>' +
         '<button class="sheet-x" data-act="sheet-close" aria-label="닫기">✕</button>' +
       '</div>' +
       '<div class="kv">' +
@@ -2593,6 +3116,7 @@ body.locked{overflow:hidden}
         '<div><span>퀘스트</span><b>' + Math.min(d.count, QUEST_NEED) + '/' + QUEST_NEED + '</b></div>' +
         '<div><span>입장일</span><b>' + (m.memberSince ? fmt(m.memberSince) : "-") + '</b></div>' +
         '<div><span>선택 모임</span><b>' + esc(mt.title) + '</b></div>' +
+        '<div class="wide"><span>비밀번호</span><b class="pwstate">' + esc(pwLabel(m)) + '</b></div>' +
       '</div>' +
       '<div class="sheet-act">' +
         '<button class="' + (here ? "danger" : "primary") + '" data-act="toggle-att" data-id="' + m.id + '">' + (here ? "출석 취소" : fmt(mt.date) + " 출석 처리") + '</button>' +
@@ -2648,7 +3172,7 @@ body.locked{overflow:hidden}
     $("celCard").innerHTML = sparks +
       '<div class="cel-tag">LEVEL UP · MAKDALER</div>' +
       '<h3>막달러 승격</h3>' +
-      '<p><b>' + esc(m.name) + '</b> 님이 게스트 3회 퀘스트를 완료하고<br>히맨 · 안상현 두 분의 승인을 받았습니다.</p>' +
+      '<p><b>' + esc(displayName(m)) + '</b> 님이 게스트 3회 퀘스트를 완료하고<br>히맨 · 안상현 두 분의 승인을 받았습니다.</p>' +
       '<div class="cel-pass">안씨막걸리 30% PASS<small>금·토 제외 · 유효기간 90일</small></div>' +
       '<button data-act="cel-ok">패스 확인하기</button>';
     $("cel").hidden = false;
@@ -2660,6 +3184,7 @@ body.locked{overflow:hidden}
     if (!s) {
       $("gate").hidden = false;
       $("app").hidden = true;
+      $("tabbar").hidden = true;
       renderGate();
       renderMenu();
       renderOvl();
@@ -2669,27 +3194,90 @@ body.locked{overflow:hidden}
     $("app").hidden = false;
     renderTop();
 
-    var isAdmin = s.role === "admin";
-    if (isAdmin) {
+    var isAdmin = s.role === "admin", isCap = isCaptainSession();
+    if (ui.screen === "console" && !isAdmin) ui.screen = isCap ? "check" : "run";
+    if (ui.screen === "check" && !(isAdmin || isCap)) ui.screen = "run";
+    var opPane = (ui.screen === "check" || ui.screen === "console");
+    var bar = (isAdmin || isCap) ? screenBar(s) : "";
+
+    if (opPane) {
       ui.view = "admin";
-      $("viewAdmin").hidden = false;
       $("viewMe").hidden = true;
-      $("viewAdmin").innerHTML = renderAdmin(s);
+      $("viewAdmin").hidden = false;
+      $("viewAdmin").innerHTML = bar + (ui.screen === "console" ? renderAdmin(s) : renderCheck(s));
     } else {
       ui.view = "me";
-      $("viewMe").hidden = false;
       $("viewAdmin").hidden = true;
-      $("viewMe").innerHTML = renderMemberView(s);
+      $("viewMe").hidden = false;
+      $("viewMe").innerHTML = bar + renderMemberScreen(s);
     }
+    renderTabbar();
     renderSheet();
     renderMenu();
     renderOvl();
   }
 
+  /* 하단 3탭 — RUN · RANKING · MY */
+  function renderTabbar() {
+    var s = session(), bar = $("tabbar");
+    if (!s) { bar.hidden = true; bar.innerHTML = ""; return; }
+    var pass = canSeeRanking(s);
+    var items = [
+      { k: "run", em: "🏃", label: "RUN" },
+      { k: "ranking", em: "🏆", label: "RANKING", lock: !pass },
+      { k: "my", em: "👤", label: "MY" }
+    ];
+    bar.hidden = false;
+    bar.innerHTML = items.map(function (t) {
+      var on = ui.screen === t.k;
+      return '<button class="tb' + (on ? " on" : "") + '" data-act="tab" data-t="' + t.k + '"' +
+        (on ? ' aria-current="page"' : '') + '>' +
+        '<span class="tb-ico">' + t.em + (t.lock ? '<i class="tb-lock" aria-label="멤버 전용">🔒</i>' : '') + '</span>' +
+        '<span class="tb-l">' + t.label + '</span></button>';
+    }).join("");
+  }
+
+  /* 운영자·캡틴 상단 화면 전환 바 */
+  function screenBar(s) {
+    var isAdmin = s.role === "admin";
+    var items = [
+      { s: "run", em: "🏃", label: "RUN" },
+      { s: "ranking", em: "🏆", label: "RANKING" },
+      { s: "my", em: "👤", label: "MY" },
+      { s: "check", em: "⚡", label: "출석 체크" },
+      isAdmin ? { s: "console", em: "🛠", label: "운영 콘솔" } : null
+    ].filter(Boolean);
+    return '<div class="screenbar" role="tablist" aria-label="운영 화면 전환">' + items.map(function (t) {
+      var on = ui.screen === t.s;
+      return '<button class="sb' + (on ? " on" : "") + '" data-act="screen" data-s="' + t.s + '" role="tab" aria-selected="' + on + '">' +
+        '<span>' + t.em + '</span>' + t.label + '</button>';
+    }).join("") + '</div>';
+  }
+
+  /* 출석 체크 단독 화면 (운영자·임시 캡틴) */
+  function renderCheck(s) {
+    var captain = !isAdminSession();
+    return '' +
+      '<div class="hello">' +
+        '<div class="hello-eyebrow">' + (captain ? "CAPTAIN · 임시 캡틴" : "OPERATOR · 출석 체크") + '</div>' +
+        '<h1 class="hello-n">⚡ 출석 체크 <span class="badge st-active-t">' + (captain ? "출석 대행" : "현장 10초") + '</span></h1>' +
+        '<p class="hello-s">' + (captain
+          ? "운영자 부재 시 막달러·게스트 출석 체크를 대신합니다. 승인·코드·캡틴 지정 메뉴는 보이지 않아요."
+          : "선택한 모임의 참석 신청자를 탭해서 출석 처리합니다. 하단 RUN 탭은 참가자 화면입니다.") + '</p>' +
+      '</div>' +
+      checkPanelHtml(captain) +
+      footNote(s);
+  }
+
   /* ────────────────────────────  동작  ──────────────────────────── */
-  function loginAs(id) {
+  function loginAs(id, screen) {
     state.sessionId = id;
     save();
+    ui.screen = screen || "run";
+    ui.calY = dt(DEMO_TODAY).getFullYear();
+    ui.calM = dt(DEMO_TODAY).getMonth();
+    ui.runCat = "all";
+    ui.runDate = null;
     ui.checkFilter = "all";
     ui.walkin = false;
     ui.meTab = "me";
@@ -2732,9 +3320,33 @@ body.locked{overflow:hidden}
     renderGate();
   }
 
-  /* ── 이름 · 비밀번호 유틸 ── */
+  /* ── 아이디(닉네임) · 이름 · 코드 유틸 ── */
   function normName(s) { return String(s == null ? "" : s).replace(/\s+/g, ""); }
+  /* 아이디는 대소문자·앞뒤 공백을 구분하지 않습니다. */
+  function normId(s) { return String(s == null ? "" : s).replace(/\s+/g, "").toLowerCase(); }
   function normCode(s) { return String(s == null ? "" : s).replace(/\s+/g, "").toUpperCase(); }
+  function idValid(raw) {
+    var v = String(raw == null ? "" : raw).trim();
+    if (v.length < 2 || v.length > 16) return false;
+    return /^[0-9A-Za-z가-힣._-]+$/.test(v);
+  }
+  /* 이름에서 영문 아이디를 만들어 봅니다 (현장 추가·마이그레이션용) */
+  function slugify(raw) {
+    var s = String(raw == null ? "" : raw).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    return s.slice(0, 14);
+  }
+  function findMemberByNick(rawId) {
+    var k = normId(rawId);
+    if (!k) return null;
+    for (var i = 0; i < state.members.length; i++) if (normId(state.members[i].nickname) === k) return state.members[i];
+    return null;
+  }
+  function findAdminByNick(rawId) {
+    var k = normId(rawId);
+    if (!k) return null;
+    for (var i = 0; i < ADMINS.length; i++) if (normId(ADMINS[i].nickname) === k) return ADMINS[i];
+    return null;
+  }
   function findMemberByName(rawName) {
     var n = normName(rawName);
     if (!n) return null;
@@ -2745,8 +3357,42 @@ body.locked{overflow:hidden}
     var n = normName(rawName);
     if (!n) return null;
     for (var i = 0; i < ADMINS.length; i++) {
-      var names = [ADMINS[i].name].concat(ADMINS[i].aliases || []);
+      var names = [ADMINS[i].name, ADMINS[i].nickname].concat(ADMINS[i].aliases || []);
       for (var j = 0; j < names.length; j++) if (normName(names[j]) === n) return ADMINS[i];
+    }
+    return null;
+  }
+  /* 아이디 중복 검사 — 회원·게스트·신청·운영자를 모두 봅니다. */
+  function nicknameTaken(rawId, exceptMemberId, exceptReqId) {
+    var k = normId(rawId);
+    if (!k) return false;
+    var i;
+    for (i = 0; i < ADMINS.length; i++) if (normId(ADMINS[i].nickname) === k) return true;
+    for (i = 0; i < state.members.length; i++) {
+      var m = state.members[i];
+      if (exceptMemberId && m.id === exceptMemberId) continue;
+      if (normId(m.nickname) === k) return true;
+    }
+    for (i = 0; i < state.requests.length; i++) {
+      var r = state.requests[i];
+      if (exceptReqId && r.id === exceptReqId) continue;
+      if (normId(r.nickname) === k) return true;
+    }
+    return false;
+  }
+  function uniqueNickname(base) {
+    var root = slugify(base) || "guest";
+    var cand = root, n = 1;
+    while (nicknameTaken(cand)) { n++; cand = (root + n).slice(0, 16); if (n > 999) break; }
+    return cand;
+  }
+  function pendingReqByNick(rawId, exceptId) {
+    var k = normId(rawId);
+    if (!k) return null;
+    for (var i = 0; i < state.requests.length; i++) {
+      var r = state.requests[i];
+      if (r.id === exceptId) continue;
+      if (normId(r.nickname) === k) return r;
     }
     return null;
   }
@@ -2789,7 +3435,7 @@ body.locked{overflow:hidden}
      이벤트는 운영자가 개설한 방으로 state.events 에 남습니다. */
   function regularMeeting(date) {
     return {
-      key: "reg:" + date, id: "reg-" + date, kind: "regular",
+      key: "reg:" + date, id: "reg-" + date, kind: "regular", cat: "regular",
       title: state.regular.title, date: date,
       time: state.regular.time, location: state.regular.location,
       note: state.regNotes[date] || "",
@@ -2799,11 +3445,13 @@ body.locked{overflow:hidden}
   }
   function eventMeeting(e) {
     return {
-      key: "ev:" + e.id, id: e.id, kind: "event",
+      key: "ev:" + e.id, id: e.id, kind: "event", cat: CATS[e.cat] ? e.cat : "event",
       title: e.title, date: e.date, time: e.time, location: e.location,
       note: e.note, target: e.target, countForQual: !!e.countForQual, closed: !!e.closed
     };
   }
+  function catOf(mt) { return mt && CATS[mt.cat] ? mt.cat : (mt && mt.kind === "regular" ? "regular" : "event"); }
+  function catLabel(mt) { return CATS[catOf(mt)].label; }
   function eventById(id) {
     for (var i = 0; i < state.events.length; i++) if (state.events[i].id === id) return state.events[i];
     return null;
@@ -2834,6 +3482,29 @@ body.locked{overflow:hidden}
       out.push(eventMeeting(e));
     });
     return out.sort(sortMeetings);
+  }
+  /* RUN 탭 — 앞으로 5주 정기런 + 다가오는 모든 모임(지난주까지 포함) */
+  function runMeetings() {
+    var mon = latestMonday();
+    var out = [], i;
+    for (i = 0; i <= 4; i++) out.push(regularMeeting(addDays(mon, i * 7)));
+    state.events.forEach(function (e) {
+      if (e.date < addDays(mon, -21)) return;
+      out.push(eventMeeting(e));
+    });
+    return out.sort(sortMeetings);
+  }
+  /* 캘린더에 찍히는 한 달치 모임 — 정기런은 매주 월요일 */
+  function meetingsInMonth(y, m) {
+    var first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
+    var out = [], d = new Date(first), iso;
+    while (d <= last) {
+      iso = isoOf(d);
+      if (d.getDay() === 1 && iso >= FIRST_MEETING) out.push(regularMeeting(iso));
+      state.events.forEach(function (e) { if (e.date === iso) out.push(eventMeeting(e)); });
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
   }
   /* 운영자·캡틴 — 지금 보는 주차 정기런 + 이번 주·다음 주 + 이벤트 방 전체 */
   function meetingListForCheck() {
@@ -2887,65 +3558,73 @@ body.locked{overflow:hidden}
   }
   function nl2br(s) { return esc(s).replace(/\r?\n/g, "<br>"); }
 
-  /* ── 로그인 검증 ────────────────────────────────────────────────
-     막달러 탭 = 이름 + 본인이 설정한 비밀번호 (운영진 승인 후 로그인 가능)
-     게스트 탭 = 이름 + 게스트 공통 코드
-     운영자       = 김희남/HEMAN · 안상현/AHN30
+  /* ── 로그인 검증 (모두 비동기: 비밀번호는 해시로만 비교) ────────────────────
+     막달러 탭 = 아이디(ID) + 비밀번호
+     게스트 탭 = 아이디(ID) + 이름 + 게스트 공통 코드
+     운영자       = heman · ahn + 운영자 코드
      ─────────────────────────────────────────────────────────── */
-  function attemptMemberLogin(rawName, rawPw) {
-    var nm = normName(rawName), pw = String(rawPw == null ? "" : rawPw);
-    if (!nm) return { ok: false, reason: "name" };
-    if (!pw) return { ok: false, reason: "pw" };
+  function attemptMemberLogin(rawId, rawPw) {
+    var id = String(rawId == null ? "" : rawId).trim();
+    var pw = String(rawPw == null ? "" : rawPw);
+    if (!normId(id)) return Promise.resolve({ ok: false, reason: "id" });
+    if (!pw) return Promise.resolve({ ok: false, reason: "pw" });
 
-    var a = findAdminByName(rawName);
-    if (a) return normCode(a.code) === normCode(pw) ? { ok: true, user: a } : { ok: false, reason: "adminPw" };
+    var a = findAdminByNick(id);
+    if (a) {
+      return checkPw(a, pw).then(function (okp) {
+        return okp ? { ok: true, user: a } : { ok: false, reason: "adminPw" };
+      });
+    }
 
-    var m = findMemberByName(rawName), d, rq;
+    var m = findMemberByNick(id), d, rq;
     if (m) {
       d = derive(m);
-      if (d.state === "guest" || d.state === "pending") return { ok: false, reason: "guestOnly" };
-      if (d.state === "expired") return { ok: false, reason: "expired" };
-      if (!m.pw) {
-        rq = pendingReqByName(rawName);
-        return rq ? { ok: false, reason: "waiting", at: rq.at } : { ok: false, reason: "noPw" };
+      if (d.state === "guest" || d.state === "pending") return Promise.resolve({ ok: false, reason: "guestOnly" });
+      if (d.state === "expired") return Promise.resolve({ ok: false, reason: "expired" });
+      if (!hasPw(m)) {
+        rq = pendingReqByNick(id) || pendingReqByName(m.name);
+        return Promise.resolve(rq ? { ok: false, reason: "waiting", at: rq.at } : { ok: false, reason: "noPw" });
       }
-      return pw === String(m.pw) ? { ok: true, user: m } : { ok: false, reason: "memberPw" };
+      return checkPw(m, pw).then(function (okp) {
+        return okp ? { ok: true, user: m } : { ok: false, reason: "memberPw" };
+      });
     }
 
-    rq = pendingReqByName(rawName);
-    if (rq) return { ok: false, reason: "waiting", at: rq.at };
-    return { ok: false, reason: "name" };
+    rq = pendingReqByNick(id);
+    if (rq) return Promise.resolve({ ok: false, reason: "waiting", at: rq.at });
+    return Promise.resolve({ ok: false, reason: "id" });
   }
 
-  function attemptGuestLogin(rawName, rawCode) {
+  function attemptGuestLogin(rawId, rawName, rawCode) {
+    var id = String(rawId == null ? "" : rawId).trim();
     var nm = normName(rawName), cd = normCode(rawCode);
-    if (!nm) return { ok: false, reason: "name" };
-    if (!cd) return { ok: false, reason: "code" };
-
-    var a = findAdminByName(rawName);
-    if (a) return normCode(a.code) === cd ? { ok: true, user: a } : { ok: false, reason: "adminPw" };
+    if (!normId(id)) return Promise.resolve({ ok: false, reason: "id" });
+    if (!nm) return Promise.resolve({ ok: false, reason: "name" });
+    if (!cd) return Promise.resolve({ ok: false, reason: "code" });
+    if (findAdminByNick(id)) return Promise.resolve({ ok: false, reason: "memberOnly" });
 
     var shared = normCode(state.guest.code), m, d;
-    for (var i = 0; i < state.members.length; i++) {
-      m = state.members[i];
-      if (normName(m.name) !== nm) continue;
-      d = derive(m);
-      if (isPassHolder(d)) return { ok: false, reason: "memberOnly" };
-      return cd === shared ? { ok: true, user: m } : { ok: false, reason: "guestCode" };
-    }
-    return { ok: false, reason: "name" };
+    m = findMemberByNick(id);
+    if (!m) return Promise.resolve({ ok: false, reason: "id" });
+    if (normName(m.name) !== nm) return Promise.resolve({ ok: false, reason: "name2" });
+    d = derive(m);
+    if (isPassHolder(d)) return Promise.resolve({ ok: false, reason: "memberOnly" });
+    return Promise.resolve(cd === shared ? { ok: true, user: m } : { ok: false, reason: "guestCode" });
   }
 
-  /* 운영자 설정 진입 — 운영자 계정 전환 (이름·코드는 화면에 노출하지 않음) */
-  function attemptAdminLogin(rawName, rawCode) {
-    var a = findAdminByName(rawName);
-    if (!a) return { ok: false, reason: "name" };
-    if (!normCode(rawCode)) return { ok: false, reason: "code" };
-    return normCode(a.code) === normCode(rawCode) ? { ok: true, user: a } : { ok: false, reason: "code" };
+  /* 운영자 설정 진입 — 아이디와 운영자 코드 */
+  function attemptAdminLogin(rawId, rawCode) {
+    var a = findAdminByNick(rawId);
+    var cd = normCode(rawCode);
+    if (!a) return Promise.resolve({ ok: false, reason: "name" });
+    if (!cd) return Promise.resolve({ ok: false, reason: "code" });
+    return checkPw(a, cd).then(function (okp) {
+      return okp ? { ok: true, user: a } : { ok: false, reason: "code" };
+    });
   }
   function admErrorText(res) {
     if (res.reason === "code") return "운영자 코드가 맞지 않아요. 다시 확인해 주세요.";
-    if (res.reason === "name") return "운영자 이름을 확인할 수 없어요.";
+    if (res.reason === "name") return "운영자 아이디를 확인할 수 없어요.";
     return "운영자 정보를 확인해 주세요.";
   }
   function showAdmErr(msg) {
@@ -2961,19 +3640,23 @@ body.locked{overflow:hidden}
   function loginErrorText(res) {
     var guest = ui.gateTab === "guest";
     if (res.reason === "waiting") return "막달러 등록이 접수되어 있어요. 운영진 승인 후 로그인할 수 있어요." + (res.at ? " (요청 " + res.at + ")" : "");
-    if (res.reason === "noPw") return "아직 비밀번호가 설정되지 않았어요. [막달러 등록]에서 이름과 비밀번호를 등록해 주세요.";
+    if (res.reason === "noPw") return "아직 비밀번호가 설정되지 않았어요. [막달러 등록]에서 아이디·이름·비밀번호를 등록해 주세요.";
     if (res.reason === "adminPw") return "운영자 코드가 맞지 않아요. 다시 확인해 주세요.";
     if (res.reason === "memberPw") return "비밀번호가 맞지 않아요. 본인이 설정한 비밀번호를 확인해 주세요.";
     if (res.reason === "guestCode") return "게스트 공통 코드가 맞지 않아요. 카톡 게스트방 공지의 최신 코드를 확인해 주세요.";
     if (res.reason === "code") return "게스트 공통 코드를 입력해 주세요.";
     if (res.reason === "pw") return guest ? "게스트 공통 코드를 입력해 주세요." : "비밀번호를 입력해 주세요.";
+    if (res.reason === "id") return guest
+      ? "등록된 아이디(ID)를 찾을 수 없어요. 카톡 공지의 아이디를 확인해 주세요."
+      : "등록된 아이디(ID)가 없어요. 아이디를 확인하거나 [막달러 등록]으로 등록해 주세요.";
     if (res.reason === "name") return guest
-      ? "등록된 게스트 이름을 찾을 수 없어요. 카톡 공지의 이름 표기와 같게 입력해 주세요."
-      : "등록된 이름이 없어요. 이름 표기를 확인하거나 [막달러 등록]으로 등록해 주세요.";
-    if (res.reason === "memberOnly") return "막달러는 '막달러' 탭에서 이름·비밀번호로 입장해 주세요.";
-    if (res.reason === "guestOnly") return "게스트는 '게스트' 탭에서 게스트 공통 코드로 입장해 주세요.";
+      ? "이름을 입력해 주세요. 아이디와 이름이 함께 맞아야 입장됩니다."
+      : "이름을 입력해 주세요.";
+    if (res.reason === "name2") return "아이디(ID)와 이름이 서로 맞지 않아요. 둘 다 확인해 주세요.";
+    if (res.reason === "memberOnly") return "막달러는 '막달러' 탭에서 아이디·비밀번호로 입장해 주세요.";
+    if (res.reason === "guestOnly") return "게스트는 '게스트' 탭에서 아이디·이름·게스트 공통 코드로 입장해 주세요.";
     if (res.reason === "expired") return "자격이 만료된 막달러예요. '게스트' 탭에서 게스트 공통 코드로 재도전할 수 있어요.";
-    return "이름과 비밀번호를 확인해 주세요.";
+    return "아이디와 비밀번호를 확인해 주세요.";
   }
   function showLoginErr(msg) {
     $("loginErrTx").textContent = msg;
@@ -3004,37 +3687,93 @@ body.locked{overflow:hidden}
     return DEMO_TODAY + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
   }
 
-  /* ── 막달러 등록 제출 ── */
-  function submitRequest(rawName, pw, pw2) {
+  /* ── MY 탭 계정 설정: 이름 변경 · 비밀번호 변경 ── */
+  function saveMyName() {
+    var s = session();
+    if (!s) return;
+    if (s.role === "admin") { toast("운영자 이름은 고정입니다"); return; }
+    var m = byId(s.id);
+    if (!m) return;
+    var el = $("setName");
+    if (!el) return;
+    var v = String(el.value || "").replace(/\s+/g, " ").trim();
+    if (!v) { toast("이름을 입력해 주세요"); try { el.focus(); } catch (e) {} return; }
+    if (v === m.name) { toast("바뀐 내용이 없습니다"); return; }
+    m.name = v;
+    save();
+    render();
+    toast("✓ 이름 저장 · " + displayName(m));
+  }
+  function changeMyPw() {
+    var s = session();
+    if (!s) return;
+    if (s.role === "admin") { toast("운영자 비밀번호는 운영자 설정에서 관리합니다"); return; }
+    var m = byId(s.id);
+    if (!m) return;
+    if (!isPassHolder(derive(m))) { toast("막달러가 되면 비밀번호를 설정할 수 있어요"); return; }
+    var curEl = $("setPwCur"), nwEl = $("setPwNew"), nw2El = $("setPwNew2");
+    if (!curEl || !nwEl || !nw2El) return;
+    var cur = String(curEl.value || ""), nw = String(nwEl.value || ""), nw2 = String(nw2El.value || "");
+    if (!hasPw(m)) return finishPwChange(m, nw, nw2, true);
+    if (!cur) { toast("현재 비밀번호를 입력해 주세요"); try { curEl.focus(); } catch (e) {} return; }
+    return checkPw(m, cur).then(function (okp) {
+      if (!okp) { toast("현재 비밀번호가 맞지 않아요"); try { curEl.focus(); } catch (e) {} return; }
+      return finishPwChange(m, nw, nw2, false);
+    });
+  }
+  function finishPwChange(m, nw, nw2, firstSet) {
+    if (nw.length < PW_MIN) { toast("새 비밀번호는 " + PW_MIN + "자 이상으로 정해 주세요"); return; }
+    if (nw !== nw2) { toast("새 비밀번호 확인이 일치하지 않아요"); return; }
+    return setPw(m, nw).then(function () {
+      save();
+      render();
+      toast("✓ 비밀번호 " + (firstSet ? "설정" : "변경") + " 완료 · SHA-256 해시로만 저장됩니다");
+    });
+  }
+
+  /* ── 막달러 등록 제출 (아이디 → 이름 → 비밀번호 순서) ── */
+  function submitRequest(rawId, rawName, pw, pw2) {
+    var id = String(rawId == null ? "" : rawId).trim();
     var name = String(rawName == null ? "" : rawName).replace(/\s+/g, " ").trim();
     var nm = normName(name);
     pw = String(pw == null ? "" : pw);
     pw2 = String(pw2 == null ? "" : pw2);
+    if (!id) { showReqErr("아이디(ID)를 입력해 주세요."); return; }
+    if (!idValid(id)) { showReqErr("아이디는 2~16자의 영문·숫자·한글·_ . - 만 쓸 수 있어요."); return; }
+    if (nicknameTaken(id)) { showReqErr("이미 사용 중인 아이디(ID)예요. 다른 아이디를 입력해 주세요."); return; }
     if (!nm) { showReqErr("이름을 입력해 주세요."); return; }
-    if (pw.length < 4) { showReqErr("비밀번호는 4자 이상으로 정해 주세요."); return; }
-    if (pw !== pw2) { showReqErr("비밀번호 확인이 일치하지 않아요. 다시확인해 주세요."); return; }
+    if (pw.length < PW_MIN) { showReqErr("비밀번호는 " + PW_MIN + "자 이상으로 정해 주세요."); return; }
+    if (pw !== pw2) { showReqErr("비밀번호 확인이 일치하지 않아요. 다시 확인해 주세요."); return; }
 
-    var m = findMemberByName(name);
-    if (m && m.pw) { showReqErr("이미 등록된 이름이에요. [막달러] 탭에서 이름과 비밀번호로 입장해 주세요."); return; }
+    var m = findMemberByNick(id);
+    if (m && hasPw(m)) { showReqErr("이미 등록된 아이디(ID)예요. [막달러] 탭에서 아이디·비밀번호로 입장해 주세요."); return; }
 
-    var dup = pendingReqByName(name);
+    var dup = pendingReqByNick(id);
     if (dup) {
       clearReqErr();
-      ui.reqDone = { name: dup.name, at: dup.at, dup: true };
+      ui.reqDone = { nickname: dup.nickname, name: dup.name, at: dup.at, dup: true };
       renderOvl();
       return;
     }
 
     var at = demoStamp();
-    state.requests.push({ id: "q" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36), name: name, pw: pw, at: at, memberId: m ? m.id : null });
-    save();
-    clearReqErr();
-    ui.reqDone = { name: name, at: at };
-    $("reqName").value = "";
-    $("reqPw").value = "";
-    $("reqPw2").value = "";
-    renderOvl();
-    toast("✋ 막달러 등록 접수 · " + name);
+    var r = {
+      id: "q" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+      nickname: id, name: name, at: at, memberId: m ? m.id : null,
+      pwHash: null, pwSalt: null, pwAlgo: null
+    };
+    return setPw(r, pw).then(function () {
+      state.requests.push(r);
+      save();
+      clearReqErr();
+      ui.reqDone = { nickname: id, name: name, at: at };
+      $("reqId").value = "";
+      $("reqName").value = "";
+      $("reqPw").value = "";
+      $("reqPw2").value = "";
+      renderOvl();
+      toast("✋ 막달러 등록 접수 · " + displayName(r));
+    });
   }
 
   /* ── 막달러 등록 승인 / 거절 ── */
@@ -3054,15 +3793,20 @@ body.locked{overflow:hidden}
     var i = findRequest(id);
     if (i < 0) return;
     var r = state.requests[i];
-    var m = r.memberId ? byId(r.memberId) : findMemberByName(r.name);
+    var m = r.memberId ? byId(r.memberId) : (findMemberByNick(r.nickname) || findMemberByName(r.name));
     var created = false, kept = 0;
     if (m) {
       kept = m.visits.length;
-      m.pw = r.pw;
+      m.pwHash = r.pwHash;
+      m.pwSalt = r.pwSalt;
+      m.pwAlgo = r.pwAlgo;
+      m.pw = null;
+      if (!m.nickname) m.nickname = r.nickname;
     } else {
       m = {
         id: "p" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
-        name: r.name, code: nextMemberCode(), pw: r.pw, role: "member", avatar: null,
+        nickname: r.nickname, name: r.name, code: nextMemberCode(),
+        pwHash: r.pwHash, pwSalt: r.pwSalt, pwAlgo: r.pwAlgo, role: "member", avatar: null,
         memberSince: DEMO_TODAY, approvals: { heman: false, ahn: false },
         visits: [], rsvps: [], expiredAt: null, captain: false
       };
@@ -3073,8 +3817,8 @@ body.locked{overflow:hidden}
     save();
     render();
     toast(created
-      ? "✓ " + r.name + " · 막달러 등록 + 입장 승인 · 이름과 설정한 비밀번호로 로그인"
-      : "✓ " + r.name + " · 입장 승인 · 출석 기록 " + kept + "회 유지 · 설정한 비밀번호로 로그인");
+      ? "✓ " + displayName(m) + " · 막달러 등록 + 입장 승인 · 아이디와 설정한 비밀번호로 로그인"
+      : "✓ " + displayName(m) + " · 입장 승인 · 출석 기록 " + kept + "회 유지 · 설정한 비밀번호로 로그인");
   }
   function rejectRequest(id) {
     if (!isAdminSession()) { toast("입장 승인 권한이 없어요"); return; }
@@ -3299,7 +4043,9 @@ body.locked{overflow:hidden}
       var date = dateEl ? dateEl.value : "";
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("날짜를 선택해 주세요"); return; }
       var qEl = $("mfQual"), tEl = $("mfTarget");
+      var cEl = $("mfCat");
       var e = normalizeEvent({
+        cat: cEl ? cEl.value : "event",
         title: title, date: date, time: time || "19:00", location: loc, note: note,
         target: tEl ? tEl.value : "all", countForQual: qEl ? !!qEl.checked : true
       });
@@ -3310,7 +4056,7 @@ body.locked{overflow:hidden}
       ui.meetingKey = "ev:" + e.id;
       ui.date = e.date;
       render();
-      toast("🎉 이벤트 방 개설 · " + e.title);
+      toast("🎉 " + CATS[e.cat].label + " 개설 · " + e.title);
       return;
     }
 
@@ -3334,6 +4080,8 @@ body.locked{overflow:hidden}
         if (tg) ev.target = tg.value === "member" ? "member" : "all";
         var qq = $("mfQual");
         if (qq) ev.countForQual = !!qq.checked;
+        var cc = $("mfCat");
+        if (cc) ev.cat = CATS[cc.value] ? cc.value : (ev.cat || "event");
       }
     }
     save();
@@ -3388,7 +4136,7 @@ body.locked{overflow:hidden}
     };
     if (existing) {
       if (isAttendedIn(mt, existing)) {
-        toast(existing.name + " · " + fmt(mt.date) + " 이미 출석 처리되어 있습니다");
+        toast(displayName(existing) + " · " + fmt(mt.date) + " 이미 출석 처리되어 있습니다");
         return;
       }
       setAttendance(mt, existing, true);
@@ -3396,14 +4144,15 @@ body.locked{overflow:hidden}
       save();
       render();
       focusGuestName();
-      toast("✓ " + existing.name + " · " + mt.title + " " + fmt(mt.date) + " 출석 체크" + (mt.countForQual ? "" : " (자격 미반영)"));
+      toast("✓ " + displayName(existing) + " · " + mt.title + " " + fmt(mt.date) + " 출석 체크" + (mt.countForQual ? "" : " (자격 미반영)"));
       return;
     }
 
     var newM = {
       id: "g" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
-      name: name, code: "", role: "guest", avatar: null,
+      nickname: uniqueNickname(name), name: name, code: "", role: "guest", avatar: null,
       memberSince: null,
+      pwHash: null, pwSalt: null, pwAlgo: null,
       approvals: { heman: false, ahn: false },
       visits: [],
       rsvps: [],
@@ -3415,7 +4164,7 @@ body.locked{overflow:hidden}
     save();
     render();
     focusGuestName();
-    toast("✓ " + name + " · 게스트 등록 + 출석 · 참석 신청 명단에도 추가");
+    toast("✓ " + displayName(newM) + " · 게스트 등록 + 출석 · 아이디 " + newM.nickname + " 로 게스트 입장 가능");
   }
   function focusGuestName() {
     var el = $("newGuestName");
@@ -3499,7 +4248,7 @@ body.locked{overflow:hidden}
     else if (act === "menu-roster") { ui.menu = false; renderMenu(); goRoster(); }
     else if (act === "menu-request") { ui.reqDone = null; clearReqErr(); openOvl("request"); }
     else if (act === "menu-admin") {
-      if (isAdminSession()) { ui.menu = false; renderMenu(); goAdminSettings(); }
+      if (isAdminSession()) { ui.menu = false; ui.screen = "console"; renderMenu(); window.scrollTo(0, 0); render(); goAdminSettings(); }
       else { clearAdmErr(); openOvl("admlogin"); }
     }
     else if (act === "ovl-close") { closeOvl(); }
@@ -3508,6 +4257,44 @@ body.locked{overflow:hidden}
     else if (act === "req-reject") { rejectRequest(id); }
     else if (act === "rsvp-toggle") { toggleMyRsvp(el.getAttribute("data-key")); }
     else if (act === "rsvp-all") { rsvpAllAttend(); }
+    else if (act === "tab") {
+      var tk = el.getAttribute("data-t");
+      if (tk === "run" || tk === "ranking" || tk === "my") {
+        ui.screen = tk;
+        window.scrollTo(0, 0);
+        render();
+      }
+    }
+    else if (act === "screen") {
+      var sk = el.getAttribute("data-s");
+      if (sk === "console" && !isAdminSession()) { toast("운영 콘솔은 운영자만 열 수 있어요"); return; }
+      if (sk === "check" && !isAdminSession() && !isCaptainSession()) { toast("출석 체크 권한이 없어요"); return; }
+      if (sk) { ui.screen = sk; ui.menu = false; renderMenu(); window.scrollTo(0, 0); render(); }
+    }
+    else if (act === "cal-prev" || act === "cal-next") {
+      var L = calLimits(), dir = act === "cal-next" ? 1 : -1;
+      var nm = ui.calM + dir, ny = ui.calY;
+      if (nm < 0) { nm = 11; ny--; }
+      if (nm > 11) { nm = 0; ny++; }
+      if (ny < L.minY || (ny === L.minY && nm < L.minM)) return;
+      if (ny > L.maxY || (ny === L.maxY && nm > L.maxM)) return;
+      ui.calY = ny; ui.calM = nm;
+      if (act === "cal-next" && dir === 1) ui.runDate = null;
+      render();
+    }
+    else if (act === "cal-day") {
+      var cd = el.getAttribute("data-d");
+      ui.runDate = ui.runDate === cd ? null : cd;
+      render();
+      if (ui.runDate) {
+        var box = document.querySelector(".run-list");
+        if (box) { try { box.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e3) {} }
+      }
+    }
+    else if (act === "cal-clear") { ui.runDate = null; render(); }
+    else if (act === "run-cat") { ui.runCat = el.getAttribute("data-c") || "all"; render(); }
+    else if (act === "save-name") { saveMyName(); }
+    else if (act === "save-pw") { changeMyPw(); }
     else if (act === "me-tab") { ui.meTab = el.getAttribute("data-tab") === "captain" ? "captain" : "me"; render(); }
     else if (act === "captain-toggle") { toggleCaptain(id); }
     else if (act === "check-filter") { ui.checkFilter = el.getAttribute("data-f"); render(); }
@@ -3516,11 +4303,14 @@ body.locked{overflow:hidden}
       save();
       ui.sheetId = null;
       ui.meTab = "me";
+      ui.screen = "run";
+      ui.runDate = null;
       ui.reqDone = null;
       ui.gateTab = "login";
       ui.menu = false;
       ui.ovl = null;
       $("sheet").hidden = true;
+      $("inId").value = "";
       $("inName").value = "";
       $("inPw").value = "";
       $("inCode").value = "";
@@ -3574,25 +4364,25 @@ body.locked{overflow:hidden}
     else if (act === "reset") {
       if (window.confirm("데모 데이터를 처음 상태로 되돌릴까요?")) {
         resetAll();
-        state.members = seedMembers();
-        state.requests = seedRequests();
-        state.events = seedEvents();
-        state.regular = normalizeRegular(REGULAR_DEFAULT);
-        state.regNotes = seedRegNotes();
-        state.rsvps = seedRsvps(state.members, state.events);
         state.attended = {};
         state.sessionId = null;
         state.guest = normalizeGuest(GUEST_DEFAULT);
-        ui = { view: "me", gateTab: "login", reqDone: null, menu: false, ovl: null, ovlScroll: 0,
-               meTab: "me", checkFilter: "all", walkin: false,
-               rosterOpen: false, rosterRoom: "member", rosterFilter: "all",
-               codeDraft: "", date: DEMO_TODAY, meetingKey: "reg:" + latestMonday(), meetEdit: null, meetNew: false,
-               sheetId: null, pendingCelebrate: null, internalOpen: true };
+        ui = {
+          screen: "run", view: "me", gateTab: "login", reqDone: null, menu: false, ovl: null, ovlScroll: 0,
+          calY: dt(DEMO_TODAY).getFullYear(), calM: dt(DEMO_TODAY).getMonth(),
+          runCat: "all", runDate: null,
+          meTab: "me", checkFilter: "all", walkin: false,
+          rosterOpen: false, rosterRoom: "member", rosterFilter: "all",
+          codeDraft: "", date: DEMO_TODAY, meetingKey: "reg:" + latestMonday(), meetEdit: null, meetNew: false,
+          sheetId: null, pendingCelebrate: null, internalOpen: true
+        };
         $("cel").hidden = true;
         $("sheet").hidden = true;
+        $("inId").value = "";
         $("inName").value = "";
         $("inPw").value = "";
         $("inCode").value = "";
+        $("reqId").value = "";
         $("reqName").value = "";
         $("reqPw").value = "";
         $("reqPw2").value = "";
@@ -3601,8 +4391,10 @@ body.locked{overflow:hidden}
         clearLoginErr();
         clearReqErr();
         clearAdmErr();
-        render();
-        toast("✓ 데모 데이터를 처음 상태로 되돌렸습니다");
+        seedAll().then(function () {
+          render();
+          toast("✓ 데모 데이터를 처음 상태로 되돌렸습니다");
+        });
       }
     }
   });
@@ -3636,12 +4428,26 @@ body.locked{overflow:hidden}
 
   $("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var res = ui.gateTab === "guest"
-      ? attemptGuestLogin($("inName").value, $("inCode").value)
-      : attemptMemberLogin($("inName").value, $("inPw").value);
-    if (!res.ok) { showLoginErr(loginErrorText(res)); return; }
-    clearLoginErr();
-    loginAs(res.user.id);
+    var btn = $("loginBtn");
+    if (btn.disabled) return;
+    var was = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "확인 중…";
+    var guest = ui.gateTab === "guest";
+    var p = guest
+      ? attemptGuestLogin($("inId").value, $("inName").value, $("inCode").value)
+      : attemptMemberLogin($("inId").value, $("inPw").value);
+    p.then(function (res) {
+      btn.disabled = false;
+      btn.textContent = was;
+      if (!res.ok) { showLoginErr(loginErrorText(res)); return; }
+      clearLoginErr();
+      loginAs(res.user.id);
+    }, function () {
+      btn.disabled = false;
+      btn.textContent = was;
+      showLoginErr("로그인 처리 중 문제가 생겼어요. 다시 시도해 주세요.");
+    });
   });
 
   var avatarFileEl = $("avatarFile");
@@ -3653,20 +4459,33 @@ body.locked{overflow:hidden}
 
   $("reqForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    submitRequest($("reqName").value, $("reqPw").value, $("reqPw2").value);
+    var f = e.target, btn = f.querySelector("button[type=submit]");
+    if (btn && btn.disabled) return;
+    if (btn) { btn.disabled = true; btn.textContent = "보내는 중…"; }
+    var done = function () { if (btn) { btn.disabled = false; btn.textContent = "막달러 등록"; } };
+    var p = submitRequest($("reqId").value, $("reqName").value, $("reqPw").value, $("reqPw2").value);
+    if (p && p.then) p.then(done, done); else done();
   });
 
   $("admForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var res = attemptAdminLogin($("admName").value, $("admCode").value);
-    if (!res.ok) { showAdmErr(admErrorText(res)); return; }
-    clearAdmErr();
-    $("admName").value = "";
-    $("admCode").value = "";
-    ui.ovl = null;
-    renderOvl();
-    loginAs(res.user.id);
-    setTimeout(goAdminSettings, 80);
+    var f = e.target, btn = f.querySelector("button[type=submit]");
+    if (btn && btn.disabled) return;
+    if (btn) { btn.disabled = true; btn.textContent = "확인 중…"; }
+    attemptAdminLogin($("admName").value, $("admCode").value).then(function (res) {
+      if (btn) { btn.disabled = false; btn.textContent = "운영자 로그인"; }
+      if (!res.ok) { showAdmErr(admErrorText(res)); return; }
+      clearAdmErr();
+      $("admName").value = "";
+      $("admCode").value = "";
+      ui.ovl = null;
+      renderOvl();
+      loginAs(res.user.id, "console");
+      setTimeout(goAdminSettings, 80);
+    }, function () {
+      if (btn) { btn.disabled = false; btn.textContent = "운영자 로그인"; }
+      showAdmErr("운영자 로그인 처리 중 문제가 생겼어요.");
+    });
   });
 
   window.addEventListener("popstate", function () {
@@ -3675,10 +4494,10 @@ body.locked{overflow:hidden}
   });
 
   /* ────────────────────────────  시작  ──────────────────────────── */
-  function init() {
-    if (!load()) {
-      state.members = seedMembers();
-      state.requests = seedRequests();
+  function seedAll() {
+    return Promise.all([seedMembers(), seedRequests()]).then(function (r) {
+      state.members = r[0];
+      state.requests = r[1];
       state.events = seedEvents();
       state.regular = normalizeRegular(REGULAR_DEFAULT);
       state.regNotes = seedRegNotes();
@@ -3687,12 +4506,23 @@ body.locked{overflow:hidden}
       state.sessionId = null;
       state.guest = normalizeGuest(GUEST_DEFAULT);
       save();
-    }
-    ui.gateTab = roomFromUrl();
-    if (ui.date > latestMonday()) ui.date = latestMonday();
-    ui.meetingKey = "reg:" + mondayOf(ui.date);
-    render();
-    syncUrl();
+      return true;
+    });
+  }
+  function init() {
+    return initAdmins().then(function () {
+      if (load()) return true;
+      return seedAll();
+    }).then(function () {
+      ui.gateTab = roomFromUrl();
+      if (ui.date > latestMonday()) ui.date = latestMonday();
+      ui.meetingKey = "reg:" + mondayOf(ui.date);
+      render();
+      syncUrl();
+    }, function () {
+      /* 해시·저장에 실패해도 화면은 열어 둡니다. */
+      render();
+    });
   }
   init();
 })();
