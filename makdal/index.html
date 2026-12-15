@@ -1619,6 +1619,40 @@ body{
 .hello-n .badge{font-size:9.5px;padding:3px 8px}
 .hero-check .badge.st-active-t{background:rgba(78,107,88,.10)}
 .hp-qline{color:#2B2825}
+
+/* ── v1.3 캘린더 날짜 팝업 (작은 모달) ── */
+.calpop{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(12px + env(safe-area-inset-bottom,0px))}
+.calpop-bg{position:absolute;inset:0;background:rgba(31,29,26,.34);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fade .16s}
+.calpop-card{
+  position:relative;width:100%;max-width:380px;max-height:72vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  border-radius:20px;border:1px solid var(--line2);background:linear-gradient(180deg,#FFFDFA,#F7F2E9);
+  box-shadow:0 -16px 46px -26px rgba(31,29,26,.55);padding:13px 14px 15px;
+  animation:calpopIn .2s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes calpopIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.calpop-h{display:flex;align-items:center;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.calpop-h b{font-family:var(--f-serif);font-size:15.5px;font-weight:700;color:#1F1D1A;letter-spacing:-.01em}
+.calpop-h span.cp-wd{font-family:var(--f-disp);font-size:10px;letter-spacing:.14em;color:#8C8377}
+.calpop-h .sheet-x{margin-left:auto;width:30px;height:30px;border-radius:9px}
+.cp-list{display:flex;flex-direction:column;gap:7px;margin-top:11px}
+.cp-item{display:flex;align-items:center;gap:8px;width:100%;padding:10px 11px;border-radius:13px;border:1px solid var(--line2);background:#FFFFFF;text-align:left;color:inherit}
+.cp-item:active{background:#F1EADD}
+.cp-item .mt-badge{flex:0 0 auto}
+.cp-t{flex:1 1 auto;min-width:0;font-family:var(--f-head);font-size:13px;font-weight:800;color:#1F1D1A;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-time{flex:0 0 auto;font-family:var(--f-disp);font-size:11px;color:#8C8377;font-variant-numeric:tabular-nums}
+.cp-empty{margin-top:12px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.calpop-foot{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.calpop-foot .mini-btn{width:100%;height:42px}
+.calpop-note{margin:0;font-size:11px;color:#8C8377;line-height:1.5}
+
+/* ── v1.3 MY 상단 원형 프로필 사진 ── */
+.hello-n .hn{display:inline-flex;align-items:center;gap:9px;vertical-align:middle;min-width:0}
+.hello-n .hn .av{width:38px;height:38px;border-radius:50%;font-size:15px}
+
+/* ☰ → 계정 설정 오버레이 — 패널 안의 카드 테두리를 겹치지 않게 정리 */
+#acctWrap{padding:0;border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin-top:16px}
+#acctWrap .set-card{padding:0;margin-top:0;border:0;background:transparent;box-shadow:none}
+#acctWrap .set-card::before,#acctWrap .set-card::after{display:none}
 </style>
 </head>
 <body>
@@ -1703,6 +1737,11 @@ body{
       <span class="mi-t"><b>운영 콘솔</b><span>KPI · 내부 심사 · 코드 관리</span></span>
       <span class="mi-arrow">›</span>
     </button>
+    <button class="menu-i" data-act="menu-account" id="menuAccount" hidden aria-haspopup="dialog">
+      <span class="mi-ico">👤</span>
+      <span class="mi-t"><b>계정 설정</b><span>프로필 사진 · 아이디(ID) · 이름 · 비밀번호</span></span>
+      <span class="mi-arrow">›</span>
+    </button>
     <button class="menu-i" data-act="menu-admin" aria-haspopup="dialog">
       <span class="mi-ico">⚙️</span>
       <span class="mi-t"><b>운영자 설정</b><span>운영진 전용 · 운영 콘솔 설정</span></span>
@@ -1749,6 +1788,8 @@ body{
 
     <div class="panel req-done" id="reqDone" hidden></div>
 
+    <div class="panel" id="acctWrap" hidden></div>
+
     <form class="panel" id="admForm" autocomplete="off" hidden>
       <div class="field">
         <label for="admName">아이디(ID) · ID</label>
@@ -1783,6 +1824,18 @@ body{
   <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-label="참가자 상세"></div>
 </div>
 
+<!-- 캘린더 날짜 팝업 (v1.3 · 작은 모달) -->
+<div id="calpop" class="calpop" hidden>
+  <div class="calpop-bg" data-act="calpop-close"></div>
+  <div class="calpop-card" role="dialog" aria-modal="true" aria-labelledby="calpopTitle">
+    <div class="calpop-h">
+      <b id="calpopTitle">-</b><span class="cp-wd" id="calpopWd"></span>
+      <button class="sheet-x" data-act="calpop-close" aria-label="닫기">✕</button>
+    </div>
+    <div id="calpopBody"></div>
+  </div>
+</div>
+
 <!-- 토스트 -->
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -1804,9 +1857,9 @@ body{
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
   /* 저장 키는 v1.1 그대로 둡니다 — 이미 이 브라우저에 저장된 데모 데이터(명단·출석·방)를
-     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:12 · events[].creatorId 추가). */
+     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:13 · v1.3은 저장 구조 변경 없음). */
   var STORE_KEY = "makdal.proto.v11";
-  var APP_VER = "v1.2";                   // 하단 표기 · 저장 키와 함께 올립니다
+  var APP_VER = "v1.3";                   // 하단 표기 · 저장 키와 함께 올립니다
   var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
   var HASH_ALGO = "SHA-256";                // 비밀번호 단방향 해시
   var HASH_SALT_BYTES = 16;                 // 사람마다 다른 salt
@@ -2455,7 +2508,7 @@ body{
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 12, members: state.members, requests: state.requests, sessionId: state.sessionId,
+        v: 13, members: state.members, requests: state.requests, sessionId: state.sessionId,
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
         events: state.events, rsvps: state.rsvps, attended: state.attended
       }));
@@ -2609,7 +2662,7 @@ body{
     calY: dt(DEMO_TODAY).getFullYear(),
     calM: dt(DEMO_TODAY).getMonth(),   // 0 = 1월
     runCat: "all",             // RUN 필터: all · regular · event · trail · race
-    runDate: null,             // 캘린더에서 고른 날짜 (다시 누르면 해제)
+    calPop: null,              // 캘린더에서 탭한 날짜 (작은 팝업에 표시 중인 날짜)
     meTab: "me",
     checkFilter: "all",        // 출석체크 필터: all · member · guest
     walkin: false,             // 현장 추가 입력 열림
@@ -2621,6 +2674,7 @@ body{
     meetingKey: null,           // 출석 체크에서 선택한 모임(방) — reg:날짜 또는 ev:아이디
     meetEdit: null,             // 편집 중인 모임 키
     meetNew: false,             // 새 이벤트 방 개설 폼 열림
+    meetNewDate: null,          // 캘린더 팝업에서 [일정 추가]로 열 때 기본 날짜
     mdEdit: false,              // 모임 상세 안에서 내용 수정 폼 열림
     mtKey: null,                // 모임 상세 페이지로 보고 있는 모임 키
     sheetId: null,
@@ -2668,7 +2722,7 @@ body{
      [막달러 등록]과 [운영자 설정]은 오버레이로 열려서
      보던 화면을 잃지 않고 닫기(←)로 돌아옵니다.                     */
   function setLock() {
-    if (ui.ovl || ui.menu) document.body.classList.add("locked");
+    if (ui.ovl || ui.menu || ui.calPop) document.body.classList.add("locked");
     else document.body.classList.remove("locked");
   }
   function renderMenu() {
@@ -2676,6 +2730,8 @@ body{
     $("menuRoster").hidden = !isAdminSession();
     $("menuCheck").hidden = !(isAdminSession() || isCaptainSession());
     $("menuConsole").hidden = !isAdminSession();
+    /* 계정 설정 — 로그인한 사람(막달러·운영자·게스트)에게만. 게이트에선 숨김 */
+    $("menuAccount").hidden = !session();
     $("menuLogout").hidden = !session();
     if (ui.menu) placeMenu();
     setLock();
@@ -2713,14 +2769,25 @@ body{
     $("ovl").hidden = !o;
     if (!o) return;
     var isReq = o === "request";
-    $("ovlTitle").textContent = isReq ? "막달러 등록" : "운영자 설정";
+    var isAcct = o === "account";
+    $("ovlTitle").textContent = isReq ? "막달러 등록" : (isAcct ? "계정 설정" : "운영자 설정");
     $("ovlLead").innerHTML = isReq
       ? '<b>아이디(ID) → 이름 → 비밀번호</b> 순서로 보내 주세요. 운영진이 승인하면 [막달러] 탭에서 <b>아이디·비밀번호</b>로 로그인합니다. 비밀번호는 평문이 아니라 <b>SHA-256 해시</b>로만 저장됩니다.'
-      : '운영자 <b>아이디(ID)</b>와 <b>운영자 코드</b>를 입력하세요. 승인되면 운영 콘솔의 설정 영역으로 이동합니다.';
+      : (isAcct ? '프로필 사진 · 아이디(ID) · 이름 · 비밀번호를 이 화면에서 바꿉니다.' : '운영자 <b>아이디(ID)</b>와 <b>운영자 코드</b>를 입력하세요. 승인되면 운영 콘솔의 설정 영역으로 이동합니다.');
     $("reqForm").hidden = !isReq || !!ui.reqDone;
     $("reqDone").hidden = !isReq || !ui.reqDone;
-    $("admForm").hidden = isReq;
+    $("admForm").hidden = isReq || isAcct;
+    $("acctWrap").hidden = !isAcct;
     if (isReq && ui.reqDone) renderReqDone();
+    if (isAcct) renderAcct();
+  }
+  /* ☰ → 계정 설정 — MY 탭에 있던 계정 설정 카드를 오버레이 안에 그립니다. */
+  function renderAcct() {
+    var box = $("acctWrap");
+    if (!box) return;
+    var s = session();
+    if (!s) { box.innerHTML = ""; return; }
+    box.innerHTML = settingsCard(s, derive(s));
   }
   function renderReqDone() {
     var r = ui.reqDone;
@@ -2796,22 +2863,21 @@ body{
           '<span class="hello-eyebrow">' + eyebrow + '</span>' +
           gradeBadge(d, true) +
         '</div>' +
-        '<h1 class="hello-n">' + esc(displayName(m)) + ' <span class="badge ' + st.badge + '">' + st.icon + ' ' + st.latin + '</span>' +
+        '<h1 class="hello-n"><span class="hn">' + avatarHtml(m, st.cls) + esc(displayName(m)) + '</span> <span class="badge ' + st.badge + '">' + st.icon + ' ' + st.latin + '</span>' +
           (m.isAdmin ? ' <span class="badge st-pending-t">ADMIN</span>' : '') +
           (m.captain ? ' <span class="badge st-active-t">🎖️ CAPTAIN</span>' : '') + '</h1>' +
         '<p class="hello-s">' + subline(m, d) + '</p>' +
       '</div>' +
       attSummary(m, d) +
-      hpCard(m, d) +
       logCard(m, d) +
       passCard(m, d) +
       questCard(m, d) +
-      settingsCard(m, d) +
       rulesCard() +
       footNote(m);
   }
 
-  /* ── ⚙️ 계정 설정 — 프로필 사진 · 이름 · 아이디(ID) · 비밀번호 ── */
+  /* ── ⚙️ 계정 설정 — 프로필 사진 · 이름 · 아이디(ID) · 비밀번호 ──
+     v1.3부터 MY 탭이 아니라 ☰ 메뉴 → 계정 설정(오버레이)에서 엽니다. */
   function settingsCard(m, d) {
     var pass = isPassHolder(d);
     var initial = String(m.name || "?").charAt(0);
@@ -2867,7 +2933,9 @@ body{
   }
 
   /* MY — 운영자도 막달러와 같은 개인 대시보드를 씁니다.
-     (출석 현황 · 분기 자격 게이지 · 출결 로그 · 계정 설정) */
+     (출석 현황 · 출결 로그 · 30% 패스 · 이번 주 미션)
+     v1.3: 분기 자격 게이지 카드와 계정 설정 섹션을 MY에서 덜어 냈습니다.
+           계정 설정은 ☰ 메뉴 → 계정 설정으로 옮겼습니다. */
   function myScreen(s) {
     return renderMe(s);
   }
@@ -2898,7 +2966,7 @@ body{
       iso = isoOf(d);
       dow = d.getDay();
       cats = calCatsOn(iso, dow);
-      var cls = "cal-d" + (d.getMonth() === mo ? " in" : " out") + (iso === DEMO_TODAY ? " today" : "") + (ui.runDate === iso ? " sel" : "");
+      var cls = "cal-d" + (d.getMonth() === mo ? " in" : " out") + (iso === DEMO_TODAY ? " today" : "") + (ui.calPop === iso ? " sel" : "");
       var dots = cats.slice(0, 3).map(function (c) {
         return '<i style="background:' + CATS[c].color + '"></i>';
       }).join("");
@@ -2922,8 +2990,65 @@ body{
         '<div class="cal-leg">' + CAT_ORDER.map(function (c) {
           return '<span><i style="background:' + CATS[c].color + '"></i>' + CATS[c].label + '</span>';
         }).join("") + '</div>' +
-        '<p class="hint">날짜를 탭하면 그날 일정만 모아 봅니다. 다시 누르면 전체로 돌아갑니다.</p>' +
+        '<p class="hint">날짜를 탭하면 그날 일정이 작은 팝업으로 뜨고, 팝업에서 일정을 누르면 모임 상세로 넘어갑니다.</p>' +
       '</section>';
+  }
+
+  /* ── 캘린더 날짜 팝업 (v1.3) ────────────────────────────────
+     날짜를 탭하면 아래 목록을 필터링하는 대신 작은 모달을 띄웁니다.
+     · 일정이 있으면: 그날 일정 목록(종류 배지 + 제목 + 시간), 하단 [+ 일정 추가]
+     · 일정이 없으면: 안내 한 줄 + [+ 일정 추가] (게스트는 안내 한 줄만)
+     · 일정을 누르면 팝업을 닫고 모임 상세(#mdetail)로 이동합니다.
+     · [+ 일정 추가]는 그 날짜가 채워진 새 이벤트 방 개설 폼을 엽니다. */
+  function meetingsOnDate(iso) {
+    var out = [];
+    if (wd(iso) === "월" && iso >= FIRST_MEETING) out.push(regularMeeting(iso));
+    eventsOn(iso).forEach(function (mt) { out.push(mt); });
+    return out.sort(sortMeetings);
+  }
+  function canAddMeeting() { return isMakerSession(session()); }
+  function openCalPop(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return;
+    ui.calPop = iso;
+    render();
+  }
+  function closeCalPop() {
+    ui.calPop = null;
+    render();
+  }
+  function renderCalPop() {
+    var box = $("calpop");
+    if (!box) return;
+    var iso = ui.calPop;
+    if (!iso || !session()) { box.hidden = true; setLock(); return; }
+    var list = meetingsOnDate(iso);
+    var maker = canAddMeeting();
+    $("calpopTitle").textContent = fmt(iso) + " (" + wd(iso) + ")";
+    $("calpopWd").textContent = list.length ? list.length + "개 일정" : "";
+
+    var body = "";
+    if (list.length) {
+      body += '<div class="cp-list">' + list.map(function (mt) {
+        var cat = catOf(mt), C = CATS[cat];
+        return '<button class="cp-item" data-act="calpop-open" data-key="' + esc(mt.key) + '" aria-label="' + esc(mt.title) + ' 상세 보기">' +
+            '<span class="mt-badge b-' + cat + '"><i class="cd"></i>' + C.label + '</span>' +
+            '<span class="cp-t">' + esc(mt.title) + '</span>' +
+            '<span class="cp-time">' + esc(mt.time) + '</span>' +
+          '</button>';
+      }).join("") + '</div>';
+    } else {
+      body += '<p class="cp-empty">등록된 일정이 없습니다.</p>';
+    }
+
+    body += '<div class="calpop-foot">' +
+      (maker
+        ? '<button class="mini-btn primary" data-act="calpop-add" data-d="' + esc(iso) + '">+ 일정 추가</button>'
+        : '<p class="calpop-note">일정 추가는 막달러(정식 멤버)와 운영자만 할 수 있어요.</p>') +
+    '</div>';
+
+    $("calpopBody").innerHTML = body;
+    box.hidden = false;
+    setLock();
   }
 
   function runScreen(s) {
@@ -2939,7 +3064,6 @@ body{
     var list = all.filter(function (mt) {
       if (catKey === "mine") { if (!isRsvpedBy(mt.key, s)) return false; }
       else if (catKey !== "all" && catOf(mt) !== catKey) return false;
-      if (ui.runDate && mt.date !== ui.runDate) return false;
       return true;
     });
 
@@ -2954,14 +3078,9 @@ body{
           '<i class="cd"></i>' + CATS[c].label + '</button>';
       }).join("") + '</div>';
 
-    var dateChip = ui.runDate
-      ? '<div class="run-date"><span>📅 <b>' + fmt(ui.runDate) + ' (' + wd(ui.runDate) + ')</b> 일정만 보는 중</span>' +
-        '<button class="mini-btn" data-act="cal-clear">전체 보기 ✕</button></div>'
-      : '';
-
     var emptyMsg = catKey === "mine"
       ? '아직 참석 신청한 일정이 없습니다.<br>카드의 <b>참석 신청</b>을 누르면 여기에 모입니다.'
-      : (ui.runDate ? "이 날짜에는 해당 종류의 일정이 없습니다." : "이 종류의 모임이 없습니다.");
+      : "이 종류의 모임이 없습니다.";
     var cards = list.length
       ? '<div class="mt-list">' + list.map(function (mt) { return runMeetCard(mt, s, viewerPass); }).join("") + '</div>'
       : '<div class="empty"><span class="em">' + (catKey === "mine" ? "✋" : "🗺") + '</span>' + emptyMsg + '</div>';
@@ -2977,7 +3096,6 @@ body{
       ? '<div class="run-acts">' +
           '<button class="mini-btn primary" data-act="meet-new" aria-expanded="' + (ui.meetNew ? "true" : "false") + '">' +
             (ui.meetNew ? "✕ 개설 닫기" : "+ 이벤트 방 개설") + '</button>' +
-          '<span class="ra-hint">정기런 제외 · 자격 미반영으로 열립니다</span>' +
         '</div>'
       : "";
     var rightLabel = catKey === "mine" ? "내 신청 " + list.length + "개"
@@ -2995,9 +3113,9 @@ body{
       '<section class="hud run-list" id="runList">' +
         '<div class="sec-h"><h2>모임 일정</h2><em>UPCOMING</em><span class="right">' + rightLabel + '</span></div>' +
         createBar + formHtml +
-        chips + dateChip + cards +
+        chips + cards +
         '<p class="hint">카드를 누르면 <b>모임 상세</b>가 열립니다. 방마다 따로 신청할 수 있고, 실제 출석은 운영진(또는 임시 캡틴)이 확인합니다.' +
-          (canCreate ? '<br>막달러는 <b>+ 이벤트 방 개설</b>로 직접 방을 열 수 있습니다(정기런 제외 · 자격 미반영).' : '') + '</p>' +
+          (canCreate ? '<br>막달러는 <b>+ 이벤트 방 개설</b>로 직접 방을 열 수 있습니다.' : '') + '</p>' +
       '</section>' +
       footNote(s);
   }
@@ -3206,50 +3324,6 @@ body{
       '</div>';
   }
 
-  /* 분기 자격 게이지 — 달력 분기(1~3·4~6·7~9·10~12월) 기준.
-     이번 분기에 출석했으면 '다음 분기 유지 확정', 아직이면 마감까지 남은 일수를 보여줍니다. */
-  function hpCard(m, d) {
-    if (d.state === "active" || d.state === "warn") {
-      var total = diffDays(d.q.start, d.q.end) + 1;
-      var left = Math.max(0, diffDays(DEMO_TODAY, d.q.end));
-      var pct = d.qCount > 0 ? 1 : clamp(1 - left / total, 0, 1);
-      var filled = d.qCount > 0 ? 10 : Math.max(1, Math.round(pct * 10));
-      var cells = "";
-      for (var i = 0; i < 10; i++) {
-        cells += '<i class="' + (i < filled ? "on" : "") + (d.state === "warn" && i === filled - 1 ? " last" : "") + '"></i>';
-      }
-      var big = d.state === "warn" ? "D-" + d.dday : (d.qCount > 0 ? "유지 확정" : "유지");
-      var bigL = d.state === "warn" ? "분기 마감까지" : (d.qCount > 0 ? "다음 분기 확정" : "자격 유지");
-      var head = d.state === "warn"
-        ? "이번 분기 마감(" + fmt(d.q.end) + ")까지 D-" + d.dday + " · 1회 이상 참여 필요"
-        : esc(d.q.name) + " 출석 완료 · 다음 " + esc(d.nq.name) + " 유지 확정";
-      if (m.isAdmin && d.state === "active") head = esc(d.q.name) + " · 운영자 상시 유지 (" + d.qCount + "회 출석)";
-      return '' +
-        '<section class="hud">' +
-          '<div class="sec-h"><h2>분기 자격 게이지</h2><em>QUARTER PASS</em><span class="right">' + esc(d.q.full) + '</span></div>' +
-          '<div class="hp-dday"><b style="color:' + (d.state === "warn" ? "#A9772E" : "#2F4638") + '">' + big + '</b><span>' + bigL + '</span></div>' +
-          '<div class="hp ' + (d.state === "warn" ? "warn" : "") + '">' + cells + '</div>' +
-          '<p class="hp-qline">' + head + '</p>' +
-          '<div class="hp-meta"><span>이번 분기 출석 <b>' + d.qCount + '회</b></span><span>직전 ' + esc(d.pq.name) + ' <b>' + d.pqCount + '회</b></span></div>' +
-          '<div class="hp-meta"><span>분기 마감 <b>' + fmt(d.q.end) + '</b></span><span>다음 분기 <b>' + esc(d.nq.name) + '</b></span></div>' +
-          (d.state === "warn"
-            ? '<div class="warn-banner"><span class="em">⚠️</span><span>' + esc(d.q.name) + '에 아직 출석이 없습니다. <b>' + fmt(d.q.end) + '</b>까지 1회 참석하지 않으면 <b>' + esc(d.nq.name) + '</b> 시작과 함께 자격이 사라집니다.</span></div>'
-            : '<p class="hint">분기마다 <b>1회 이상 출석</b>하면 다음 분기 자격이 유지됩니다. 분기가 시작될 때 직전 분기 출석이 <b>0회</b>면 자격이 박탈돼요.<br>2026년 12월 31일까지는 기존 멤버 전원 자격 유지(유예)입니다.</p>') +
-        '</section>';
-    }
-
-    var msg;
-    if (d.state === "pending") msg = "운영진 확인이 끝나면 이 게이지가 열립니다.";
-    else if (d.state === "guest") msg = "막달러가 되면 분기 자격 게이지가 열립니다. 지금은 게스트 퀘스트만 보입니다.";
-    else msg = "직전 " + esc(d.pq.name) + " 출석이 0회라 " + esc(d.q.name) + " 시작과 함께 자격이 상실됐습니다. 게스트 3회를 다시 채우면 재입장 심사를 받습니다.";
-
-    return '' +
-      '<section class="hud">' +
-        '<div class="sec-h"><h2>분기 자격 게이지</h2><em>QUARTER PASS</em><span class="right">LOCKED</span></div>' +
-        '<div class="hp ' + (d.state === "expired" ? "dead" : "off") + '"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
-        '<p class="hint">' + msg + '</p>' +
-      '</section>';
-  }
   function questCard(m, d) {
     if (d.state === "active" || d.state === "warn") {
       var thisMonday = latestMonday();
@@ -3561,17 +3635,14 @@ body{
     var creating = !mt;
     var isEvent = creating || mt.kind === "event";
     var title = creating ? "" : mt.title;
-    var date = creating ? addDays(latestMonday(), 6) : mt.date;
+    var date = creating ? (ui.meetNewDate || addDays(latestMonday(), 6)) : mt.date;
     var time = creating ? "19:00" : mt.time;
     var loc = creating ? "" : (mt.location || "");
     var note = creating ? "" : (mt.note || "");
     var target = creating ? "all" : mt.target;
-    /* 자격 반영 — 운영자만. 일반 막달러가 여는 방은 미반영으로 고정됩니다. */
-    var qual = creating ? admin : mt.countForQual;
     var roCat = (creating || admin) ? "" : " disabled";
     var roDate = (creating || admin) ? "" : " disabled";
     var roTarget = (creating || admin) ? "" : " disabled";
-    var roQual = admin ? "" : " disabled";
     var cat = creating ? "event" : catOf(mt);
 
     var catField = isEvent
@@ -3592,8 +3663,8 @@ body{
 
     var lead = admin ? ""
       : '<p class="mf-lead">' + (creating
-          ? "정기런은 운영자만 만듭니다. <b>이벤트·트레일런·대회</b> 방을 열 수 있고, 여는 방은 <b>자격 미반영</b>으로 기록됩니다."
-          : "<b>내용(제목·시간·장소·진행 내용)만</b> 고칠 수 있습니다. 날짜·참여 대상·자격 반영은 운영자만 바꿉니다.") + '</p>';
+          ? "정기런은 운영자만 만듭니다. <b>이벤트·트레일런·대회</b> 방을 열 수 있습니다."
+          : "<b>내용(제목·시간·장소·진행 내용)만</b> 고칠 수 있습니다. 날짜·참여 대상은 운영자만 바꿉니다.") + '</p>';
 
     return '<div class="meet-form">' +
         '<div class="mf-h">' + (creating ? "🎉 새 이벤트 방 개설" : "✏️ 모임 내용 수정") +
@@ -3608,9 +3679,6 @@ body{
           targetField +
           '<div class="mf-field full"><label for="mfNote">진행 내용 · 특이사항</label><textarea id="mfNote" placeholder="예: 이번 주는 우천으로 코스 단축 · 19:00 백범광장 집합 · 뒤풀이 안씨막걸리">' + esc(note) + '</textarea></div>' +
         '</div>' +
-        (isEvent
-          ? '<label class="mf-check' + (admin ? "" : " locked") + '"><input type="checkbox" id="mfQual"' + (qual && admin ? " checked" : "") + roQual + '> 출석 기록·90일 자격 유지에 반영' +
-              (admin ? '' : ' <b>· 운영자만 설정</b>') + '</label>' : '') +
         '<div class="mf-btns"><button class="mini-btn primary" data-act="meet-save">' + (creating ? "방 개설" : "저장") + '</button>' +
           '<button class="mini-btn" data-act="meet-cancel">취소</button></div>' +
       '</div>';
@@ -4116,6 +4184,7 @@ body{
     renderTabbar();
     renderSheet();
     renderDetail();
+    renderCalPop();
     renderMenu();
     renderOvl();
   }
@@ -4178,7 +4247,7 @@ body{
     ui.calY = dt(DEMO_TODAY).getFullYear();
     ui.calM = dt(DEMO_TODAY).getMonth();
     ui.runCat = "all";
-    ui.runDate = null;
+    ui.calPop = null;
     ui.checkFilter = "all";
     ui.walkin = false;
     ui.meTab = "me";
@@ -4186,6 +4255,7 @@ body{
     ui.meetingKey = "reg:" + latestMonday();
     ui.meetEdit = null;
     ui.meetNew = false;
+    ui.meetNewDate = null;
     ui.mdEdit = false;
     ui.sheetId = null;
     ui.mtKey = null;
@@ -4692,7 +4762,7 @@ body{
     ui.mtKey = null;
     ui.meTab = "me";
     ui.screen = "run";
-    ui.runDate = null;
+    ui.calPop = null;
     ui.reqDone = null;
     ui.gateTab = "login";
     ui.menu = false;
@@ -5058,7 +5128,7 @@ body{
       var dateEl = $("mfDate");
       var date = dateEl ? dateEl.value : "";
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("날짜를 선택해 주세요"); return; }
-      var qEl = $("mfQual"), tEl = $("mfTarget");
+      var tEl = $("mfTarget");
       var cEl = $("mfCat");
       var catWanted = (cEl && CATS[cEl.value]) ? cEl.value : "event";
       /* 정기런은 운영자만 · 일반 막달러가 보낸 값도 이벤트로 떨어뜨립니다. */
@@ -5067,20 +5137,22 @@ body{
         cat: catWanted,
         title: title, date: date, time: time || "19:00", location: loc, note: note,
         target: tEl ? tEl.value : "all",
-        /* 자격 반영은 운영자만 — 일반 막달러가 연 방은 미반영(false)으로 고정 */
-        countForQual: (s.isAdmin && qEl) ? !!qEl.checked : false,
+        /* v1.3: 방 개설 화면에서 자격 반영 항목을 없앴습니다.
+           새로 여는 이벤트·트레일런·대회 방은 자격 미반영(false)으로 저장합니다. */
+        countForQual: false,
         creatorId: s.id
       });
       state.events.push(e);
       state.rsvps["ev:" + e.id] = state.rsvps["ev:" + e.id] || [];
       save();
       ui.meetNew = false;
+      ui.meetNewDate = null;
       ui.meetEdit = null;
       ui.mdEdit = false;
       ui.meetingKey = "ev:" + e.id;
       ui.date = e.date;
       render();
-      toast("🎉 " + CATS[e.cat].label + " 개설 · " + e.title + (e.countForQual ? " · 자격 반영" : " · 자격 미반영"));
+      toast("🎉 " + CATS[e.cat].label + " 개설 · " + e.title);
       return;
     }
 
@@ -5105,8 +5177,6 @@ body{
         if (/^\d{4}-\d{2}-\d{2}$/.test(d2)) { ev.date = d2; ui.date = d2; }
         var tg = $("mfTarget");
         if (tg) ev.target = tg.value === "member" ? "member" : "all";
-        var qq = $("mfQual");
-        if (qq) ev.countForQual = !!qq.checked;
         var cc = $("mfCat");
         if (cc && CATS[cc.value]) ev.cat = cc.value === "regular" ? "event" : cc.value;
       }
@@ -5297,6 +5367,8 @@ body{
     else if (act === "save-admin-id") { saveAdminId(); }
     else if (act === "save-admin-code") { saveAdminCode(); }
     else if (act === "admin-acct") {
+      ui.ovl = null;
+      ui.menu = false;
       ui.screen = "console";
       render();
       setTimeout(goAdminSettings, 60);
@@ -5324,19 +5396,37 @@ body{
       if (ny < L.minY || (ny === L.minY && nm < L.minM)) return;
       if (ny > L.maxY || (ny === L.maxY && nm > L.maxM)) return;
       ui.calY = ny; ui.calM = nm;
-      if (act === "cal-next" && dir === 1) ui.runDate = null;
+      if (act === "cal-next" && dir === 1) ui.calPop = null;
       render();
     }
     else if (act === "cal-day") {
-      var cd = el.getAttribute("data-d");
-      ui.runDate = ui.runDate === cd ? null : cd;
-      render();
-      if (ui.runDate) {
-        var box = document.querySelector(".run-list");
-        if (box) { try { box.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e3) {} }
-      }
+      openCalPop(el.getAttribute("data-d"));
     }
-    else if (act === "cal-clear") { ui.runDate = null; render(); }
+    else if (act === "calpop-close") { closeCalPop(); }
+    else if (act === "calpop-open") {
+      var pk = el.getAttribute("data-key");
+      closeCalPop();
+      openMeetingDetail(pk);
+    }
+    else if (act === "calpop-add") {
+      var ad = el.getAttribute("data-d");
+      if (!isMakerSession(session())) { toast("일정 추가는 막달러(정식 멤버)와 운영자만 할 수 있어요"); return; }
+      closeCalPop();
+      ui.screen = "run";
+      ui.meetNewDate = /^\d{4}-\d{2}-\d{2}$/.test(String(ad || "")) ? ad : null;
+      ui.meetNew = true;
+      ui.meetEdit = null;
+      ui.mdEdit = false;
+      ui.mtKey = null;
+      render();
+      var fbox = document.querySelector(".meet-form");
+      if (fbox) { try { fbox.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e6) {} }
+    }
+    else if (act === "menu-account") {
+      if (!session()) { ui.menu = false; renderMenu(); toast("로그인하면 계정 설정을 열 수 있어요"); return; }
+      clearAdmErr();
+      openOvl("account");
+    }
     else if (act === "run-cat") { ui.runCat = el.getAttribute("data-c") || "all"; render(); }
     else if (act === "save-name") { saveMyName(); }
     else if (act === "save-pw") { changeMyPw(); }
@@ -5356,9 +5446,9 @@ body{
     }
     else if (act === "meet-new") {
       if (!isMakerSession(session())) { toast("이벤트 방 개설은 막달러(정식 멤버)와 운영자만 할 수 있어요"); return; }
-      ui.meetNew = !ui.meetNew; ui.meetEdit = null; ui.mdEdit = false; render();
+      ui.meetNew = !ui.meetNew; ui.meetNewDate = null; ui.meetEdit = null; ui.mdEdit = false; render();
     }
-    else if (act === "meet-cancel") { ui.meetNew = false; ui.meetEdit = null; ui.mdEdit = false; render(); }
+    else if (act === "meet-cancel") { ui.meetNew = false; ui.meetNewDate = null; ui.meetEdit = null; ui.mdEdit = false; render(); }
     /* 모임 상세 안의 개설자·운영자 도구 */
     else if (act === "md-edit") {
       var emt = meetingByKey(ui.mtKey);
@@ -5376,7 +5466,6 @@ body{
     else if (act === "md-del") { meetDelete(ui.mtKey); }
     else if (act === "run-mine") {
       ui.runCat = "mine";
-      ui.runDate = null;
       render();
       var rl = $("runList");
       if (rl) { try { rl.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e5) {} }
@@ -5423,10 +5512,10 @@ body{
         ui = {
           screen: "run", view: "me", gateTab: "login", reqDone: null, menu: false, ovl: null, ovlScroll: 0,
           calY: dt(DEMO_TODAY).getFullYear(), calM: dt(DEMO_TODAY).getMonth(),
-          runCat: "all", runDate: null,
+          runCat: "all", calPop: null,
           meTab: "me", checkFilter: "all", walkin: false,
           rosterOpen: false, rosterRoom: "member", rosterFilter: "all",
-          codeDraft: "", date: DEMO_TODAY, meetingKey: "reg:" + latestMonday(), meetEdit: null, meetNew: false, mdEdit: false,
+          codeDraft: "", date: DEMO_TODAY, meetingKey: "reg:" + latestMonday(), meetEdit: null, meetNew: false, meetNewDate: null, mdEdit: false,
           mtKey: null, sheetId: null, pendingCelebrate: null, internalOpen: true
         };
         $("cel").hidden = true;
@@ -5472,6 +5561,7 @@ body{
       return;
     }
     if (e.key === "Escape") {
+      if (ui.calPop) { closeCalPop(); return; }
       if (ui.menu) { ui.menu = false; renderMenu(); return; }
       if (ui.ovl) { closeOvl(); return; }
       if (!$("mdetail").hidden) { closeMeetingDetail(); return; }
