@@ -1619,6 +1619,28 @@ body{
 .top-home:focus-visible{outline:2px solid rgba(110,90,115,.55);outline-offset:3px}
 .top-home .top-brand{min-width:0}
 
+/* ── v2.1 모임 상세 · 댓글 창 ── */
+.cmt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.cmt{display:flex;gap:9px;align-items:flex-start}
+.cmt-av{width:30px;height:30px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(110,90,115,.12);border:1px solid var(--line2);font-family:var(--f-head);font-size:12px;font-weight:800;color:#4A443C}
+.cmt-av img{width:100%;height:100%;object-fit:cover;display:block}
+.cmt-main{min-width:0;flex:1 1 auto}
+.cmt-top{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+.cmt-top b{min-width:0;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800;color:#2B2825;letter-spacing:-.01em}
+.cmt-role{flex:0 0 auto;font-family:var(--f-disp);font-size:8.5px;font-weight:700;letter-spacing:.08em;padding:2px 5px;border-radius:5px;border:1px solid var(--line2);color:var(--muted);background:rgba(31,29,26,.03)}
+.cmt-role.admin{color:#7A5410;background:rgba(169,119,46,.12);border-color:rgba(169,119,46,.32)}
+.cmt-role.member{color:#2E4636;background:rgba(78,107,88,.12);border-color:rgba(63,93,73,.3)}
+.cmt-time{flex:0 0 auto;font-family:var(--f-disp);font-size:9.5px;color:var(--dim);margin-left:1px}
+.cmt-del{margin-left:auto;flex:0 0 auto;border:0;background:none;padding:2px 4px;font-family:inherit;font-size:10.5px;font-weight:700;color:#8E2F2A;cursor:pointer;border-radius:6px}
+.cmt-del:hover{background:rgba(156,59,50,.08)}
+.cmt-del:active{transform:scale(.96)}
+.cmt-tx{margin:3px 0 0;font-size:13px;line-height:1.62;color:#2B2825;word-break:break-word;overflow-wrap:anywhere}
+.cmt-form{display:flex;align-items:flex-end;gap:7px;margin-top:12px}
+.cmt-in{flex:1 1 auto;min-width:0;resize:none;max-height:120px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:#FFFFFF;font-family:inherit;font-size:13px;line-height:1.5;color:#2B2825;outline:none;-webkit-appearance:none;appearance:none}
+.cmt-in:focus{border-color:rgba(110,90,115,.5);box-shadow:0 0 0 3px rgba(110,90,115,.1)}
+.cmt-btn{flex:0 0 auto;padding:10px 14px;border-radius:12px;border:1px solid transparent;background:var(--g-main);color:#F8F4EA;font-family:var(--f-head);font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:none}
+.cmt-btn:active{transform:scale(.97)}
+
 /* ── v1.1 마무리 보정 ── */
 .top-in{gap:8px}
 .top-brand{font-size:15px;letter-spacing:-.01em}
@@ -2186,6 +2208,106 @@ body{
     return displayName({ nickname: r.nickname, name: r.name });
   }
 
+  /* ────────────────────────────  모임 댓글 (v2.1)  ──────────────────────────── */
+  function normalizeComment(c) {
+    if (!c) return null;
+    var id = String(c.id || "");
+    var key = String(c.eventKey || "");
+    if (!id || !key) return null;
+    var role = (c.authorRole === "admin" || c.authorRole === "member") ? c.authorRole : "guest";
+    return {
+      id: id, eventKey: key, authorId: String(c.authorId || ""),
+      authorName: String(c.authorName || ""), authorRole: role,
+      body: String(c.body == null ? "" : c.body), createdAt: String(c.createdAt || "")
+    };
+  }
+  /* 오래된 순(작성 순서) */
+  function normalizeComments(arr) {
+    var out = [];
+    (arr || []).forEach(function (c) { var n = normalizeComment(c); if (n) out.push(n); });
+    out.sort(function (a, b) {
+      if (a.createdAt === b.createdAt) return 0;
+      return a.createdAt < b.createdAt ? -1 : 1;
+    });
+    return out;
+  }
+  function commentsOf(key) {
+    return (state.comments || []).filter(function (c) { return c.eventKey === key; });
+  }
+  function commentById(id) {
+    var list = state.comments || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  /* 한국 시간 기준 'YYYY-MM-DD HH:mm' (서버(Apps Script)와 같은 형식) */
+  function seoulStamp() {
+    try {
+      var p = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(new Date());
+      var g = {};
+      p.forEach(function (x) { g[x.type] = x.value; });
+      if (g.year) return g.year + "-" + g.month + "-" + g.day + " " + (g.hour === "24" ? "00" : g.hour) + ":" + g.minute;
+    } catch (e) {}
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function cmtTime(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ""));
+    if (!m) return esc(s || "");
+    var head = m[1] === TODAY.slice(0, 4) ? m[2] + "." + m[3] : m[1] + "." + m[2] + "." + m[3];
+    return head + " " + m[4] + ":" + m[5];
+  }
+  function commentAuthor(c) {
+    var m = byId(c.authorId);
+    if (m) return displayName(m);
+    return c.authorName || c.authorId || "-";
+  }
+  function commentRoleTag(c) {
+    if (c.authorRole === "admin") return '<span class="cmt-role admin">운영자</span>';
+    if (c.authorRole === "member") return '<span class="cmt-role member">막달러</span>';
+    return '<span class="cmt-role guest">게스트</span>';
+  }
+  function commentAvatar(c) {
+    var m = byId(c.authorId);
+    if (m && m.avatar) return '<span class="cmt-av has-img"><img src="' + m.avatar + '" alt=""></span>';
+    var n = String((m && m.name) || c.authorName || "?");
+    return '<span class="cmt-av">' + esc(n.charAt(0)) + '</span>';
+  }
+  /* 모임 상세 — 참석자 명단 아래 댓글 창 */
+  function commentsSectionHtml(mt, s) {
+    var list = commentsOf(mt.key);
+    var myId = s ? s.id : "";
+    var admin = isAdminSession();
+    var items = list.length
+      ? '<ul class="cmt-list">' + list.map(function (c) {
+          var canDel = admin || (myId && c.authorId === myId);
+          return '<li class="cmt">' +
+            commentAvatar(c) +
+            '<div class="cmt-main">' +
+              '<div class="cmt-top"><b>' + esc(commentAuthor(c)) + '</b>' + commentRoleTag(c) +
+                '<span class="cmt-time">' + cmtTime(c.createdAt) + '</span>' +
+                (canDel ? '<button class="cmt-del" data-act="comment-del" data-id="' + esc(c.id) + '" aria-label="댓글 삭제">삭제</button>' : '') +
+              '</div>' +
+              '<p class="cmt-tx">' + nl2br(esc(c.body)) + '</p>' +
+            '</div>' +
+          '</li>';
+        }).join("") + '</ul>'
+      : '<div class="empty">아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.</div>';
+
+    return '<section class="md-sec cmt-sec" id="cmtSec">' +
+        '<div class="md-sec-h"><b>💬 댓글</b><span>' + list.length + '</span></div>' +
+        items +
+        '<div class="cmt-form">' +
+          (s
+            ? '<textarea id="cmtIn" class="cmt-in" rows="1" maxlength="500" placeholder="이 모임에 댓글 남기기 (최대 500자)" aria-label="댓글 입력"></textarea>' +
+              '<button type="button" class="cmt-btn" data-act="comment-add" data-key="' + esc(mt.key) + '">등록</button>'
+            : '<p class="hint">로그인하면 댓글을 남길 수 있어요.</p>') +
+        '</div>' +
+      '</section>';
+  }
+
   /* ────────────────────────────  출석 기록 (날짜 + 그날의 등급)  ────────────────────────────
      visits[] 는 { d: "YYYY-MM-DD", role: "member" | "guest" } 객체 배열입니다.
      v0.7 이전에 저장된 문자열 배열은 불러올 때 그날의 등급을 추정해 객체로 바꿉니다.
@@ -2352,7 +2474,8 @@ body{
     regNotes: {},         // { "YYYY-MM-DD": "그 주 정기런 특이사항" }
     events: [],           // 추가 이벤트 방 [{ id, title, date, time, location, note, target, countForQual, closed }]
     rsvps: {},            // 참석 신청 { "reg:2027-04-05": ["m1", ...], "ev:e1": [...] }
-    attended: {}          // 이벤트 방 출석 { "ev:e1": ["m1", ...] } — 정기런은 출석 기록(visits)을 그대로 씁니다.
+    attended: {},         // 이벤트 방 출석 { "ev:e1": ["m1", ...] } — 정기런은 출석 기록(visits)을 그대로 씁니다.
+    comments: []          // v2.1 모임 댓글 [{ id, eventKey, authorId, authorName, authorRole, body, createdAt }]
   };
   state.regular = normalizeRegular(REGULAR_DEFAULT);
 
@@ -2444,6 +2567,7 @@ body{
       });
       state.rsvps = p.rsvps || {};
       state.attended = p.attended || {};
+      state.comments = normalizeComments(p.comments);
       /* v0.8 이전에는 사람마다 rsvps(날짜 배열)로 신청을 들고 있었습니다.
          그 신청을 그날 정기런 방의 신청으로 옮깁니다. */
       if (!p.rsvps) {
@@ -2464,7 +2588,8 @@ body{
         v: 20, members: state.members, requests: state.requests, sessionId: state.sessionId,
         token: state.token,
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
-        events: state.events, rsvps: state.rsvps, attended: state.attended
+        events: state.events, rsvps: state.rsvps, attended: state.attended,
+        comments: (state.comments || []).slice(-400)
       }));
       return true;
     }
@@ -2755,6 +2880,7 @@ body{
     }
     state.regNotes = {};
     for (k in (st.regNotes || {})) if (st.regNotes.hasOwnProperty(k)) state.regNotes[k] = String(st.regNotes[k] || "");
+    state.comments = normalizeComments(st.comments);
     var cfg = st.config || {};
     state.guest = normalizeGuest({ code: cfg.guestCode, cycle: cfg.guestCodePeriod, changedAt: cfg.guestCodeChangedAt });
     state.regular = normalizeRegular({
@@ -4351,7 +4477,8 @@ body{
         '<div class="md-sec-h"><b>' + (can ? "참석자 명단" : "참석 인원") + '</b><span>' + people.length + '명</span></div>' +
         peopleHtml +
       '</section>' +
-      (can ? '<p class="hint">명단은 막달러(정식 멤버)와 운영자에게만 공개됩니다.</p>' : '');
+      (can ? '<p class="hint">명단은 막달러(정식 멤버)와 운영자에게만 공개됩니다.</p>' : '') +
+      commentsSectionHtml(mt, s);
   }
 
   /* ────────────────────────────  상세 시트  ──────────────────────────── */
@@ -5161,6 +5288,106 @@ body{
     catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
   }
 
+  /* ── 모임 댓글 — 등록 (v2.1) ──
+     로그인한 막달러·운영자·게스트 모두 작성 가능. 화면에먼저 넣고 서버로 보내며,
+     서버가 모르는 동작(구버전 Apps Script)이면 친절하게 안내하고 방금 넣은 것을 도로 벤다. */
+  function commentFail(res, undo) {
+    if (undo) undo();
+    if (res && res.code === "auth") { authLost(res.error || "세션이 만료되었습니다."); return; }
+    var msg = String((res && res.error) || "");
+    if (res && res.code === "action") {
+      toast("🛠 댓글 기능은 Apps Script 새 버전 배포가 필요해요");
+    } else if (res && res.code === "body") {
+      toast("⚠ " + (msg || "댓글을 확인해 주세요"));
+    } else if (res && res.code === "deny") {
+      toast("⚠ " + (msg || "삭제할 권한이 없어요"));
+    } else {
+      toast("⚠ 댓글 저장 실패 · " + (msg || "서버에 연결하지 못했습니다"));
+    }
+    render();
+  }
+  function addComment(key) {
+    var s = session();
+    if (!s) { toast("로그인하면 댓글을 남길 수 있어요"); return; }
+    var mt = meetingByKey(key);
+    if (!mt) { toast("일정을 찾을 수 없어요"); return; }
+    var el = $("cmtIn");
+    var body = String((el && el.value) || "").replace(/\r\n/g, "\n").replace(/^\s+|\s+$/g, "");
+    if (!body) { toast("댓글 내용을 입력해 주세요"); if (el) { try { el.focus(); } catch (e) {} } return; }
+    if (body.length > 500) { toast("댓글은 500자까지 쓸 수 있어요"); return; }
+
+    var c = {
+      id: "tmp" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+      eventKey: mt.key,
+      authorId: s.id,
+      authorName: String(s.name || s.nickname || ""),
+      authorRole: isAdminSession() ? "admin" : (s.role === "member" ? "member" : "guest"),
+      body: body,
+      createdAt: seoulStamp()
+    };
+    state.comments = normalizeComments((state.comments || []).concat([c]));
+    save();
+    if (el) el.value = "";
+    render();
+    var box = $("mdetail");
+    if (box) { try { box.scrollTop = box.scrollHeight; } catch (e2) {} }
+
+    if (!api.url || !state.token) { toast("💬 댓글을 남겼어요"); return; }
+    apiPost("addComment", { eventKey: mt.key, body: body }).then(function (res) {
+      if (!res || !res.ok) {
+        commentFail(res, function () {
+          state.comments = normalizeComments((state.comments || []).filter(function (x) { return x.id !== c.id; }));
+          save();
+        });
+        return;
+      }
+      api.online = true; api.error = null; api.lastSync = new Date();
+      if (res.state) applyServerState(res.state, res.you);
+      render();
+      toast("💬 댓글 등록 완료");
+    }, function () {
+      commentFail({ error: "서버에 연결하지 못했습니다" }, function () {
+        state.comments = normalizeComments((state.comments || []).filter(function (x) { return x.id !== c.id; }));
+        save();
+      });
+    });
+  }
+  /* ── 모임 댓글 — 삭제 (작성자 본인 또는 운영자만) ── */
+  function deleteComment(id) {
+    var s = session();
+    if (!s) return;
+    var c = commentById(id);
+    if (!c) return;
+    var mine = String(c.authorId) === String(s.id);
+    if (!mine && !isAdminSession()) { toast("내 댓글과 운영자만 삭제할 수 있어요"); return; }
+    var shortTx = c.body.length > 24 ? c.body.slice(0, 24) + "…" : c.body;
+    if (!window.confirm("댓글을 삭제할까요?\n\n" + commentAuthor(c) + " · " + shortTx)) return;
+
+    state.comments = normalizeComments((state.comments || []).filter(function (x) { return x.id !== c.id; }));
+    save();
+    render();
+    if (!api.url || !state.token) { toast("🗑 댓글을 삭제했어요"); return; }
+    var removed = c;
+    apiPost("deleteComment", { commentId: c.id }).then(function (res) {
+      if (!res || !res.ok) {
+        commentFail(res, function () {
+          state.comments = normalizeComments((state.comments || []).concat([removed]));
+          save();
+        });
+        return;
+      }
+      api.online = true; api.error = null; api.lastSync = new Date();
+      if (res.state) applyServerState(res.state, res.you);
+      render();
+      toast("🗑 댓글을 삭제했어요");
+    }, function () {
+      commentFail({ error: "서버에 연결하지 못했습니다" }, function () {
+        state.comments = normalizeComments((state.comments || []).concat([removed]));
+        save();
+      });
+    });
+  }
+
   function changeMyPw() {
     var s = session();
     if (!s) return;
@@ -5801,6 +6028,8 @@ body{
     else if (act === "check-back") { backFromCheck(); }
     else if (act === "go-my") { goMy(); }
     else if (act === "home") { goHome(); }
+    else if (act === "comment-add") { addComment(el.getAttribute("data-key")); }
+    else if (act === "comment-del") { deleteComment(id); }
     else if (act === "save-id") { saveMyId(); }
     else if (act === "save-admin-id") { saveAdminId(); }
     else if (act === "save-admin-code") { saveAdminCode(); }
@@ -6003,6 +6232,11 @@ body{
     if (e.key === "Enter" && e.target && e.target.id === "guestCodeIn") {
       e.preventDefault();
       saveGuestCode();
+      return;
+    }
+    if (e.key === "Enter" && e.target && e.target.id === "cmtIn" && !e.shiftKey) {
+      e.preventDefault();
+      addComment(ui.mtKey);
       return;
     }
     if (e.key === "Escape") {

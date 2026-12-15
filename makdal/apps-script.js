@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- *  남산 막달리기 · 출결 DB API  v2.0
+ *  남산 막달리기 · 출결 DB API  v2.1
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
@@ -17,7 +17,8 @@
  *
  *  [시트]
  *   SPREADSHEET_ID 아래 스프레드시트의 members / pending / events / rsvps /
- *   attendance / regNotes / config 탭을 그대로 씁니다. 헤더(1행)는 바꾸지 마세요.
+ *   attendance / regNotes / config / comments 탭을 그대로 씁니다. 헤더(1행)는 바꾸지 마세요.
+ *   (v2.1 — 모임 상세 댓글: comments 탭 · addComment / deleteComment)
  *
  *  [보안]
  *   · 비밀번호는 salt + SHA-256 해시로만 저장하고, sync 응답에는 해시·salt를 담지 않습니다.
@@ -27,7 +28,7 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.0";
+var API_VERSION = "2.1";
 var TOKEN_DAYS = 30;
 var SESSION_PROP = "MAKDAL_SESSIONS_V2";
 var TZ = "Asia/Seoul";
@@ -40,8 +41,11 @@ var SHEETS = {
   rsvps:      ["eventKey", "memberId", "createdAt"],
   attendance: ["eventKey", "memberId", "roleAtVisit", "checkedAt", "checkedBy"],
   regNotes:   ["date", "note", "updatedAt", "updatedBy"],
-  config:     ["key", "value", "updatedAt"]
+  config:     ["key", "value", "updatedAt"],
+  comments:   ["id", "eventKey", "authorId", "authorName", "authorRole", "body", "createdAt"]
 };
+
+var COMMENT_MAX = 500;   // 댓글 1건 최대 글자 수
 
 /* ─────────────────────────────  진입점  ───────────────────────────── */
 
@@ -67,7 +71,8 @@ function doGet(e) {
         rsvps: readTable_("rsvps").length,
         attendance: readTable_("attendance").length,
         regNotes: readTable_("regNotes").length,
-        config: readTable_("config").length
+        config: readTable_("config").length,
+        comments: commentsRows_().length
       } });
     }
     return json_({ ok: false, error: "unknown action: " + action, code: "action" });
@@ -121,6 +126,8 @@ function routePost_(action, b) {
     case "updateAdminConfig":return actUpdateAdminConfig_(b);
     case "setApproval":      return actSetApproval_(b);
     case "addWalkIn":        return actAddWalkIn_(b);
+    case "addComment":       return actAddComment_(b);
+    case "deleteComment":    return actDeleteComment_(b);
     default:
       return { ok: false, error: "unknown action: " + action, code: "action" };
   }
@@ -350,6 +357,27 @@ function eventOut_(r) {
   };
 }
 
+/* comments 탭이 아직 없거나 헤더가 비어 있어도 sync 전체가 깨지지 않게 합니다. */
+function commentsRows_() {
+  try { return readTable_("comments"); } catch (e) { return []; }
+}
+
+function commentOut_(r) {
+  var id = str_(r.id);
+  if (!id) return null;
+  var role = str_(r.authorRole);
+  if (role !== "admin" && role !== "member" && role !== "guest") role = "guest";
+  return {
+    id: id,
+    eventKey: str_(r.eventKey),
+    authorId: str_(r.authorId),
+    authorName: str_(r.authorName),
+    authorRole: role,
+    body: String(r.body == null ? "" : r.body),
+    createdAt: str_(r.createdAt)
+  };
+}
+
 function fullState_() {
   var cfg = configMap_();
   var mrows = readTable_("members");
@@ -409,6 +437,18 @@ function fullState_() {
     regNotes[nd] = str_(nrows[n].note);
   }
 
+  /* 댓글 — 오래된 순(작성 순서). 같은 시각이면 시트에 먼저 들어온 행이 앞입니다. */
+  var crows = commentsRows_();
+  var comments = [];
+  for (var c = 0; c < crows.length; c++) {
+    var cm = commentOut_(crows[c]);
+    if (cm && cm.eventKey) comments.push(cm);
+  }
+  comments.sort(function (a, b) {
+    if (a.createdAt === b.createdAt) return 0;
+    return a.createdAt < b.createdAt ? -1 : 1;
+  });
+
   var config = {
     guestCode: cfg.guestCode || "RUN2027",
     guestCodePeriod: cfg.guestCodePeriod || "monthly",
@@ -431,7 +471,8 @@ function fullState_() {
     rsvps: rsvps,
     attended: attended,
     regNotes: regNotes,
-    config: config
+    config: config,
+    comments: comments
   };
 }
 
@@ -864,6 +905,7 @@ function actDeleteEvent_(b) {
   var key = "ev:" + id;
   deleteRows_("rsvps", function (r) { return str_(r.eventKey) === key; });
   deleteRows_("attendance", function (r) { return str_(r.eventKey) === key; });
+  try { deleteRows_("comments", function (c) { return str_(c.eventKey) === key; }); } catch (e) {}
   deleteRow_("events", row.__row);
   return { ok: true, you: who.id, state: fullState_() };
 }
@@ -1067,6 +1109,46 @@ function actAddWalkIn_(b) {
   return { ok: true, memberId: mid, created: created, already: !!already, you: who.id, state: fullState_() };
 }
 
+/* ─────────────────────────────  모임 댓글 (v2.1)  ───────────────────────────── */
+
+function actAddComment_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var key = str_(b.eventKey);
+  if (!key) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  if (!meetingByKey_(key)) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  var body = String(b.body == null ? "" : b.body).replace(/\r\n/g, "\n").trim();
+  if (!body) return { ok: false, error: "댓글 내용을 입력해 주세요.", code: "body" };
+  if (body.length > COMMENT_MAX) return { ok: false, error: "댓글은 " + COMMENT_MAX + "자까지 쓸 수 있어요.", code: "body" };
+
+  var row = {
+    id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
+    eventKey: key,
+    authorId: who.id,
+    authorName: str_(who.row.name),
+    authorRole: isAdminRow_(who.row) ? "admin" : (str_(who.row.role) === "member" ? "member" : "guest"),
+    body: body,
+    createdAt: now_()
+  };
+  writeRow_("comments", row);
+  return { ok: true, id: row.id, comment: commentOut_(row), you: who.id, state: fullState_() };
+}
+
+function actDeleteComment_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var cid = str_(b.commentId);
+  if (!cid) return { ok: false, error: "삭제할 댓글을 찾을 수 없습니다.", code: "notfound" };
+  var row = findRow_("comments", "id", cid);
+  if (!row) return { ok: false, error: "삭제할 댓글을 찾을 수 없습니다.", code: "notfound" };
+  var mine = normId_(str_(row.authorId)) === normId_(who.id);
+  if (!mine && !isAdminRow_(who.row)) {
+    return { ok: false, error: "내 댓글과 운영자만 삭제할 수 있습니다.", code: "deny" };
+  }
+  deleteRow_("comments", row.__row);
+  return { ok: true, id: cid, you: who.id, state: fullState_() };
+}
+
 /* ─────────────────────────────  응답  ───────────────────────────── */
 
 function json_(obj) {
@@ -1081,8 +1163,10 @@ function json_(obj) {
  */
 function setupMakdal() {
   var names = Object.keys(SHEETS);
+  var ss = ss_();
   for (var i = 0; i < names.length; i++) {
-    var sh = sheet_(names[i]);
+    var sh = ss.getSheetByName(names[i]);
+    if (!sh) sh = ss.insertSheet(names[i]);   /* v2.1 — comments 탭이 없으면 만들어 줍니다. */
     if (sh.getLastRow() < 1 || sh.getRange(1, 1).getValue() === "") {
       sh.getRange(1, 1, 1, SHEETS[names[i]].length).setValues([SHEETS[names[i]]]);
     }
