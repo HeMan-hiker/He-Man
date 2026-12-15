@@ -1064,7 +1064,7 @@ body.locked{overflow:hidden}
         <label for="reqPw2">비밀번호 확인 · CONFIRM</label>
         <input id="reqPw2" class="pw" type="password" autocomplete="new-password" enterkeyhint="go" maxlength="32">
       </div>
-      <button class="btn-main" type="submit">등록 요청</button>
+      <button class="btn-main" type="submit">막달러 등록</button>
       <p class="err" id="reqErr"><span>⚠</span><span id="reqErrTx">이름과 비밀번호를 확인해 주세요.</span></p>
       <p class="req-note">등록 요청은 <b>운영진 승인 후</b> 효력이 생깁니다. 승인이 끝나면 <b>이 이름과 비밀번호</b>로 [막달러] 탭에서 로그인하세요.</p>
     </form>
@@ -2075,7 +2075,7 @@ body.locked{overflow:hidden}
           var dtv = vDate(v), g = vRole(m, v), G = GRADES[g];
           var evs = eventsOn(dtv);
           var tag = evs.length
-            ? '<span class="tag ev">🎉 ' + esc(evs[0].title) + '</span>'
+            ? '<span class="tag ev">' + esc(evs[0].title) + '</span>'
             : '<span class="tag">' + (idx === 0 ? "최근 출석" : "") + '</span>';
           return '<li class="' + G.cls + (idx === 0 ? " first" : "") + '">' +
             '<span class="d">' + fmt(dtv) + '</span><span class="w">' + wd(dtv) + '</span>' +
@@ -2230,8 +2230,6 @@ body.locked{overflow:hidden}
     var list = listRows.length ? '<ul class="rows">' + listRows.map(function (r) {
       var st = ST[r.d.state];
       var here = isAttendedIn(mt, r.m);
-      var roleAt = here ? visitRoleOn(r.m, mt.date) : null;
-      var roleTxt = roleAt === "member" ? "막달러" : (roleAt === "guest" ? "게스트" : null);
       var rank = isPassHolder(r.d) ? R.rank[r.m.id] : 0;
       var isGuestRow = roomOf(r.d) === "guest";
       return '<li class="row">' +
@@ -2244,8 +2242,7 @@ body.locked{overflow:hidden}
               (rank ? rankBadge(rank) : '') +
               (r.m.captain ? ' <i class="cap-tag">🎖️ 캡틴</i>' : '') +
             '</span>' +
-            '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + (rank ? ' · 누적 ' + r.m.visits.length + '회' : '') +
-              (here ? ' · ✓ ' + (roleTxt ? roleTxt + ' 출석' : '참석') : '') + '</span>' +
+            '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + (rank ? ' · 누적 ' + r.m.visits.length + '회' : '') + '</span>' +
           '</span>' +
           '<span class="att ' + (here ? "on" : "") + '">' + (here ? "✓" : "+") + '</span>' +
         '</button>' +
