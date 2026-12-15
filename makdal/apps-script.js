@@ -554,22 +554,45 @@ function actLogin_(b) {
   return { ok: true, token: token, you: str_(row.id), state: fullState_() };
 }
 
+/* 게스트 입장 — 명단에 있는 게스트는 이름·코드를 확인해 입장시키고,
+   처음 오는 사람은 게스트 코드가 맞을 때만 명단에 게스트로 자동 등록합니다. */
 function actGuestEnter_(b) {
-  var id = str_(b.id), name = normName_(b.name), code = normCode_(b.code);
+  var id = normId_(b.id), displayName = str_(b.name).replace(/\s+/g, " "), name = normName_(b.name);
+  var code = normCode_(b.code);
   if (!id) return { ok: false, error: "아이디(ID)를 입력해 주세요.", code: "id" };
   if (!name) return { ok: false, error: "이름을 입력해 주세요.", code: "name" };
   if (!code) return { ok: false, error: "게스트 코드를 입력해 주세요.", code: "code" };
   var cfg = configMap_();
   var shared = normCode_(cfg.guestCode || "RUN2027");
   var row = findMemberByNick_(id);
-  if (!row) return { ok: false, error: "등록된 아이디(ID)를 찾을 수 없어요.", code: "id" };
-  if (normName_(row.name) !== name) return { ok: false, error: "아이디(ID)와 이름이 서로 맞지 않아요.", code: "name2" };
-  if (truthy_(row.isAdmin) || str_(row.role) === "member") {
-    return { ok: false, error: "막달러는 '막달러' 탭에서 아이디·비밀번호로 입장해 주세요.", code: "memberOnly" };
+
+  if (row) {
+    if (truthy_(row.isAdmin) || str_(row.role) === "member") {
+      return { ok: false, error: "막달러는 '막달러' 탭에서 아이디·비밀번호로 입장해 주세요.", code: "memberOnly" };
+    }
+    if (normName_(row.name) !== name) return { ok: false, error: "아이디(ID)와 이름이 서로 맞지 않아요.", code: "name2" };
+    if (code !== shared) return { ok: false, error: "게스트 코드가 맞지 않아요.", code: "guestCode" };
+    var token = newToken_(str_(row.id));
+    return { ok: true, token: token, you: str_(row.id), state: fullState_() };
   }
+
+  /* 신규 게스트 — 코드가 맞지 않으면 명단에 행을 만들지 않습니다.
+     doPost가 스크립트 잠금을 잡고 있어 같은 아이디가 동시에 두 번 생기지 않습니다. */
   if (code !== shared) return { ok: false, error: "게스트 코드가 맞지 않아요.", code: "guestCode" };
-  var token = newToken_(str_(row.id));
-  return { ok: true, token: token, you: str_(row.id), state: fullState_() };
+  if (!/^[0-9a-z가-힣._-]{2,16}$/.test(id)) {
+    return { ok: false, error: "아이디는 2~16자의 영문·숫자·한글·_ . - 만 쓸 수 있어요.", code: "id" };
+  }
+  if (displayName.length > 20) return { ok: false, error: "이름은 20자 이내로 입력해 주세요.", code: "name" };
+
+  writeRow_("members", {
+    id: id, name: displayName, role: "guest", pwHash: "", salt: "",
+    isAdmin: "FALSE", isCaptain: "FALSE",
+    joinedAt: today_(), avatar: "", visitsJson: "[]", updatedAt: now_()
+  });
+  var created = findMemberByNick_(id);
+  if (!created) return { ok: false, error: "게스트 등록에 실패했어요. 잠시 후 다시 시도해 주세요.", code: "exception" };
+  var newTok = newToken_(str_(created.id));
+  return { ok: true, token: newTok, you: str_(created.id), created: true, state: fullState_() };
 }
 
 function actLogout_(b) {
