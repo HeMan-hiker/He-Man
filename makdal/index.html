@@ -2524,6 +2524,14 @@ ul,ol{list-style:none}
                sort: "status", codeDraft: "", date: DEMO_TODAY, sheetId: null, pendingCelebrate: null, internalOpen: true };
         $("cel").hidden = true;
         $("sheet").hidden = true;
+        $("inName").value = "";
+        $("inPw").value = "";
+        $("inCode").value = "";
+        $("reqName").value = "";
+        $("reqPw").value = "";
+        $("reqPw2").value = "";
+        clearLoginErr();
+        clearReqErr();
         render();
         toast("✓ 데모 데이터를 처음 상태로 되돌렸습니다");
       }
