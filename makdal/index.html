@@ -766,6 +766,68 @@ ul,ol{list-style:none}
 .chip.rsvp-chip.on{border-color:rgba(160,125,255,.55);background:rgba(160,125,255,.13);color:#e6dcff}
 .chip.rsvp-chip.on b{color:rgba(230,220,255,.8)}
 
+/* ── 게이트 안내 (막달러 탭) ── */
+.gate-note.gate-guide{margin-top:12px;padding:11px 13px;border-radius:14px;background:linear-gradient(180deg,rgba(185,255,61,.09),rgba(185,255,61,.02));border:1px solid rgba(185,255,61,.28)}
+.gate-guide .gl{display:block;font-size:12.5px;line-height:1.6;color:#dfeaf3}
+.gate-guide .gl + .gl{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(185,255,61,.2)}
+.gate-guide b{color:#eaffc9;font-weight:800}
+
+/* ── 모임(방) 카드 · 참석 신청 ── */
+.mt-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.mt-card{padding:13px;border-radius:16px;background:#080f16;border:1px solid var(--line2)}
+.mt-card.reg{border-color:rgba(185,255,61,.26);background:linear-gradient(180deg,rgba(185,255,61,.05),#080f16 60%)}
+.mt-card.ev{border-color:rgba(160,125,255,.34);background:linear-gradient(180deg,rgba(160,125,255,.08),#080f16 62%)}
+.mt-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mt-badge{flex:0 0 auto;font-family:var(--f-head);font-size:9.5px;font-weight:800;letter-spacing:.01em;border-radius:999px;padding:2.5px 7px;border:1px solid}
+.mt-badge.reg{color:#d6ff9e;background:rgba(185,255,61,.14);border-color:rgba(185,255,61,.4)}
+.mt-badge.ev{color:#e2d6ff;background:rgba(160,125,255,.18);border-color:rgba(160,125,255,.46)}
+.mt-badge.done{color:#bfefff;background:rgba(47,228,255,.13);border-color:rgba(47,228,255,.4)}
+.mt-title{flex:1 1 110px;min-width:0;font-family:var(--f-head);font-size:14px;font-weight:800;color:#fff;letter-spacing:-.01em;line-height:1.35}
+.mt-date{flex:0 0 auto;font-family:var(--f-disp);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mt-meta{display:flex;flex-wrap:wrap;gap:3px 11px;margin-top:7px;font-size:11.5px;color:var(--muted)}
+.mt-meta span{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.mt-note{margin-top:9px;padding:9px 10px;border-radius:11px;background:rgba(255,194,77,.09);border:1px solid rgba(255,194,77,.3);font-size:12px;line-height:1.62;color:#ffe9c4}
+.mt-note .mk{display:block;font-family:var(--f-disp);font-size:9px;letter-spacing:.14em;color:#ffcf85;margin-bottom:4px}
+.mt-empty-note{margin-top:9px;font-size:11.5px;color:var(--dim);line-height:1.6}
+.mt-empty-note b{color:#c6d7e5;font-weight:700}
+.mt-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mt-people{flex:1 1 110px;min-width:0;font-size:11.5px;color:var(--muted);line-height:1.5}
+.mt-people b{font-family:var(--f-disp);font-size:12.5px;color:#e6dcff}
+.mt-foot .rsvp-btn{height:40px;padding:0 13px;font-size:12.5px}
+
+/* ── 출석 체크: 모임 선택기 · 방 요약 · 방 편집 ── */
+.meet-pick{margin-top:13px}
+.meet-pick label{display:block;font-family:var(--f-disp);font-size:9px;letter-spacing:.18em;color:var(--dim);margin-bottom:5px}
+.meet-sel{width:100%;height:46px;padding:0 11px;border-radius:13px;background:#070d13;border:1px solid var(--line2);color:#fff;font-size:12.5px;font-family:var(--f-head);font-weight:700;letter-spacing:-.01em}
+.meet-sel:focus{outline:none;border-color:rgba(47,228,255,.55);box-shadow:0 0 0 3px rgba(47,228,255,.12)}
+.mt-summary{margin-top:10px;padding:12px 13px;border-radius:15px;background:#080f16;border:1px solid var(--line2)}
+.mt-summary.reg{border-color:rgba(185,255,61,.26);background:linear-gradient(180deg,rgba(185,255,61,.05),#080f16 62%)}
+.mt-summary.ev{border-color:rgba(160,125,255,.34);background:linear-gradient(180deg,rgba(160,125,255,.08),#080f16 62%)}
+.mt-sum-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mt-sum-acts .mini-btn{height:36px;font-size:11.5px}
+.mt-sum-acts .mini-btn.danger{border-color:rgba(255,79,109,.45);background:rgba(255,79,109,.12);color:#ffc7d1}
+.meet-form{margin-top:10px;padding:13px;border-radius:15px;background:linear-gradient(180deg,rgba(47,228,255,.06),#070d13);border:1px solid rgba(47,228,255,.32)}
+.meet-form .mf-h{display:flex;align-items:center;gap:7px;font-family:var(--f-head);font-size:13px;font-weight:800;color:#dff8ff}
+.meet-form .mf-h .sheet-x{margin-left:auto}
+.mf-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.mf-grid .full{grid-column:1 / -1}
+.mf-field{min-width:0}
+.mf-field label{display:block;font-family:var(--f-disp);font-size:9px;letter-spacing:.14em;color:var(--dim);margin-bottom:4px}
+.mf-field input,.mf-field select,.mf-field textarea{width:100%;border-radius:10px;background:#070c12;border:1px solid var(--line2);color:#fff;font-size:12.5px;font-family:var(--f-body);height:40px;padding:0 10px}
+.mf-field input:disabled,.mf-field select:disabled{color:#8fa2b4;background:#060a0f}
+.mf-field textarea{height:auto;min-height:76px;padding:9px 10px;line-height:1.55;resize:vertical;font-family:var(--f-body)}
+.mf-field input:focus,.mf-field select:focus,.mf-field textarea:focus{outline:none;border-color:rgba(47,228,255,.55);box-shadow:0 0 0 3px rgba(47,228,255,.12)}
+.mf-field input::placeholder,.mf-field textarea::placeholder{color:#4b5c6d;font-size:11.5px}
+.mf-check{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:11.5px;color:#b9c8d6;line-height:1.5}
+.mf-check input{width:18px;height:18px;flex:0 0 auto;accent-color:#b9ff3d}
+.mf-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.mf-btns .mini-btn{height:42px;display:inline-flex;align-items:center;justify-content:center}
+
+/* ── 출결 로그: 모임 이름 표시 ── */
+.tl .tag.ev{color:#cdbcff;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-ev{margin-top:9px;padding:9px 11px;border-radius:11px;background:rgba(160,125,255,.08);border:1px solid rgba(160,125,255,.3);font-size:11.5px;color:#d9ccff;line-height:1.62}
+.log-ev b{color:#efe6ff;font-weight:800}
+
 /* ── 임시 캡틴 ── */
 .metabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 12px;padding:4px;border-radius:14px;background:#080f16;border:1px solid var(--line)}
 .metab{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border-radius:11px;border:1px solid transparent;font-family:var(--f-head);font-size:12px;font-weight:800;color:var(--muted)}
@@ -873,7 +935,7 @@ ul,ol{list-style:none}
 .mi-t span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
 .mi-arrow{color:var(--dim);font-size:16px;flex:0 0 auto}
 
-/* ── 전체 화면 오버레이 (입장 요청 · 운영자 로그인) ── */
+/* ── 전체 화면 오버레이 (막달러 등록 · 운영자 로그인) ── */
 .ovl{
   position:fixed;inset:0;z-index:100;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:fade .16s;
   background:
@@ -932,7 +994,7 @@ body.locked{overflow:hidden}
         <label for="inCode" id="codeLabel">게스트 공통 코드 · GUEST CODE</label>
         <input id="inCode" class="code" name="code" type="text" autocapitalize="characters" enterkeyhint="go" maxlength="12">
       </div>
-      <button class="btn-main" type="submit" id="loginBtn">막달러</button>
+      <button class="btn-main" type="submit" id="loginBtn">로그인</button>
       <p class="err" id="loginErr"><span>⚠</span><span id="loginErrTx">성명과 비밀번호를 확인해 주세요.</span></p>
     </form>
 
@@ -963,7 +1025,7 @@ body.locked{overflow:hidden}
     <div class="menuw-h"><b>MENU</b><button class="sheet-x" data-act="menu-close" aria-label="메뉴 닫기">✕</button></div>
     <button class="menu-i" data-act="menu-request" aria-haspopup="dialog">
       <span class="mi-ico">✍️</span>
-      <span class="mi-t"><b>막달러 입장 요청</b><span>처음 오셨다면 이름·비밀번호로 신청</span></span>
+      <span class="mi-t"><b>막달러 등록</b><span>처음 오셨다면 이름·비밀번호로 등록</span></span>
       <span class="mi-arrow">›</span>
     </button>
     <button class="menu-i" data-act="menu-roster" id="menuRoster" hidden>
@@ -979,12 +1041,12 @@ body.locked{overflow:hidden}
   </div>
 </div>
 
-<!-- 전체 화면 오버레이: 막달러 입장 요청 · 운영자 설정 -->
+<!-- 전체 화면 오버레이: 막달러 등록 · 운영자 설정 -->
 <div id="ovl" class="ovl" hidden>
   <div class="ovl-in">
     <div class="ovl-top">
       <button class="icon-btn" data-act="ovl-close" aria-label="뒤로 가기" title="뒤로">←</button>
-      <b id="ovlTitle">막달러 입장 요청</b>
+      <b id="ovlTitle">막달러 등록</b>
     </div>
     <p class="ovl-lead" id="ovlLead"></p>
 
@@ -1001,9 +1063,9 @@ body.locked{overflow:hidden}
         <label for="reqPw2">비밀번호 확인 · CONFIRM</label>
         <input id="reqPw2" class="pw" type="password" autocomplete="new-password" enterkeyhint="go" maxlength="32">
       </div>
-      <button class="btn-main" type="submit">입장 요청</button>
+      <button class="btn-main" type="submit">등록 요청</button>
       <p class="err" id="reqErr"><span>⚠</span><span id="reqErrTx">이름과 비밀번호를 확인해 주세요.</span></p>
-      <p class="req-note">입장 요청은 <b>운영진 승인 후</b> 효력이 생깁니다. 승인이 끝나면 <b>이 이름과 비밀번호</b>로 [막달러] 탭에서 입장하세요.</p>
+      <p class="req-note">등록 요청은 <b>운영진 승인 후</b> 효력이 생깁니다. 승인이 끝나면 <b>이 이름과 비밀번호</b>로 [막달러] 탭에서 로그인하세요.</p>
     </form>
 
     <div class="panel req-done" id="reqDone" hidden></div>
@@ -1051,8 +1113,17 @@ body.locked{overflow:hidden}
   var WARN_DAYS = 14;                      // 임박 경고 기준
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
-  var STORE_KEY = "makdal.proto.v8";
+  var STORE_KEY = "makdal.proto.v9";
   var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
+
+  /* 기본 정기런 방 기본값 — 운영자 콘솔 '내용 수정'에서 바꿀 수 있습니다. */
+  var REGULAR_DEFAULT = {
+    title: "월요 남산 정기런",
+    time: "19:00",
+    location: "남산 남측순환로 · 안씨막걸리",
+    target: "all",
+    countForQual: true
+  };
 
   /* 게스트 공통 코드 기본값 — 운영자 콘솔에서 변경 가능 */
   var GUEST_DEFAULT = { code: "RUN2027", cycle: "monthly", changedAt: "2027-03-01" };
@@ -1220,7 +1291,7 @@ body.locked{overflow:hidden}
     ];
   }
 
-  /* 입장 요청 시드 — 운영자 화면에서 바로 보이도록 2건을 대기 상태로 둡니다.
+  /* 막달러 등록 시드 — 운영자 화면에서 바로 보이도록 2건을 대기 상태로 둡니다.
      · 한승우  : 명단에 없는 새 이름 → 승인하면 막달러로 신규 등록
      · 오월요  : 기존 명단(m7)에 있는 이름 → 승인하면 출석 기록은 그대로, 비번만 활성화   */
   function seedRequests() {
@@ -1230,13 +1301,86 @@ body.locked{overflow:hidden}
     ];
   }
 
+  /* ────────────────────────────  모임(방) 시드  ────────────────────────────
+     기본은 월요일 정기런이고, 추가 이벤트 방을 여러 개 개설할 수 있습니다. */
+  function seedEvents() {
+    return [normalizeEvent({
+      id: "e1",
+      title: "🍺 연말 송년 번개런 & 안씨막걸리",
+      date: addDays(DEMO_TODAY, 6),
+      time: "17:00",
+      location: "남산 남측순환로 → 안씨막걸리",
+      note: "주말 번개런으로 진행합니다. 17:00 남산 남측순환로 집합 → 가볍게 5km → 18:30 안씨막걸리 송년회. 회식 인원 파악을 위해 꼭 신청해 주세요.",
+      target: "all",
+      countForQual: false
+    })];
+  }
+
+  /* 정기런 특이사항 시드 — 이번 주는 비워 두고, 다음 주에 예시 한 줄 */
+  function seedRegNotes() {
+    var out = {};
+    var next = addDays(mondayOf(DEMO_TODAY), 7);
+    out[next] = "우천 시 남측순환로 대신 소나무길 코스로 변경 · 19:00 백범광장 집합";
+    return out;
+  }
+
+  /* v0.8 사람별 rsvps(이번 주 월요일)를 방별 신청으로 옮기고, 예시 신청 몇 개를 더했습니다. */
+  function seedRsvps(members, events) {
+    var out = {};
+    var mon = mondayOf(DEMO_TODAY);
+    members.forEach(function (m) {
+      (m.rsvps || []).forEach(function (d) {
+        var k = "reg:" + d;
+        out[k] = out[k] || [];
+        if (out[k].indexOf(m.id) < 0) out[k].push(m.id);
+      });
+    });
+    var next = addDays(mon, 7);
+    out["reg:" + next] = ["m1", "m5", "m8"];
+    if (events && events[0]) out["ev:" + events[0].id] = ["m1", "m3", "m8", "m11"];
+    return out;
+  }
+
   var ADMINS = [
     { id: "a1", name: "김희남", code: "HEMAN", role: "admin", who: "heman", roleLabel: "창시자", aliases: ["히맨"] },
     { id: "a2", name: "안상현", code: "AHN30", role: "admin", who: "ahn", roleLabel: "안씨막걸리", aliases: ["안사장", "안사장님", "안씨막걸리"] }
   ];
 
   /* ────────────────────────────  저장 / 불러오기  ──────────────────────────── */
-  var state = { members: [], requests: [], sessionId: null, guest: normalizeGuest(GUEST_DEFAULT) };
+  var state = {
+    members: [], requests: [], sessionId: null, guest: normalizeGuest(GUEST_DEFAULT),
+    regular: null,        // 정기런 기본값 { title, time, location, target, countForQual }
+    regNotes: {},         // { "YYYY-MM-DD": "그 주 정기런 특이사항" }
+    events: [],           // 추가 이벤트 방 [{ id, title, date, time, location, note, target, countForQual, closed }]
+    rsvps: {},            // 참석 신청 { "reg:2027-04-05": ["m1", ...], "ev:e1": [...] }
+    attended: {}          // 이벤트 방 출석 { "ev:e1": ["m1", ...] } — 정기런은 출석 기록(visits)을 그대로 씁니다.
+  };
+  state.regular = normalizeRegular(REGULAR_DEFAULT);
+
+  function normalizeRegular(r) {
+    r = r || {};
+    return {
+      title: String(r.title || REGULAR_DEFAULT.title),
+      time: String(r.time || REGULAR_DEFAULT.time),
+      location: String(r.location === undefined ? REGULAR_DEFAULT.location : r.location),
+      target: r.target === "member" ? "member" : "all",
+      countForQual: r.countForQual === false ? false : true
+    };
+  }
+  function normalizeEvent(e) {
+    e = e || {};
+    return {
+      id: String(e.id || ("e" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36))),
+      title: String(e.title || "새 이벤트"),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(e.date || "")) ? e.date : latestMonday(),
+      time: String(e.time || "19:00"),
+      location: String(e.location || ""),
+      note: String(e.note || ""),
+      target: e.target === "member" ? "member" : "all",
+      countForQual: e.countForQual === false ? false : true,
+      closed: !!e.closed
+    };
+  }
 
   function normalizeGuest(g) {
     g = g || {};
@@ -1270,12 +1414,32 @@ body.locked{overflow:hidden}
       state.requests = p.requests || [];
       state.sessionId = p.sessionId || null;
       state.guest = normalizeGuest(p.guest);
+      state.regular = normalizeRegular(p.regular);
+      state.regNotes = p.regNotes || {};
+      state.events = (p.events || []).map(normalizeEvent);
+      state.rsvps = p.rsvps || {};
+      state.attended = p.attended || {};
+      /* v0.8 이전에는 사람마다 rsvps(날짜 배열)로 신청을 들고 있었습니다.
+         그 신청을 그날 정기런 방의 신청으로 옮깁니다. */
+      if (!p.rsvps) {
+        state.members.forEach(function (m) {
+          (m.rsvps || []).forEach(function (d) {
+            var k = "reg:" + d;
+            state.rsvps[k] = state.rsvps[k] || [];
+            if (state.rsvps[k].indexOf(m.id) < 0) state.rsvps[k].push(m.id);
+          });
+        });
+      }
       return true;
     } catch (e) { return false; }
   }
   function save() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 8, members: state.members, requests: state.requests, sessionId: state.sessionId, guest: state.guest }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        v: 9, members: state.members, requests: state.requests, sessionId: state.sessionId,
+        guest: state.guest, regular: state.regular, regNotes: state.regNotes,
+        events: state.events, rsvps: state.rsvps, attended: state.attended
+      }));
       return true;
     }
     catch (e) { return false; /* 사용량 초과·사파리 사생활 모드 등 */ }
@@ -1414,6 +1578,9 @@ body.locked{overflow:hidden}
     rosterFilter: "all",       // 명단 상태 필터
     codeDraft: "",
     date: DEMO_TODAY,
+    meetingKey: null,           // 출석 체크에서 선택한 모임(방) — reg:날짜 또는 ev:아이디
+    meetEdit: null,             // 편집 중인 모임 키
+    meetNew: false,             // 새 이벤트 방 개설 폼 열림
     sheetId: null,
     pendingCelebrate: null,
     internalOpen: true
@@ -1440,18 +1607,20 @@ body.locked{overflow:hidden}
         '<span class="gt-ico">' + o.em + '</span><span>' + o.label + '</span></button>';
     }).join("");
 
+    $("gateNote").className = tab === "guest" ? "gate-note" : "gate-note gate-guide";
     $("gateNote").innerHTML = tab === "guest"
       ? '게스트는 <b>게스트 공통 코드</b>로 입장합니다. 코드는 카톡 게스트방 공지에 있습니다.'
-      : '등록된 <b>이름과 비밀번호</b>로 입장합니다. 처음이면 ☰ → <b>막달러 입장 요청</b>으로 신청하세요.';
+      : '<span class="gl">처음 오신 분은 <b>게스트</b>로 입장해주세요.</span>' +
+        '<span class="gl">기존 멤버 등록은 메뉴 내 <b>\'막달러 등록\'</b>으로 요청해주세요.</span>';
 
     $("fldPw").hidden = tab === "guest";
     $("fldCode").hidden = tab !== "guest";
-    $("loginBtn").textContent = tab === "guest" ? "게스트 입장" : "막달러";
+    $("loginBtn").textContent = tab === "guest" ? "게스트 입장" : "로그인";
   }
 
   /* ── 삼선 메뉴 · 전체 화면 오버레이 ──
      게이트(로그인 전)와 앱(로그인 후) 어디에서든 같은 ☰ 메뉴를 씁니다.
-     [막달러 입장 요청]과 [운영자 설정]은 오버레이로 열려서
+     [막달러 등록]과 [운영자 설정]은 오버레이로 열려서
      보던 화면을 잃지 않고 닫기(←)로 돌아옵니다.                     */
   function setLock() {
     if (ui.ovl || ui.menu) document.body.classList.add("locked");
@@ -1496,9 +1665,9 @@ body.locked{overflow:hidden}
     $("ovl").hidden = !o;
     if (!o) return;
     var isReq = o === "request";
-    $("ovlTitle").textContent = isReq ? "막달러 입장 요청" : "운영자 설정";
+    $("ovlTitle").textContent = isReq ? "막달러 등록" : "운영자 설정";
     $("ovlLead").innerHTML = isReq
-      ? '이름과 <b>본인이 쓸 비밀번호</b>를 보내 주세요. 운영진 승인 뒤 [막달러] 탭에서 들어옵니다.'
+      ? '이름과 <b>본인이 쓸 비밀번호</b>를 보내 주세요. 운영진이 등록을 승인하면 [막달러] 탭에서 <b>로그인</b>합니다.'
       : '운영자 계정으로 <b>이름과 운영자 코드</b>를 입력하세요. 승인되면 운영 콘솔의 설정 영역으로 이동합니다.';
     $("reqForm").hidden = !isReq || !!ui.reqDone;
     $("reqDone").hidden = !isReq || !ui.reqDone;
@@ -1509,11 +1678,11 @@ body.locked{overflow:hidden}
     var r = ui.reqDone;
     $("reqDone").innerHTML =
       '<div class="rd-h"><span class="rd-ico">✋</span><div>' +
-        '<b class="rd-t">입장 요청 접수 완료</b><span class="rd-s">REQUEST SENT · 운영진 확인 대기</span>' +
+        '<b class="rd-t">막달러 등록 접수 완료</b><span class="rd-s">REQUEST SENT · 운영진 확인 대기</span>' +
       '</div></div>' +
-      '<p><b>' + esc(r.name) + '</b> 님, 입장 요청이 접수됐어요. 운영진 승인 후 로그인할 수 있어요.</p>' +
+      '<p><b>' + esc(r.name) + '</b> 님, 막달러 등록 요청이 접수됐어요. 운영진 승인 후 로그인할 수 있어요.</p>' +
       '<div class="rd-meta"><span>요청 시간 <b>' + esc(r.at) + '</b></span><span>상태 <b>승인 대기</b></span></div>' +
-      '<p class="req-note">승인이 끝나면 [막달러] 탭에서 <b>이 이름과 방금 정한 비밀번호</b>로 들어오세요.</p>' +
+      '<p class="req-note">승인이 끝나면 [막달러] 탭에서 <b>이 이름과 방금 정한 비밀번호</b>로 로그인하세요.</p>' +
       '<div class="rd-btns"><button data-act="ovl-to-login">막달러 탭으로 가기</button>' +
         '<button data-act="ovl-close">닫기</button></div>';
   }
@@ -1628,31 +1797,56 @@ body.locked{overflow:hidden}
     return tabs + renderMe(m);
   }
 
-  /* 참석 신청 카드 — 멤버·게스트 모두 사용 */
+  /* 참석 신청 카드 — 열려 있는 모임(방) 목록을 보여주고, 방마다 따로 신청합니다.
+     이번 주·다음 주 정기런 방과 운영자가 개설한 이벤트 방이 함께 나옵니다. */
   function rsvpCard(m, d) {
-    var mon = latestMonday();
-    var on = isRsvp(m, mon);
-    var attended = hasVisit(m, mon);
-    var people = rsvpPeople(mon);
-    var total = people.length;
-    var others = people.filter(function (r) { return r.m.id !== m.id; }).map(function (r) { return r.m.name; });
-    var names = others.slice(0, 3).join(", ") + (others.length > 3 ? " 외 " + (others.length - 3) + "명" : "");
+    var list = meetingListForMember();
+    var total = 0;
+    list.forEach(function (mt) { if (isRsvpedBy(mt.key, m)) total++; });
+
+    var cards = list.map(function (mt) {
+      var on = isRsvpedBy(mt.key, m);
+      var here = isAttendedIn(mt, m);
+      var people = rsvpPeopleOf(mt);
+      var others = people.filter(function (r) { return r.m.id !== m.id; }).map(function (r) { return r.m.name; });
+      var names = others.slice(0, 3).join(", ") + (others.length > 3 ? " 외 " + (others.length - 3) + "명" : "");
+      var closed = mt.closed;
+      var locked = mt.target === "member" && !isPassHolder(d);
+      var badgeCls = mt.kind === "regular" ? "reg" : "ev";
+      var badgeTxt = mt.kind === "regular" ? "정기런" : "이벤트";
+      var btn;
+      if (closed) btn = '<button class="rsvp-btn" disabled style="opacity:.55">마감된 모임</button>';
+      else if (here) btn = '<button class="rsvp-btn on" data-act="rsvp-toggle" data-key="' + esc(mt.key) + '" aria-pressed="true"><span class="em">✓</span>출석 완료</button>';
+      else if (locked) btn = '<button class="rsvp-btn" disabled style="opacity:.55">막달러 전용</button>';
+      else btn = '<button class="rsvp-btn ' + (on ? "on" : "") + '" data-act="rsvp-toggle" data-key="' + esc(mt.key) + '" aria-pressed="' + on + '"><span class="em">' + (on ? "✓" : "✋") + '</span>' + (on ? "신청 완료" : "참석 신청") + '</button>';
+      return '<article class="mt-card ' + badgeCls + '">' +
+          '<div class="mt-top">' +
+            '<span class="mt-badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+            (closed ? '<span class="mt-badge done">마감</span>' : '') +
+            '<b class="mt-title">' + esc(mt.title) + '</b>' +
+            '<span class="mt-date">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span>' +
+          '</div>' +
+          '<div class="mt-meta">' +
+            '<span>🕖 ' + esc(mt.time) + '</span>' +
+            (mt.location ? '<span>📍 ' + esc(mt.location) + '</span>' : '') +
+            (mt.target === "member" ? '<span>🎖️ 막달러 전용</span>' : '') +
+          '</div>' +
+          (mt.note ? '<div class="mt-note"><span class="mk">진행 내용 · 특이사항</span>' + nl2br(mt.note) + '</div>' : '') +
+          '<div class="mt-foot">' +
+            '<span class="mt-people">신청 <b>' + people.length + '</b>명' +
+              (names ? ' · 함께 신청 ' + esc(names) : '') +
+              (here ? ' · <b style="color:#eaffc9">출석 완료</b>' : (on ? ' · 현장에서 출석 체크' : '')) + '</span>' +
+            btn +
+          '</div>' +
+        '</article>';
+    }).join("");
+
     return '' +
       '<section class="hud rsvp-card">' +
-        '<div class="sec-h"><h2>✋ 참석 신청</h2><em>RSVP</em><span class="right">' + fmt(mon) + ' (' + wd(mon) + ')</span></div>' +
-        '<div class="rsvp-row">' +
-          '<div class="rsvp-info">' +
-            '<span class="ri-k">NEXT MEETING</span>' +
-            '<span class="ri-v">' + fmt(mon) + ' (' + wd(mon) + ') 19:00</span>' +
-            '<span class="ri-s">' + (attended ? "이번 주 출석 완료" : (on ? "참석 신청 완료 · 현장에서 출석 체크" : "참석할 거면 미리 신청해 두세요")) + '</span>' +
-          '</div>' +
-          '<button class="rsvp-btn ' + (on ? "on" : "") + '" data-act="rsvp-toggle" aria-pressed="' + on + '">' +
-            '<span class="em">' + (on ? "✓" : "✋") + '</span>' + (on ? "신청 완료" : "참석 신청") +
-          '</button>' +
-        '</div>' +
-        '<p class="hint">이번 주 신청 <b style="color:#dfeaf3">' + total + '명</b>' +
-          (names ? " · 함께 신청 " + esc(names) : "") +
-          '<br>신청은 모임 준비에만 쓰이고, 실제 출석은 운영진(또는 임시 캡틴)이 확인합니다.</p>' +
+        '<div class="sec-h"><h2>✋ 참석 신청</h2><em>RSVP</em><span class="right">모임 ' + list.length + '개' + (total ? " · 신청 " + total : "") + '</span></div>' +
+        '<div class="mt-list">' + cards + '</div>' +
+        '<p class="hint">방마다 따로 신청할 수 있어요. 신청은 모임 준비에만 쓰이고, 실제 출석은 운영진(또는 임시 캡틴)이 확인합니다.' +
+          (total ? '<br>내가 신청한 모임 <b style="color:#dfeaf3">' + total + '개</b>' : '') + '</p>' +
       '</section>';
   }
 
@@ -1853,10 +2047,21 @@ body.locked{overflow:hidden}
       '</section>';
   }
 
-  /* 출결 현황 — 날짜별 출석 기록을 그날의 등급 컬러(막달러 라임 · 게스트 보라)로 보여줍니다 */
+  /* 출결 현황 — 날짜별 출석 기록을 그날의 등급 컬러로 보여주고,
+     그날 이벤트 방이 있었으면 어떤 모임 출석인지 옆에 살짝 붙입니다. */
   function logCard(m, d) {
     var items = (m.visits || []).slice().sort(byVisit).reverse();
     var split = visitSplit(m);
+    /* 자격(90일)에 반영되지 않는 이벤트 참석은 따로 적어 둡니다. */
+    var extra = [];
+    state.events.forEach(function (e) {
+      var mt = eventMeeting(e);
+      if (mt.countForQual) return;
+      var a = state.attended[mt.key] || [];
+      if (a.indexOf(m.id) >= 0) extra.push({ d: mt.date, title: mt.title });
+    });
+    extra.sort(function (a, b) { return a.d < b.d ? 1 : (a.d > b.d ? -1 : 0); });
+
     var body;
     if (!items.length) {
       body = '<div class="empty"><span class="em">🏁</span>아직 출석 기록이 없어요.<br>첫 월요일 러닝에서 시작해 보세요.</div>';
@@ -1867,16 +2072,24 @@ body.locked{overflow:hidden}
         '</div>' +
         '<ul class="tl att-tl">' + items.slice(0, 8).map(function (v, idx) {
           var dtv = vDate(v), g = vRole(m, v), G = GRADES[g];
+          var evs = eventsOn(dtv);
+          var tag = evs.length
+            ? '<span class="tag ev">🎉 ' + esc(evs[0].title) + '</span>'
+            : '<span class="tag">' + (idx === 0 ? "최근 출석" : "") + '</span>';
           return '<li class="' + G.cls + (idx === 0 ? " first" : "") + '">' +
             '<span class="d">' + fmt(dtv) + '</span><span class="w">' + wd(dtv) + '</span>' +
-            gtag(g) +
-            '<span class="tag">' + (idx === 0 ? "최근 출석" : "") + '</span></li>';
+            gtag(g) + tag + '</li>';
         }).join("") + '</ul>' +
         '<div class="att-legend">' +
           '<span class="as-b g-member"><span class="gd"></span>막달러 출석</span>' +
           '<span class="as-b g-guest"><span class="gd"></span>게스트 출석</span>' +
         '</div>';
       if (items.length > 8) body += '<p class="hint">외 ' + (items.length - 8) + '회 더 참석</p>';
+    }
+    if (extra.length) {
+      body += '<div class="log-ev"><b>이벤트 참석 ' + extra.length + '회</b> · 90일 자격에는 반영되지 않는 모임 출석입니다.<br>' +
+        extra.slice(0, 5).map(function (x) { return fmt(x.d) + ' (' + wd(x.d) + ') ' + esc(x.title); }).join('<br>') +
+        (extra.length > 5 ? '<br>외 ' + (extra.length - 5) + '회' : '') + '</div>';
     }
     return '' +
       '<section class="hud">' +
@@ -1901,7 +2114,7 @@ body.locked{overflow:hidden}
 
   function footNote(m) {
     return '<div class="foot">' +
-      '시안 v0.8 · 샘플 데이터로 동작합니다. 참석 신청·입장 요청은 이 브라우저에만 저장됩니다.' +
+      '시안 v0.9 · 샘플 데이터로 동작합니다. 참석 신청·막달러 등록·모임 개설은 이 브라우저에만 저장됩니다.' +
       '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
       '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button>' +
       '</div>';
@@ -1919,7 +2132,7 @@ body.locked{overflow:hidden}
     var reqs = state.requests.slice().sort(function (a, b) { return a.at < b.at ? -1 : (a.at > b.at ? 1 : 0); });
     var body;
     if (!reqs.length) {
-      body = '<div class="empty" style="margin-top:10px"><span class="em">📭</span>대기 중인 입장 요청이 없습니다.<br>막달러가 [막달러 입장 요청]을 보내면 이곳에 올라옵니다.</div>';
+      body = '<div class="empty" style="margin-top:10px"><span class="em">📭</span>대기 중인 막달러 등록 요청이 없습니다.<br>막달러가 [막달러 등록]을 신청하면 이곳에 올라옵니다.</div>';
     } else {
       body = '<p class="sec-d">요청한 <b>이름 그대로</b> 승인하면, 본인이 정한 비밀번호로 바로 로그인할 수 있습니다.</p>' +
         reqs.map(function (r) {
@@ -1942,34 +2155,69 @@ body.locked{overflow:hidden}
         }).join("");
     }
     return '<section class="hud appr-card">' +
-      '<div class="sec-h"><h2>🔔 막달러 입장 승인 대기</h2><em>ACCESS REQUEST</em>' +
+      '<div class="sec-h"><h2>🔔 막달러 등록 승인 대기</h2><em>ACCESS REQUEST</em>' +
         '<span class="right">' + (reqs.length ? '<span class="badge st-active-t">' + reqs.length + '명 대기</span>' : '0명') + '</span></div>' +
       body + '</section>';
   }
 
-  /* ── 월요 출석 체크 (운영자 · 임시 캡틴 공통) ──
-     이번 주 참석 신청(RSVP)한 사람만 보여주고, 필터는 전체·막달러·게스트 세 개만 씁니다.
-     전체 명단과 임시 캡틴 지정은 아래 '막달러 명단' 카드로 분리했습니다. */
+  /* ── 출석 체크 (운영자 · 임시 캡틴 공통) ──
+     위 선택기로 정기런 주차와 이벤트 방을 전환하고, 선택한 방의 참석 신청자만 보여줍니다.
+     필터는 전체·막달러·게스트 세 개만 쓰고, 전체 명단·임시 캡틴 지정은 아래 '막달러 명단' 카드로 분리했습니다. */
   function checkPanelHtml(captain) {
+    var manage = !captain;                 // 방 개설·마감·삭제는 운영자만
+    var mt = selectedMeeting();
     var R = memberRanking();
-    var isLast = ui.date >= latestMonday();
-    var isToday = ui.date === latestMonday();
 
-    var rsvpAll = rsvpPeople(ui.date);
+    var rsvpAll = rsvpPeopleOf(mt);
     var cnt = { all: rsvpAll.length, member: 0, guest: 0 };
     rsvpAll.forEach(function (r) { cnt[roomOf(r.d)]++; });
     var fKey = (ui.checkFilter === "member" || ui.checkFilter === "guest") ? ui.checkFilter : "all";
     var listRows = fKey === "all" ? rsvpAll.slice() : rsvpAll.filter(function (r) { return roomOf(r.d) === fKey; });
 
-    var attended = listRows.filter(function (r) { return hasVisit(r.m, ui.date); }).length;
+    var attended = listRows.filter(function (r) { return isAttendedIn(mt, r.m); }).length;
     var todo = listRows.length - attended;
 
     /* 아직 오지 않은 사람을 위로, 같은 조건이면 이름 순 */
     listRows.sort(function (a, b) {
-      var ha = hasVisit(a.m, ui.date) ? 1 : 0, hb = hasVisit(b.m, ui.date) ? 1 : 0;
+      var ha = isAttendedIn(mt, a.m) ? 1 : 0, hb = isAttendedIn(mt, b.m) ? 1 : 0;
       if (ha !== hb) return ha - hb;
       return a.m.name.localeCompare(b.m.name, "ko");
     });
+
+    /* ── 모임(방) 선택기 — 정기런 주차와 개설된 이벤트 방을 전환 ── */
+    var options = meetingListForCheck().map(function (o) {
+      var label = (o.kind === "regular" ? "🟢 정기런" : "🎉 이벤트") + " · " + fmt(o.date) + "(" + wd(o.date) + ") · " + o.title + (o.closed ? " · 마감" : "");
+      return '<option value="' + esc(o.key) + '"' + (o.key === mt.key ? " selected" : "") + '>' + esc(label) + '</option>';
+    }).join("");
+    var picker = '<div class="meet-pick">' +
+        '<label for="meetSel">모임(방) 선택 · MEETING</label>' +
+        '<select id="meetSel" class="meet-sel" aria-label="출석 체크할 모임 선택">' + options + '</select>' +
+      '</div>';
+
+    /* ── 선택한 방 요약 — 정기런도 이번 주 진행 내용을 바로 보여줍니다 ── */
+    var badge = mt.kind === "regular" ? '<span class="mt-badge reg">정기런</span>' : '<span class="mt-badge ev">이벤트</span>';
+    var sumActs = '<div class="mt-sum-acts">' +
+      '<button class="mini-btn" data-act="meet-edit">✏️ 내용 수정</button>' +
+      (manage ? '<button class="mini-btn primary" data-act="meet-new">+ 이벤트 방 개설</button>' : '') +
+      (manage && mt.kind === "event" ? '<button class="mini-btn" data-act="meet-close">' + (mt.closed ? "🔓 다시 열기" : "🔒 방 마감") + '</button>' : '') +
+      (manage && mt.kind === "event" ? '<button class="mini-btn danger" data-act="meet-del">삭제</button>' : '') +
+      '</div>';
+    var summary = '<div class="mt-summary ' + (mt.kind === "regular" ? "reg" : "ev") + '">' +
+        '<div class="mt-top">' + badge + (mt.closed ? '<span class="mt-badge done">마감</span>' : '') +
+          '<b class="mt-title">' + esc(mt.title) + '</b>' +
+          '<span class="mt-date">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span></div>' +
+        '<div class="mt-meta"><span>🕖 ' + esc(mt.time) + '</span>' +
+          (mt.location ? '<span>📍 ' + esc(mt.location) + '</span>' : '') +
+          '<span>' + (mt.target === "member" ? "막달러 전용" : "전체 참여") + '</span>' +
+          '<span>' + (mt.countForQual ? "출석·자격 반영" : "자격 미반영") + '</span></div>' +
+        (mt.note
+          ? '<div class="mt-note"><span class="mk">진행 내용 · 특이사항</span>' + nl2br(mt.note) + '</div>'
+          : '<p class="mt-empty-note">진행 내용이 비어 있습니다. <b>내용 수정</b>으로 이번 주 코스·집합 장소·준비물을 적어 두면 참석자가 바로 봅니다.</p>') +
+        sumActs +
+      '</div>';
+
+    /* ── 방 편집·개설 폼 ── */
+    var formHtml = ui.meetNew ? meetFormHtml(null, manage) : (ui.meetEdit === mt.key ? meetFormHtml(mt, manage) : '');
 
     var filters = '<div class="chip-row check-filter" role="tablist" aria-label="출석 명단 필터">' +
       [["all", "전체"], ["member", "막달러"], ["guest", "게스트"]].map(function (f) {
@@ -1980,8 +2228,9 @@ body.locked{overflow:hidden}
 
     var list = listRows.length ? '<ul class="rows">' + listRows.map(function (r) {
       var st = ST[r.d.state];
-      var here = hasVisit(r.m, ui.date);
-      var hereRole = here ? visitRoleOn(r.m, ui.date) : null;
+      var here = isAttendedIn(mt, r.m);
+      var roleAt = here ? visitRoleOn(r.m, mt.date) : null;
+      var roleTxt = roleAt === "member" ? "막달러" : (roleAt === "guest" ? "게스트" : null);
       var rank = isPassHolder(r.d) ? R.rank[r.m.id] : 0;
       var isGuestRow = roomOf(r.d) === "guest";
       return '<li class="row">' +
@@ -1995,7 +2244,7 @@ body.locked{overflow:hidden}
               (r.m.captain ? ' <i class="cap-tag">🎖️ 캡틴</i>' : '') +
             '</span>' +
             '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + (rank ? ' · 누적 ' + r.m.visits.length + '회' : '') +
-              (here ? ' · ✓ ' + (hereRole === "member" ? "막달러" : "게스트") + ' 출석' : '') + '</span>' +
+              (here ? ' · ✓ ' + (roleTxt ? roleTxt + ' 출석' : '참석') : '') + '</span>' +
           '</span>' +
           '<span class="att ' + (here ? "on" : "") + '">' + (here ? "✓" : "+") + '</span>' +
         '</button>' +
@@ -2003,10 +2252,10 @@ body.locked{overflow:hidden}
       '</li>';
     }).join("") + '</ul>' : '<div class="empty"><span class="em">✋</span>' +
       (cnt.all === 0
-        ? "이 날짜에 참석 신청한 사람이 없습니다.<br>신청 없이 온 사람은 <b>+ 현장 추가</b>로 바로 출석 처리하세요."
-        : "이번 주 참석 신청자 중 " + (fKey === "member" ? "막달러" : "게스트") + "가 없습니다.") + '</div>';
+        ? '이 모임에 참석 신청한 사람이 없습니다.<br>신청 없이 온 사람은 <b>+ 현장 추가</b>로 바로 출석 처리하세요.'
+        : '이 모임 참석 신청자 중 ' + (fKey === "member" ? "막달러" : "게스트") + '가 없습니다.') + '</div>';
 
-    /* 일괄 출석 · 현장 추가 — 출석체크는 이 두 버튼과 명단만 남깁니다 */
+    /* 일괄 출석 · 현장 추가 */
     var acts = '<div class="check-acts">' +
       '<button class="mini-btn primary" data-act="rsvp-all"' + (todo ? "" : " disabled") + '>✓ 신청자 일괄 출석' + (todo ? " · " + todo + "명" : "") + '</button>' +
       '<button class="mini-btn" data-act="walkin-toggle" aria-expanded="' + (ui.walkin ? "true" : "false") + '">' + (ui.walkin ? "✕ 현장 추가 닫기" : "+ 현장 추가") + '</button>' +
@@ -2017,22 +2266,36 @@ body.locked{overflow:hidden}
           '<input id="newGuestName" class="qa-in" type="text" aria-label="현장에 온 사람 이름" autocomplete="off" enterkeyhint="done">' +
           '<button class="qa-btn" data-act="add-guest">출석 체크</button>' +
         '</div>' +
-        '<p class="hint">이름을 넣고 누르면 이 날짜로 <b>출석</b> 처리됩니다. 명단에 없는 이름은 <b>게스트로 새로 등록</b>되고 이 명단에도 함께 표시됩니다. 개인 코드 없이 <b>게스트 공통 코드(' + esc(state.guest.code) + ')</b>로 입장합니다.</p>'
+        '<p class="hint">이름을 넣고 누르면 <b>' + esc(mt.title) + ' · ' + fmt(mt.date) + '</b> 출석으로 처리됩니다. 명단에 없는 이름은 <b>게스트로 새로 등록</b>되고 이 명단에도 함께 표시됩니다' + (mt.countForQual ? '' : ' (자격에는 반영되지 않습니다)') + '.</p>'
       : '';
 
     var footHint = captain
-      ? '<p class="hint">이번 주 <b>참석 신청자</b>만 보입니다. 이름을 탭하면 출석 체크, 신청 없이 왔으면 <b>+ 현장 추가</b>를 누르세요.<br>출석은 그날 그 사람의 등급(<b>막달러</b>·<b>게스트</b>)으로 기록됩니다.</p>'
-      : '<p class="hint">이번 주 <b>참석 신청자</b>만 보입니다. 전체 명단·상태 관리·임시 캡틴 지정은 아래 <b>🗂 막달러 명단</b>에서 합니다.<br>출석은 그날 그 사람의 등급(<b>막달러</b>·<b>게스트</b>)으로 기록됩니다. 승격해도 지난 게스트 출석은 그대로 남습니다.</p>';
+      ? '<p class="hint">선택한 모임의 <b>참석 신청자</b>만 보입니다. 이름을 탭하면 출석 체크, 신청 없이 왔으면 <b>+ 현장 추가</b>를 누르세요.<br>출석은 그날 그 사람의 등급(<b>막달러</b>·<b>게스트</b>)으로 기록됩니다.</p>'
+      : '<p class="hint">선택한 모임의 <b>참석 신청자</b>만 보입니다. 방은 위 선택기에서 바꾸고, 정기런도 <b>내용 수정</b>으로 이번 주 진행 내용을 넣을 수 있습니다.<br>전체 명단·상태 관리·임시 캡틴 지정은 아래 <b>🗂 막달러 명단</b>에서 합니다.</p>';
+
+    /* 주차 이동은 정기런 방에서만, 이벤트 방은 이번 주 정기런으로 돌아가는 칩 하나 */
+    var isThis = mt.date === latestMonday();
+    var isNext = mt.date === addDays(latestMonday(), 7);
+    var datebar;
+    if (mt.kind === "regular") {
+      datebar = '<div class="datebar">' +
+          '<button class="step" data-act="date-prev" aria-label="이전 주" ' + (ui.date <= FIRST_MEETING ? "disabled" : "") + '>‹</button>' +
+          '<div class="datebox"><b>' + fmt(mt.date) + '</b><span>' + wd(mt.date) + '요일' + (isThis ? " · 이번 주" : (isNext ? " · 다음 주" : "")) + '</span></div>' +
+          '<button class="step" data-act="date-next" aria-label="다음 주" ' + (ui.date >= addDays(latestMonday(), 7) ? "disabled" : "") + '>›</button>' +
+        '</div>' +
+        (isThis ? '' : '<div class="chip-row"><button class="chip" data-act="date-now">↻ 이번 주 정기런으로 · ' + fmtShort(latestMonday()) + '</button></div>');
+    } else {
+      datebar = '<div class="chip-row"><button class="chip">🎉 이벤트 방 · ' + fmt(mt.date) + ' (' + wd(mt.date) + ')</button>' +
+        '<button class="chip" data-act="date-now">↻ 이번 주 정기런으로</button></div>';
+    }
 
     return '<section class="hud hero-check">' +
       '<div class="hero-eyebrow"><span class="badge st-active-t">⚡ MAIN</span><span>현장 10초 출석 체크</span></div>' +
-      '<div class="sec-h" style="margin-top:9px"><h2>월요 출석 체크</h2><em>CHECK-IN</em><span class="right">' + fmt(ui.date) + ' (' + wd(ui.date) + ')</span></div>' +
-      '<div class="datebar">' +
-        '<button class="step" data-act="date-prev" aria-label="이전 주" ' + (ui.date <= FIRST_MEETING ? "disabled" : "") + '>‹</button>' +
-        '<div class="datebox"><b>' + fmt(ui.date) + '</b><span>' + wd(ui.date) + '요일' + (isToday ? " · 오늘 모임" : (isLast ? " · 이번 주" : "")) + '</span></div>' +
-        '<button class="step" data-act="date-next" aria-label="다음 주" ' + (isLast ? "disabled" : "") + '>›</button>' +
-      '</div>' +
-      '<div class="chip-row"><button class="chip ' + (isToday ? "on" : "") + '" data-act="date-now">↻ 오늘 모임 바로가기 · ' + fmtShort(latestMonday()) + '</button></div>' +
+      '<div class="sec-h" style="margin-top:9px"><h2>' + (mt.kind === "regular" ? "정기런 출석 체크" : "이벤트 출석 체크") + '</h2><em>CHECK-IN</em><span class="right">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span></div>' +
+      picker +
+      summary +
+      formHtml +
+      datebar +
       '<div class="att-meter"><b>' + attended + '</b><span>/ ' + listRows.length + ' 명 · 참석 신청 출석</span><span class="bar"><i style="width:' + (listRows.length ? attended / listRows.length * 100 : 0) + '%"></i></span></div>' +
       filters +
       acts + walkin +
@@ -2040,6 +2303,47 @@ body.locked{overflow:hidden}
       list +
       footHint +
     '</section>';
+  }
+
+  /* ── 모임 내용 수정 · 새 이벤트 방 개설 폼 ──
+     mt 가 null 이면 새 이벤트 방, 아니면 그 방의 내용을 고칩니다.
+     정기런은 날짜·참여 대상이 고정이고 제목·시간·장소·특이사항을 고칩니다. */
+  function meetFormHtml(mt, manage) {
+    var creating = !mt;
+    var isEvent = creating || mt.kind === "event";
+    var title = creating ? "" : mt.title;
+    var date = creating ? addDays(latestMonday(), 6) : mt.date;
+    var time = creating ? "19:00" : mt.time;
+    var loc = creating ? "" : (mt.location || "");
+    var note = creating ? "" : (mt.note || "");
+    var target = creating ? "all" : mt.target;
+    var qual = creating ? true : mt.countForQual;
+    var ro = manage ? "" : " disabled";
+
+    var dateField = isEvent
+      ? '<div class="mf-field"><label for="mfDate">날짜</label><input id="mfDate" type="date" value="' + esc(date) + '"' + ro + '></div>'
+      : '<div class="mf-field"><label>날짜</label><input value="' + esc(fmt(date) + " (" + wd(date) + ")") + '" disabled></div>';
+    var targetField = isEvent
+      ? '<div class="mf-field"><label for="mfTarget">참여 대상</label><select id="mfTarget"' + ro + '>' +
+          '<option value="all"' + (target === "all" ? " selected" : "") + '>전체 (게스트 포함)</option>' +
+          '<option value="member"' + (target === "member" ? " selected" : "") + '>막달러 전용</option></select></div>'
+      : '<div class="mf-field"><label>참여 대상</label><input value="' + (target === "member" ? "막달러 전용" : "전체 참여") + '" disabled></div>';
+
+    return '<div class="meet-form">' +
+        '<div class="mf-h">' + (creating ? "🎉 새 이벤트 방" : "✏️ 모임 내용 수정") +
+          '<button class="sheet-x" data-act="meet-cancel" aria-label="닫기">✕</button></div>' +
+        '<div class="mf-grid">' +
+          '<div class="mf-field full"><label for="mfTitle">방 제목</label><input id="mfTitle" type="text" value="' + esc(title) + '" placeholder="예: 🍺 연말 송년 번개런 & 회식" maxlength="60"></div>' +
+          dateField +
+          '<div class="mf-field"><label for="mfTime">시간</label><input id="mfTime" type="text" value="' + esc(time) + '" placeholder="19:00" maxlength="20"></div>' +
+          '<div class="mf-field full"><label for="mfLoc">장소</label><input id="mfLoc" type="text" value="' + esc(loc) + '" placeholder="예: 남산 남측순환로 / 안씨막걸리" maxlength="60"></div>' +
+          targetField +
+          '<div class="mf-field full"><label for="mfNote">진행 내용 · 특이사항</label><textarea id="mfNote" placeholder="예: 이번 주는 우천으로 코스 단축 · 19:00 백범광장 집합 · 뒤풀이 안씨막걸리">' + esc(note) + '</textarea></div>' +
+        '</div>' +
+        (isEvent ? '<label class="mf-check"><input type="checkbox" id="mfQual"' + (qual ? " checked" : "") + ro + '> 출석 기록·90일 자격 유지에 반영</label>' : '') +
+        '<div class="mf-btns"><button class="mini-btn primary" data-act="meet-save">' + (creating ? "방 개설" : "저장") + '</button>' +
+          '<button class="mini-btn" data-act="meet-cancel">취소</button></div>' +
+      '</div>';
   }
 
   /* ── 🗂 막달러 명단 (운영자 전용 · 출석체크와 분리) ──
@@ -2114,15 +2418,16 @@ body.locked{overflow:hidden}
     var cnt = { active: 0, warn: 0, pending: 0, guest: 0, expired: 0 };
     rows.forEach(function (r) { cnt[r.d.state]++; });
     var total = rows.length;
-    var rsvpRows = rsvpPeople(ui.date);
-    var attended = rsvpRows.filter(function (r) { return hasVisit(r.m, ui.date); }).length;
+    var mtNow = selectedMeeting();
+    var rsvpRows = rsvpPeopleOf(mtNow);
+    var attended = rsvpRows.filter(function (r) { return isAttendedIn(mtNow, r.m); }).length;
     var nearExpire = cnt.warn;
     var members = cnt.active + cnt.warn;
     var pend = rows.filter(function (r) { return r.d.state === "pending"; });
 
     var kpi = '' +
       '<div class="kpi">' +
-        kpiCard(ui.date === latestMonday() ? "이번 주 출석" : fmt(ui.date) + " 출석", attended, " / " + rsvpRows.length + "명", "참석 신청자 중 출석", "highlight") +
+        kpiCard(mtNow.kind === "regular" ? (mtNow.date === latestMonday() ? "이번 주 출석" : fmtShort(mtNow.date) + " 정기런") : fmtShort(mtNow.date) + " 이벤트", attended, " / " + rsvpRows.length + "명", "참석 신청자 중 출석", "highlight") +
         kpiCard("막달러", members, "명", "활성 " + cnt.active + " · 임박 " + cnt.warn + " (+만료 " + cnt.expired + ")", "") +
         kpiCard("승격 대기", cnt.pending, "명", "게스트 명단 · 운영진 심사 대기", "cyan") +
         kpiCard("만료 임박", nearExpire, "명", "D-" + WARN_DAYS + " 이내", "amber") +
@@ -2176,7 +2481,7 @@ body.locked{overflow:hidden}
       '</div>' +
       approvalCard() +
       kpi + checkPanelHtml(false) + rosterCardHtml() + codeCard() + promoHtml +
-      '<div class="foot">시안 v0.8 · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장됩니다.' +
+      '<div class="foot">시안 v0.9 · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장됩니다.' +
         '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
         '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button></div>';
   }
@@ -2270,8 +2575,9 @@ body.locked{overflow:hidden}
     if (!m) { ui.sheetId = null; $("sheet").hidden = true; return; }
     var d = derive(m);
     var st = ST[d.state];
-    var here = hasVisit(m, ui.date);
-    var hereRole = here ? visitRoleOn(m, ui.date) : null;
+    var mt = selectedMeeting();
+    var here = isAttendedIn(mt, m);
+    var hereRole = here ? visitRoleOn(m, mt.date) : null;
     var visits = (m.visits || []).slice().sort(byVisit).reverse();
     var split = visitSplit(m);
 
@@ -2288,14 +2594,14 @@ body.locked{overflow:hidden}
         '<div><span>누적 출석</span><b>' + m.visits.length + '회</b></div>' +
         '<div><span>퀘스트</span><b>' + Math.min(d.count, QUEST_NEED) + '/' + QUEST_NEED + '</b></div>' +
         '<div><span>입장일</span><b>' + (m.memberSince ? fmt(m.memberSince) : "-") + '</b></div>' +
-        '<div><span>선택 날짜</span><b>' + fmt(ui.date) + ' ' + (here ? "출석" : "미출석") + '</b></div>' +
+        '<div><span>선택 모임</span><b>' + esc(mt.title) + '</b></div>' +
       '</div>' +
       '<div class="sheet-act">' +
-        '<button class="' + (here ? "danger" : "primary") + '" data-act="toggle-att" data-id="' + m.id + '">' + (here ? "출석 취소" : fmt(ui.date) + " 출석 처리") + '</button>' +
+        '<button class="' + (here ? "danger" : "primary") + '" data-act="toggle-att" data-id="' + m.id + '">' + (here ? "출석 취소" : fmt(mt.date) + " 출석 처리") + '</button>' +
       '</div>' +
       '<p class="hint">' + (here
-        ? "이 날짜 출석은 <b>" + (hereRole === "member" ? "막달러" : "게스트") + "</b> 등급으로 기록되어 있습니다."
-        : "출석하면 그날의 등급(<b>" + (gradeForDate(m, ui.date) === "member" ? "막달러" : "게스트") + "</b>)으로 기록됩니다.") + '</p>';
+        ? "이 모임 출석은 <b>" + (hereRole ? (hereRole === "member" ? "막달러" : "게스트") + "</b> 등급으로 기록되어 있습니다." : "</b>자격에 반영되지 않는 참석으로 기록되어 있습니다.")
+        : "출석하면 " + (mt.countForQual ? "그날의 등급(<b>" + (gradeForDate(m, mt.date) === "member" ? "막달러" : "게스트") + "</b>)으로 기록됩니다." : "<b>자격에 반영되지 않는 참석</b>으로 기록됩니다.")) + '</p>';
 
     if (d.state === "pending" && isAdminSession()) {
       html += '<div class="sheet-sub">운영진 내부 승인 · INTERNAL</div>' +
@@ -2390,6 +2696,9 @@ body.locked{overflow:hidden}
     ui.walkin = false;
     ui.meTab = "me";
     ui.date = latestMonday();
+    ui.meetingKey = "reg:" + latestMonday();
+    ui.meetEdit = null;
+    ui.meetNew = false;
     ui.sheetId = null;
     ui.reqDone = null;
     $("sheet").hidden = true;
@@ -2454,26 +2763,131 @@ body.locked{overflow:hidden}
     return null;
   }
 
-  /* ── 참석 신청(RSVP) ── */
-  function isRsvp(m, date) { return (m.rsvps || []).indexOf(date) >= 0; }
-  function toggleRsvp(m, date) {
-    m.rsvps = m.rsvps || [];
-    var i = m.rsvps.indexOf(date);
-    if (i >= 0) { m.rsvps.splice(i, 1); return false; }
-    m.rsvps.push(date); m.rsvps.sort();
+  /* ── 참석 신청(RSVP) — 모임(방) 단위 ──
+     정기런 방은 날짜마다, 이벤트 방은 방마다 신청자 목록을 따로 가집니다. */
+  function rsvpIds(key) { return state.rsvps[key] || []; }
+  function isRsvpedBy(key, m) { return rsvpIds(key).indexOf(m.id) >= 0; }
+  function toggleRsvpFor(key, m) {
+    var a = state.rsvps[key] = state.rsvps[key] || [];
+    var i = a.indexOf(m.id);
+    if (i >= 0) { a.splice(i, 1); return false; }
+    a.push(m.id); a.sort();
     return true;
   }
-  function rsvpPeople(date, roomKey) {
+  function rsvpPeopleOf(mt, roomKey) {
     var out = [];
-    for (var i = 0; i < state.members.length; i++) {
-      var m = state.members[i];
-      if (!isRsvp(m, date)) continue;
+    rsvpIds(mt.key).forEach(function (id) {
+      var m = byId(id);
+      if (!m) return;
       var d = derive(m);
-      if (roomKey && roomOf(d) !== roomKey) continue;
+      if (roomKey && roomOf(d) !== roomKey) return;
       out.push({ m: m, d: d });
-    }
+    });
     return out;
   }
+
+  /* ── 모임(방) — 월요 정기런 + 추가 이벤트 ──
+     정기런은 월요일 날짜마다 하나씩 있고, 특이사항만 날짜별(state.regNotes)로 답니다.
+     이벤트는 운영자가 개설한 방으로 state.events 에 남습니다. */
+  function regularMeeting(date) {
+    return {
+      key: "reg:" + date, id: "reg-" + date, kind: "regular",
+      title: state.regular.title, date: date,
+      time: state.regular.time, location: state.regular.location,
+      note: state.regNotes[date] || "",
+      target: state.regular.target, countForQual: state.regular.countForQual,
+      closed: false
+    };
+  }
+  function eventMeeting(e) {
+    return {
+      key: "ev:" + e.id, id: e.id, kind: "event",
+      title: e.title, date: e.date, time: e.time, location: e.location,
+      note: e.note, target: e.target, countForQual: !!e.countForQual, closed: !!e.closed
+    };
+  }
+  function eventById(id) {
+    for (var i = 0; i < state.events.length; i++) if (state.events[i].id === id) return state.events[i];
+    return null;
+  }
+  function meetingByKey(key) {
+    if (!key) return null;
+    if (key.indexOf("reg:") === 0) {
+      var d = key.slice(4);
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) ? regularMeeting(d) : null;
+    }
+    if (key.indexOf("ev:") === 0) {
+      var e = eventById(key.slice(3));
+      return e ? eventMeeting(e) : null;
+    }
+    return null;
+  }
+  function sortMeetings(a, b) {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    if (a.kind !== b.kind) return a.kind === "regular" ? -1 : 1;
+    return a.title.localeCompare(b.title, "ko");
+  }
+  /* 개인 화면 — 이번 주·다음 주 정기런 + 신청 받는 이벤트 방 */
+  function meetingListForMember() {
+    var mon = latestMonday();
+    var out = [regularMeeting(mon), regularMeeting(addDays(mon, 7))];
+    state.events.forEach(function (e) {
+      if (e.closed || e.date < mon) return;
+      out.push(eventMeeting(e));
+    });
+    return out.sort(sortMeetings);
+  }
+  /* 운영자·캡틴 — 지금 보는 주차 정기런 + 이번 주·다음 주 + 이벤트 방 전체 */
+  function meetingListForCheck() {
+    var mon = latestMonday();
+    var dates = [mondayOf(ui.date), mon, addDays(mon, 7)];
+    var out = [], seen = {};
+    dates.forEach(function (d) {
+      if (seen[d]) return;
+      seen[d] = 1;
+      out.push(regularMeeting(d));
+    });
+    state.events.forEach(function (e) { out.push(eventMeeting(e)); });
+    return out.sort(sortMeetings);
+  }
+  function selectedMeeting() {
+    return meetingByKey(ui.meetingKey) || regularMeeting(ui.date);
+  }
+  /* 그 날짜에 있는 이벤트 방 — 출결 로그에 모임 이름을 붙일 때 쓸어요. */
+  function eventsOn(date) {
+    var out = [];
+    state.events.forEach(function (e) { if (e.date === date) out.push(eventMeeting(e)); });
+    return out;
+  }
+  /* 이 모임에 이 사람이 출석했는지 — 정기런은 기존 출석 기록(visits),
+     이벤트는 방별 출석 기록(state.attended)을 보고, 자격 반영 이벤트는 둘 다봅니다. */
+  function isAttendedIn(mt, m) {
+    if (!mt) return false;
+    if ((mt.kind === "regular" || mt.countForQual) && hasVisit(m, mt.date)) return true;
+    var a = state.attended[mt.key] || [];
+    return a.indexOf(m.id) >= 0;
+  }
+  /* 출석/취소를 한 곳에서 처리 — 자격 반영 모임이면 visits 에도 함께 기록합니다. */
+  function setAttendance(mt, m, on) {
+    if (!mt) return null;
+    var roleAt = null;
+    if (mt.kind === "regular" || mt.countForQual) {
+      if (on) {
+        roleAt = visitRoleOn(m, mt.date) || gradeForDate(m, mt.date);
+        addVisit(m, mt.date, roleAt);
+      } else {
+        removeVisit(m, mt.date);
+      }
+    }
+    if (mt.kind === "event") {
+      var a = state.attended[mt.key] = state.attended[mt.key] || [];
+      var i = a.indexOf(m.id);
+      if (on && i < 0) a.push(m.id);
+      if (!on && i >= 0) a.splice(i, 1);
+    }
+    return roleAt;
+  }
+  function nl2br(s) { return esc(s).replace(/\r?\n/g, "<br>"); }
 
   /* ── 로그인 검증 ────────────────────────────────────────────────
      막달러 탭 = 이름 + 본인이 설정한 비밀번호 (운영진 승인 후 로그인 가능)
@@ -2548,8 +2962,8 @@ body.locked{overflow:hidden}
 
   function loginErrorText(res) {
     var guest = ui.gateTab === "guest";
-    if (res.reason === "waiting") return "입장 요청이 접수되어 있어요. 운영진 승인 후 로그인할 수 있어요." + (res.at ? " (요청 " + res.at + ")" : "");
-    if (res.reason === "noPw") return "아직 비밀번호가 설정되지 않았어요. [막달러 입장 요청]에서 이름과 비밀번호를 신청해 주세요.";
+    if (res.reason === "waiting") return "막달러 등록이 접수되어 있어요. 운영진 승인 후 로그인할 수 있어요." + (res.at ? " (요청 " + res.at + ")" : "");
+    if (res.reason === "noPw") return "아직 비밀번호가 설정되지 않았어요. [막달러 등록]에서 이름과 비밀번호를 등록해 주세요.";
     if (res.reason === "adminPw") return "운영자 코드가 맞지 않아요. 다시 확인해 주세요.";
     if (res.reason === "memberPw") return "비밀번호가 맞지 않아요. 본인이 설정한 비밀번호를 확인해 주세요.";
     if (res.reason === "guestCode") return "게스트 공통 코드가 맞지 않아요. 카톡 게스트방 공지의 최신 코드를 확인해 주세요.";
@@ -2557,7 +2971,7 @@ body.locked{overflow:hidden}
     if (res.reason === "pw") return guest ? "게스트 공통 코드를 입력해 주세요." : "비밀번호를 입력해 주세요.";
     if (res.reason === "name") return guest
       ? "등록된 게스트 이름을 찾을 수 없어요. 카톡 공지의 이름 표기와 같게 입력해 주세요."
-      : "등록된 이름이 없어요. 이름 표기를 확인하거나 [막달러 입장 요청]으로 신청해 주세요.";
+      : "등록된 이름이 없어요. 이름 표기를 확인하거나 [막달러 등록]으로 등록해 주세요.";
     if (res.reason === "memberOnly") return "막달러는 '막달러' 탭에서 이름·비밀번호로 입장해 주세요.";
     if (res.reason === "guestOnly") return "게스트는 '게스트' 탭에서 게스트 공통 코드로 입장해 주세요.";
     if (res.reason === "expired") return "자격이 만료된 막달러예요. '게스트' 탭에서 게스트 공통 코드로 재도전할 수 있어요.";
@@ -2592,7 +3006,7 @@ body.locked{overflow:hidden}
     return DEMO_TODAY + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
   }
 
-  /* ── 입장 요청 제출 ── */
+  /* ── 막달러 등록 제출 ── */
   function submitRequest(rawName, pw, pw2) {
     var name = String(rawName == null ? "" : rawName).replace(/\s+/g, " ").trim();
     var nm = normName(name);
@@ -2622,10 +3036,10 @@ body.locked{overflow:hidden}
     $("reqPw").value = "";
     $("reqPw2").value = "";
     renderOvl();
-    toast("✋ 입장 요청 접수 · " + name);
+    toast("✋ 막달러 등록 접수 · " + name);
   }
 
-  /* ── 입장 요청 승인 / 거절 ── */
+  /* ── 막달러 등록 승인 / 거절 ── */
   function findRequest(id) {
     for (var i = 0; i < state.requests.length; i++) if (state.requests[i].id === id) return i;
     return -1;
@@ -2669,38 +3083,41 @@ body.locked{overflow:hidden}
     var i = findRequest(id);
     if (i < 0) return;
     var r = state.requests[i];
-    if (!window.confirm(r.name + " 님의 입장 요청을 거절할까요?")) return;
+    if (!window.confirm(r.name + " 님의 막달러 등록 요청을 거절할까요?")) return;
     state.requests.splice(i, 1);
     save();
     render();
-    toast("입장 요청 거절 · " + r.name);
+    toast("막달러 등록 거절 · " + r.name);
   }
 
   /* ── 참석 신청 · 일괄 출석 ── */
-  function toggleMyRsvp() {
+  function toggleMyRsvp(key) {
     var m = session();
     if (!m || m.role === "admin") return;
-    var mon = latestMonday();
-    var on = toggleRsvp(m, mon);
+    var mt = meetingByKey(key) || regularMeeting(latestMonday());
+    if (mt.closed) { toast("마감된 모임이에요"); return; }
+    if (mt.target === "member" && !isPassHolder(derive(m))) { toast("이 모임은 막달러 전용이에요"); return; }
+    var on = toggleRsvpFor(mt.key, m);
     save();
     render();
     toast(on
-      ? "✋ " + fmt(mon) + " (" + wd(mon) + ") 참석 신청 완료 · 이번 주 " + rsvpPeople(mon).length + "명"
-      : "참석 신청 취소 · " + fmt(mon) + " (" + wd(mon) + ")");
+      ? "✋ " + fmt(mt.date) + " (" + wd(mt.date) + ") · " + mt.title + " 참석 신청 · " + rsvpPeopleOf(mt).length + "명"
+      : "참석 신청 취소 · " + mt.title);
   }
   function rsvpAllAttend() {
     if (!isAdminSession() && !isCaptainSession()) { toast("출석 체크 권한이 없어요"); return; }
+    var mt = selectedMeeting();
     var fKey = (ui.checkFilter === "member" || ui.checkFilter === "guest") ? ui.checkFilter : "all";
-    var list = rsvpPeople(ui.date).filter(function (r) {
-      return (fKey === "all" || roomOf(r.d) === fKey) && !hasVisit(r.m, ui.date);
+    var list = rsvpPeopleOf(mt).filter(function (r) {
+      return (fKey === "all" || roomOf(r.d) === fKey) && !isAttendedIn(mt, r.m);
     });
     if (!list.length) { toast("출석 처리할 참석 신청자가 없습니다"); return; }
     var scope = fKey === "all" ? "" : (fKey === "member" ? "막달러 " : "게스트 ");
-    if (!window.confirm(scope + "참석 신청자 " + list.length + "명을 " + fmt(ui.date) + " 출석으로 처리할까요?\n실제로 온 사람만 남기려면 각자 탭해서 취소하면 됩니다.")) return;
-    list.forEach(function (r) { addVisit(r.m, ui.date, gradeForDate(r.m, ui.date)); });
+    if (!window.confirm(scope + "참석 신청자 " + list.length + "명을 " + mt.title + " (" + fmt(mt.date) + ") 출석으로 처리할까요?\n실제로 온 사람만 남기려면 각자 탭해서 취소하면 됩니다.")) return;
+    list.forEach(function (r) { setAttendance(mt, r.m, true); });
     save();
     render();
-    toast("✓ 참석 신청자 " + list.length + "명 출석 처리 · 온 사람만 남기고 개별 취소 가능");
+    toast("✓ " + mt.title + " · 참석 신청자 " + list.length + "명 출석 처리" + (mt.countForQual ? "" : " (자격 미반영)") + " · 온 사람만 남기고 개별 취소 가능");
   }
 
   /* ── 프로필 사진: 선택 → 160×160 정사각 크롭 → JPEG dataURL 저장 ── */
@@ -2781,17 +3198,21 @@ body.locked{overflow:hidden}
     toast("🎖️ " + m.name + " · 임시 캡틴 지정 · 출석 체크 대행 가능");
   }
 
-  /* 출석 체크 — 그 날짜의 등급(막달러·게스트)을 함께 기록합니다.
-     승격 전 게스트 출석은 게스트 컬러로 남고, 승격 이후 출석부터 막달러로 찍힙니다. */
-  function toggleAttendance(id, date) {
+  /* 출석 체크 — 선택한 모임(정기런·이벤트)의 출석을 그 날짜의 등급으로 기록합니다.
+     자격에 반영되는 모임이면 기존 출석 기록(visits)에도 함께 들어가고,
+     자격 미반영 이벤트는 방별 출석 기록(state.attended)에만 남습니다. */
+  function toggleAttendance(id) {
     if (!isAdminSession() && !isCaptainSession()) { toast("출석 체크 권한이 없어요"); return; }
     var m = byId(id);
     if (!m) return;
+    var mt = selectedMeeting();
+    if (!mt) return;
+    var date = mt.date;
     var before = derive(m).state;
-    var added = !hasVisit(m, date);
-    var roleAt = added ? gradeForDate(m, date) : null;
-    if (added) addVisit(m, date, roleAt);
-    else removeVisit(m, date);
+    var added = !isAttendedIn(mt, m);
+    var roleAt = null;
+    if (added) roleAt = setAttendance(mt, m, true);
+    else setAttendance(mt, m, false);
     save();
 
     var after = derive(m).state;
@@ -2800,9 +3221,10 @@ body.locked{overflow:hidden}
     } else if (added && before === "expired" && after === "pending") {
       toast("🔵 " + m.name + " · 재도전 퀘스트 완료! 승격 심사로 이동");
     } else if (added) {
-      toast("✓ " + m.name + " · " + fmt(date) + " (" + wd(date) + ") " + (roleAt === "member" ? "막달러" : "게스트") + " 출석");
+      toast("✓ " + m.name + " · " + fmt(date) + " (" + wd(date) + ") " + mt.title + " " +
+        (mt.countForQual ? (roleAt === "member" ? "막달러" : "게스트") + " 출석" : "참석 (자격 미반영)"));
     } else {
-      toast("출석 취소 · " + m.name + " · " + fmt(date));
+      toast("출석 취소 · " + m.name + " · " + fmt(date) + " " + mt.title);
     }
     render();
   }
@@ -2836,50 +3258,162 @@ body.locked{overflow:hidden}
   }
 
   function changeDate(delta) {
-    var next = addDays(ui.date, delta * 7);
+    var base = mondayOf(ui.date);
+    var next = addDays(base, delta * 7);
     if (next < FIRST_MEETING) next = FIRST_MEETING;
-    if (next > latestMonday()) next = latestMonday();
+    if (next > addDays(latestMonday(), 7)) next = addDays(latestMonday(), 7);
     ui.date = next;
+    ui.meetingKey = "reg:" + next;
+    ui.meetEdit = null;
+    ui.meetNew = false;
     render();
   }
 
-  /* 새 게스트 즉석 추가 → 선택 날짜로 바로 출석 체크 (게스트 명단 · 개인 코드 없음) */
+  /* ── 모임(방) 선택 · 개설 · 내용 수정 · 마감 · 삭제 ── */
+  function selectMeeting(key) {
+    var mt = meetingByKey(key);
+    if (!mt) return;
+    ui.meetingKey = mt.key;
+    ui.date = mt.date;
+    ui.checkFilter = "all";
+    ui.walkin = false;
+    ui.meetEdit = null;
+    ui.meetNew = false;
+    render();
+  }
+  function meetSave() {
+    if (!isAdminSession() && !isCaptainSession()) { toast("모임 관리 권한이 없어요"); return; }
+    var creating = !!ui.meetNew;
+    var mt = creating ? null : meetingByKey(ui.meetEdit);
+    if (!creating && !mt) { toast("수정할 모임을 찾을 수 없어요"); return; }
+
+    var titleEl = $("mfTitle"), timeEl = $("mfTime"), locEl = $("mfLoc"), noteEl = $("mfNote");
+    if (!titleEl || !timeEl || !locEl || !noteEl) return;
+    var title = titleEl.value.replace(/\s+/g, " ").trim();
+    var time = timeEl.value.replace(/\s+/g, " ").trim();
+    var loc = locEl.value.replace(/\s+/g, " ").trim();
+    var note = noteEl.value.replace(/\s+$/g, "").replace(/^\s+/g, "");
+
+    if (creating) {
+      if (!isAdminSession()) { toast("이벤트 방 개설은 운영자만 할 수 있어요"); return; }
+      if (!title) { toast("방 제목을 입력해 주세요"); try { titleEl.focus(); } catch (e) {} return; }
+      var dateEl = $("mfDate");
+      var date = dateEl ? dateEl.value : "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("날짜를 선택해 주세요"); return; }
+      var qEl = $("mfQual"), tEl = $("mfTarget");
+      var e = normalizeEvent({
+        title: title, date: date, time: time || "19:00", location: loc, note: note,
+        target: tEl ? tEl.value : "all", countForQual: qEl ? !!qEl.checked : true
+      });
+      state.events.push(e);
+      state.rsvps["ev:" + e.id] = state.rsvps["ev:" + e.id] || [];
+      save();
+      ui.meetNew = false;
+      ui.meetingKey = "ev:" + e.id;
+      ui.date = e.date;
+      render();
+      toast("🎉 이벤트 방 개설 · " + e.title);
+      return;
+    }
+
+    if (mt.kind === "regular") {
+      state.regular.title = title || REGULAR_DEFAULT.title;
+      if (time) state.regular.time = time;
+      state.regular.location = loc;
+      if (note) state.regNotes[mt.date] = note; else delete state.regNotes[mt.date];
+    } else {
+      var ev = eventById(mt.id);
+      if (!ev) { toast("이벤트 방을 찾을 수 없어요"); return; }
+      if (title) ev.title = title;
+      if (time) ev.time = time;
+      ev.location = loc;
+      ev.note = note;
+      if (isAdminSession()) {
+        var dEl = $("mfDate");
+        var d2 = dEl ? dEl.value : "";
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d2)) { ev.date = d2; ui.date = d2; }
+        var tg = $("mfTarget");
+        if (tg) ev.target = tg.value === "member" ? "member" : "all";
+        var qq = $("mfQual");
+        if (qq) ev.countForQual = !!qq.checked;
+      }
+    }
+    save();
+    ui.meetEdit = null;
+    render();
+    toast("✓ 모임 내용 저장 · " + (mt.kind === "regular" ? fmt(mt.date) + " 정기런" : title));
+  }
+  function meetClose(key) {
+    if (!isAdminSession()) { toast("운영자만 할 수 있어요"); return; }
+    var e = key && key.indexOf("ev:") === 0 ? eventById(key.slice(3)) : null;
+    if (!e) return;
+    e.closed = !e.closed;
+    save();
+    render();
+    toast(e.closed ? "🔒 방 마감 · " + e.title : "🔓 방 다시 열기 · " + e.title);
+  }
+  function meetDelete(key) {
+    if (!isAdminSession()) { toast("운영자만 할 수 있어요"); return; }
+    var e = key && key.indexOf("ev:") === 0 ? eventById(key.slice(3)) : null;
+    if (!e) return;
+    if (!window.confirm(e.title + " 방을 삭제할까요?\n이 방의 참석 신청·출석 기록도 함께 사라집니다.")) return;
+    state.events = state.events.filter(function (x) { return x.id !== e.id; });
+    delete state.rsvps["ev:" + e.id];
+    delete state.attended["ev:" + e.id];
+    if (ui.meetingKey === "ev:" + e.id) {
+      ui.meetingKey = "reg:" + latestMonday();
+      ui.date = latestMonday();
+    }
+    ui.meetEdit = null;
+    save();
+    render();
+    toast("🗑 이벤트 방 삭제 · " + e.title);
+  }
+
+  /* 새 게스트 즉석 추가 → 선택한 모임 출석으로 처리 (게스트 명단 · 개인 코드 없음) */
   function addGuest() {
     if (!isAdminSession() && !isCaptainSession()) { toast("게스트 추가 권한이 없어요"); return; }
     var nameEl = $("newGuestName");
     if (!nameEl) return;
     var name = (nameEl.value || "").replace(/\s+/g, " ").trim();
     if (!name) { toast("게스트 이름을 입력해 주세요"); try { nameEl.focus(); } catch (e) {} return; }
+    var mt = selectedMeeting();
 
     var norm = name.replace(/\s+/g, "");
     var i, existing = null;
     for (i = 0; i < state.members.length; i++) {
       if (state.members[i].name.replace(/\s+/g, "") === norm) { existing = state.members[i]; break; }
     }
+    var rsvpAdd = function (id) {
+      var a = state.rsvps[mt.key] = state.rsvps[mt.key] || [];
+      if (a.indexOf(id) < 0) { a.push(id); a.sort(); }
+    };
     if (existing) {
-      if (hasVisit(existing, ui.date)) {
-        toast(existing.name + " · " + fmt(ui.date) + " 이미 출석 처리되어 있습니다");
+      if (isAttendedIn(mt, existing)) {
+        toast(existing.name + " · " + fmt(mt.date) + " 이미 출석 처리되어 있습니다");
         return;
       }
-      addVisit(existing, ui.date, gradeForDate(existing, ui.date));
-      existing.rsvps = existing.rsvps || [];
-      if (existing.rsvps.indexOf(ui.date) < 0) { existing.rsvps.push(ui.date); existing.rsvps.sort(); }
+      setAttendance(mt, existing, true);
+      rsvpAdd(existing.id);
       save();
       render();
       focusGuestName();
-      toast("✓ " + existing.name + " · " + fmt(ui.date) + " 출석 체크");
+      toast("✓ " + existing.name + " · " + mt.title + " " + fmt(mt.date) + " 출석 체크" + (mt.countForQual ? "" : " (자격 미반영)"));
       return;
     }
 
-    state.members.push({
+    var newM = {
       id: "g" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
       name: name, code: "", role: "guest", avatar: null,
       memberSince: null,
       approvals: { heman: false, ahn: false },
-      visits: [{ d: ui.date, role: "guest" }],
-      rsvps: [ui.date],
+      visits: [],
+      rsvps: [],
       expiredAt: null
-    });
+    };
+    state.members.push(newM);
+    setAttendance(mt, newM, true);
+    rsvpAdd(newM.id);
     save();
     render();
     focusGuestName();
@@ -2974,7 +3508,7 @@ body.locked{overflow:hidden}
     else if (act === "ovl-to-login") { closeOvl(); if (!session()) setGateTab("login"); }
     else if (act === "req-approve") { approveRequest(id); }
     else if (act === "req-reject") { rejectRequest(id); }
-    else if (act === "rsvp-toggle") { toggleMyRsvp(); }
+    else if (act === "rsvp-toggle") { toggleMyRsvp(el.getAttribute("data-key")); }
     else if (act === "rsvp-all") { rsvpAllAttend(); }
     else if (act === "me-tab") { ui.meTab = el.getAttribute("data-tab") === "captain" ? "captain" : "me"; render(); }
     else if (act === "captain-toggle") { toggleCaptain(id); }
@@ -2997,7 +3531,18 @@ body.locked{overflow:hidden}
     }
     else if (act === "avatar-pick") { pickAvatar(); }
     else if (act === "avatar-clear") { clearAvatar(); }
-    else if (act === "toggle-att") { toggleAttendance(id, ui.date); }
+    else if (act === "toggle-att") { toggleAttendance(id); }
+    else if (act === "meet-edit") {
+      var mk = selectedMeeting().key;
+      ui.meetNew = false;
+      ui.meetEdit = ui.meetEdit === mk ? null : mk;
+      render();
+    }
+    else if (act === "meet-new") { ui.meetNew = !ui.meetNew; ui.meetEdit = null; render(); }
+    else if (act === "meet-cancel") { ui.meetNew = false; ui.meetEdit = null; render(); }
+    else if (act === "meet-save") { meetSave(); }
+    else if (act === "meet-close") { meetClose(selectedMeeting().key); }
+    else if (act === "meet-del") { meetDelete(selectedMeeting().key); }
     else if (act === "add-guest") { addGuest(); }
     else if (act === "walkin-toggle") {
       ui.walkin = !ui.walkin;
@@ -3026,19 +3571,25 @@ body.locked{overflow:hidden}
     else if (act === "mark-rotated") { markRotated(); }
     else if (act === "date-prev") { changeDate(-1); }
     else if (act === "date-next") { changeDate(1); }
-    else if (act === "date-now") { ui.date = latestMonday(); render(); }
+    else if (act === "date-now") { ui.meetingKey = "reg:" + latestMonday(); ui.date = latestMonday(); ui.meetEdit = null; ui.meetNew = false; render(); }
     else if (act === "cel-ok") { $("cel").hidden = true; }
     else if (act === "reset") {
       if (window.confirm("데모 데이터를 처음 상태로 되돌릴까요?")) {
         resetAll();
         state.members = seedMembers();
         state.requests = seedRequests();
+        state.events = seedEvents();
+        state.regular = normalizeRegular(REGULAR_DEFAULT);
+        state.regNotes = seedRegNotes();
+        state.rsvps = seedRsvps(state.members, state.events);
+        state.attended = {};
         state.sessionId = null;
         state.guest = normalizeGuest(GUEST_DEFAULT);
         ui = { view: "me", gateTab: "login", reqDone: null, menu: false, ovl: null, ovlScroll: 0,
                meTab: "me", checkFilter: "all", walkin: false,
                rosterOpen: false, rosterRoom: "member", rosterFilter: "all",
-               codeDraft: "", date: DEMO_TODAY, sheetId: null, pendingCelebrate: null, internalOpen: true };
+               codeDraft: "", date: DEMO_TODAY, meetingKey: "reg:" + latestMonday(), meetEdit: null, meetNew: false,
+               sheetId: null, pendingCelebrate: null, internalOpen: true };
         $("cel").hidden = true;
         $("sheet").hidden = true;
         $("inName").value = "";
@@ -3056,6 +3607,10 @@ body.locked{overflow:hidden}
         toast("✓ 데모 데이터를 처음 상태로 되돌렸습니다");
       }
     }
+  });
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "meetSel") selectMeeting(e.target.value);
   });
 
   document.addEventListener("input", function (e) {
@@ -3126,12 +3681,18 @@ body.locked{overflow:hidden}
     if (!load()) {
       state.members = seedMembers();
       state.requests = seedRequests();
+      state.events = seedEvents();
+      state.regular = normalizeRegular(REGULAR_DEFAULT);
+      state.regNotes = seedRegNotes();
+      state.rsvps = seedRsvps(state.members, state.events);
+      state.attended = {};
       state.sessionId = null;
       state.guest = normalizeGuest(GUEST_DEFAULT);
       save();
     }
     ui.gateTab = roomFromUrl();
     if (ui.date > latestMonday()) ui.date = latestMonday();
+    ui.meetingKey = "reg:" + mondayOf(ui.date);
     render();
     syncUrl();
   }
