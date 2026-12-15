@@ -2531,6 +2531,12 @@ body{
       state.regular = normalizeRegular(p.regular);
       state.regNotes = p.regNotes || {};
       state.events = (p.events || []).map(normalizeEvent);
+      /* v1.9 — 이전 시드 일정 메모에 남아 있던 '자격' 안내 문구를 걷어냅니다. */
+      state.events.forEach(function (e) {
+        if (e && typeof e.note === "string") {
+          e.note = e.note.replace(" 출석(자격)에는 반영되지 않는 대회 일정입니다.", "");
+        }
+      });
       state.rsvps = p.rsvps || {};
       state.attended = p.attended || {};
       /* v0.8 이전에는 사람마다 rsvps(날짜 배열)로 신청을 들고 있었습니다.
