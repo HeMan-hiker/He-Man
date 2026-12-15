@@ -3053,7 +3053,7 @@ body{
     $("gateNote").innerHTML = tab === "guest"
       ? '게스트는 <b>아이디(ID) · 이름</b>과 <b>초대 멤버로부터 전달받은 게스트 코드</b>로 입장합니다.'
       : '<span class="gl"><b>아이디(ID)</b>와 <b>비밀번호</b>로 로그인합니다.</span>' +
-        '<span class="gl">처음 오신 분은 <b>게스트</b>로 입장하거나, 메뉴의 <b>\'막달러 등록\'</b>에서 아이디·이름·비밀번호를 보내 주세요.</span>';
+        '<span class="gl">처음 오신 기존 멤버(<b>막달러</b>)는 메뉴의 <b>\'막달러 등록\'</b>을 진행해주세요. 막달리기가 처음이신 분은 <b>게스트</b>로 로그인해주세요.</span>';
 
     $("fldName").hidden = tab !== "guest";
     $("fldPw").hidden = tab === "guest";
