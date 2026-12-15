@@ -403,6 +403,9 @@ ul,ol{list-style:none}
 
 /* ── 출석 체크 ── */
 .datebar{display:flex;align-items:center;gap:8px;margin-top:12px}
+/* v1.5 — 출석 체크 화면의 '← 일정으로 돌아가기' */
+.check-backrow{margin-top:12px;display:flex}
+.check-backrow .mini-btn{height:38px;font-size:12px;padding:0 13px;display:inline-flex;align-items:center;gap:5px}
 .datebar button.step{
   width:42px;height:44px;border-radius:12px;border:1px solid var(--line2);background:#F7F2E9;
   color:var(--muted);font-family:var(--f-disp);font-size:17px;display:grid;place-items:center;
@@ -801,6 +804,11 @@ ul,ol{list-style:none}
 .mt-people b{font-family:var(--f-disp);font-size:12.5px;color:#3E3446}
 .mt-done{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 13px;border-radius:13px;background:rgba(63,93,73,.14);border:1px solid rgba(63,93,73,.45);color:#2E4636;font-family:var(--f-head);font-size:12.5px;font-weight:800;white-space:nowrap}
 .mt-foot .rsvp-btn{height:40px;padding:0 13px;font-size:12.5px}
+/* v1.5 — 일정 카드 안의 ⚡ 출석 체크 (권한자에게만 그려집니다) */
+.mt-check{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 12px;border-radius:13px;
+  background:rgba(169,119,46,.13);border:1px solid rgba(169,119,46,.45);color:#6B4A14;
+  font-family:var(--f-head);font-size:12.5px;font-weight:800;white-space:nowrap}
+.mt-check:active{transform:scale(.97)}
 
 /* ── 출석 체크: 모임 선택기 · 방 요약 · 방 편집 ── */
 .meet-pick{margin-top:13px}
@@ -1194,6 +1202,10 @@ body.locked{overflow:hidden}
 .md-lock{margin-top:8px;font-size:11.5px;color:var(--dim);line-height:1.6;text-align:center}
 .md-act{margin-top:14px;display:grid;grid-template-columns:1fr;gap:8px}
 .md-act .rsvp-btn{width:100%;justify-content:center;height:48px;font-size:14px}
+.md-act .md-check{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:13px;
+  background:rgba(169,119,46,.13);border:1px solid rgba(169,119,46,.45);color:#6B4A14;
+  font-family:var(--f-head);font-size:13.5px;font-weight:800}
+.md-act .md-check:active{transform:scale(.98)}
 .md-done{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border-radius:13px;background:rgba(63,93,73,.14);border:1px solid rgba(63,93,73,.45);color:#2E4636;font-family:var(--f-head);font-size:14px;font-weight:800}
 .hp-qline{margin-top:8px;font-size:12.5px;font-weight:700;color:#1F1D1A;line-height:1.5}
 body.md-open{overflow:hidden}
@@ -1725,11 +1737,6 @@ body{
       <span class="mi-t"><b>막달러 명단</b><span>전체 명단 · 임시 캡틴 지정</span></span>
       <span class="mi-arrow">›</span>
     </button>
-    <button class="menu-i" data-act="screen" data-s="check" id="menuCheck" hidden>
-      <span class="mi-ico">⚡</span>
-      <span class="mi-t"><b>출석 체크</b><span>현장 10초 출석 체크 화면</span></span>
-      <span class="mi-arrow">›</span>
-    </button>
     <button class="menu-i" data-act="screen" data-s="console" id="menuConsole" hidden>
       <span class="mi-ico">🛠</span>
       <span class="mi-t"><b>운영 콘솔</b><span>KPI · 내부 심사 · 코드 관리</span></span>
@@ -1850,9 +1857,9 @@ body{
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
   /* 저장 키는 v1.1 그대로 둡니다 — 이미 이 브라우저에 저장된 데모 데이터(명단·출석·방)를
-     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:14 · v1.4는 저장 구조 변경 없음). */
+     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:15 · v1.5는 MY 상단 정리·출석 체크 진입 변경만). */
   var STORE_KEY = "makdal.proto.v11";
-  var APP_VER = "v1.4";                   // 하단 표기 · 저장 키와 함께 올립니다
+  var APP_VER = "v1.5";                   // 하단 표기 · 저장 키와 함께 올립니다
   var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
   var HASH_ALGO = "SHA-256";                // 비밀번호 단방향 해시
   var HASH_SALT_BYTES = 16;                 // 사람마다 다른 salt
@@ -2501,7 +2508,7 @@ body{
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 14, members: state.members, requests: state.requests, sessionId: state.sessionId,
+        v: 15, members: state.members, requests: state.requests, sessionId: state.sessionId,
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
         events: state.events, rsvps: state.rsvps, attended: state.attended
       }));
@@ -2670,6 +2677,7 @@ body{
     meetNewDate: null,          // 캘린더 팝업에서 [일정 추가]로 열 때 기본 날짜
     mdEdit: false,              // 모임 상세 안에서 내용 수정 폼 열림
     mtKey: null,                // 모임 상세 페이지로 보고 있는 모임 키
+    checkFrom: null,            // 출석 체크로 들어온 자리 { from: "run"|"detail", key } — 뒤로가기용
     sheetId: null,
     pendingCelebrate: null,
     internalOpen: true
@@ -2722,7 +2730,6 @@ body{
   function renderMenu() {
     $("menu").hidden = !ui.menu;
     $("menuRoster").hidden = !isAdminSession();
-    $("menuCheck").hidden = !(isAdminSession() || isCaptainSession());
     $("menuConsole").hidden = !isAdminSession();
     /* 계정 설정 — 로그인한 사람(막달러·운영자·게스트)에게만. 게이트에선 숨김 */
     $("menuAccount").hidden = !session();
@@ -2849,18 +2856,18 @@ body{
   function renderMe(m) {
     var d = derive(m);
     var st = ST[d.state];
-    var eyebrow = m.isAdmin ? "OPERATOR · " + esc(m.roleLabel || "운영자")
-      : (isPassHolder(d) ? "PLAYER · MK-" + esc(m.code) : "GUEST PLAYER · 공통 코드 입장");
+    /* v1.5 — MY 상단 정리: 영문 역할·번호 라벨(PLAYER · MK-…), 이름 옆 등급 배지(🟢 MAKDALER),
+       히어로 서브텍스트를 모두 뺐습니다. 등급은 우측 상단 배지 하나로만 보여 주고,
+       캡틴·운영자 구분 배지(🎖️ CAPTAIN · ADMIN)는 그대로 둡니다.
+       상태 안내(D-day·게스트 진행 등)는 아래 출석 현황·패스 카드가 대신합니다. */
     return '' +
       '<div class="hello">' +
         '<div class="hello-top">' +
-          '<span class="hello-eyebrow">' + eyebrow + '</span>' +
           gradeBadge(d, true) +
         '</div>' +
-        '<h1 class="hello-n"><span class="hn">' + avatarHtml(m, st.cls) + esc(displayName(m)) + '</span> <span class="badge ' + st.badge + '">' + st.icon + ' ' + st.latin + '</span>' +
+        '<h1 class="hello-n"><span class="hn">' + avatarHtml(m, st.cls) + esc(displayName(m)) + '</span>' +
           (m.isAdmin ? ' <span class="badge st-pending-t">ADMIN</span>' : '') +
           (m.captain ? ' <span class="badge st-active-t">🎖️ CAPTAIN</span>' : '') + '</h1>' +
-        '<p class="hello-s">' + subline(m, d) + '</p>' +
       '</div>' +
       attSummary(m, d) +
       logCard(m, d) +
@@ -3184,6 +3191,7 @@ body{
             (on && !here ? ' · 현장에서 출석 체크' : '') +
             '<em class="mt-names">' + nameLine + '</em></span>' +
           btn +
+          (canCheckMeeting(mt, s) ? '<button class="mt-check" data-act="meet-check" data-key="' + esc(mt.key) + '" aria-label="' + esc(mt.title) + ' 출석 체크"><span aria-hidden="true">⚡</span>출석 체크</button>' : '') +
         '</div>' +
       '</article>';
   }
@@ -3290,6 +3298,7 @@ body{
       '</section>';
   }
 
+  /* v1.5부터 MY 히어로에서는 쓰지 않습니다(상단 정리). 상태 문구가 다시 필요할 때를 위해 남겨 둡니다. */
   function subline(m, d) {
     if (d.state === "active") {
       if (m.isAdmin) return "운영자 계정 · 막달러와 똑같이 참석 신청·출석·랭킹에 함께 집계됩니다";
@@ -3501,7 +3510,7 @@ body{
   /* ── 출석 체크 (운영자 · 임시 캡틴 공통) ──
      위 선택기로 정기런 주차와 이벤트 방을 전환하고, 선택한 방의 참석 신청자만 보여줍니다.
      필터는 전체·막달러·게스트 세 개만 쓰고, 전체 명단·임시 캡틴 지정은 아래 '막달러 명단' 카드로 분리했습니다. */
-  function checkPanelHtml(captain) {
+  function checkPanelHtml(captain, hostOnly) {
     var s = session();
     var manage = !captain;                 // 새 이벤트 방 개설은 운영 콘솔에서 운영자만
     var mt = selectedMeeting();
@@ -3525,7 +3534,13 @@ body{
     });
 
     /* ── 모임(방) 선택기 — 정기런 주차와 개설된 이벤트 방을 전환 ── */
-    var options = meetingListForCheck().map(function (o) {
+    /* 일정 카드·상세에서 들어온 방이 목록에 없으면(예: 지난 정기런 주차) 앞에 끼워 넣어
+       선택기가 비어 보이거나 엉뚱한 방으로 되돌아가지 않게 합니다. */
+    var optList = meetingListForCheck();
+    /* 방 개설자 본인만 들어온 경우에는 자기가 출석 체크할 수 있는 방(자기 방)만 고를 수 있게 합니다. */
+    if (hostOnly) optList = optList.filter(function (o) { return canCheckMeeting(o, s); });
+    if (!optList.some(function (o) { return o.key === mt.key; })) optList.push(mt);
+    var options = optList.map(function (o) {
       var label = (o.kind === "regular" ? "🟢" : (o.cat === "trail" ? "⛰️" : (o.cat === "race" ? "🏁" : "🎉"))) + " " + catLabel(o) + " · " + fmt(o.date) + "(" + wd(o.date) + ") · " + o.title + (o.closed ? " · 마감" : "");
       return '<option value="' + esc(o.key) + '"' + (o.key === mt.key ? " selected" : "") + '>' + esc(label) + '</option>';
     }).join("");
@@ -3625,7 +3640,7 @@ body{
         (isThis ? '' : '<div class="chip-row"><button class="chip" data-act="date-now">↻ 이번 주 정기런으로 · ' + fmtShort(latestMonday()) + '</button></div>');
     } else {
       datebar = '<div class="chip-row"><button class="chip">🎉 이벤트 방 · ' + fmt(mt.date) + ' (' + wd(mt.date) + ')</button>' +
-        '<button class="chip" data-act="date-now">↻ 이번 주 정기런으로</button></div>';
+        (hostOnly ? '' : '<button class="chip" data-act="date-now">↻ 이번 주 정기런으로</button>') + '</div>';
     }
 
     return '<section class="hud hero-check">' +
@@ -3995,6 +4010,37 @@ body{
     ui.meetEdit = null;
     renderDetail();
   }
+  /* ── 일정에서 출석 체크로 (v1.5) ──
+     카드·상세의 ⚡ 버튼을 누르면 그 일정을 선택한 채 출석 체크 화면이 열립니다.
+     돌아올 곳은 누른 자리(카드 → RUN 목록 / 상세 → 그 일정 상세)를 기억해 둡니다. */
+  function startMeetingCheck(key) {
+    var s = session();
+    var mt = meetingByKey(key);
+    if (!s || !mt) return;
+    if (!canCheckMeeting(mt, s)) { toast("이 일정의 출석 체크 권한이 없어요"); return; }
+    ui.checkFrom = { from: ui.mtKey === key ? "detail" : "run", key: key };
+    ui.meetingKey = key;
+    ui.date = mt.date;
+    ui.meetEdit = null;
+    ui.meetNew = false;
+    ui.meetNewDate = null;
+    ui.mdEdit = false;
+    ui.mtKey = null;
+    ui.checkFilter = "all";
+    ui.walkin = false;
+    ui.screen = "check";
+    renderDetail();
+    render();
+    window.scrollTo(0, 0);
+  }
+  function backFromCheck() {
+    var back = ui.checkFrom;
+    ui.checkFrom = null;
+    ui.screen = "run";
+    window.scrollTo(0, 0);
+    render();
+    if (back && back.from === "detail" && meetingByKey(back.key)) openMeetingDetail(back.key);
+  }
   function meetingDetailHtml(mt, s) {
     var cat = catOf(mt), C = CATS[cat];
     var q = quarterOf(mt.date);
@@ -4057,7 +4103,9 @@ body{
         (mt.note
           ? '<div class="md-note"><span class="mk">진행 내용 · 특이사항</span>' + nl2br(mt.note) + '</div>'
           : '<p class="hint" style="margin-top:10px">진행 내용이 아직 등록되지 않았습니다.</p>') +
-        '<div class="md-act">' + action + '</div>' +
+        '<div class="md-act">' + action +
+          (canCheckMeeting(mt, s) ? '<button class="md-check" data-act="meet-check" data-key="' + esc(mt.key) + '"><span aria-hidden="true">⚡</span>출석 체크</button>' : '') +
+        '</div>' +
         manageBlock;
 
     return '<article class="md-hero ' + cat + '">' +
@@ -4187,8 +4235,12 @@ body{
     renderTop();
 
     var isAdmin = !!s.isAdmin, isCap = isCaptainSession();
+    /* v1.5 — 출석 체크 화면은 운영자·임시 캡틴, 그리고 자기 방을 연 이벤트 개설자도
+       일정의 ⚡ 버튼으로 열 수 있습니다. 그 밖에는 RUN으로 되돌립니다. */
+    var checkMt = ui.meetingKey ? meetingByKey(ui.meetingKey) : null;
+    var canCheckNow = isAdmin || isCap || (checkMt ? canCheckMeeting(checkMt, s) : false);
     if (ui.screen === "console" && !isAdmin) ui.screen = isCap ? "check" : "run";
-    if (ui.screen === "check" && !(isAdmin || isCap)) ui.screen = "run";
+    if (ui.screen === "check" && !canCheckNow) ui.screen = "run";
     var opPane = (ui.screen === "check" || ui.screen === "console");
     var bar = (isAdmin || isCap) ? screenBar(s) : "";
 
@@ -4231,33 +4283,37 @@ body{
     }).join("");
   }
 
-  /* 운영자·캡틴 상단 화면 전환 바 — 하단 3탭(RUN·RANKING·MY)과 별개로
-     ⚡ 출석 체크 / 🛠 운영 콘솔만 올립니다. 다시 RUN 등은 하단 탭으로 돌아갑니다. */
+  /* v1.5 — 상단 화면 전환 바에서 ⚡ 출석 체크를 뺐습니다. 출석 체크는 각 일정 카드·일정 상세의
+     ⚡ 버튼으로 그 일정을 선택한 채 들어갑니다. 그래서 이 바에는 운영자의 🛠 운영 콘솔 하나만
+     남고, 임시 캡틴에게는 바 자체가 뜨지 않습니다. RUN 등은 하단 탭으로 돌아갑니다. */
   function screenBar(s) {
-    var isAdmin = !!s.isAdmin;
-    var items = [
-      { s: "check", em: "⚡", label: "출석 체크" },
-      isAdmin ? { s: "console", em: "🛠", label: "운영 콘솔" } : null
-    ].filter(Boolean);
-    return '<div class="screenbar" role="tablist" aria-label="운영 화면 전환">' + items.map(function (t) {
-      var on = ui.screen === t.s;
-      return '<button class="sb' + (on ? " on" : "") + '" data-act="screen" data-s="' + t.s + '" role="tab" aria-selected="' + on + '">' +
-        '<span>' + t.em + '</span>' + t.label + '</button>';
-    }).join("") + '</div>';
+    if (!s || !s.isAdmin) return "";
+    var on = ui.screen === "console";
+    return '<div class="screenbar" role="tablist" aria-label="운영 화면 전환">' +
+      '<button class="sb' + (on ? " on" : "") + '" data-act="screen" data-s="console" role="tab" aria-selected="' + on + '">' +
+        '<span>🛠</span>운영 콘솔</button></div>';
   }
 
-  /* 출석 체크 단독 화면 (운영자·임시 캡틴) */
+  /* 출석 체크 단독 화면 (운영자·임시 캡틴)
+     v1.5 — 상단 바·☰ 메뉴 대신, 각 일정의 ⚡ 출석 체크 버튼으로 들어옵니다. 그래서 위에
+     '← 일정으로 돌아가기'를 두어 누르면 원래 보던 RUN 목록(또는 누른 그 일정의 상세)으로 돌아갑니다. */
   function renderCheck(s) {
     var captain = !isAdminSession();
+    /* 이벤트 개설자 본인이 자기 방 하나만 열러 들어온 경우(운영자·캡틴 아님) */
+    var hostOnly = !isAdminSession() && !isCaptainSession();
+    var eyebrow = hostOnly ? "HOST · 방 개설자" : (captain ? "CAPTAIN · 임시 캡틴" : "OPERATOR · 출석 체크");
     return '' +
+      '<div class="check-backrow"><button class="mini-btn" data-act="check-back">← 일정으로 돌아가기</button></div>' +
       '<div class="hello">' +
-        '<div class="hello-eyebrow">' + (captain ? "CAPTAIN · 임시 캡틴" : "OPERATOR · 출석 체크") + '</div>' +
-        '<h1 class="hello-n">⚡ 출석 체크 <span class="badge st-active-t">' + (captain ? "출석 대행" : "현장 10초") + '</span></h1>' +
-        '<p class="hello-s">' + (captain
-          ? "운영자 부재 시 막달러·게스트 출석 체크를 대신합니다. 승인·코드·캡틴 지정 메뉴는 보이지 않아요."
-          : "선택한 모임의 참석 신청자를 탭해서 출석 처리합니다. 하단 RUN 탭은 참가자 화면입니다.") + '</p>' +
+        '<div class="hello-eyebrow">' + eyebrow + '</div>' +
+        '<h1 class="hello-n">⚡ 출석 체크 <span class="badge st-active-t">' + (hostOnly ? "내 방 출석" : (captain ? "출석 대행" : "현장 10초")) + '</span></h1>' +
+        '<p class="hello-s">' + (hostOnly
+          ? "내가 연 방의 참석 신청자를 탭해 출석 처리합니다. 다른 방 출석은 운영진·임시 캡틴이 합니다."
+          : (captain
+            ? "운영자 부재 시 막달러·게스트 출석 체크를 대신합니다. 승인·코드·캡틴 지정 메뉴는 보이지 않아요."
+            : "선택한 모임의 참석 신청자를 탭해서 출석 처리합니다. 하단 RUN 탭은 참가자 화면입니다.")) + '</p>' +
       '</div>' +
-      checkPanelHtml(captain) +
+      checkPanelHtml(captain, hostOnly) +
       footNote(s);
   }
 
@@ -4281,6 +4337,7 @@ body{
     ui.mdEdit = false;
     ui.sheetId = null;
     ui.mtKey = null;
+    ui.checkFrom = null;
     ui.reqDone = null;
     $("sheet").hidden = true;
     $("mdetail").hidden = true;
@@ -4685,6 +4742,18 @@ body{
     if (s.isAdmin) return true;
     if (mt.kind === "regular") return isCaptainSession();
     return !!mt.creatorId && mt.creatorId === s.id;
+  }
+  /* 일정 카드·상세의 ⚡ 출석 체크 버튼을 볼 수 있는 사람 (v1.5)
+     · 정기런 : 운영자(isAdmin) 또는 임시 캡틴(captain)
+     · 이벤트 · 트레일런 · 대회 방 : 운영자 · 임시 캡틴 또는 그 방 개설자(creatorId === 내 id)
+     그 밖의 막달러(타인 방)와 게스트에게는 버튼이 생기지 않습니다. */
+  function canCheckMeeting(mt, s) {
+    s = s || session();
+    if (!s || !mt) return false;
+    if (s.isAdmin) return true;
+    if (s.captain) return true;
+    if (mt.kind !== "regular" && mt.creatorId && mt.creatorId === s.id) return true;
+    return false;
   }
   function canSetQual(s) { s = s || session(); return !!(s && s.isAdmin); }
 
@@ -5388,6 +5457,8 @@ body{
       openMeetingDetail(el.getAttribute("data-key"));
     }
     else if (act === "md-close") { closeMeetingDetail(); }
+    else if (act === "meet-check") { startMeetingCheck(el.getAttribute("data-key")); }
+    else if (act === "check-back") { backFromCheck(); }
     else if (act === "go-my") { goMy(); }
     else if (act === "save-id") { saveMyId(); }
     else if (act === "save-admin-id") { saveAdminId(); }
