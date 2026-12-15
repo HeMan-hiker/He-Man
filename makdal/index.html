@@ -5052,8 +5052,8 @@ body{
 
   function loginErrorText(res) {
     var guest = ui.gateTab === "guest";
-    /* 게스트 코드 불일치는 서버 문구 대신 화면 문구를 씁니다(서버 배포 버전과 무관하게 동일 표기). */
-    if (res.msg && res.reason !== "guestCode") return res.msg;
+    /* 게스트 코드 관련 안내는 서버에 배포된 문구 대신 화면 문구를 씁니다(구 표기 노출 방지). */
+    if (res.msg && res.reason !== "guestCode" && res.reason !== "guestOnly") return res.msg;
     if (res.reason === "neterr") return "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
     if (res.reason === "waiting") return "막달러 등록이 접수되어 있어요. 운영진 승인 후 로그인할 수 있어요." + (res.at ? " (요청 " + res.at + ")" : "");
     if (res.reason === "noPw") return "아직 비밀번호가 설정되지 않았어요. [막달러 등록]에서 아이디·이름·비밀번호를 등록해 주세요.";
