@@ -783,10 +783,11 @@ ul,ol{list-style:none}
 .top .icon-btn{width:32px;height:32px}
 .top .icon-btn.menu-btn{font-size:15px}
 
-.menuw{position:fixed;inset:0;z-index:110;display:flex;align-items:flex-start;justify-content:flex-end}
+.menuw{position:fixed;inset:0;z-index:110}
 .menuw-bg{position:absolute;inset:0;background:rgba(3,6,10,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fade .18s}
 .menuw-card{
-  position:relative;width:100%;max-width:340px;margin:calc(env(safe-area-inset-top,0px) + 10px) 10px 0;
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);right:10px;left:auto;
+  width:340px;max-width:calc(100vw - 20px);
   border-radius:20px;border:1px solid var(--line2);
   background:linear-gradient(180deg,#111a26,#080d13);
   box-shadow:0 30px 70px -30px #000, inset 0 1px 0 rgba(255,255,255,.05);
@@ -1293,7 +1294,24 @@ body.locked{overflow:hidden}
     if (ui.ovl || ui.menu) document.body.classList.add("locked");
     else document.body.classList.remove("locked");
   }
-  function renderMenu() { $("menu").hidden = !ui.menu; setLock(); }
+  function renderMenu() {
+    $("menu").hidden = !ui.menu;
+    if (ui.menu) placeMenu();
+    setLock();
+  }
+  /* ☰ 버튼 바로 아래에 메뉴를 붙입니다 (게이트·앱 어디서든 같은 위치감) */
+  function placeMenu() {
+    var btns = document.querySelectorAll('[data-act="menu-open"]'), btn = null, i;
+    for (i = 0; i < btns.length; i++) if (btns[i].offsetParent !== null) { btn = btns[i]; break; }
+    var card = document.querySelector(".menuw-card");
+    if (!btn || !card) return;
+    var r = btn.getBoundingClientRect();
+    var right = Math.max(10, Math.round(window.innerWidth - r.right));
+    var top = Math.round(r.bottom + 8);
+    card.style.right = right + "px";
+    card.style.top = Math.max(10, top) + "px";
+    card.style.width = Math.min(340, window.innerWidth - right - 10) + "px";
+  }
   function openOvl(kind) {
     ui.ovlScroll = window.pageYOffset || 0;
     ui.menu = false;
