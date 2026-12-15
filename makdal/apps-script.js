@@ -544,7 +544,7 @@ function actLogin_(b) {
   }
   var role = str_(row.role) === "member" ? "member" : "guest";
   if (!truthy_(row.isAdmin) && role !== "member") {
-    return { ok: false, error: "게스트는 '게스트' 탭에서 아이디·이름·게스트 공통 코드로 입장해 주세요.", code: "guestOnly" };
+    return { ok: false, error: "게스트는 '게스트' 탭에서 아이디·이름·게스트 코드로 입장해 주세요.", code: "guestOnly" };
   }
   if (!pw) return { ok: false, error: "비밀번호를 입력해 주세요.", code: "pw" };
   if (!str_(row.pwHash) || hashPw_(pw, row.salt) !== str_(row.pwHash)) {
@@ -558,7 +558,7 @@ function actGuestEnter_(b) {
   var id = str_(b.id), name = normName_(b.name), code = normCode_(b.code);
   if (!id) return { ok: false, error: "아이디(ID)를 입력해 주세요.", code: "id" };
   if (!name) return { ok: false, error: "이름을 입력해 주세요.", code: "name" };
-  if (!code) return { ok: false, error: "게스트 공통 코드를 입력해 주세요.", code: "code" };
+  if (!code) return { ok: false, error: "게스트 코드를 입력해 주세요.", code: "code" };
   var cfg = configMap_();
   var shared = normCode_(cfg.guestCode || "RUN2027");
   var row = findMemberByNick_(id);
@@ -567,7 +567,7 @@ function actGuestEnter_(b) {
   if (truthy_(row.isAdmin) || str_(row.role) === "member") {
     return { ok: false, error: "막달러는 '막달러' 탭에서 아이디·비밀번호로 입장해 주세요.", code: "memberOnly" };
   }
-  if (code !== shared) return { ok: false, error: "게스트 공통 코드가 맞지 않아요.", code: "guestCode" };
+  if (code !== shared) return { ok: false, error: "게스트 코드가 맞지 않아요.", code: "guestCode" };
   var token = newToken_(str_(row.id));
   return { ok: true, token: token, you: str_(row.id), state: fullState_() };
 }

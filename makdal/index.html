@@ -893,7 +893,7 @@ ul,ol{list-style:none}
 .roster-card .row-main{padding-top:11px;padding-bottom:11px}
 .roster-card .roomtabs{margin-top:12px}
 
-/* ── 게스트 공통 코드 카드 ── */
+/* ── 게스트 코드 카드 ── */
 .code-card{border-color:rgba(110,90,115,.28);background:linear-gradient(180deg,rgba(110,90,115,.06),rgba(250,246,239,.97) 58%,#FAF6EE)}
 .code-now{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:11px 12px;border-radius:13px;background:#F7F2E9;border:1px solid var(--line2)}
 .code-now .ck{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.16em;color:var(--dim);flex:0 0 auto}
@@ -1779,7 +1779,7 @@ body{
         <input id="inPw" class="pw" name="pw" type="password" autocomplete="current-password" enterkeyhint="go" maxlength="32">
       </div>
       <div class="field" id="fldCode" hidden>
-        <label for="inCode" id="codeLabel">게스트 공통 코드 · GUEST CODE</label>
+        <label for="inCode" id="codeLabel">게스트 코드 · GUEST CODE</label>
         <input id="inCode" class="code" name="code" type="text" autocapitalize="characters" enterkeyhint="go" maxlength="12">
       </div>
       <button class="btn-main" type="submit" id="loginBtn">로그인</button>
@@ -1893,7 +1893,7 @@ body{
       </div>
       <button class="btn-main" type="submit">운영자 로그인</button>
       <p class="err" id="admErr"><span>⚠</span><span id="admErrTx">운영자 정보를 확인해 주세요.</span></p>
-      <p class="req-note">운영자 계정으로 전환하면 게스트 공통 코드·변경 주기·승인 대기·임시 캡틴을 관리합니다.</p>
+      <p class="req-note">운영자 계정으로 전환하면 게스트 코드·변경 주기·승인 대기·임시 캡틴을 관리합니다.</p>
     </form>
   </div>
 </div>
@@ -1981,7 +1981,7 @@ body{
     countForQual: true
   };
 
-  /* 게스트 공통 코드 기본값 — 운영자 콘솔에서 변경 가능 */
+  /* 게스트 코드 기본값 — 운영자 콘솔에서 변경 가능 */
   var GUEST_DEFAULT = { code: "RUN2027", cycle: "monthly", changedAt: "2027-03-01" };
   var CYCLE_DEFS = [
     { key: "monthly", label: "매월 1일" },
@@ -2192,7 +2192,7 @@ body{
     return hashPw(pw, rec.pwSalt || "").then(function (h) { return h === rec.pwHash; });
   }
   function hasPw(rec) { return !!(rec && rec.pwHash); }
-  function pwLabel(rec) { return hasPw(rec) ? "🔐 해시 암호화됨 (" + HASH_ALGO + ")" : "미설정 · 게스트 공통 코드 입장"; }
+  function pwLabel(rec) { return hasPw(rec) ? "🔐 해시 암호화됨 (" + HASH_ALGO + ")" : "미설정 · 게스트 코드 입장"; }
 
   /* ────────────────────────────  표시 이름 = ID(이름)  ──────────────────────────── */
   function displayName(u) {
@@ -2696,7 +2696,7 @@ body{
 
   /* ────────────────────────────  룸 구분  ──────────────────────────── */
   /* 막달러 명단 = 자격을 가진/가졌던 막달러 (로그인은 이름·비밀번호)
-     게스트 명단 = 게스트 · 승격대기 (입장은 게스트 공통 코드)          */
+     게스트 명단 = 게스트 · 승격대기 (입장은 게스트 코드)          */
   function roomOf(d) {
     if (d.state === "active" || d.state === "warn" || d.state === "expired") return "member";
     return "guest";
@@ -3031,7 +3031,7 @@ body{
 
   /* ────────────────────────────  게이트 렌더  ──────────────────────────── */
   /* 로그인 전 게이트에는 서비스 소개와 입력 폼만 보입니다.
-     멤버 이름 · 인원 · 출석 현황 · 랭킹 · 승인 대기 · 게스트 공통 코드는
+     멤버 이름 · 인원 · 출석 현황 · 랭킹 · 승인 대기 · 게스트 코드는
      로그인 이후 화면에서만 다룹니다.                                    */
   var GATE_TABS = [
     { k: "login", em: "🔑", label: "막달러" },
@@ -3051,7 +3051,7 @@ body{
 
     $("gateNote").className = tab === "guest" ? "gate-note" : "gate-note gate-guide";
     $("gateNote").innerHTML = tab === "guest"
-      ? '게스트는 <b>아이디(ID) · 이름 · 게스트 공통 코드</b>로 입장합니다. 코드는 카톡 게스트방 공지에 있습니다.'
+      ? '게스트는 <b>아이디(ID) · 이름</b>과 <b>초대 멤버로부터 전달받은 게스트 코드</b>로 입장합니다.'
       : '<span class="gl"><b>아이디(ID)</b>와 <b>비밀번호</b>로 로그인합니다.</span>' +
         '<span class="gl">처음 오신 분은 <b>게스트</b>로 입장하거나, 메뉴의 <b>\'막달러 등록\'</b>에서 아이디·이름·비밀번호를 보내 주세요.</span>';
 
@@ -3277,7 +3277,7 @@ body{
                 '<button class="mini-btn primary set-full" data-act="save-pw">비밀번호 변경</button>' +
                 '<p class="hint">바꾼 비밀번호도 <b>SHA-256 + salt 해시</b>로만 저장됩니다 · ' + (hasPw(m) ? "현재 등록됨" : "아직 미설정") + '</p>' +
               '</div>')
-          : '<div class="set-block"><label>비밀번호</label><p class="hint">게스트는 비밀번호 없이 <b>아이디 + 이름 + 게스트 공통 코드</b>로 입장합니다. 막달러가 되면 비밀번호를 설정할 수 있어요.</p></div>') +
+          : '<div class="set-block"><label>비밀번호</label><p class="hint">게스트는 비밀번호 없이 <b>아이디 + 이름 + 게스트 코드</b>로 입장합니다. 막달러가 되면 비밀번호를 설정할 수 있어요.</p></div>') +
         '<div class="set-block"><label>세션</label><button class="mini-btn set-full danger" data-act="logout">⏻ 로그아웃</button></div>' +
       '</section>';
   }
@@ -4181,7 +4181,7 @@ body{
           return '<article class="promo">' +
             '<div class="promo-h">' +
               avatarHtml(r.m, "st-pending") +
-              '<div><b>' + esc(displayName(r.m)) + '</b><span>' + (usesSharedCode(r.d) ? "게스트 공통 코드" : "#" + esc(r.m.code)) + ' · 게스트 ' + Math.min(r.d.count, QUEST_NEED) + '/' + QUEST_NEED + ' 완료 · 최근 ' + fmt(r.d.last) + '</span></div>' +
+              '<div><b>' + esc(displayName(r.m)) + '</b><span>' + (usesSharedCode(r.d) ? "게스트 코드" : "#" + esc(r.m.code)) + ' · 게스트 ' + Math.min(r.d.count, QUEST_NEED) + '/' + QUEST_NEED + ' 완료 · 최근 ' + fmt(r.d.last) + '</span></div>' +
             '</div>' +
             '<div class="stamps">' +
               stampBtn(r.m.id, "heman", r.d.heman, "히맨", "창시자") +
@@ -4241,7 +4241,7 @@ body{
       '</section>';
   }
 
-  /* ── 게스트 공통 코드 카드 ── */
+  /* ── 게스트 코드 카드 ── */
   function nextChangeDate(changedAt, cycle) {
     if (!changedAt || cycle === "manual") return null;
     if (cycle === "monthly") {
@@ -4276,18 +4276,18 @@ body{
 
     return '' +
       '<section class="hud code-card" id="codeSettings">' +
-        '<div class="sec-h"><h2>게스트 공통 코드</h2><em>GUEST CODE</em>' +
+        '<div class="sec-h"><h2>게스트 코드</h2><em>GUEST CODE</em>' +
           '<span class="right">' + (cs.due
             ? '<span class="badge st-warn-t">⏰ 코드 변경 주기 도래</span>'
             : '<span class="badge st-active-t">🟢 정상 운영</span>') + '</span></div>' +
-        '<p class="sec-d">게스트 입장에 쓰는 단일 공통 코드입니다. 진행중·승격대기·만료 후 재도전 게스트 모두 이 코드 하나로 들어오고, 개인별 코드는 발급하지 않습니다.</p>' +
+        '<p class="sec-d">게스트 입장에 쓰는 단일 게스트 코드입니다. 진행중·승격대기·만료 후 재도전 게스트 모두 이 코드 하나로 들어오고, 개인별 코드는 발급하지 않습니다.</p>' +
         '<div class="code-now">' +
           '<span class="ck">현재 코드</span>' +
           '<b class="cv">' + esc(g.code) + '</b>' +
           '<button class="mini-btn" data-act="copy-code">현재 코드 복사</button>' +
         '</div>' +
         '<div class="code-edit">' +
-          '<input id="guestCodeIn" class="code-in" type="text" aria-label="새 게스트 공통 코드" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" value="' + esc(ui.codeDraft) + '">' +
+          '<input id="guestCodeIn" class="code-in" type="text" aria-label="새 게스트 코드" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" value="' + esc(ui.codeDraft) + '">' +
           '<button class="mini-btn" data-act="gen-code">랜덤 생성</button>' +
           '<button class="mini-btn primary" data-act="save-code">저장</button>' +
         '</div>' +
@@ -4498,7 +4498,7 @@ body{
       '<div class="sheet-grip"></div>' +
       '<div class="sheet-h">' +
         avatarHtml(m, st.cls) +
-        '<div><b>' + esc(displayName(m)) + '</b><span>' + (usesSharedCode(d) ? "게스트 공통 코드" : "#" + esc(m.code)) + ' · ' + st.icon + ' ' + st.ko + '</span></div>' +
+        '<div><b>' + esc(displayName(m)) + '</b><span>' + (usesSharedCode(d) ? "게스트 코드" : "#" + esc(m.code)) + ' · ' + st.icon + ' ' + st.ko + '</span></div>' +
         '<button class="sheet-x" data-act="sheet-close" aria-label="닫기">✕</button>' +
       '</div>' +
       '<div class="kv">' +
@@ -4961,7 +4961,7 @@ body{
 
   /* ── 로그인 검증 (모두 비동기: 비밀번호는 해시로만 비교) ────────────────────
      막달러 탭 = 아이디(ID) + 비밀번호
-     게스트 탭 = 아이디(ID) + 이름 + 게스트 공통 코드
+     게스트 탭 = 아이디(ID) + 이름 + 게스트 코드
      운영자       = heman · ahn + 운영자 코드
      ─────────────────────────────────────────────────────────── */
   function attemptMemberLogin(rawId, rawPw) {
@@ -5052,25 +5052,26 @@ body{
 
   function loginErrorText(res) {
     var guest = ui.gateTab === "guest";
-    if (res.msg) return res.msg;
+    /* 게스트 코드 불일치는 서버 문구 대신 화면 문구를 씁니다(서버 배포 버전과 무관하게 동일 표기). */
+    if (res.msg && res.reason !== "guestCode") return res.msg;
     if (res.reason === "neterr") return "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
     if (res.reason === "waiting") return "막달러 등록이 접수되어 있어요. 운영진 승인 후 로그인할 수 있어요." + (res.at ? " (요청 " + res.at + ")" : "");
     if (res.reason === "noPw") return "아직 비밀번호가 설정되지 않았어요. [막달러 등록]에서 아이디·이름·비밀번호를 등록해 주세요.";
     if (res.reason === "adminPw") return "운영자 코드가 맞지 않아요. 다시 확인해 주세요.";
     if (res.reason === "memberPw") return "비밀번호가 맞지 않아요. 본인이 설정한 비밀번호를 확인해 주세요.";
-    if (res.reason === "guestCode") return "게스트 공통 코드가 맞지 않아요. 카톡 게스트방 공지의 최신 코드를 확인해 주세요.";
-    if (res.reason === "code") return "게스트 공통 코드를 입력해 주세요.";
-    if (res.reason === "pw") return guest ? "게스트 공통 코드를 입력해 주세요." : "비밀번호를 입력해 주세요.";
+    if (res.reason === "guestCode") return "게스트 코드가 맞지 않아요.";
+    if (res.reason === "code") return "게스트 코드를 입력해 주세요.";
+    if (res.reason === "pw") return guest ? "게스트 코드를 입력해 주세요." : "비밀번호를 입력해 주세요.";
     if (res.reason === "id") return guest
-      ? "등록된 아이디(ID)를 찾을 수 없어요. 카톡 공지의 아이디를 확인해 주세요."
+      ? "등록된 아이디(ID)를 찾을 수 없어요. 아이디를 확인해 주세요."
       : "등록된 아이디(ID)가 없어요. 아이디를 확인하거나 [막달러 등록]으로 등록해 주세요.";
     if (res.reason === "name") return guest
       ? "이름을 입력해 주세요. 아이디와 이름이 함께 맞아야 입장됩니다."
       : "이름을 입력해 주세요.";
     if (res.reason === "name2") return "아이디(ID)와 이름이 서로 맞지 않아요. 둘 다 확인해 주세요.";
     if (res.reason === "memberOnly") return "막달러는 '막달러' 탭에서 아이디·비밀번호로 입장해 주세요.";
-    if (res.reason === "guestOnly") return "게스트는 '게스트' 탭에서 아이디·이름·게스트 공통 코드로 입장해 주세요.";
-    if (res.reason === "expired") return "자격이 만료된 막달러예요. '게스트' 탭에서 게스트 공통 코드로 재도전할 수 있어요.";
+    if (res.reason === "guestOnly") return "게스트는 '게스트' 탭에서 아이디·이름·게스트 코드로 입장해 주세요.";
+    if (res.reason === "expired") return "자격이 만료된 막달러예요. '게스트' 탭에서 게스트 코드로 재도전할 수 있어요.";
     return "아이디와 비밀번호를 확인해 주세요.";
   }
   function showLoginErr(msg) {
@@ -5923,7 +5924,7 @@ body{
     if (el) { try { el.focus(); } catch (e) {} }
   }
 
-  /* ── 게스트 공통 코드 · 복사 · 주기 ── */
+  /* ── 게스트 코드 · 복사 · 주기 ── */
   function randomCode() {
     var s = "", i;
     do {
@@ -5969,7 +5970,7 @@ body{
     ui.codeDraft = "";
     save();
     render();
-    var gcMsg = "✓ 게스트 공통 코드 변경 · " + v + " (게스트 로그인에 즉시 반영)";
+    var gcMsg = "✓ 게스트 코드 변경 · " + v + " (게스트 로그인에 즉시 반영)";
     if (api.url && state.token) { syncPush("updateAdminConfig", { guestCode: v, codeChangedAt: TODAY }, gcMsg); return; }
     toast(gcMsg);
   }
@@ -6157,7 +6158,7 @@ body{
     else if (act === "open") { ui.sheetId = id; renderSheet(); }
     else if (act === "sheet-close") { ui.sheetId = null; $("sheet").hidden = true; }
     else if (act === "filter") { ui.checkFilter = el.getAttribute("data-f"); render(); }
-    else if (act === "copy-code") { copyText(state.guest.code, "✓ 게스트 공통 코드 복사 · " + state.guest.code); }
+    else if (act === "copy-code") { copyText(state.guest.code, "✓ 게스트 코드 복사 · " + state.guest.code); }
     else if (act === "gen-code") {
       var gi = $("guestCodeIn");
       if (gi) { gi.value = randomCode(); ui.codeDraft = gi.value; try { gi.focus(); } catch (e2) {} }
