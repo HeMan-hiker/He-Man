@@ -1,0 +1,1105 @@
+/**
+ * ============================================================================
+ *  남산 막달리기 · 출결 DB API  v2.0
+ *  Google Apps Script 웹앱 (doGet / doPost)
+ * ----------------------------------------------------------------------------
+ *  [설치 방법]
+ *   1. https://script.google.com → 새 프로젝트
+ *   2. 이 파일 내용 전체를 Code.gs 에 붙여넣기 (기존 내용 지우고)
+ *   3. 저장 → 배포 → 새 배포 → 유형 "웹 앱"
+ *        · 설명: makdal v2.0
+ *        · 다음 사용자로 실행: 나 (whi2hn@gmail.com)
+ *        · 액세스 권한: 모든 사용자  ← 카톡 링크로 들어온 사람이 쓸 수 있어야 함
+ *   4. 배포 후 나오는 웹 앱 URL(…/exec)을 복사
+ *   5. makdal/index.html 상단의  const API_URL = "…"  에 붙여넣고 푸시
+ *      (또는 사이트 주소에 ?api=<웹앱 URL> 로 한 번 열어 연결)
+ *   6. 코드를 고칠 때마다 배포 → 새 배포(또는 기존 배포 수정)로 버전을 올려야 반영됩니다.
+ *
+ *  [시트]
+ *   SPREADSHEET_ID 아래 스프레드시트의 members / pending / events / rsvps /
+ *   attendance / regNotes / config 탭을 그대로 씁니다. 헤더(1행)는 바꾸지 마세요.
+ *
+ *  [보안]
+ *   · 비밀번호는 salt + SHA-256 해시로만 저장하고, sync 응답에는 해시·salt를 담지 않습니다.
+ *   · 로그인(login/guestEnter)이 서버에서 비밀번호를 검증하고 30일짜리 토큰을 발급합니다.
+ *   · 모든 변경 요청은 토큰이 있어야 하며, 운영자 전용 동작은 isAdmin 을 서버에서 확인합니다.
+ * ============================================================================
+ */
+
+var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
+var API_VERSION = "2.0";
+var TOKEN_DAYS = 30;
+var SESSION_PROP = "MAKDAL_SESSIONS_V2";
+var TZ = "Asia/Seoul";
+var AVATAR_MAX_CHARS = 45000;          // 셀 1개 한도(50,000자) 안전 여유
+
+var SHEETS = {
+  members:    ["id", "name", "role", "pwHash", "salt", "isAdmin", "isCaptain", "joinedAt", "avatar", "visitsJson", "updatedAt"],
+  pending:    ["id", "name", "pwHash", "salt", "requestedAt", "status"],
+  events:     ["id", "type", "title", "date", "time", "place", "target", "note", "countForQual", "creatorId", "closed", "createdAt", "updatedAt"],
+  rsvps:      ["eventKey", "memberId", "createdAt"],
+  attendance: ["eventKey", "memberId", "roleAtVisit", "checkedAt", "checkedBy"],
+  regNotes:   ["date", "note", "updatedAt", "updatedBy"],
+  config:     ["key", "value", "updatedAt"]
+};
+
+/* ─────────────────────────────  진입점  ───────────────────────────── */
+
+function doGet(e) {
+  try {
+    var p = (e && e.parameter) || {};
+    var action = String(p.action || "");
+    if (action === "ping") {
+      return json_({ ok: true, version: API_VERSION, serverTime: now_(), spreadsheetId: SPREADSHEET_ID });
+    }
+    if (action === "sync") {
+      var who = requireToken_(p.token);
+      if (!who.ok) return json_({ ok: false, error: who.error, code: who.code });
+      var st = fullState_();
+      return json_({ ok: true, version: API_VERSION, serverTime: now_(), you: who.id, state: st });
+    }
+    if (action === "config") {
+      /* 헤더 점검용 — 민감정보 없이 탭별 행 수만 반환 */
+      return json_({ ok: true, version: API_VERSION, counts: {
+        members: readTable_("members").length,
+        pending: readTable_("pending").length,
+        events: readTable_("events").length,
+        rsvps: readTable_("rsvps").length,
+        attendance: readTable_("attendance").length,
+        regNotes: readTable_("regNotes").length,
+        config: readTable_("config").length
+      } });
+    }
+    return json_({ ok: false, error: "unknown action: " + action, code: "action" });
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message || err), code: "exception" });
+  }
+}
+
+function doPost(e) {
+  try {
+    var body = {};
+    if (e && e.postData && e.postData.contents) {
+      body = JSON.parse(e.postData.contents);
+    }
+    var action = String(body.action || (e && e.parameter && e.parameter.action) || "");
+    var lock = LockService.getScriptLock();
+    var locked = false;
+    try {
+      locked = lock.tryLock(25000);
+      if (!locked) lock.waitLock(10000);
+    } catch (le) { locked = false; }
+
+    var res;
+    try {
+      res = routePost_(action, body);
+    } finally {
+      if (locked) { try { lock.releaseLock(); } catch (re) {} }
+    }
+    return json_(res);
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message || err), code: "exception" });
+  }
+}
+
+function routePost_(action, b) {
+  switch (action) {
+    case "login":            return actLogin_(b);
+    case "guestEnter":       return actGuestEnter_(b);
+    case "logout":           return actLogout_(b);
+    case "registerPending":  return actRegisterPending_(b);
+    case "approvePending":   return actApprovePending_(b);
+    case "rejectPending":    return actRejectPending_(b);
+    case "toggleRsvp":       return actToggleRsvp_(b);
+    case "toggleAttendance": return actToggleAttendance_(b);
+    case "bulkAttendance":   return actBulkAttendance_(b);
+    case "saveEvent":        return actSaveEvent_(b);
+    case "toggleCloseEvent": return actToggleCloseEvent_(b);
+    case "deleteEvent":      return actDeleteEvent_(b);
+    case "saveRegNote":      return actSaveRegNote_(b);
+    case "updateProfile":    return actUpdateProfile_(b);
+    case "updateAdminConfig":return actUpdateAdminConfig_(b);
+    case "setApproval":      return actSetApproval_(b);
+    case "addWalkIn":        return actAddWalkIn_(b);
+    default:
+      return { ok: false, error: "unknown action: " + action, code: "action" };
+  }
+}
+
+/* ─────────────────────────────  시트 유틸  ───────────────────────────── */
+
+function ss_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
+
+function sheet_(name) {
+  var sh = ss_().getSheetByName(name);
+  if (!sh) throw new Error("시트를 찾을 수 없습니다: " + name + " (탭 이름을 확인하세요)");
+  return sh;
+}
+
+function headers_(name) {
+  var sh = sheet_(name);
+  var last = sh.getLastColumn();
+  if (last < 1) return SHEETS[name].slice();
+  var row = sh.getRange(1, 1, 1, last).getValues()[0];
+  var out = [];
+  for (var i = 0; i < row.length; i++) {
+    var h = String(row[i] == null ? "" : row[i]).trim();
+    out.push(h);
+  }
+  return out;
+}
+
+function readTable_(name) {
+  var sh = sheet_(name);
+  var lastRow = sh.getLastRow();
+  var hs = headers_(name);
+  var width = hs.length;
+  if (lastRow < 2) return [];
+  var values = sh.getRange(2, 1, lastRow - 1, Math.max(width, sh.getLastColumn())).getValues();
+  var out = [];
+  for (var r = 0; r < values.length; r++) {
+    var row = values[r];
+    var obj = { __row: r + 2 };
+    var empty = true;
+    for (var c = 0; c < hs.length; c++) {
+      if (!hs[c]) continue;
+      obj[hs[c]] = row[c];
+      if (row[c] !== "" && row[c] !== null) empty = false;
+    }
+    if (!empty) out.push(obj);
+  }
+  return out;
+}
+
+function writeRow_(name, obj, rowNo) {
+  var sh = sheet_(name);
+  var hs = headers_(name);
+  var vals = [];
+  for (var i = 0; i < hs.length; i++) {
+    var v = obj[hs[i]];
+    vals.push(v === undefined || v === null ? "" : v);
+  }
+  if (rowNo) sh.getRange(rowNo, 1, 1, hs.length).setValues([vals]);
+  else sh.appendRow(vals);
+}
+
+function findRow_(name, col, val) {
+  var rows = readTable_(name);
+  var want = String(val == null ? "" : val);
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][col] == null ? "" : rows[i][col]) === want) return rows[i];
+  }
+  return null;
+}
+
+function deleteRow_(name, rowNo) {
+  sheet_(name).deleteRow(rowNo);
+}
+
+function deleteRows_(name, pred) {
+  var rows = readTable_(name);
+  var nums = [];
+  for (var i = 0; i < rows.length; i++) if (pred(rows[i])) nums.push(rows[i].__row);
+  nums.sort(function (a, b) { return b - a; });
+  var sh = sheet_(name);
+  for (var j = 0; j < nums.length; j++) sh.deleteRow(nums[j]);
+  return nums.length;
+}
+
+/* ─────────────────────────────  값 정규화  ───────────────────────────── */
+
+function truthy_(v) {
+  if (v === true) return true;
+  var s = String(v == null ? "" : v).trim().toLowerCase();
+  return s === "true" || s === "1" || s === "y" || s === "yes" || s === "t";
+}
+
+function str_(v) { return String(v == null ? "" : v).trim(); }
+
+function dateStr_(v) {
+  if (!v) return "";
+  if (Object.prototype.toString.call(v) === "[object Date]") return Utilities.formatDate(v, TZ, "yyyy-MM-dd");
+  var s = str_(v);
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (m) return m[1] + "-" + m[2] + "-" + m[3];
+  return s;
+}
+
+function now_() { return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm"); }
+function today_() { return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd"); }
+
+function normId_(v) { return str_(v).replace(/\s+/g, "").toLowerCase(); }
+function normName_(v) { return str_(v).replace(/\s+/g, ""); }
+function normCode_(v) { return str_(v).replace(/\s+/g, "").toUpperCase(); }
+
+function hex_(bytes) {
+  var s = "";
+  for (var i = 0; i < bytes.length; i++) {
+    var b = (bytes[i] + 256) % 256;
+    s += (b < 16 ? "0" : "") + b.toString(16);
+  }
+  return s;
+}
+
+/** 프론트엔드(makdal/index.html)와 완전히 같은 해시: hex(sha256(salt + ":" + password)) */
+function hashPw_(password, salt) {
+  var raw = String(salt || "") + ":" + String(password == null ? "" : password);
+  return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8));
+}
+
+function salt_() {
+  var b = [], i;
+  for (i = 0; i < 16; i++) b.push(Math.floor(Math.random() * 256));
+  return hex_(b);
+}
+
+/* ─────────────────────────────  행 → 화면 모델  ───────────────────────────── */
+
+function configMap_() {
+  var rows = readTable_("config");
+  var map = {};
+  for (var i = 0; i < rows.length; i++) {
+    var k = str_(rows[i].key);
+    if (!k) continue;
+    map[k] = str_(rows[i].value);
+  }
+  return map;
+}
+
+function parseVisits_(raw) {
+  var arr = [];
+  try { arr = JSON.parse(String(raw || "[]")) || []; } catch (e) { arr = []; }
+  var out = [];
+  for (var i = 0; i < arr.length; i++) {
+    var v = arr[i];
+    var d = typeof v === "string" ? v : (v && v.d ? String(v.d) : "");
+    d = dateStr_(d);
+    if (!d) continue;
+    var role = (v && v.role === "member") ? "member" : (v && v.role === "guest" ? "guest" : "");
+    out.push({ d: d, role: role });
+  }
+  out.sort(function (a, b) { return a.d < b.d ? -1 : (a.d > b.d ? 1 : 0); });
+  return out;
+}
+
+function memberOut_(r, cfg) {
+  var id = str_(r.id);
+  if (!id) return null;
+  var visits = parseVisits_(r.visitsJson);
+  var joined = dateStr_(r.joinedAt);
+  var role = str_(r.role) === "member" ? "member" : "guest";
+  for (var i = 0; i < visits.length; i++) {
+    if (!visits[i].role) visits[i].role = roleForDate_({ role: role, isAdmin: truthy_(r.isAdmin), joinedAt: joined }, visits[i].d);
+  }
+  var av = str_(r.avatar);
+  if (av && !/^data:image\/(jpeg|png|webp);base64,/.test(av)) av = "";
+  var appr = { heman: false, ahn: false };
+  var raw = (cfg || {})["approval:" + normId_(id)];
+  if (raw) {
+    try {
+      var o = JSON.parse(raw);
+      appr.heman = !!o.heman;
+      appr.ahn = !!o.ahn;
+    } catch (e) {}
+  }
+  return {
+    id: id,
+    nickname: id,
+    name: str_(r.name),
+    role: role,
+    isAdmin: truthy_(r.isAdmin),
+    captain: truthy_(r.isCaptain),
+    memberSince: joined || null,
+    avatar: av || null,
+    visits: visits,
+    approvals: appr,
+    code: "",
+    expiredAt: null,
+    rsvps: []
+  };
+}
+
+function roleForDate_(m, date) {
+  if (!m) return "guest";
+  var admin = m.isAdmin === true || truthy_(m.isAdmin);
+  if (admin || str_(m.role) === "member") {
+    if (admin) return "member";
+    if (m.joinedAt && date < dateStr_(m.joinedAt)) return "guest";
+    return "member";
+  }
+  return "guest";
+}
+
+function eventOut_(r) {
+  var id = str_(r.id);
+  if (!id) return null;
+  var type = str_(r.type) || "event";
+  if (!/^(regular|event|trail|race)$/.test(type)) type = "event";
+  return {
+    id: id,
+    cat: type,
+    title: str_(r.title) || "새 일정",
+    date: dateStr_(r.date),
+    time: str_(r.time) || "19:00",
+    location: str_(r.place),
+    note: str_(r.note),
+    target: str_(r.target) === "member" ? "member" : "all",
+    countForQual: truthy_(r.countForQual),
+    closed: truthy_(r.closed),
+    creatorId: str_(r.creatorId)
+  };
+}
+
+function fullState_() {
+  var cfg = configMap_();
+  var mrows = readTable_("members");
+  var members = [];
+  for (var i = 0; i < mrows.length; i++) {
+    var m = memberOut_(mrows[i], cfg);
+    if (m) members.push(m);
+  }
+
+  var prows = readTable_("pending");
+  var pending = [];
+  for (var p = 0; p < prows.length; p++) {
+    var st = str_(prows[p].status) || "pending";
+    if (st !== "pending") continue;
+    var pid = str_(prows[p].id);
+    if (!pid) continue;
+    pending.push({
+      id: pid,
+      nickname: pid,
+      name: str_(prows[p].name),
+      at: str_(prows[p].requestedAt)
+    });
+  }
+
+  var erows = readTable_("events");
+  var events = [];
+  for (var e = 0; e < erows.length; e++) {
+    var ev = eventOut_(erows[e]);
+    if (ev) events.push(ev);
+  }
+
+  var rrs = readTable_("rsvps");
+  var rsvps = {};
+  for (var r = 0; r < rrs.length; r++) {
+    var ek = str_(rrs[r].eventKey), mid = str_(rrs[r].memberId);
+    if (!ek || !mid) continue;
+    rsvps[ek] = rsvps[ek] || [];
+    if (rsvps[ek].indexOf(mid) < 0) rsvps[ek].push(mid);
+  }
+  for (var rk in rsvps) if (rsvps.hasOwnProperty(rk)) rsvps[rk].sort();
+
+  var arows = readTable_("attendance");
+  var attended = {};
+  for (var a = 0; a < arows.length; a++) {
+    var ak = str_(arows[a].eventKey), am = str_(arows[a].memberId);
+    if (!ak || !am) continue;
+    attended[ak] = attended[ak] || [];
+    if (attended[ak].indexOf(am) < 0) attended[ak].push(am);
+  }
+  for (var akk in attended) if (attended.hasOwnProperty(akk)) attended[akk].sort();
+
+  var nrows = readTable_("regNotes");
+  var regNotes = {};
+  for (var n = 0; n < nrows.length; n++) {
+    var nd = dateStr_(nrows[n].date);
+    if (!nd) continue;
+    regNotes[nd] = str_(nrows[n].note);
+  }
+
+  var config = {
+    guestCode: cfg.guestCode || "RUN2027",
+    guestCodePeriod: cfg.guestCodePeriod || "monthly",
+    guestCodeChangedAt: cfg.guestCodeChangedAt || today_(),
+    regularTitle: cfg.regularTitle || "막달리기 정기런",
+    regularTime: cfg.regularTime || "19:00",
+    regularPlace: cfg.regularPlace || "남산 남측순환로 · 안씨막걸리",
+    regularTarget: cfg.regularTarget === "member" ? "member" : "all",
+    regularCountForQual: cfg.regularCountForQual === "false" ? "false" : "true"
+  };
+  for (var k in cfg) {
+    if (!cfg.hasOwnProperty(k)) continue;
+    if (k.indexOf("approval:") === 0) config[k] = cfg[k];
+  }
+
+  return {
+    members: members,
+    pending: pending,
+    events: events,
+    rsvps: rsvps,
+    attended: attended,
+    regNotes: regNotes,
+    config: config
+  };
+}
+
+/* ─────────────────────────────  토큰  ───────────────────────────── */
+
+function sessions_() {
+  var raw = PropertiesService.getScriptProperties().getProperty(SESSION_PROP);
+  if (!raw) return {};
+  try { return JSON.parse(raw) || {}; } catch (e) { return {}; }
+}
+
+function saveSessions_(obj) {
+  PropertiesService.getScriptProperties().setProperty(SESSION_PROP, JSON.stringify(obj));
+}
+
+function newToken_(memberId) {
+  var all = sessions_();
+  var t = "t" + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36);
+  var exp = Date.now() + TOKEN_DAYS * 86400000;
+  all[t] = { id: String(memberId), exp: exp };
+  var keys = Object.keys(all), pruned = {}, i;
+  for (i = 0; i < keys.length; i++) {
+    if (all[keys[i]] && all[keys[i]].exp > Date.now()) pruned[keys[i]] = all[keys[i]];
+  }
+  saveSessions_(pruned);
+  return t;
+}
+
+function dropToken_(token) {
+  if (!token) return;
+  var all = sessions_();
+  if (all[token]) { delete all[token]; saveSessions_(all); }
+}
+
+function requireToken_(token) {
+  var t = str_(token);
+  if (!t) return { ok: false, error: "로그인이 필요합니다.", code: "auth" };
+  var all = sessions_();
+  var s = all[t];
+  if (!s) return { ok: false, error: "세션이 만료되었습니다. 다시 로그인해 주세요.", code: "auth" };
+  if (!s.exp || s.exp < Date.now()) {
+    delete all[t]; saveSessions_(all);
+    return { ok: false, error: "세션이 만료되었습니다. 다시 로그인해 주세요.", code: "auth" };
+  }
+  var mid = str_(s.id);
+  var row = findRow_("members", "id", mid);
+  if (!row) return { ok: false, error: "명단에서 계정을 찾을 수 없습니다.", code: "auth" };
+  return { ok: true, id: mid, row: row, token: t };
+}
+
+function isAdminRow_(row) { return truthy_(row && row.isAdmin); }
+
+function actorRow_(b) {
+  var who = requireToken_(b.token);
+  return who;
+}
+
+/* ─────────────────────────────  로그인  ───────────────────────────── */
+
+function actLogin_(b) {
+  var id = str_(b.id);
+  var pw = String(b.password == null ? "" : b.password);
+  if (!id) return { ok: false, error: "아이디(ID)를 입력해 주세요.", code: "id" };
+  var row = findMemberByNick_(id);
+  if (!row) {
+    var preq = pendingByNick_(id);
+    if (preq) return { ok: false, error: "막달러 등록이 접수되어 있어요. 운영진 승인 후 로그인할 수 있어요. (요청 " + str_(preq.requestedAt) + ")", code: "waiting" };
+    return { ok: false, error: "등록된 아이디(ID)가 없어요.", code: "id" };
+  }
+  var role = str_(row.role) === "member" ? "member" : "guest";
+  if (!truthy_(row.isAdmin) && role !== "member") {
+    return { ok: false, error: "게스트는 '게스트' 탭에서 아이디·이름·게스트 공통 코드로 입장해 주세요.", code: "guestOnly" };
+  }
+  if (!pw) return { ok: false, error: "비밀번호를 입력해 주세요.", code: "pw" };
+  if (!str_(row.pwHash) || hashPw_(pw, row.salt) !== str_(row.pwHash)) {
+    return { ok: false, error: truthy_(row.isAdmin) ? "운영자 코드가 맞지 않아요." : "비밀번호가 맞지 않아요.", code: "pw" };
+  }
+  var token = newToken_(str_(row.id));
+  return { ok: true, token: token, you: str_(row.id), state: fullState_() };
+}
+
+function actGuestEnter_(b) {
+  var id = str_(b.id), name = normName_(b.name), code = normCode_(b.code);
+  if (!id) return { ok: false, error: "아이디(ID)를 입력해 주세요.", code: "id" };
+  if (!name) return { ok: false, error: "이름을 입력해 주세요.", code: "name" };
+  if (!code) return { ok: false, error: "게스트 공통 코드를 입력해 주세요.", code: "code" };
+  var cfg = configMap_();
+  var shared = normCode_(cfg.guestCode || "RUN2027");
+  var row = findMemberByNick_(id);
+  if (!row) return { ok: false, error: "등록된 아이디(ID)를 찾을 수 없어요.", code: "id" };
+  if (normName_(row.name) !== name) return { ok: false, error: "아이디(ID)와 이름이 서로 맞지 않아요.", code: "name2" };
+  if (truthy_(row.isAdmin) || str_(row.role) === "member") {
+    return { ok: false, error: "막달러는 '막달러' 탭에서 아이디·비밀번호로 입장해 주세요.", code: "memberOnly" };
+  }
+  if (code !== shared) return { ok: false, error: "게스트 공통 코드가 맞지 않아요.", code: "guestCode" };
+  var token = newToken_(str_(row.id));
+  return { ok: true, token: token, you: str_(row.id), state: fullState_() };
+}
+
+function actLogout_(b) {
+  dropToken_(b.token);
+  return { ok: true };
+}
+
+function findMemberByNick_(rawId) {
+  var k = normId_(rawId);
+  if (!k) return null;
+  var rows = readTable_("members");
+  for (var i = 0; i < rows.length; i++) if (normId_(rows[i].id) === k) return rows[i];
+  return null;
+}
+
+function findMemberByName_(rawName) {
+  var k = normName_(rawName);
+  if (!k) return null;
+  var rows = readTable_("members");
+  for (var i = 0; i < rows.length; i++) if (normName_(rows[i].name) === k) return rows[i];
+  return null;
+}
+
+function pendingByNick_(rawId) {
+  var k = normId_(rawId);
+  if (!k) return null;
+  var rows = readTable_("pending");
+  for (var i = 0; i < rows.length; i++) {
+    if ((str_(rows[i].status) || "pending") !== "pending") continue;
+    if (normId_(rows[i].id) === k) return rows[i];
+  }
+  return null;
+}
+
+/* ─────────────────────────────  막달러 등록 요청·승인  ───────────────────────────── */
+
+function actRegisterPending_(b) {
+  var id = str_(b.id), name = str_(b.name), h = str_(b.pwHash), salt = str_(b.salt);
+  if (!id) return { ok: false, error: "아이디(ID)를 입력해 주세요.", code: "id" };
+  if (!/^[0-9A-Za-z가-힣._-]{2,16}$/.test(id)) return { ok: false, error: "아이디는 2~16자의 영문·숫자·한글·_ . - 만 쓸 수 있어요.", code: "id" };
+  if (!name) return { ok: false, error: "이름을 입력해 주세요.", code: "name" };
+  if (!h || !salt) return { ok: false, error: "비밀번호를 다시 입력해 주세요.", code: "pw" };
+  if (findMemberByNick_(id)) {
+    var m = findMemberByNick_(id);
+    if (str_(m.pwHash)) return { ok: false, error: "이미 등록된 아이디(ID)예요. [막달러] 탭에서 로그인해 주세요.", code: "dup" };
+  }
+  var dup = pendingByNick_(id);
+  if (dup) return { ok: true, dup: true, at: str_(dup.requestedAt), id: str_(dup.id), name: str_(dup.name) };
+  writeRow_("pending", {
+    id: id, name: name, pwHash: h, salt: salt,
+    requestedAt: str_(b.requestedAt) || now_(), status: "pending"
+  });
+  return { ok: true, at: str_(b.requestedAt) || now_(), id: id, name: name };
+}
+
+function actApprovePending_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  if (!isAdminRow_(who.row)) return { ok: false, error: "입장 승인 권한이 없습니다.", code: "deny" };
+  var pid = str_(b.id);
+  var preq = findRow_("pending", "id", pid);
+  if (!preq) return { ok: false, error: "요청을 찾을 수 없습니다.", code: "notfound" };
+
+  var byId = findMemberByNick_(pid);
+  var byName = byId ? null : findMemberByName_(preq.name);
+  var target = byId || byName;
+  var result;
+
+  if (target) {
+    var patch = { pwHash: str_(preq.pwHash), salt: str_(preq.salt), updatedAt: now_() };
+    var newId = str_(target.id);
+    if (byName && normId_(byName.id) !== normId_(pid)) {
+      if (findMemberByNick_(pid)) return { ok: false, error: "같은 아이디가 이미 있습니다.", code: "dup" };
+      newId = pid;
+      patch.id = pid;
+    }
+    var all = {};
+    for (var k in target) if (target.hasOwnProperty(k)) all[k] = target[k];
+    for (var kk in patch) if (patch.hasOwnProperty(kk)) all[kk] = patch[kk];
+    writeRow_("members", all, target.__row);
+    if (newId !== str_(target.id)) renameRefs_(str_(target.id), newId);
+    result = { created: false, memberId: newId, kept: parseVisits_(target.visitsJson).length };
+  } else {
+    var mNew = {
+      id: pid, name: str_(preq.name), role: "member",
+      pwHash: str_(preq.pwHash), salt: str_(preq.salt),
+      isAdmin: "FALSE", isCaptain: "FALSE",
+      joinedAt: today_(), avatar: "", visitsJson: "[]", updatedAt: now_()
+    };
+    writeRow_("members", mNew);
+    result = { created: true, memberId: pid, kept: 0 };
+  }
+  deleteRow_("pending", preq.__row);
+  return { ok: true, created: result.created, memberId: result.memberId, kept: result.kept, you: who.id, state: fullState_() };
+}
+
+function actRejectPending_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  if (!isAdminRow_(who.row)) return { ok: false, error: "입장 승인 권한이 없습니다.", code: "deny" };
+  var preq = findRow_("pending", "id", str_(b.id));
+  if (!preq) return { ok: false, error: "요청을 찾을 수 없습니다.", code: "notfound" };
+  preq.status = "rejected";
+  writeRow_("pending", preq, preq.__row);
+  return { ok: true, you: who.id, state: fullState_() };
+}
+
+function renameRefs_(oldId, newId) {
+  var r = readTable_("rsvps");
+  for (var i = 0; i < r.length; i++) {
+    if (str_(r[i].memberId) === oldId) { r[i].memberId = newId; writeRow_("rsvps", r[i], r[i].__row); }
+  }
+  var a = readTable_("attendance");
+  for (var j = 0; j < a.length; j++) {
+    if (str_(a[j].memberId) === oldId) { a[j].memberId = newId; writeRow_("attendance", a[j], a[j].__row); }
+  }
+  var e = readTable_("events");
+  for (var k = 0; k < e.length; k++) {
+    if (str_(e[k].creatorId) === oldId) { e[k].creatorId = newId; writeRow_("events", e[k], e[k].__row); }
+  }
+  var cfg = readTable_("config");
+  for (var c = 0; c < cfg.length; c++) {
+    if (str_(cfg[c].key) === "approval:" + normId_(oldId)) {
+      cfg[c].key = "approval:" + normId_(newId);
+      writeRow_("config", cfg[c], cfg[c].__row);
+    }
+  }
+}
+
+/* ─────────────────────────────  참석 신청  ───────────────────────────── */
+
+function actToggleRsvp_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var key = str_(b.eventKey);
+  var mid = str_(b.memberId) || who.id;
+  if (mid !== who.id && !isAdminRow_(who.row)) return { ok: false, error: "다른 사람의 신청은 바꿀 수 없습니다.", code: "deny" };
+  var mt = meetingByKey_(key);
+  if (!mt) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  if (mt.closed) return { ok: false, error: "마감된 모임입니다.", code: "closed" };
+
+  var existing = null, rows = readTable_("rsvps");
+  for (var i = 0; i < rows.length; i++) {
+    if (str_(rows[i].eventKey) === key && str_(rows[i].memberId) === mid) { existing = rows[i]; break; }
+  }
+  var on;
+  if (existing) { deleteRow_("rsvps", existing.__row); on = false; }
+  else { writeRow_("rsvps", { eventKey: key, memberId: mid, createdAt: now_() }); on = true; }
+  return { ok: true, on: on, you: who.id, state: fullState_() };
+}
+
+/* ─────────────────────────────  출석 체크  ───────────────────────────── */
+
+function actToggleAttendance_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var key = str_(b.eventKey);
+  var mid = str_(b.memberId) || who.id;
+  var mt = meetingByKey_(key);
+  if (!mt) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  if (!canCheck_(who, mt)) return { ok: false, error: "출석 체크 권한이 없습니다.", code: "deny" };
+  var target = findRow_("members", "id", mid);
+  if (!target) return { ok: false, error: "대상을 찾을 수 없습니다.", code: "notfound" };
+
+  var rows = readTable_("attendance");
+  var existing = null;
+  for (var i = 0; i < rows.length; i++) {
+    if (str_(rows[i].eventKey) === key && str_(rows[i].memberId) === mid) { existing = rows[i]; break; }
+  }
+  var wantOn = b.on === undefined ? !existing : !!b.on;
+  var roleAt = null;
+
+  if (wantOn && !existing) {
+    roleAt = roleForDate_(target, mt.date);
+    writeRow_("attendance", { eventKey: key, memberId: mid, roleAtVisit: roleAt, checkedAt: now_(), checkedBy: who.id });
+    if (mt.kind === "regular" || mt.countForQual) addVisit_(target, mt.date, roleAt);
+    if (mt.kind === "event") ensureRsvp_(key, mid);
+  } else if (!wantOn && existing) {
+    roleAt = str_(existing.roleAtVisit) || null;
+    deleteRow_("attendance", existing.__row);
+    if (mt.kind === "regular" || mt.countForQual) removeVisit_(target, mt.date);
+  }
+  return { ok: true, on: wantOn, roleAt: roleAt, you: who.id, state: fullState_() };
+}
+
+function actBulkAttendance_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var key = str_(b.eventKey);
+  var mt = meetingByKey_(key);
+  if (!mt) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  if (!canCheck_(who, mt)) return { ok: false, error: "출석 체크 권한이 없습니다.", code: "deny" };
+  var ids = b.memberIds || [];
+  var adone = 0, arows = readTable_("attendance");
+  for (var i = 0; i < ids.length; i++) {
+    var mid = str_(ids[i]);
+    var target = findRow_("members", "id", mid);
+    if (!target) continue;
+    var has = false;
+    for (var j = 0; j < arows.length; j++) {
+      if (str_(arows[j].eventKey) === key && str_(arows[j].memberId) === mid) { has = true; break; }
+    }
+    if (has) continue;
+    var roleAt = roleForDate_(target, mt.date);
+    writeRow_("attendance", { eventKey: key, memberId: mid, roleAtVisit: roleAt, checkedAt: now_(), checkedBy: who.id });
+    if (mt.kind === "regular" || mt.countForQual) addVisit_(target, mt.date, roleAt);
+    adone++;
+  }
+  return { ok: true, count: adone, you: who.id, state: fullState_() };
+}
+
+function canCheck_(who, mt) {
+  if (isAdminRow_(who.row)) return true;
+  if (truthy_(who.row.isCaptain)) return true;
+  if (mt && mt.kind === "event" && mt.creatorId && normId_(mt.creatorId) === normId_(who.id)) return true;
+  return false;
+}
+
+function ensureRsvp_(key, mid) {
+  var rows = readTable_("rsvps");
+  for (var i = 0; i < rows.length; i++) {
+    if (str_(rows[i].eventKey) === key && str_(rows[i].memberId) === mid) return;
+  }
+  writeRow_("rsvps", { eventKey: key, memberId: mid, createdAt: now_() });
+}
+
+function addVisit_(memberRow, date, role) {
+  var visits = parseVisits_(memberRow.visitsJson);
+  for (var i = 0; i < visits.length; i++) if (visits[i].d === date) return;
+  visits.push({ d: date, role: role === "member" ? "member" : "guest" });
+  visits.sort(function (a, b) { return a.d < b.d ? -1 : (a.d > b.d ? 1 : 0); });
+  memberRow.visitsJson = JSON.stringify(visits);
+  memberRow.updatedAt = now_();
+  writeRow_("members", memberRow, memberRow.__row);
+}
+
+function removeVisit_(memberRow, date) {
+  var visits = parseVisits_(memberRow.visitsJson), out = [];
+  for (var i = 0; i < visits.length; i++) if (visits[i].d !== date) out.push(visits[i]);
+  if (out.length === visits.length) return;
+  memberRow.visitsJson = JSON.stringify(out);
+  memberRow.updatedAt = now_();
+  writeRow_("members", memberRow, memberRow.__row);
+}
+
+/* ─────────────────────────────  일정  ───────────────────────────── */
+
+function meetingByKey_(key) {
+  if (!key) return null;
+  if (key.indexOf("reg:") === 0) {
+    var d = dateStr_(key.slice(4));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+    return { key: key, kind: "regular", date: d, countForQual: true, closed: false, creatorId: "" };
+  }
+  if (key.indexOf("ev:") === 0) {
+    var id = key.slice(3);
+    var row = findRow_("events", "id", id);
+    if (!row) return null;
+    var ev = eventOut_(row);
+    return { key: key, kind: "event", date: ev.date, countForQual: ev.countForQual, closed: ev.closed, creatorId: ev.creatorId, id: id };
+  }
+  return null;
+}
+
+function actSaveEvent_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var e = b.event || {};
+  var id = str_(e.id);
+  if (!id) return { ok: false, error: "일정 ID가 없습니다.", code: "id" };
+  var existing = findRow_("events", "id", id);
+  var cat = str_(e.cat) || "event";
+  if (!/^(event|trail|race)$/.test(cat)) cat = "event";
+  var date = dateStr_(e.date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: "날짜를 확인해 주세요.", code: "date" };
+
+  if (existing) {
+    if (!isAdminRow_(who.row) && normId_(str_(existing.creatorId)) !== normId_(who.id)) {
+      return { ok: false, error: "이 방은 개설자 본인과 운영자만 고칠 수 있습니다.", code: "deny" };
+    }
+    existing.type = cat;
+    existing.title = str_(e.title) || str_(existing.title) || "새 일정";
+    existing.date = date;
+    existing.time = str_(e.time) || "19:00";
+    existing.place = str_(e.location);
+    existing.target = str_(e.target) === "member" ? "member" : "all";
+    existing.note = String(e.note == null ? "" : e.note);
+    existing.countForQual = truthy_(e.countForQual) ? "TRUE" : "FALSE";
+    existing.closed = truthy_(existing.closed) ? "TRUE" : "FALSE";
+    existing.updatedAt = now_();
+    writeRow_("events", existing, existing.__row);
+    return { ok: true, id: id, created: false, you: who.id, state: fullState_() };
+  }
+
+  /* 새 일정 — 운영자 또는 정식 막달러(role=member)만 */
+  if (!isAdminRow_(who.row) && str_(who.row.role) !== "member") {
+    return { ok: false, error: "일정 개설은 막달러와 운영자만 할 수 있습니다.", code: "deny" };
+  }
+  writeRow_("events", {
+    id: id, type: cat, title: str_(e.title) || "새 일정", date: date, time: str_(e.time) || "19:00",
+    place: str_(e.location), target: str_(e.target) === "member" ? "member" : "all",
+    note: String(e.note == null ? "" : e.note),
+    countForQual: truthy_(e.countForQual) ? "TRUE" : "FALSE",
+    creatorId: str_(e.creatorId) || who.id,
+    closed: "FALSE", createdAt: now_(), updatedAt: now_()
+  });
+  return { ok: true, id: id, created: true, you: who.id, state: fullState_() };
+}
+
+function actToggleCloseEvent_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var row = findRow_("events", "id", str_(b.eventId));
+  if (!row) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  if (!isAdminRow_(who.row) && normId_(str_(row.creatorId)) !== normId_(who.id)) {
+    return { ok: false, error: "방 마감은 개설자 본인과 운영자만 할 수 있습니다.", code: "deny" };
+  }
+  row.closed = truthy_(row.closed) ? "FALSE" : "TRUE";
+  row.updatedAt = now_();
+  writeRow_("events", row, row.__row);
+  return { ok: true, closed: truthy_(row.closed), you: who.id, state: fullState_() };
+}
+
+function actDeleteEvent_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var id = str_(b.eventId);
+  var row = findRow_("events", "id", id);
+  if (!row) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  if (!isAdminRow_(who.row) && normId_(str_(row.creatorId)) !== normId_(who.id)) {
+    return { ok: false, error: "방 삭제는 개설자 본인과 운영자만 할 수 있습니다.", code: "deny" };
+  }
+  var key = "ev:" + id;
+  deleteRows_("rsvps", function (r) { return str_(r.eventKey) === key; });
+  deleteRows_("attendance", function (r) { return str_(r.eventKey) === key; });
+  deleteRow_("events", row.__row);
+  return { ok: true, you: who.id, state: fullState_() };
+}
+
+function actSaveRegNote_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  if (!isAdminRow_(who.row) && !truthy_(who.row.isCaptain)) {
+    return { ok: false, error: "정기런 내용은 운영자·임시 캡틴만 고칠 수 있습니다.", code: "deny" };
+  }
+  var date = dateStr_(b.date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: "날짜를 확인해 주세요.", code: "date" };
+
+  var note = String(b.note == null ? "" : b.note);
+  var row = findRow_("regNotes", "date", date);
+  if (!note) { if (row) deleteRow_("regNotes", row.__row); }
+  else if (row) { row.note = note; row.updatedAt = now_(); row.updatedBy = who.id; writeRow_("regNotes", row, row.__row); }
+  else writeRow_("regNotes", { date: date, note: note, updatedAt: now_(), updatedBy: who.id });
+
+  var cfg = [];
+  if (b.title !== undefined) cfg.push(["regularTitle", str_(b.title) || "막달리기 정기런"]);
+  if (b.time !== undefined) cfg.push(["regularTime", str_(b.time) || "19:00"]);
+  if (b.place !== undefined) cfg.push(["regularPlace", str_(b.place)]);
+  if (b.target !== undefined) cfg.push(["regularTarget", str_(b.target) === "member" ? "member" : "all"]);
+  if (b.countForQual !== undefined) cfg.push(["regularCountForQual", truthy_(b.countForQual) ? "true" : "false"]);
+  for (var i = 0; i < cfg.length; i++) setConfig_(cfg[i][0], cfg[i][1]);
+  return { ok: true, you: who.id, state: fullState_() };
+}
+
+function setConfig_(key, value) {
+  var row = findRow_("config", "key", key);
+  if (row) { row.value = value; row.updatedAt = now_(); writeRow_("config", row, row.__row); }
+  else writeRow_("config", { key: key, value: value, updatedAt: now_() });
+}
+
+function getConfig_(key, dflt) {
+  var row = findRow_("config", "key", key);
+  return row && str_(row.value) !== "" ? str_(row.value) : dflt;
+}
+
+/* ─────────────────────────────  프로필·운영 설정  ───────────────────────────── */
+
+function actUpdateProfile_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var targetId = str_(b.memberId) || who.id;
+  var isSelf = normId_(targetId) === normId_(who.id);
+  if (!isSelf && !isAdminRow_(who.row)) return { ok: false, error: "다른 사람의 프로필은 운영자만 바꿀 수 있습니다.", code: "deny" };
+  var row = findRow_("members", "id", targetId);
+  if (!row) return { ok: false, error: "대상을 찾을 수 없습니다.", code: "notfound" };
+
+  var patch = {}, newId = null;
+  if (b.name !== undefined && !isAdminRow_(row)) patch.name = str_(b.name);
+  if (b.newId !== undefined) {
+    var nid = str_(b.newId);
+    if (!/^[0-9A-Za-z가-힣._-]{2,16}$/.test(nid)) return { ok: false, error: "아이디는 2~16자의 영문·숫자·한글·_ . - 만 쓸 수 있어요.", code: "id" };
+    if (normId_(nid) !== normId_(row.id)) {
+      if (findMemberByNick_(nid)) return { ok: false, error: "이미 사용 중인 아이디(ID)예요.", code: "dup" };
+      if (pendingByNick_(nid)) return { ok: false, error: "이미 사용 중인 아이디(ID)예요.", code: "dup" };
+      patch.id = nid;
+      newId = nid;
+    }
+  }
+  if (b.pwHash !== undefined) {
+    if (!str_(b.pwHash) || !str_(b.salt)) return { ok: false, error: "비밀번호 해시가 올바르지 않습니다.", code: "pw" };
+    patch.pwHash = str_(b.pwHash);
+    patch.salt = str_(b.salt);
+  }
+  if (b.avatar !== undefined) {
+    var av = b.avatar === null ? "" : String(b.avatar);
+    if (av && !/^data:image\/(jpeg|png|webp);base64,/.test(av)) return { ok: false, error: "이미지 형식이 올바르지 않습니다.", code: "avatar" };
+    if (av.length > AVATAR_MAX_CHARS) return { ok: false, error: "사진 용량이 너무 큽니다. 더 작은 사진으로 시도해 주세요.", code: "avatar" };
+    patch.avatar = av;
+  }
+  if (b.captain !== undefined) {
+    if (!isAdminRow_(who.row)) return { ok: false, error: "임시 캡틴 지정은 운영자만 할 수 있습니다.", code: "deny" };
+    patch.isCaptain = truthy_(b.captain) ? "TRUE" : "FALSE";
+  }
+  if (!Object.keys(patch).length) return { ok: true, you: who.id, state: fullState_() };
+
+  for (var k in patch) if (patch.hasOwnProperty(k)) row[k] = patch[k];
+  row.updatedAt = now_();
+  writeRow_("members", row, row.__row);
+  if (newId) {
+    renameRefs_(targetId, newId);
+    /* 세션 토큰의 대상 ID도 새 아이디로 옮깁니다. */
+    var all = sessions_();
+    for (var t in all) if (all.hasOwnProperty(t) && normId_(all[t].id) === normId_(targetId)) all[t].id = newId;
+    saveSessions_(all);
+  }
+  var youId = newId && isSelf ? newId : who.id;
+  return { ok: true, you: youId, memberId: newId || targetId, state: fullState_() };
+}
+
+function actUpdateAdminConfig_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  if (!isAdminRow_(who.row)) return { ok: false, error: "운영자만 바꿀 수 있습니다.", code: "deny" };
+
+  if (b.guestCode !== undefined) {
+    var gc = normCode_(b.guestCode);
+    if (gc.length < 4) return { ok: false, error: "게스트 코드는 4자 이상으로 정해 주세요.", code: "code" };
+    setConfig_("guestCode", gc);
+    setConfig_("guestCodeChangedAt", dateStr_(b.codeChangedAt) || today_());
+  }
+  if (b.period !== undefined) {
+    var p = str_(b.period);
+    if (["monthly", "28", "14", "manual"].indexOf(p) < 0) p = "monthly";
+    setConfig_("guestCodePeriod", p);
+  }
+  if (b.codeChangedAt !== undefined && b.guestCode === undefined) {
+    setConfig_("guestCodeChangedAt", dateStr_(b.codeChangedAt) || today_());
+  }
+  if (b.captainId !== undefined) {
+    var cid = str_(b.captainId);
+    var rows = readTable_("members");
+    for (var i = 0; i < rows.length; i++) {
+      var want = cid !== "" && normId_(rows[i].id) === normId_(cid);
+      var nowv = truthy_(rows[i].isCaptain);
+      if (want !== nowv) { rows[i].isCaptain = want ? "TRUE" : "FALSE"; rows[i].updatedAt = now_(); writeRow_("members", rows[i], rows[i].__row); }
+    }
+  }
+  if (b.clearCaptain !== undefined && truthy_(b.clearCaptain)) {
+    var rows2 = readTable_("members");
+    for (var j = 0; j < rows2.length; j++) {
+      if (truthy_(rows2[j].isCaptain)) { rows2[j].isCaptain = "FALSE"; rows2[j].updatedAt = now_(); writeRow_("members", rows2[j], rows2[j].__row); }
+    }
+  }
+  if (b.regularTitle !== undefined) setConfig_("regularTitle", str_(b.regularTitle));
+  if (b.regularTime !== undefined) setConfig_("regularTime", str_(b.regularTime));
+  if (b.regularPlace !== undefined) setConfig_("regularPlace", str_(b.regularPlace));
+  return { ok: true, you: who.id, state: fullState_() };
+}
+
+function actSetApproval_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  if (!isAdminRow_(who.row)) return { ok: false, error: "운영진만 승격 승인을 할 수 있습니다.", code: "deny" };
+  var mid = str_(b.memberId);
+  var approver = str_(b.approver) === "ahn" ? "ahn" : "heman";
+  var target = findRow_("members", "id", mid);
+  if (!target) return { ok: false, error: "대상을 찾을 수 없습니다.", code: "notfound" };
+  if (str_(target.role) === "member") return { ok: false, error: "이미 막달러입니다.", code: "member" };
+
+  var key = "approval:" + normId_(mid);
+  var cur = { heman: false, ahn: false };
+  var raw = getConfig_(key, "");
+  if (raw) { try { var o = JSON.parse(raw); cur.heman = !!o.heman; cur.ahn = !!o.ahn; } catch (e) {} }
+  cur[approver] = b.on === undefined ? !cur[approver] : !!b.on;
+  setConfig_(key, JSON.stringify(cur));
+
+  var promoted = false;
+  if (cur.heman && cur.ahn) {
+    target.role = "member";
+    target.joinedAt = today_();
+    target.updatedAt = now_();
+    writeRow_("members", target, target.__row);
+    setConfig_(key, "");
+    promoted = true;
+  }
+  return { ok: true, approvals: cur, promoted: promoted, you: who.id, state: fullState_() };
+}
+
+function actAddWalkIn_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var key = str_(b.eventKey);
+  var mt = meetingByKey_(key);
+  if (!mt) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  if (!canCheck_(who, mt)) return { ok: false, error: "출석 체크 권한이 없습니다.", code: "deny" };
+  var name = str_(b.name).replace(/\s+/g, " ");
+  if (!name) return { ok: false, error: "이름을 입력해 주세요.", code: "name" };
+
+  var existing = findMemberByName_(name);
+  var mid, created = false;
+  if (existing) {
+    mid = str_(existing.id);
+  } else {
+    var base = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 14);
+    var root = /^[a-z0-9._-]{2,16}$/.test(base) ? base : "guest";
+    var cand = root, n = 1;
+    while (findMemberByNick_(cand) || pendingByNick_(cand)) { n++; cand = (root + n).slice(0, 16); if (n > 999) break; }
+    mid = cand;
+    writeRow_("members", {
+      id: mid, name: name, role: "guest", pwHash: "", salt: "",
+      isAdmin: "FALSE", isCaptain: "FALSE", joinedAt: "", avatar: "", visitsJson: "[]", updatedAt: now_()
+    });
+    created = true;
+  }
+  var target = findRow_("members", "id", mid);
+  var already = null, rows = readTable_("attendance");
+  for (var i = 0; i < rows.length; i++) {
+    if (str_(rows[i].eventKey) === key && str_(rows[i].memberId) === mid) { already = rows[i]; break; }
+  }
+  if (!already) {
+    var roleAt = roleForDate_(target, mt.date);
+    writeRow_("attendance", { eventKey: key, memberId: mid, roleAtVisit: roleAt, checkedAt: now_(), checkedBy: who.id });
+    if (mt.kind === "regular" || mt.countForQual) addVisit_(target, mt.date, roleAt);
+    ensureRsvp_(key, mid);
+  }
+  return { ok: true, memberId: mid, created: created, already: !!already, you: who.id, state: fullState_() };
+}
+
+/* ─────────────────────────────  응답  ───────────────────────────── */
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ─────────────────────────────  최초 1회 점검용  ───────────────────────────── */
+/**
+ * Apps Script 편집기에서 이 함수를 한 번 실행하면
+ * config 기본값이 없을 때 채워 넣고, 헤더가 비어 있으면 헤더를 씁니다.
+ * (이미 값이 있는 칸은 건드리지 않습니다.)
+ */
+function setupMakdal() {
+  var names = Object.keys(SHEETS);
+  for (var i = 0; i < names.length; i++) {
+    var sh = sheet_(names[i]);
+    if (sh.getLastRow() < 1 || sh.getRange(1, 1).getValue() === "") {
+      sh.getRange(1, 1, 1, SHEETS[names[i]].length).setValues([SHEETS[names[i]]]);
+    }
+  }
+  var defaults = {
+    guestCode: "RUN2027",
+    guestCodePeriod: "monthly",
+    guestCodeChangedAt: today_(),
+    regularTitle: "막달리기 정기런",
+    regularTime: "19:00",
+    regularPlace: "남산 남측순환로 · 안씨막걸리",
+    regularTarget: "all",
+    regularCountForQual: "true"
+  };
+  for (var k in defaults) {
+    if (!defaults.hasOwnProperty(k)) continue;
+    if (!findRow_("config", "key", k)) setConfig_(k, defaults[k]);
+  }
+  return "setup complete · " + SPREADSHEET_ID;
+}

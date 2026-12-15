@@ -1688,6 +1688,32 @@ body{
 #acctWrap{padding:0;border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin-top:16px}
 #acctWrap .set-card{padding:0;margin-top:0;border:0;background:transparent;box-shadow:none}
 #acctWrap .set-card::before,#acctWrap .set-card::after{display:none}
+/* ── v2.0 서버 동기화 · API 연결 ── */
+.syncbar{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));
+  z-index:120;padding:9px 14px;border-radius:999px;background:rgba(31,29,26,.92);color:#F8F4EA;
+  font-size:12px;font-weight:700;letter-spacing:.01em;box-shadow:0 12px 26px -16px rgba(31,29,26,.9);
+  display:none;
+}
+.syncbar.on{display:block;animation:syncIn .18s ease-out}
+@keyframes syncIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+.foot-api{display:block;margin-top:7px;font-family:var(--f-disp);font-size:10.5px;letter-spacing:.02em}
+.foot-api.off{color:var(--dim)}
+.foot-api.on{color:#3F5D49}
+.foot-api.err{color:#9C3B32}
+.api-badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-disp);font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1px solid var(--line2)}
+.api-badge.on{background:rgba(63,93,73,.10);color:#3F5D49;border-color:rgba(63,93,73,.35)}
+.api-badge.off{background:rgba(31,29,26,.04);color:var(--dim)}
+.api-badge.wait{background:rgba(169,119,46,.10);color:#8A5F1F;border-color:rgba(169,119,46,.32)}
+.api-badge.err{background:rgba(156,59,50,.10);color:#9C3B32;border-color:rgba(156,59,50,.32)}
+.api-state{margin-top:9px;font-size:12px;line-height:1.55;padding:9px 11px;border-radius:12px;background:rgba(31,29,26,.035);border:1px dashed var(--line2);color:var(--muted)}
+.api-state.on{background:rgba(63,93,73,.07);border-color:rgba(63,93,73,.28);color:#33503E}
+.api-state.err{background:rgba(156,59,50,.07);border-color:rgba(156,59,50,.28);color:#8B342C}
+.api-state.wait{background:rgba(169,119,46,.07);border-color:rgba(169,119,46,.28);color:#7C5518}
+.api-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.api-btns .mini-btn{flex:0 0 auto}
+.api-card .set-line input{width:100%}
+.api-card input[type=url]{font-family:var(--f-disp);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -1863,6 +1889,7 @@ body{
 
 <!-- 토스트 -->
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="syncbar" class="syncbar" hidden></div>
 
 <!-- 프로필 사진 선택 (숨김) -->
 <input id="avatarFile" type="file" accept="image/*" hidden aria-hidden="true">
@@ -1877,15 +1904,23 @@ body{
   "use strict";
 
   /* ────────────────────────────  기본 상수  ──────────────────────────── */
-  var DEMO_TODAY = "2027-04-05";           // 데모 기준일 (월요일)
+  /* 실서비스 기준일 — 항상 한국 시간(Asia/Seoul)의 오늘입니다. */
+  var TODAY = seoulToday();
   var GRACE_UNTIL = "2026-12-31";          // 올해 말까지 기존 멤버 전원 자격 유지(유예)
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
-  var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
-  /* 저장 키는 v1.1 그대로 둡니다 — 이미 이 브라우저에 저장된 데모 데이터(명단·출석·방)를
-     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:19 · v1.9는 일정 카드·모임 상세·출석 체크에서
-     '자격 반영/자격 미반영' 표시를 걷어냈습니다. 분기 자격 계산 로직은 그대로입니다). */
-  var STORE_KEY = "makdal.proto.v11";
-  var APP_VER = "v1.9";                   // 하단 표기 · 저장 키와 함께 올립니다
+  var WEEKLY_RUNS = 6;                     // 향후 6주 · 매주 월요일 정기런 자동 생성
+  var FIRST_MEETING = mondayOf(TODAY);     // 이번 주 월요일부터
+  var LAST_MEETING = addDays(FIRST_MEETING, 7 * (WEEKLY_RUNS - 1));
+  /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
+     서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
+  var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
+  var APP_VER = "v2.0";
+  /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
+     배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
+     서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
+     운영자 콘솔에서 연결하거나 주소에 ?api=… 를 붙여 한 번 열어도 연결됩니다. */
+  var API_URL = "";
+  var API_STORE = "makdal.api.url";
   var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
   var HASH_ALGO = "SHA-256";                // 비밀번호 단방향 해시
   var HASH_SALT_BYTES = 16;                 // 사람마다 다른 salt
@@ -1954,6 +1989,18 @@ body{
   function fmtShort(s) { return s ? s.slice(5).replace("-", ".") : "-"; }
   function mondayOf(s) { var d = dt(s); var k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return isoOf(d); }
   function clamp(n, a, b) { return n < a ? a : (n > b ? b : n); }
+  /* 한국 시간(Asia/Seoul) 기준 오늘 — 기기 시간대와 관계없이 같은 날짜를 씁니다. */
+  function seoulToday() {
+    try {
+      var t = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+    } catch (e) {}
+    return isoOf(new Date());
+  }
+  function nowStamp() {
+    var d = new Date();
+    return isoOf(d) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
 
   /* ────────────────────────────  달력 분기  ────────────────────────────
      90일 자격은 개인 참석일에서 90일이 아니라 달력 분기 기준입니다.
@@ -2185,8 +2232,8 @@ body{
      이번 분기에 새로 입장·승격한 사람은 직전 분기 심사 대상이 아닙니다. */
   function parkedFrom(m) {
     if (m.role !== "member" || m.isAdmin) return null;
-    if (withinGrace(DEMO_TODAY)) return null;
-    var Q = quarterOf(DEMO_TODAY);
+    if (withinGrace(TODAY)) return null;
+    var Q = quarterOf(TODAY);
     if (m.memberSince && m.memberSince >= Q.start) return null;
     if (visitsIn(m, prevQuarter(Q)) >= 1) return null;
     return Q.start;
@@ -2221,23 +2268,19 @@ body{
     guest:  { key: "guest",  ko: "게스트", latin: "GUEST",    cls: "g-guest"  }
   };
 
-  /* ────────────────────────────  샘플 데이터  ────────────────────────────
+  /* ────────────────────────────  운영자 계정  ────────────────────────────
      모든 사람은 아이디(ID·닉네임, 중복 불가) + 이름(실명) + 비밀번호 해시를 가집니다.
      화면에 보이는 이름은 항상 ID(이름) 형태입니다. */
   /* 운영자 — v1.1부터는 별도 목록이 아니라 막달러 명단(state.members) 안에서
      isAdmin 플래그로 함께 삽니다. 그래서 운영자도 일반 막달러처럼 참석 신청·출석
      체크 명단·MY 대시보드·RANKING에 그대로 나옵니다. (권한만 isAdmin 으로 구분) */
+  /* 운영자 — 실서비스에서는 명단(members) 안의 isAdmin 플래그로 함께 삽니다.
+     로컬 모드(API 미연결)로 처음 열 때 이 두 사람만 기본으로 만들어 둡니다.
+     · heman / 운영자 코드 HEMAN   · ahn / 운영자 코드 AHN30
+     (서버 모드에서는 시트의 members 행이 그대로 쓰입니다 — 샘플 멤버는 없습니다.) */
   var ADMIN_SEED = [
-    {
-      id: "a1", nickname: "heman", name: "김희남", code: "0001", pw: "HEMAN",
-      who: "heman", roleLabel: "창시자", aliases: ["히맨"],
-      since: -150, visits: [-84, -56, -35, -7, 0]
-    },
-    {
-      id: "a2", nickname: "ahn", name: "안상현", code: "0002", pw: "AHN30",
-      who: "ahn", roleLabel: "안씨막걸리", aliases: ["안사장", "안사장님", "안씨막걸리"],
-      since: -150, visits: [-91, -63, -28, 0]
-    }
+    { id: "heman", nickname: "heman", name: "김희남", code: "0001", pw: "HEMAN", who: "heman", roleLabel: "창시자", aliases: ["히맨"] },
+    { id: "ahn",   nickname: "ahn",   name: "안상현", code: "0002", pw: "AHN30", who: "ahn",  roleLabel: "안씨막걸리", aliases: ["안사장", "안사장님", "안씨막걸리"] }
   ];
   function adminRecord(a) {
     return {
@@ -2245,11 +2288,9 @@ body{
       role: "member", isAdmin: true, who: a.who, roleLabel: a.roleLabel,
       aliases: (a.aliases || []).slice(), avatar: null,
       pwHash: null, pwSalt: null, pwAlgo: null, captain: false,
-      memberSince: addDays(DEMO_TODAY, a.since),
+      memberSince: TODAY,
       approvals: { heman: false, ahn: false },
-      visits: (a.visits || []).map(function (off) {
-        return { d: addDays(DEMO_TODAY, off), role: "member" };
-      }).sort(byVisit),
+      visits: [],
       rsvps: [], expiredAt: null
     };
   }
@@ -2259,157 +2300,6 @@ body{
       return setPw(m, a.pw).then(function () { return m; });
     }));
   }
-
-  function seedMembers() {
-    function person(id, nickname, name, code, role, opts) {
-      opts = opts || {};
-      var sinceOff = (opts.since === undefined || opts.since === null) ? null : opts.since;
-      var p = {
-        id: id, nickname: nickname, name: name, code: code, role: role,
-        isAdmin: !!opts.isAdmin,
-        avatar: null,
-        pwHash: null, pwSalt: null, pwAlgo: null,
-        captain: !!opts.captain,
-        memberSince: sinceOff === null ? null : addDays(DEMO_TODAY, sinceOff),
-        approvals: { heman: !!opts.heman, ahn: !!opts.ahn },
-        /* 출석 기록에는 그날의 등급을 함께 보관합니다.
-           입장일(memberSince) 이전의 출석은 게스트 시절 기록입니다. */
-        visits: (opts.visits || []).map(function (o) {
-          var off = typeof o === "number" ? o : o.o;
-          var inferred = (role === "member" && sinceOff !== null && off >= sinceOff) ? "member" : "guest";
-          var r = (typeof o === "object" && o.role) ? o.role : inferred;
-          return { d: addDays(DEMO_TODAY, off), role: r === "member" ? "member" : "guest" };
-        }).sort(byVisit),
-        rsvps: (opts.rsvps || []).map(function (o) { return addDays(DEMO_TODAY, o); }).sort(),
-        expiredAt: null
-      };
-      if (opts.pw !== null) p.__seedPw = opts.pw === undefined ? "1234" : opts.pw;
-      return p;
-    }
-    /* 모든 날짜는 2027-01-04(첫 모임) 이후의 '월요일'만 사용합니다.
-       DEMO_TODAY(2027-04-05)는 2분기 첫 모임 — 1분기는 -91 ~ -7, 2분기는 0.
-       · 유지 : heman · ahn · runner_lee · run_kim · flash_yoon · trail_moon (1분기 + 2분기 출석)
-       · 미출석(마감 임박) : finish_park · mon_oh — 1분기는 출석, 2분기 아직 0회
-       · 자격 만료 : hike_bae — 1분기(1~3월) 출석 0회로 2분기 시작과 함께 자격 상실
-       v1.8 — 연속 출석(최근 월요일부터 7일 간격으로 이어지는 주 수)이 화면에서 잘 보이도록
-       최근 월요일에 출석이 있는 사람의 앞 주 기록을 조금 보강했습니다.
-         runner_lee 6연속(04.05~03.01) · run_kim 4연속(04.05~03.15) · heman 2연속 · trail_choi 0.
-       넣은 날짜(-28 · -14 · -7)는 모두 1분기(1~3월) 월요일이라 1·2분기 자격·게스트 미션 계산은 그대로입니다. */
-    var rows = [
-      person("m1", "runner_lee", "이러너", "1024", "member", { since: -49, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -28, -21, -14, -7, 0], rsvps: [0], captain: true }),
-      person("m2", "finish_park", "박마감", "3301", "member", { since: -91, heman: true, ahn: true, visits: [-91, -84, -77], rsvps: [0] }),
-      person("m3", "trail_choi", "최달림", "7788", "guest",  { heman: true, visits: [-42, -28, -14], rsvps: [0] }),
-      person("m4", "new_jung", "정신입", "2027", "guest",  { visits: [-21, -7], rsvps: [0] }),
-      person("m5", "run_kim", "김달리", "0517", "member", { since: -91, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -21, -14, -7, 0], rsvps: [0] }),
-      person("m6", "weekend_han", "한주말", "8802", "guest",  { visits: [-35] }),
-      person("m7", "mon_oh", "오월요", "1203", "member", { since: -91, heman: true, ahn: true, visits: [-91, -7], pw: null }),
-      person("m8", "flash_yoon", "윤번개", "4411", "member", { since: -91, heman: true, ahn: true, visits: [-91, -70, -49, -28, 0], rsvps: [0] }),
-      person("m9", "hike_bae", "배산행", "6620", "member", { since: -120, heman: true, ahn: true, visits: [-126, -119] }),
-      person("m10", "attend_seo", "서출석", "9910", "guest", { visits: [] }),
-      person("m11", "river_kang", "강하천", "3737", "guest", { ahn: true, visits: [-56, -42, -14, 0], rsvps: [0] }),
-      person("m12", "trail_moon", "문트레일", "5505", "member", { since: -91, heman: true, ahn: true, visits: [-91, -63, -35, 0] })
-    ];
-    /* 운영자도 같은 명단에 들어갑니다 (isAdmin: true) */
-    ADMIN_SEED.forEach(function (a) {
-      var am = adminRecord(a);
-      am.__seedPw = a.pw;
-      rows.push(am);
-    });
-    /* 시드 비밀번호도 평문으로 남기지 않고 salt + SHA-256 해시로만 저장합니다. */
-    return Promise.all(rows.filter(function (p) { return p.__seedPw; }).map(function (p) {
-      var pw = p.__seedPw;
-      return setPw(p, pw).then(function () { delete p.__seedPw; return p; });
-    })).then(function () {
-      rows.forEach(function (p) { delete p.__seedPw; });
-      return rows;
-    });
-  }
-
-  /* 막달러 등록 시드 — 운영자 화면에서 바로 보이도록 2건을 대기 상태로 둡니다.
-     · 한승우  : 명단에 없는 새 이름 → 승인하면 막달러로 신규 등록
-     · 오월요  : 기존 명단(m7)에 있는 이름 → 승인하면 출석 기록은 그대로, 비번만 활성화   */
-  function seedRequests() {
-    var rows = [
-      { id: "r2", nickname: "may_oh", name: "오월요", at: DEMO_TODAY + " 19:48", memberId: "m7" },
-      { id: "r1", nickname: "seungwoo", name: "한승우", at: DEMO_TODAY + " 20:12", memberId: null }
-    ];
-    return Promise.all(rows.map(function (r) { return setPw(r, "1234").then(function () { return r; }); }));
-  }
-
-  /* ────────────────────────────  모임(방) 시드  ────────────────────────────
-     기본은 막달리기 정기런이고, 종류(정기런·이벤트·트레일런·대회)를 달리해 여러 일정을 개설할 수 있습니다. */
-  function seedEvents() {
-    return [
-      normalizeEvent({
-        id: "e1",
-        cat: "event",
-        title: "🍺 연말 송년 번개런 & 안씨막걸리",
-        date: addDays(DEMO_TODAY, 6),
-        time: "17:00",
-        location: "남산 남측순환로 → 안씨막걸리",
-        note: "주말 번개런으로 진행합니다. 17:00 남산 남측순환로 집합 → 가볍게 5km → 18:30 안씨막걸리 송년회. 회식 인원 파악을 위해 꼭 신청해 주세요.",
-        target: "all",
-        countForQual: false,
-        creatorId: "a1"
-      }),
-      normalizeEvent({
-        id: "e2",
-        cat: "trail",
-        title: "⛰️ 북한산 트레일런 · 15K",
-        date: addDays(DEMO_TODAY, 13),
-        time: "07:00",
-        location: "북한산성 탐방지원센터",
-        note: "정기런 대신 주말 트레일런으로 진행합니다. 15K · 누적 상승 900m, 07:00 북한산성 집합. 스틱·물 500ml 이상 필수.",
-        target: "member",
-        countForQual: true,
-        creatorId: "a1"
-      }),
-      normalizeEvent({
-        id: "e3",
-        cat: "race",
-        title: "🏁 서울 100K 릴레이 (팀 출전)",
-        date: addDays(DEMO_TODAY, 20),
-        time: "08:00",
-        location: "여의도 한강공원 → 남산 → 뚝섬",
-        note: "막달리기 팀으로 100K 릴레이 출전합니다. 참가 신청은 4/18까지, 팀 구성은 신청자 보고 맞춥니다.",
-        target: "all",
-        countForQual: false,
-        creatorId: "a2"
-      })
-    ];
-  }
-
-  /* 정기런 특이사항 시드 — 이번 주는 비워 두고, 다음 주에 예시 한 줄 */
-  function seedRegNotes() {
-    var out = {};
-    var next = addDays(mondayOf(DEMO_TODAY), 7);
-    out[next] = "우천 시 남측순환로 대신 소나무길 코스로 변경 · 19:00 백범광장 집합";
-    return out;
-  }
-
-  /* v0.8 사람별 rsvps(이번 주 월요일)를 방별 신청으로 옮기고, 예시 신청 몇 개를 더했습니다. */
-  function seedRsvps(members, events) {
-    var out = {};
-    var mon = mondayOf(DEMO_TODAY);
-    members.forEach(function (m) {
-      (m.rsvps || []).forEach(function (d) {
-        var k = "reg:" + d;
-        out[k] = out[k] || [];
-        if (out[k].indexOf(m.id) < 0) out[k].push(m.id);
-      });
-    });
-    var next = addDays(mon, 7);
-    out["reg:" + next] = ["m1", "m5", "m8"];
-    /* 운영자도 일반 막달러처럼 이번 주 정기런에 참석 신청해 둡니다(출석 체크 명단에 함께 올라오게). */
-    adminIds().forEach(function (id) {
-      var k = "reg:" + mon;
-      out[k] = out[k] || [];
-      if (out[k].indexOf(id) < 0) out[k].push(id);
-    });
-    if (events && events[0]) out["ev:" + events[0].id] = ["m1", "m3", "m8", "m11"];
-    return out;
-  }
-  function adminIds() { return ADMIN_SEED.map(function (a) { return a.id; }); }
 
   /* 운영자 판별 — 운영자도 state.members 안의 막달러입니다. */
   function adminRows() { return state.members.filter(function (m) { return !!m.isAdmin; }); }
@@ -2433,7 +2323,7 @@ body{
   }
   /* 저장된 데이터에 운영자가 없으면(구버전 저장값) 운영자 계정을 다시 넣습니다. */
   function ensureAdmins() {
-    if (adminRows().length) return Promise.resolve(false);
+    if (adminRows().length || api.url) return Promise.resolve(false);
     return seedAdmins().then(function (rows) {
       rows.forEach(function (m) { if (!byId(m.id)) state.members.push(m); });
       save();
@@ -2443,7 +2333,7 @@ body{
 
   /* ────────────────────────────  저장 / 불러오기  ──────────────────────────── */
   var state = {
-    members: [], requests: [], sessionId: null, guest: normalizeGuest(GUEST_DEFAULT),
+    members: [], requests: [], sessionId: null, token: null, guest: normalizeGuest(GUEST_DEFAULT),
     regular: null,        // 정기런 기본값 { title, time, location, target, countForQual }
     regNotes: {},         // { "YYYY-MM-DD": "그 주 정기런 특이사항" }
     events: [],           // 추가 이벤트 방 [{ id, title, date, time, location, note, target, countForQual, closed }]
@@ -2527,6 +2417,7 @@ body{
         return r;
       });
       state.sessionId = p.sessionId || null;
+      state.token = p.token || null;
       state.guest = normalizeGuest(p.guest);
       state.regular = normalizeRegular(p.regular);
       state.regNotes = p.regNotes || {};
@@ -2556,7 +2447,8 @@ body{
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 19, members: state.members, requests: state.requests, sessionId: state.sessionId,
+        v: 20, members: state.members, requests: state.requests, sessionId: state.sessionId,
+        token: state.token,
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
         events: state.events, rsvps: state.rsvps, attended: state.attended
       }));
@@ -2564,19 +2456,16 @@ body{
     }
     catch (e) { return false; /* 사용량 초과·사파리 사생활 모드 등 */ }
   }
-  function resetAll() {
-    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
-  }
 
   /* ────────────────────────────  파생 상태  ──────────────────────────── */
   function derive(m) {
     var visits = visitDates(m);
     var last = visits.length ? visits[visits.length - 1] : null;
-    var Q = quarterOf(DEMO_TODAY), PQ = prevQuarter(Q), NQ = nextQuarter(Q);
+    var Q = quarterOf(TODAY), PQ = prevQuarter(Q), NQ = nextQuarter(Q);
     var qCount = visitsIn(m, Q), pqCount = visitsIn(m, PQ);
-    var grace = withinGrace(DEMO_TODAY);
+    var grace = withinGrace(TODAY);
     var deadline = Q.end;
-    var dday = diffDays(DEMO_TODAY, deadline);      // 이번 분기 마감까지 남은 일수
+    var dday = diffDays(TODAY, deadline);      // 이번 분기 마감까지 남은 일수
     var expiredAt = null, stateKey = null, reason = "";
 
     if (m.role === "member") {
@@ -2708,8 +2597,8 @@ body{
     menu: false,
     ovl: null,
     ovlScroll: 0,
-    calY: dt(DEMO_TODAY).getFullYear(),
-    calM: dt(DEMO_TODAY).getMonth(),   // 0 = 1월
+    calY: dt(TODAY).getFullYear(),
+    calM: dt(TODAY).getMonth(),   // 0 = 1월
     runCat: "all",             // RUN 필터: all · regular · event · trail · race
     calPop: null,              // 캘린더에서 탭한 날짜 (작은 팝업에 표시 중인 날짜)
     meTab: "me",
@@ -2719,7 +2608,7 @@ body{
     rosterRoom: "member",      // 명단 안의 막달러·게스트 탭
     rosterFilter: "all",       // 명단 상태 필터
     codeDraft: "",
-    date: DEMO_TODAY,
+    date: latestMonday(),
     meetingKey: null,           // 출석 체크에서 선택한 모임(방) — reg:날짜 또는 ev:아이디
     meetEdit: null,             // 편집 중인 모임 키
     meetNew: false,             // 새 일정 개설 폼 열림
@@ -2733,7 +2622,269 @@ body{
   };
 
   function $(id) { return document.getElementById(id); }
-  function latestMonday() { return mondayOf(DEMO_TODAY); }
+  function latestMonday() { return mondayOf(TODAY); }
+
+  /* ════════════════════  서버(Apps Script) 연결  ════════════════════
+     API_URL(또는 운영자 콘솔에서 저장한 주소, ?api=…)이 있으면
+       · 로그인은 서버가 비밀번호 해시를 검증하고 30일 토큰을 돌려줍니다.
+       · 모든 변경(등록·승인·신청·출석·일정·프로필·설정)을 서버로 보내고,
+         응답으로 받은 전체 상태로 화면을 다시 그립니다(여러 기기가 같은 데이터를 봅니다).
+       · 주소가 비어 있는 과도기에는 이 기기(localStorage)에만 저장하는 로컬 모드로 동작합니다. */
+  var api = { url: "", online: false, lastSync: null, error: null, testing: false };
+
+  function apiResolveUrl() {
+    var u = "";
+    try { u = localStorage.getItem(API_STORE) || ""; } catch (e) {}
+    if (!u) u = API_URL || "";
+    return String(u).trim();
+  }
+  function apiValidUrl(u) {
+    var v = String(u || "").trim();
+    if (/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/(exec|dev)$/.test(v)) return true;
+    /* 로컬 시험용(localhost 개발 서버) — 배포 주소 형식만 정식으로 허용합니다. */
+    if (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(v) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return true;
+    return false;
+  }
+  function apiStoreUrl(u) {
+    try {
+      if (u) localStorage.setItem(API_STORE, u);
+      else localStorage.removeItem(API_STORE);
+    } catch (e) {}
+  }
+  function setSyncBar(txt) {
+    var el = $("syncbar");
+    if (!el) return;
+    if (txt) { el.textContent = txt; el.hidden = false; el.classList.add("on"); }
+    else { el.classList.remove("on"); el.hidden = true; }
+  }
+  function apiClock(d) {
+    if (!d) return "";
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function apiFootLine() {
+    var sess = session();
+    if (!api.url) return (sess && sess.isAdmin) ? '<span class="foot-api off">로컬 모드 · 이 기기에만 저장</span>' : '';
+    if (api.online) return '<span class="foot-api on">☁ 서버 연결 · 마지막 동기화 ' + apiClock(api.lastSync) + '</span>';
+    if (api.error) return '<span class="foot-api err">⚠ 서버 연결 지연 · ' + esc(api.error) + '</span>';
+    return '<span class="foot-api off">☁ 서버 연결 대기</span>';
+  }
+  function apiStateLabel() {
+    if (!api.url) return { k: "off", t: "미연결", d: "이 기기에만 저장하는 로컬 모드입니다." };
+    if (api.online) return { k: "on", t: "연결됨", d: "마지막 동기화 " + apiClock(api.lastSync) + " · 모든 변경이 구글 시트에 저장됩니다." };
+    if (api.error) return { k: "err", t: "오류", d: api.error };
+    return { k: "wait", t: "대기", d: "주소는 있지만 아직 응답을 받지 못했습니다. 연결 테스트를 해 보세요." };
+  }
+  function codeOf(id) {
+    var h = 0, t = String(id || "");
+    for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 1000000007;
+    return String(1000 + (h % 9000));
+  }
+
+  /* ── 서버 요청 ── */
+  function apiRequest(method, params, bodyObj) {
+    var url = api.url, opt = { method: method, redirect: "follow" };
+    if (method === "GET") {
+      var qs = [];
+      for (var k in (params || {})) if (params.hasOwnProperty(k) && params[k] !== undefined && params[k] !== null) {
+        qs.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k]));
+      }
+      url += (url.indexOf("?") >= 0 ? "&" : "?") + qs.join("&");
+    } else {
+      var body = {};
+      for (var b in (bodyObj || {})) if (bodyObj.hasOwnProperty(b)) body[b] = bodyObj[b];
+      body.action = params.action;
+      if (state.token) body.token = state.token;
+      opt.headers = { "Content-Type": "text/plain;charset=utf-8" };
+      opt.body = JSON.stringify(body);
+    }
+    return fetch(url, opt).then(function (r) {
+      return r.text();
+    }).then(function (txt) {
+      try { return JSON.parse(txt); } catch (e) { return { ok: false, error: "서버 응답을 읽지 못했습니다 (배포 권한을 '모든 사용자'로 확인)", code: "parse" }; }
+    });
+  }
+  function apiPost(action, payload) { return apiRequest("POST", { action: action }, payload || {}); }
+  function apiGetSync() { return apiRequest("GET", { action: "sync", token: state.token }); }
+
+  /* ── 서버 상태 → 화면 상태 ── */
+  function applyServerState(st, you) {
+    if (!st) return;
+    state.members = (st.members || []).map(function (m) {
+      return {
+        id: String(m.id || ""), nickname: String(m.nickname || m.id || ""), name: String(m.name || ""),
+        role: m.role === "member" ? "member" : "guest",
+        isAdmin: !!m.isAdmin, captain: !!m.captain,
+        memberSince: m.memberSince || null, avatar: m.avatar || null,
+        visits: (m.visits || []).map(function (v) {
+          return { d: vDate(v), role: v && v.role === "member" ? "member" : "guest" };
+        }).filter(function (v) { return !!v.d; }).sort(byVisit),
+        approvals: { heman: !!(m.approvals && m.approvals.heman), ahn: !!(m.approvals && m.approvals.ahn) },
+        code: m.code || codeOf(m.id),
+        expiredAt: null, rsvps: []
+      };
+    });
+    state.requests = (st.pending || []).map(function (r) {
+      return { id: String(r.id), nickname: String(r.nickname || r.id), name: String(r.name || ""), at: String(r.at || ""), memberId: null };
+    });
+    state.events = (st.events || []).map(normalizeEvent);
+    state.rsvps = {};
+    var k, id;
+    for (k in (st.rsvps || {})) if (st.rsvps.hasOwnProperty(k)) {
+      state.rsvps[k] = (st.rsvps[k] || []).map(String);
+    }
+    state.attended = {};
+    for (k in (st.attended || {})) if (st.attended.hasOwnProperty(k)) {
+      state.attended[k] = (st.attended[k] || []).map(String);
+    }
+    state.regNotes = {};
+    for (k in (st.regNotes || {})) if (st.regNotes.hasOwnProperty(k)) state.regNotes[k] = String(st.regNotes[k] || "");
+    var cfg = st.config || {};
+    state.guest = normalizeGuest({ code: cfg.guestCode, cycle: cfg.guestCodePeriod, changedAt: cfg.guestCodeChangedAt });
+    state.regular = normalizeRegular({
+      title: cfg.regularTitle, time: cfg.regularTime, location: cfg.regularPlace,
+      target: cfg.regularTarget, countForQual: String(cfg.regularCountForQual) !== "false"
+    });
+    if (you) state.sessionId = String(you);
+    api.online = true;
+    api.error = null;
+    api.lastSync = new Date();
+    save();
+  }
+
+  /* ── 동기화 ── */
+  function syncNow(opts) {
+    opts = opts || {};
+    if (!api.url || !state.token) return Promise.resolve(false);
+    if (opts.bar) setSyncBar("☁ 서버에서 불러오는 중…");
+    return apiGetSync().then(function (res) {
+      if (opts.bar) setSyncBar(false);
+      if (!res || !res.ok) {
+        if (res && res.code === "auth") { authLost(res.error || "세션이 만료되었습니다."); return false; }
+        api.online = false;
+        api.error = (res && res.error) || "동기화 실패";
+        if (opts.toast) toast("⚠ 동기화 실패 · " + api.error);
+        render();
+        return false;
+      }
+      applyServerState(res.state, res.you);
+      render();
+      if (opts.toast) toast("☁ 동기화 완료 · " + apiClock(api.lastSync));
+      return true;
+    }, function () {
+      if (opts.bar) setSyncBar(false);
+      api.online = false;
+      api.error = "서버에 연결하지 못했습니다";
+      if (opts.toast) toast("⚠ 서버 연결 실패 · 이 기기 저장본으로 표시합니다");
+      render();
+      return false;
+    });
+  }
+
+  /* ── 변경 사항을 서버로 저장 (응답의 전체 상태로 화면 갱신) ── */
+  function syncPush(action, payload, okMsg) {
+    if (!api.url || !state.token) return Promise.resolve(null);
+    return apiPost(action, payload).then(function (res) {
+      if (!res || !res.ok) {
+        if (res && res.code === "auth") { authLost(res.error || "세션이 만료되었습니다."); return null; }
+        api.online = false;
+        api.error = (res && res.error) || "저장에 실패했습니다";
+        toast("⚠ 서버 저장 실패 · " + api.error);
+        render();
+        return null;
+      }
+      api.online = true;
+      api.error = null;
+      api.lastSync = new Date();
+      if (res.state) applyServerState(res.state, res.you);
+      render();
+      if (okMsg) toast(okMsg);
+      return res;
+    }, function () {
+      api.online = false;
+      api.error = "서버에 연결하지 못했습니다";
+      save();
+      toast("⚠ 서버 연결 실패 · 이 기기에 임시 저장했습니다");
+      render();
+      return null;
+    });
+  }
+
+  function authLost(msg) {
+    state.token = null;
+    state.sessionId = null;
+    api.online = false;
+    api.error = null;
+    save();
+    toast("🔒 " + (msg || "다시 로그인해 주세요"));
+    ui.screen = "run";
+    render();
+  }
+
+  /* ── 서버 로그인 (비밀번호는 서버에서 검증) ── */
+  function apiLogin(payload) {
+    return apiPost(payload.action || "login", payload).then(function (res) {
+      if (!res || !res.ok) {
+        return { ok: false, reason: loginReasonOf(res && res.code), msg: (res && res.error) || "" };
+      }
+      state.token = res.token || null;
+      applyServerState(res.state, res.you);
+      var u = byId(res.you);
+      if (!u) return { ok: false, reason: "id", msg: "명단에서 계정을 찾을 수 없습니다." };
+      return { ok: true, user: u };
+    }, function () {
+      return { ok: false, reason: "neterr", msg: "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요." };
+    });
+  }
+  function loginReasonOf(code) {
+    var map = { id: "id", pw: "memberPw", guestOnly: "guestOnly", memberOnly: "memberOnly", name: "name", name2: "name2", guestCode: "guestCode", code: "code", waiting: "waiting", auth: "id" };
+    return map[code] || "id";
+  }
+
+  /* ── 연결 테스트 · 주소 저장/해제 (운영자 콘솔) ── */
+  function apiTest(url, done) {
+    var u = String(url || api.url || "").trim();
+    if (!apiValidUrl(u)) { done && done(false, "웹앱 주소 형식이 아닙니다. …/exec 로 끝나야 합니다."); return; }
+    api.testing = true;
+    fetch(u + (u.indexOf("?") >= 0 ? "&" : "?") + "action=ping", { method: "GET", redirect: "follow" })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        api.testing = false;
+        var res = null;
+        try { res = JSON.parse(t); } catch (e) {}
+        if (!res || !res.ok) { done && done(false, "응답이 올바르지 않습니다. 배포 권한을 확인해 주세요."); return; }
+        api.url = u;
+        done && done(true, "연결 성공 · API v" + (res.version || "?") + " · " + (res.serverTime || ""));
+      }, function () {
+        api.testing = false;
+        done && done(false, "서버에 연결하지 못했습니다. 주소·배포 상태를 확인해 주세요.");
+      });
+  }
+
+  function apiCard() {
+    var stLabel = apiStateLabel();
+    var u = api.url || "";
+    return '' +
+      '<section class="hud api-card" id="apiSettings">' +
+        '<div class="sec-h"><h2>☁ 서버 연결</h2><em>APPS SCRIPT API</em>' +
+          '<span class="right"><span class="api-badge ' + stLabel.k + '">' + stLabel.t + '</span></span></div>' +
+        '<p class="sec-d">막달리기 출결은 <b>구글 시트(막달리기 출결 DB)</b>에 저장되고, 이 화면은 Apps Script 웹앱을 통해 읽고 씁니다. ' +
+          '주소가 비어 있으면 이 기기에만 저장되는 <b>로컬 모드</b>로 동작합니다.</p>' +
+        '<p class="api-state ' + stLabel.k + '">' + esc(stLabel.d) + '</p>' +
+        '<div class="set-block">' +
+          '<label for="apiUrlIn">웹앱 주소 · API URL</label>' +
+          '<div class="set-line"><input id="apiUrlIn" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(u) + '"></div>' +
+          '<div class="api-btns">' +
+            '<button class="mini-btn primary" data-act="api-save">주소 저장</button>' +
+            '<button class="mini-btn" data-act="api-test">연결 테스트</button>' +
+            '<button class="mini-btn" data-act="api-sync">지금 동기화</button>' +
+            (u ? '<button class="mini-btn danger" data-act="api-clear">연결 해제</button>' : '') +
+          '</div>' +
+          '<p class="hint">Apps Script → <b>배포 → 새 배포 → 웹 앱</b> · 실행: 나 · 액세스: <b>모든 사용자</b> → 나온 <b>/exec</b> 주소를 위에 붙여넣으세요. ' +
+            '주소를 <b>index.html</b> 상단 <b>API_URL</b> 에 넣어 두면 방문자 모두가 자동으로 연결됩니다.</p>' +
+        '</div>' +
+      '</section>';
+  }
+
 
   /* ────────────────────────────  게이트 렌더  ──────────────────────────── */
   /* 로그인 전 게이트에는 서비스 소개와 입력 폼만 보입니다.
@@ -3004,12 +3155,15 @@ body{
   }
   /* ════════════════  RUN — 캘린더 · 필터 · 모임 목록  ════════════════ */
   function calLimits() {
-    var a = dt(FIRST_MEETING), b = dt(addDays(DEMO_TODAY, 92));
+    var a = dt(FIRST_MEETING), b = dt(LAST_MEETING);
     return { minY: a.getFullYear(), minM: a.getMonth(), maxY: b.getFullYear(), maxM: b.getMonth() };
+  }
+  function isRegularDay(iso, dow) {
+    return dow === 1 && iso >= FIRST_MEETING && iso <= LAST_MEETING;
   }
   function calCatsOn(iso, dow) {
     var out = [];
-    if (dow === 1 && iso >= FIRST_MEETING) out.push("regular");
+    if (isRegularDay(iso, dow)) out.push("regular");
     state.events.forEach(function (e) {
       if (e.date !== iso) return;
       var c = CATS[e.cat] ? e.cat : "event";
@@ -3029,7 +3183,7 @@ body{
       iso = isoOf(d);
       dow = d.getDay();
       cats = calCatsOn(iso, dow);
-      var cls = "cal-d" + (d.getMonth() === mo ? " in" : " out") + (iso === DEMO_TODAY ? " today" : "") + (ui.calPop === iso ? " sel" : "");
+      var cls = "cal-d" + (d.getMonth() === mo ? " in" : " out") + (iso === TODAY ? " today" : "") + (ui.calPop === iso ? " sel" : "");
       var dots = cats.slice(0, 3).map(function (c) {
         return '<i style="background:' + CATS[c].color + '"></i>';
       }).join("");
@@ -3064,7 +3218,7 @@ body{
      · [+ 일정 추가]는 그 날짜가 채워진 새 일정 개설 폼을 엽니다. */
   function meetingsOnDate(iso) {
     var out = [];
-    if (wd(iso) === "월" && iso >= FIRST_MEETING) out.push(regularMeeting(iso));
+    if (isRegularDay(iso, 1)) out.push(regularMeeting(iso));
     eventsOn(iso).forEach(function (mt) { out.push(mt); });
     return out.sort(sortMeetings);
   }
@@ -3198,7 +3352,7 @@ body{
         '<h1 class="hello-n">🏃 막달리기 일정' + (mine
           ? ' <button class="badge st-active-t badge-btn" data-act="run-mine" aria-label="내가 신청한 일정 ' + mine + '개만 보기" title="내 신청만 모아 보기">신청 ' + mine + '</button>'
           : '') + '</h1>' +
-        '<p class="hello-s">' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ') 기준 · 카드를 누르면 모임 상세(참석자 명단)가 열립니다.</p>' +
+        '<p class="hello-s">' + fmt(TODAY) + ' (' + wd(TODAY) + ') 기준 · 카드를 누르면 모임 상세(참석자 명단)가 열립니다.</p>' +
       '</div>' +
       calendarHtml() +
       '<section class="hud run-list" id="runList">' +
@@ -3518,9 +3672,9 @@ body{
 
   function footNote(m) {
     return '<div class="foot">' +
-      '시안 ' + APP_VER + ' · 샘플 데이터로 동작합니다 · 자격은 달력 분기 기준. 참석 신청·막달러 등록·모임 개설은 이 브라우저에만 저장되고, 비밀번호는 SHA-256 해시로만 보관됩니다.' +
-      '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
-      '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button>' +
+      '남산 막달리기 · Namsan Makdalgi' +
+      apiFootLine() +
+      '<div class="foot-ver">' + APP_VER + ' · 오늘 ' + fmt(TODAY) + ' (' + wd(TODAY) + ') 기준 · 자격은 달력 분기 기준</div>' +
       '</div>';
   }
 
@@ -3861,7 +4015,7 @@ body{
         kpiCard(mtNow.kind === "regular" ? (mtNow.date === latestMonday() ? "이번 주 출석" : fmtShort(mtNow.date) + " 정기런") : fmtShort(mtNow.date) + " 이벤트", attended, " / " + rsvpRows.length + "명", "참석 신청자 중 출석", "highlight") +
         kpiCard("막달러", members, "명", "유지 " + cnt.active + " · 미출석 " + cnt.warn + " (+만료 " + cnt.expired + ")", "") +
         kpiCard("승격 대기", cnt.pending, "명", "게스트 명단 · 운영진 심사 대기", "cyan") +
-        kpiCard("이번 분기 미출석", nearExpire, "명", quarterOf(DEMO_TODAY).name + " · " + fmt(quarterOf(DEMO_TODAY).end) + " 마감", "amber") +
+        kpiCard("이번 분기 미출석", nearExpire, "명", quarterOf(TODAY).name + " · " + fmt(quarterOf(TODAY).end) + " 마감", "amber") +
       '</div>' +
       '<div class="sbar">' +
         seg("a", cnt.active, total) + seg("w", cnt.warn, total) + seg("p", cnt.pending, total) +
@@ -3892,7 +4046,7 @@ body{
             '</div>' +
           '</article>';
         }).join("") + '</div>' +
-        '<p class="hint">시안에서는 어느 운영자 화면에서든 두 스탬프를 모두 눌러 승격 전환을 확인할 수 있습니다.</p>';
+        '<p class="hint">두 스탬프가 모두 찍히면 게스트가 <b>막달러</b>로 전환되고 30% 패스가 발급됩니다. 승인 기록은 서버(시트)에 남습니다.</p>';
     }
     var promoHtml = '<section class="hud internal">' +
       '<div class="sec-h"><h2>운영진 내부 심사</h2><em>INTERNAL</em><span class="right">' + pend.length + '명</span></div>' +
@@ -3906,15 +4060,17 @@ body{
     return '' +
       '<div class="hello">' +
         '<div class="hello-eyebrow">OPERATOR · ' + esc(s.roleLabel) + '</div>' +
-        '<h1 class="hello-n">운영 콘솔 <span class="badge st-pending-t">⚡ LIVE DEMO</span>' +
+        '<h1 class="hello-n">운영 콘솔 <span class="badge st-pending-t">⚡ LIVE</span>' +
           (codeState().due ? ' <span class="badge st-warn-t">⏰ 코드 변경 주기 도래</span>' : '') + '</h1>' +
-        '<p class="hello-s">' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ') 기준 샘플 데이터 · ' + esc(quarterOf(DEMO_TODAY).full) + ' · 막달러 ' + members + ' · 게스트 ' + (cnt.guest + cnt.pending) + ' · 자격 만료 ' + cnt.expired + '</p>' +
+        '<p class="hello-s">' + fmt(TODAY) + ' (' + wd(TODAY) + ') 기준 · ' + esc(quarterOf(TODAY).full) + ' · 막달러 ' + members + ' · 게스트 ' + (cnt.guest + cnt.pending) + ' · 자격 만료 ' + cnt.expired + '</p>' +
       '</div>' +
+      apiCard() +
       approvalCard() +
       kpi + checkPanelHtml(false) + rosterCardHtml() + adminAccountCard() + codeCard() + promoHtml +
-      '<div class="foot">시안 ' + APP_VER + ' · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장되고, 비밀번호는 SHA-256 해시로만 보관됩니다 · 자격은 달력 분기 기준.' +
-        '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
-        '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button></div>';
+      '<div class="foot">남산 막달리기 · Namsan Makdalgi' +
+        apiFootLine() +
+        '<div class="foot-ver">' + APP_VER + ' · 출석·심사·입장 승인·일정·코드는 ' + (api.url ? '구글 시트(서버)' : '이 브라우저') + '에 저장되고, 비밀번호는 SHA-256 해시로만 보관됩니다 · 자격은 달력 분기 기준.</div>' +
+      '</div>';
   }
 
   /* ── 운영자 계정 설정 — 지금 로그인한 운영자 본인의 아이디(ID)·운영자 코드 변경 ── */
@@ -3961,7 +4117,7 @@ body{
   function codeState() {
     var g = state.guest;
     var next = nextChangeDate(g.changedAt, g.cycle);
-    var dd = next ? diffDays(DEMO_TODAY, next) : null;
+    var dd = next ? diffDays(TODAY, next) : null;
     return { g: g, next: next, dday: dd, due: dd !== null && dd <= 0 };
   }
   function codeCard() {
@@ -4378,8 +4534,8 @@ body{
     state.sessionId = id;
     save();
     ui.screen = screen || "run";
-    ui.calY = dt(DEMO_TODAY).getFullYear();
-    ui.calM = dt(DEMO_TODAY).getMonth();
+    ui.calY = dt(TODAY).getFullYear();
+    ui.calM = dt(TODAY).getMonth();
     ui.runCat = "all";
     ui.calPop = null;
     ui.checkFilter = "all";
@@ -4576,7 +4732,8 @@ body{
   /* 개인 화면 — 이번 주·다음 주 정기런 + 신청 받는 이벤트 방 */
   function meetingListForMember() {
     var mon = latestMonday();
-    var out = [regularMeeting(mon), regularMeeting(addDays(mon, 7))];
+    var out = [], wi;
+    for (wi = 0; wi < WEEKLY_RUNS; wi++) out.push(regularMeeting(addDays(mon, wi * 7)));
     state.events.forEach(function (e) {
       if (e.closed || e.date < mon) return;
       out.push(eventMeeting(e));
@@ -4587,7 +4744,7 @@ body{
   function runMeetings() {
     var mon = latestMonday();
     var out = [], i;
-    for (i = 0; i <= 4; i++) out.push(regularMeeting(addDays(mon, i * 7)));
+    for (i = 0; i < WEEKLY_RUNS; i++) out.push(regularMeeting(addDays(mon, i * 7)));
     state.events.forEach(function (e) {
       if (e.date < addDays(mon, -21)) return;
       out.push(eventMeeting(e));
@@ -4600,7 +4757,7 @@ body{
     var out = [], d = new Date(first), iso;
     while (d <= last) {
       iso = isoOf(d);
-      if (d.getDay() === 1 && iso >= FIRST_MEETING) out.push(regularMeeting(iso));
+      if (isRegularDay(iso, d.getDay())) out.push(regularMeeting(iso));
       state.events.forEach(function (e) { if (e.date === iso) out.push(eventMeeting(e)); });
       d.setDate(d.getDate() + 1);
     }
@@ -4668,6 +4825,7 @@ body{
     var pw = String(rawPw == null ? "" : rawPw);
     if (!normId(id)) return Promise.resolve({ ok: false, reason: "id" });
     if (!pw) return Promise.resolve({ ok: false, reason: "pw" });
+    if (api.url) return apiLogin({ action: "login", id: id, password: pw });
 
     var a = findAdminByNick(id);
     if (a) {
@@ -4702,6 +4860,7 @@ body{
     if (!nm) return Promise.resolve({ ok: false, reason: "name" });
     if (!cd) return Promise.resolve({ ok: false, reason: "code" });
     if (findAdminByNick(id)) return Promise.resolve({ ok: false, reason: "memberOnly" });
+    if (api.url) return apiLogin({ action: "guestEnter", id: id, name: nm, code: cd });
 
     var shared = normCode(state.guest.code), m, d;
     m = findMemberByNick(id);
@@ -4714,8 +4873,18 @@ body{
 
   /* 운영자 설정 진입 — 아이디와 운영자 코드 */
   function attemptAdminLogin(rawId, rawCode) {
+    var cd0 = normCode(rawCode);
+    if (api.url) {
+      if (!normId(rawId)) return Promise.resolve({ ok: false, reason: "name" });
+      if (!cd0) return Promise.resolve({ ok: false, reason: "code" });
+      return apiLogin({ action: "login", id: String(rawId || "").trim(), password: String(rawCode || "") }).then(function (res) {
+        if (!res.ok) return res;
+        if (!res.user.isAdmin) return { ok: false, reason: "name", msg: "운영자 아이디가 아니에요." };
+        return res;
+      });
+    }
     var a = findAdminByNick(rawId);
-    var cd = normCode(rawCode);
+    var cd = cd0;
     if (!a) return Promise.resolve({ ok: false, reason: "name" });
     if (!cd) return Promise.resolve({ ok: false, reason: "code" });
     return checkPw(a, cd).then(function (okp) {
@@ -4739,6 +4908,8 @@ body{
 
   function loginErrorText(res) {
     var guest = ui.gateTab === "guest";
+    if (res.msg) return res.msg;
+    if (res.reason === "neterr") return "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
     if (res.reason === "waiting") return "막달러 등록이 접수되어 있어요. 운영진 승인 후 로그인할 수 있어요." + (res.at ? " (요청 " + res.at + ")" : "");
     if (res.reason === "noPw") return "아직 비밀번호가 설정되지 않았어요. [막달러 등록]에서 아이디·이름·비밀번호를 등록해 주세요.";
     if (res.reason === "adminPw") return "운영자 코드가 맞지 않아요. 다시 확인해 주세요.";
@@ -4813,11 +4984,6 @@ body{
   }
   function canSetQual(s) { s = s || session(); return !!(s && s.isAdmin); }
 
-  function demoStamp() {
-    var d = new Date();
-    function p2(n) { return n < 10 ? "0" + n : "" + n; }
-    return DEMO_TODAY + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
-  }
 
   /* ── MY 탭 계정 설정: 이름 변경 · 비밀번호 변경 ── */
   function saveMyName() {
@@ -4834,7 +5000,18 @@ body{
     m.name = v;
     save();
     render();
-    toast("✓ 이름 저장 · " + displayName(m));
+    var nameMsg = "✓ 이름 저장 · " + displayName(m);
+    if (api.url && state.token) { syncPush("updateProfile", { memberId: m.id, name: v }, nameMsg); return; }
+    toast(nameMsg);
+  }
+  /* 현재 비밀번호 확인 — 서버 모드에서는 서버에 로그인해 확인합니다(해시는 내려오지 않습니다). */
+  function verifyPw(m, pw) {
+    if (api.url && state.token) {
+      return apiPost("login", { id: (m && m.nickname) || "", password: pw }).then(function (res) {
+        return !!(res && res.ok);
+      }, function () { return false; });
+    }
+    return checkPw(m, pw);
   }
   /* ── MY 탭: 아이디(ID) 변경 — 로그인 ID·표시 이름 즉시 반영 ── */
   function saveMyId() {
@@ -4849,7 +5026,9 @@ body{
     if (normId(v) === normId(m.nickname)) {
       if (v === m.nickname) { toast("바뀐 내용이 없습니다"); return; }
       m.nickname = v; save(); render();
-      toast("✓ 아이디 표기 변경 · " + displayName(m));
+      var idMsg0 = "✓ 아이디 표기 변경 · " + displayName(m);
+      if (api.url && state.token) { syncPush("updateProfile", { memberId: m.id, newId: v }, idMsg0); return; }
+      toast(idMsg0);
       return;
     }
     if (nicknameTaken(v, m.id)) {
@@ -4861,7 +5040,9 @@ body{
     m.nickname = v;
     save();
     render();
-    toast("✓ 아이디 변경 · " + old + " → " + v + " · 이 아이디로 로그인하세요");
+    var idMsg = "✓ 아이디 변경 · " + old + " → " + v + " · 이 아이디로 로그인하세요";
+    if (api.url && state.token) { syncPush("updateProfile", { memberId: m.id, newId: v }, idMsg); return; }
+    toast(idMsg);
   }
 
   /* ── 운영 콘솔: 운영자 아이디(ID) 변경 ── */
@@ -4878,7 +5059,9 @@ body{
     a.nickname = v;
     save();
     render();
-    toast("✓ 운영자 아이디 변경 · " + old + " → " + v + " (운영자 권한 유지)");
+    var admIdMsg = "✓ 운영자 아이디 변경 · " + old + " → " + v + " (운영자 권한 유지)";
+    if (api.url && state.token) { syncPush("updateProfile", { memberId: a.id, newId: v }, admIdMsg); return; }
+    toast(admIdMsg);
   }
 
   /* ── 운영 콘솔: 운영자 코드 변경 (salt + SHA-256 해시) ── */
@@ -4891,18 +5074,22 @@ body{
     if (nw.length < PW_MIN) { toast("새 운영자 코드는 " + PW_MIN + "자 이상으로 정해 주세요"); try { nwEl.focus(); } catch (e) {} return; }
     if (nw !== nw2) { toast("새 운영자 코드 확인이 일치하지 않아요"); try { nw2El.focus(); } catch (e) {} return; }
     if (!cur) { toast("현재 운영자 코드를 입력해 주세요"); try { curEl.focus(); } catch (e) {} return; }
-    return checkPw(a, cur).then(function (okp) {
+    return verifyPw(a, cur).then(function (okp) {
       if (!okp) { toast("현재 운영자 코드가 맞지 않아요"); try { curEl.focus(); } catch (e) {} return; }
       return setPw(a, nw).then(function () {
         save();
         render();
-        toast("✓ 운영자 코드 변경 완료 · SHA-256 해시로만 저장됩니다");
+        var codeMsg = "✓ 운영자 코드 변경 완료 · SHA-256 해시로만 저장됩니다";
+        if (api.url && state.token) { syncPush("updateProfile", { memberId: a.id, pwHash: a.pwHash, salt: a.pwSalt }, codeMsg); return; }
+        toast(codeMsg);
       });
     });
   }
 
   /* ── 로그아웃 (☰ 메뉴 · MY 탭) ── */
   function doLogout() {
+    if (api.url && state.token) { apiPost("logout", {}); }
+    state.token = null;
     state.sessionId = null;
     save();
     ui.sheetId = null;
@@ -4945,7 +5132,7 @@ body{
     var cur = String(curEl.value || ""), nw = String(nwEl.value || ""), nw2 = String(nw2El.value || "");
     if (!hasPw(m)) return finishPwChange(m, nw, nw2, true);
     if (!cur) { toast("현재 비밀번호를 입력해 주세요"); try { curEl.focus(); } catch (e) {} return; }
-    return checkPw(m, cur).then(function (okp) {
+    return verifyPw(m, cur).then(function (okp) {
       if (!okp) { toast("현재 비밀번호가 맞지 않아요"); try { curEl.focus(); } catch (e) {} return; }
       return finishPwChange(m, nw, nw2, false);
     });
@@ -4956,7 +5143,9 @@ body{
     return setPw(m, nw).then(function () {
       save();
       render();
-      toast("✓ 비밀번호 " + (firstSet ? "설정" : "변경") + " 완료 · SHA-256 해시로만 저장됩니다");
+      var pwMsg = "✓ 비밀번호 " + (firstSet ? "설정" : "변경") + " 완료 · SHA-256 해시로만 저장됩니다";
+      if (api.url && state.token) { syncPush("updateProfile", { memberId: m.id, pwHash: m.pwHash, salt: m.pwSalt }, pwMsg); return; }
+      toast(pwMsg);
     });
   }
 
@@ -4985,7 +5174,7 @@ body{
       return;
     }
 
-    var at = demoStamp();
+    var at = nowStamp();
     var r = {
       id: "q" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
       nickname: id, name: name, at: at, memberId: m ? m.id : null,
@@ -5001,7 +5190,9 @@ body{
       $("reqPw").value = "";
       $("reqPw2").value = "";
       renderOvl();
-      toast("✋ 막달러 등록 접수 · " + displayName(r));
+      var reqMsg = "✋ 막달러 등록 접수 · " + displayName(r);
+      if (api.url && state.token) { syncPush("registerPending", { id: id, name: name, pwHash: r.pwHash, salt: r.pwSalt, requestedAt: at }, reqMsg); return; }
+      toast(reqMsg);
     });
   }
 
@@ -5036,7 +5227,7 @@ body{
         id: "p" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
         nickname: r.nickname, name: r.name, code: nextMemberCode(),
         pwHash: r.pwHash, pwSalt: r.pwSalt, pwAlgo: r.pwAlgo, role: "member", avatar: null,
-        memberSince: DEMO_TODAY, approvals: { heman: false, ahn: false },
+        memberSince: TODAY, approvals: { heman: false, ahn: false },
         visits: [], rsvps: [], expiredAt: null, captain: false
       };
       state.members.push(m);
@@ -5045,9 +5236,11 @@ body{
     state.requests.splice(i, 1);
     save();
     render();
-    toast(created
+    var okMsg = created
       ? "✓ " + displayName(m) + " · 막달러 등록 + 입장 승인 · 아이디와 설정한 비밀번호로 로그인"
-      : "✓ " + displayName(m) + " · 입장 승인 · 출석 기록 " + kept + "회 유지 · 설정한 비밀번호로 로그인");
+      : "✓ " + displayName(m) + " · 입장 승인 · 출석 기록 " + kept + "회 유지 · 설정한 비밀번호로 로그인";
+    if (api.url && state.token) { syncPush("approvePending", { id: id }, okMsg); return; }
+    toast(okMsg);
   }
   function rejectRequest(id) {
     if (!isAdminSession()) { toast("입장 승인 권한이 없어요"); return; }
@@ -5058,6 +5251,7 @@ body{
     state.requests.splice(i, 1);
     save();
     render();
+    if (api.url && state.token) { syncPush("rejectPending", { id: id }, "막달러 등록 거절 · " + r.name); return; }
     toast("막달러 등록 거절 · " + r.name);
   }
 
@@ -5071,9 +5265,11 @@ body{
     var on = toggleRsvpFor(mt.key, m);
     save();
     render();
-    toast(on
+    var msg = on
       ? "✋ " + fmt(mt.date) + " (" + wd(mt.date) + ") · " + mt.title + " 참석 신청 · " + rsvpPeopleOf(mt).length + "명"
-      : "참석 신청 취소 · " + mt.title);
+      : "참석 신청 취소 · " + mt.title;
+    if (api.url && state.token) { syncPush("toggleRsvp", { eventKey: mt.key }, msg); return; }
+    toast(msg);
   }
   function rsvpAllAttend() {
     if (!isAdminSession() && !isCaptainSession()) { toast("출석 체크 권한이 없어요"); return; }
@@ -5085,10 +5281,13 @@ body{
     if (!list.length) { toast("출석 처리할 참석 신청자가 없습니다"); return; }
     var scope = fKey === "all" ? "" : (fKey === "member" ? "막달러 " : "게스트 ");
     if (!window.confirm(scope + "참석 신청자 " + list.length + "명을 " + mt.title + " (" + fmt(mt.date) + ") 출석으로 처리할까요?\n실제로 온 사람만 남기려면 각자 탭해서 취소하면 됩니다.")) return;
+    var ids = list.map(function (r) { return r.m.id; });
     list.forEach(function (r) { setAttendance(mt, r.m, true); });
     save();
     render();
-    toast("✓ " + mt.title + " · 참석 신청자 " + list.length + "명 출석 처리 · 온 사람만 남기고 개별 취소 가능");
+    var okMsg = "✓ " + mt.title + " · 참석 신청자 " + list.length + "명 출석 처리 · 온 사람만 남기고 개별 취소 가능";
+    if (api.url && state.token) { syncPush("bulkAttendance", { eventKey: mt.key, memberIds: ids }, okMsg); return; }
+    toast(okMsg);
   }
 
   /* ── 프로필 사진: 선택 → 160×160 정사각 크롭 → JPEG dataURL 저장 ── */
@@ -5108,6 +5307,7 @@ body{
     m.avatar = null;
     save();
     render();
+    if (api.url && state.token) { syncPush("updateProfile", { memberId: m.id, avatar: null }, "프로필 사진 삭제 · 이니셜로 표시됩니다"); return; }
     toast("프로필 사진 삭제 · 이니셜로 표시됩니다");
   }
   function resizeAvatar(file) {
@@ -5139,6 +5339,10 @@ body{
             return;
           }
           render();
+          if (api.url && state.token) {
+            syncPush("updateProfile", { memberId: m.id, avatar: url }, "✓ 프로필 사진 등록 · 명단·랭킹에 표시됩니다");
+            return;
+          }
           toast("✓ 프로필 사진 등록 · 명단·랭킹에 표시됩니다");
         } catch (e) {
           toast("사진을 처리하지 못했어요 · 다른 사진으로 시도해 주세요");
@@ -5160,13 +5364,17 @@ body{
     if (m.captain) {
       m.captain = false;
       save(); renderSheet(); render();
-      toast("🎖️ " + m.name + " · 임시 캡틴 해제");
+      var capOff = "🎖️ " + m.name + " · 임시 캡틴 해제";
+      if (api.url && state.token) { syncPush("updateAdminConfig", { clearCaptain: true }, capOff); return; }
+      toast(capOff);
       return;
     }
     state.members.forEach(function (x) { x.captain = false; });
     m.captain = true;
     save(); renderSheet(); render();
-    toast("🎖️ " + m.name + " · 임시 캡틴 지정 · 출석 체크 대행 가능");
+    var capOn = "🎖️ " + m.name + " · 임시 캡틴 지정 · 출석 체크 대행 가능";
+    if (api.url && state.token) { syncPush("updateAdminConfig", { captainId: m.id }, capOn); return; }
+    toast(capOn);
   }
 
   /* 출석 체크 — 선택한 모임(정기런·이벤트)의 출석을 그 날짜의 등급으로 기록합니다.
@@ -5186,18 +5394,20 @@ body{
     else setAttendance(mt, m, false);
     save();
 
-    var after = derive(m).state;
+    var after = derive(m).state, msg;
     if (added && before !== "pending" && after === "pending") {
-      toast("🔵 " + m.name + " · 3/3 퀘스트 클리어! 승격 심사로 이동");
+      msg = "🔵 " + m.name + " · 3/3 퀘스트 클리어! 승격 심사로 이동";
     } else if (added && before === "expired" && after === "pending") {
-      toast("🔵 " + m.name + " · 재도전 퀘스트 완료! 승격 심사로 이동");
+      msg = "🔵 " + m.name + " · 재도전 퀘스트 완료! 승격 심사로 이동";
     } else if (added) {
-      toast("✓ " + m.name + " · " + fmt(date) + " (" + wd(date) + ") " + mt.title + " " +
-        (roleAt === "member" ? "막달러 출석" : (roleAt === "guest" ? "게스트 출석" : "참석")));
+      msg = "✓ " + m.name + " · " + fmt(date) + " (" + wd(date) + ") " + mt.title + " " +
+        (roleAt === "member" ? "막달러 출석" : (roleAt === "guest" ? "게스트 출석" : "참석"));
     } else {
-      toast("출석 취소 · " + m.name + " · " + fmt(date) + " " + mt.title);
+      msg = "출석 취소 · " + m.name + " · " + fmt(date) + " " + mt.title;
     }
     render();
+    if (api.url && state.token) { syncPush("toggleAttendance", { eventKey: mt.key, memberId: id, on: added }, msg); return; }
+    toast(msg);
   }
 
   function toggleStamp(id, who) {
@@ -5208,24 +5418,28 @@ body{
     if (d.state !== "pending") { toast("승격 대기 상태에서만 승인할 수 있습니다"); return; }
     m.approvals = m.approvals || { heman: false, ahn: false };
     m.approvals[who] = !m.approvals[who];
+    var want = !!m.approvals[who];
     var label = who === "heman" ? "히맨" : "안상현";
-    toast((m.approvals[who] ? "✓ " : "취소 · ") + label + " 승인 " + (m.approvals[who] ? "스탬프" : ""));
+    var msg = (want ? "✓ " : "취소 · ") + label + " 승인 " + (want ? "스탬프" : "");
 
     var nd = derive(m);
     if (nd.heman && nd.ahn) {
       m.role = "member";
-      m.memberSince = DEMO_TODAY;
+      m.memberSince = TODAY;
       m.approvals = { heman: false, ahn: false };
       m.expiredAt = null;
       save();
       ui.sheetId = null;
       $("sheet").hidden = true;
       render();
+      if (api.url && state.token) syncPush("setApproval", { memberId: id, approver: who, on: want });
       celebrate(m);
       return;
     }
     save();
     render();
+    if (api.url && state.token) { syncPush("setApproval", { memberId: id, approver: who, on: want }, msg); return; }
+    toast(msg);
   }
 
   function changeDate(delta) {
@@ -5299,7 +5513,9 @@ body{
       ui.meetingKey = "ev:" + e.id;
       ui.date = e.date;
       render();
-      toast("🎉 " + CATS[e.cat].label + " 개설 · " + e.title);
+      var newMsg = "🎉 " + CATS[e.cat].label + " 개설 · " + e.title;
+      if (api.url && state.token) { syncPush("saveEvent", { event: e }, newMsg); return; }
+      toast(newMsg);
       return;
     }
 
@@ -5332,7 +5548,17 @@ body{
     ui.meetEdit = null;
     ui.mdEdit = false;
     render();
-    toast("✓ 모임 내용 저장 · " + (mt.kind === "regular" ? fmt(mt.date) + " 정기런" : (title || mt.title)));
+    var savedMsg = "✓ 모임 내용 저장 · " + (mt.kind === "regular" ? fmt(mt.date) + " 정기런" : (title || mt.title));
+    if (api.url && state.token) {
+      if (mt.kind === "regular") {
+        syncPush("saveRegNote", { date: mt.date, note: note, title: state.regular.title, time: state.regular.time, place: state.regular.location, target: state.regular.target, countForQual: state.regular.countForQual }, savedMsg);
+      } else {
+        var evNow = eventById(mt.id);
+        syncPush("saveEvent", { event: evNow }, savedMsg);
+      }
+      return;
+    }
+    toast(savedMsg);
   }
   function meetClose(key) {
     var e = key && key.indexOf("ev:") === 0 ? eventById(key.slice(3)) : null;
@@ -5341,7 +5567,9 @@ body{
     e.closed = !e.closed;
     save();
     render();
-    toast(e.closed ? "🔒 방 마감 · " + e.title : "🔓 방 다시 열기 · " + e.title);
+    var closeMsg = e.closed ? "🔒 방 마감 · " + e.title : "🔓 방 다시 열기 · " + e.title;
+    if (api.url && state.token) { syncPush("toggleCloseEvent", { eventId: e.id }, closeMsg); return; }
+    toast(closeMsg);
   }
   function meetDelete(key) {
     var e = key && key.indexOf("ev:") === 0 ? eventById(key.slice(3)) : null;
@@ -5360,7 +5588,9 @@ body{
     ui.mdEdit = false;
     save();
     render();
-    toast("🗑 이벤트 방 삭제 · " + e.title);
+    var delMsg = "🗑 이벤트 방 삭제 · " + e.title;
+    if (api.url && state.token) { syncPush("deleteEvent", { eventId: e.id }, delMsg); return; }
+    toast(delMsg);
   }
 
   /* 새 게스트 즉석 추가 → 선택한 모임 출석으로 처리 (게스트 명단 · 개인 코드 없음) */
@@ -5371,6 +5601,13 @@ body{
     var name = (nameEl.value || "").replace(/\s+/g, " ").trim();
     if (!name) { toast("게스트 이름을 입력해 주세요"); try { nameEl.focus(); } catch (e) {} return; }
     var mt = selectedMeeting();
+    if (api.url && state.token) {
+      nameEl.value = "";
+      syncPush("addWalkIn", { eventKey: mt.key, name: name },
+        "✓ " + name + " · " + mt.title + " " + fmt(mt.date) + " 출석 체크");
+      setTimeout(focusGuestName, 60);
+      return;
+    }
 
     var norm = name.replace(/\s+/g, "");
     var i, existing = null;
@@ -5460,26 +5697,32 @@ body{
     if (v.length < 4) { toast("코드는 4자 이상으로 정해 주세요"); try { el.focus(); } catch (e) {} return; }
     if (v === state.guest.code) { toast("이미 사용 중인 코드입니다"); return; }
     state.guest.code = v;
-    state.guest.changedAt = DEMO_TODAY;
+    state.guest.changedAt = TODAY;
     ui.codeDraft = "";
     save();
     render();
-    toast("✓ 게스트 공통 코드 변경 · " + v + " (게스트 로그인에 즉시 반영)");
+    var gcMsg = "✓ 게스트 공통 코드 변경 · " + v + " (게스트 로그인에 즉시 반영)";
+    if (api.url && state.token) { syncPush("updateAdminConfig", { guestCode: v, codeChangedAt: TODAY }, gcMsg); return; }
+    toast(gcMsg);
   }
   function setCycle(k) {
     if (!isAdminSession()) { toast("운영진만 변경 주기를 바꿀 수 있어요"); return; }
     state.guest.cycle = (k === "28" || k === "14" || k === "manual") ? k : "monthly";
     save();
     render();
-    toast("변경 주기 · " + cycleLabel(state.guest.cycle));
+    var cyMsg = "변경 주기 · " + cycleLabel(state.guest.cycle);
+    if (api.url && state.token) { syncPush("updateAdminConfig", { period: state.guest.cycle }, cyMsg); return; }
+    toast(cyMsg);
   }
   function markRotated() {
     if (!isAdminSession()) { toast("운영진만 변경 기록을 남길 수 있어요"); return; }
-    state.guest.changedAt = DEMO_TODAY;
+    state.guest.changedAt = TODAY;
     save();
     render();
     var cs = codeState();
-    toast("✓ " + fmt(DEMO_TODAY) + " 변경으로 기록" + (cs.next ? " · 다음 " + fmt(cs.next) : " · 수동 변경"));
+    var rotMsg = "✓ " + fmt(TODAY) + " 변경으로 기록" + (cs.next ? " · 다음 " + fmt(cs.next) : " · 수동 변경");
+    if (api.url && state.token) { syncPush("updateAdminConfig", { codeChangedAt: TODAY }, rotMsg); return; }
+    toast(rotMsg);
   }
 
   /* ────────────────────────────  이벤트  ──────────────────────────── */
@@ -5655,41 +5898,39 @@ body{
     else if (act === "date-next") { changeDate(1); }
     else if (act === "date-now") { ui.meetingKey = "reg:" + latestMonday(); ui.date = latestMonday(); ui.meetEdit = null; ui.meetNew = false; render(); }
     else if (act === "cel-ok") { $("cel").hidden = true; }
-    else if (act === "reset") {
-      if (window.confirm("데모 데이터를 처음 상태로 되돌릴까요?")) {
-        resetAll();
-        state.attended = {};
-        state.sessionId = null;
-        state.guest = normalizeGuest(GUEST_DEFAULT);
-        ui = {
-          screen: "run", view: "me", gateTab: "login", reqDone: null, menu: false, ovl: null, ovlScroll: 0,
-          calY: dt(DEMO_TODAY).getFullYear(), calM: dt(DEMO_TODAY).getMonth(),
-          runCat: "all", calPop: null,
-          meTab: "me", checkFilter: "all", walkin: false,
-          rosterOpen: false, rosterRoom: "member", rosterFilter: "all",
-          codeDraft: "", date: DEMO_TODAY, meetingKey: "reg:" + latestMonday(), meetEdit: null, meetNew: false, meetNewDate: null, mdEdit: false,
-          mtKey: null, sheetId: null, pendingCelebrate: null, internalOpen: true
-        };
-        $("cel").hidden = true;
-        $("sheet").hidden = true;
-        $("inId").value = "";
-        $("inName").value = "";
-        $("inPw").value = "";
-        $("inCode").value = "";
-        $("reqId").value = "";
-        $("reqName").value = "";
-        $("reqPw").value = "";
-        $("reqPw2").value = "";
-        $("admName").value = "";
-        $("admCode").value = "";
-        clearLoginErr();
-        clearReqErr();
-        clearAdmErr();
-        seedAll().then(function () {
-          render();
-          toast("✓ 데모 데이터를 처음 상태로 되돌렸습니다");
-        });
-      }
+    else if (act === "api-test") {
+      var tu = ($("apiUrlIn") && $("apiUrlIn").value) || api.url;
+      setSyncBar("☁ 연결 확인 중…");
+      apiTest(tu, function (ok, msg) {
+        setSyncBar(false);
+        toast((ok ? "☁ " : "⚠ ") + msg);
+        if (ok) { apiStoreUrl(api.url); if (state.token) syncNow({ bar: true }); else render(); }
+        else render();
+      });
+    }
+    else if (act === "api-save") {
+      var su = ($("apiUrlIn") && $("apiUrlIn").value) || "";
+      su = String(su).trim();
+      if (!apiValidUrl(su)) { toast("웹앱 주소 형식이 아닙니다 · …/exec 로 끝나야 합니다"); return; }
+      api.url = su;
+      apiStoreUrl(su);
+      toast("✓ API 주소 저장 · 연결을 확인합니다");
+      if (state.token) syncNow({ bar: true, toast: true });
+      else render();
+    }
+    else if (act === "api-clear") {
+      if (!window.confirm("이 기기에서 서버 연결을 해제할까요?\n해제하면 로컬 모드(이 기기에만 저장)로 돌아갑니다. 구글 시트 데이터는 그대로 남습니다.")) return;
+      apiStoreUrl("");
+      api.url = "";
+      api.online = false;
+      api.error = null;
+      toast("서버 연결 해제 · 로컬 모드");
+      render();
+    }
+    else if (act === "api-sync") {
+      if (!api.url) { toast("먼저 웹앱 주소를 저장해 주세요"); return; }
+      if (!state.token) { toast("로그인하면 서버 데이터를 불러옵니다"); return; }
+      syncNow({ bar: true, toast: true });
     }
   });
 
@@ -5794,31 +6035,66 @@ body{
     });
   });
 
+  /* 다른 기기에서 바뀐 내용 — 화면으로 돌아올 때 조용히 한 번 맞춥니다. */
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && api.url && state.token) syncNow();
+  });
+
   window.addEventListener("popstate", function () {
     var t = roomFromUrl();
     if (t !== ui.gateTab && !session()) { ui.gateTab = t; ui.reqDone = null; renderGate(); }
   });
 
   /* ────────────────────────────  시작  ──────────────────────────── */
-  function seedAll() {
-    return Promise.all([seedMembers(), seedRequests()]).then(function (r) {
-      state.members = r[0];
-      state.requests = r[1];
-      state.events = seedEvents();
+  /* 로컬 모드(서버 미연결) 최초 상태 — 운영자 2명만. 샘플 멤버는 만들지 않습니다. */
+  function localInit() {
+    return seedAdmins().then(function (rows) {
+      state.members = rows;
+      state.requests = [];
+      state.events = [];
       state.regular = normalizeRegular(REGULAR_DEFAULT);
-      state.regNotes = seedRegNotes();
-      state.rsvps = seedRsvps(state.members, state.events);
+      state.regNotes = {};
+      state.rsvps = {};
       state.attended = {};
       state.sessionId = null;
+      state.token = null;
       state.guest = normalizeGuest(GUEST_DEFAULT);
       save();
       return true;
     });
   }
+  /* 주소에 ?api=… 가 붙어 오면 그 주소를 저장하고 주소창에서는 지웁니다. */
+  function absorbApiParam() {
+    var m = /[?&]api=([^&]+)/.exec(location.search || "");
+    if (!m) return;
+    var cand = "";
+    try { cand = decodeURIComponent(m[1]); } catch (e) { cand = m[1]; }
+    if (apiValidUrl(cand)) apiStoreUrl(cand.trim());
+    try {
+      var pp = new URLSearchParams(location.search || "");
+      pp.delete("api");
+      var q = pp.toString();
+      history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + (location.hash || ""));
+    } catch (e) {}
+  }
+  function bootApi() {
+    var u = apiResolveUrl();
+    if (!u) { api.url = ""; return Promise.resolve(false); }
+    api.url = u;
+    if (!apiValidUrl(u)) {
+      api.online = false;
+      api.error = "웹앱 주소 형식이 아닙니다 (…/exec)";
+      return Promise.resolve(false);
+    }
+    if (!state.token) { api.online = false; return Promise.resolve(false); }
+    return syncNow({ bar: true });
+  }
   function init() {
+    absorbApiParam();
+    api.url = apiResolveUrl();
     var p;
-    try { p = load() ? Promise.resolve(true) : seedAll(); }
-    catch (e) { p = seedAll(); }
+    try { p = load() ? Promise.resolve(true) : localInit(); }
+    catch (e) { p = localInit(); }
     return p.then(function () {
       return ensureAdmins();
     }).then(function () {
@@ -5827,6 +6103,13 @@ body{
       ui.meetingKey = "reg:" + mondayOf(ui.date);
       render();
       syncUrl();
+      return bootApi();
+    }).then(function () {
+      if (state.sessionId && !byId(state.sessionId)) {
+        state.sessionId = null;
+        save();
+      }
+      render();
     }, function () {
       /* 해시·저장에 실패해도 화면은 열어 둡니다. */
       render();
