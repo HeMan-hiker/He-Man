@@ -2015,7 +2015,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.3";
+  var APP_VER = "v2.3.1";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -5790,9 +5790,37 @@ body{
       $("reqPw2").value = "";
       renderOvl();
       var reqMsg = "✋ 막달러 등록 접수 · " + displayName(r);
-      if (api.url && state.token) { syncPush("registerPending", { id: id, name: name, pwHash: r.pwHash, salt: r.pwSalt, requestedAt: at }, reqMsg); return; }
-      toast(reqMsg);
+      /* 막달러 등록은 로그인 전(게이트)에서도 하는 신청이라 세션 토큰이 없습니다.
+         syncPush 는 토큰을 요구하므로 여기서는 apiPost 로 직접 보냅니다(서버 actRegisterPending_ 는 토큰 불필요). */
+      if (!api.url) { toast(reqMsg); return; }
+      return apiPost("registerPending", { id: id, name: name, pwHash: r.pwHash, salt: r.pwSalt, requestedAt: at }).then(function (res) {
+        if (res && res.ok) {
+          api.online = true;
+          api.error = null;
+          toast(reqMsg);
+          return;
+        }
+        rollbackRequest(r.id, id, name, pw, pw2);
+        showReqErr((res && res.error) || "등록 요청을 서버로 보내지 못했어요. 잠시 후 다시 시도해 주세요.");
+      }, function () {
+        rollbackRequest(r.id, id, name, pw, pw2);
+        showReqErr("서버에 연결하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.");
+      });
     });
+  }
+
+  /* ── 서버 전송 실패 시 방금 로컬에 넣은 등록 요청을 되돌리고 입력 화면으로 복귀 ── */
+  function rollbackRequest(rid, id, name, pw, pw2) {
+    for (var i = state.requests.length - 1; i >= 0; i--) {
+      if (state.requests[i].id === rid) { state.requests.splice(i, 1); break; }
+    }
+    ui.reqDone = null;
+    save();
+    renderOvl();
+    if ($("reqId")) $("reqId").value = id || "";
+    if ($("reqName")) $("reqName").value = name || "";
+    if ($("reqPw")) $("reqPw").value = pw || "";
+    if ($("reqPw2")) $("reqPw2").value = pw2 || "";
   }
 
   /* ── 막달러 등록 승인 / 거절 ── */

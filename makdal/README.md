@@ -1,4 +1,4 @@
-# 남산 막달리기 · 출결 대시보드 v2.3 (실서비스)
+# 남산 막달리기 · 출결 대시보드 v2.3.1 (실서비스)
 
 - 화면: https://heman-hiker.github.io/He-Man/makdal/
 - DB(구글 시트): **막달리기 출결 DB** — https://docs.google.com/spreadsheets/d/1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4/edit
@@ -27,6 +27,15 @@
 5. 운영자 콘솔 → **☁ 서버 연결** 카드에서 `연결 테스트`로 확인
 
 코드를 고칠 때마다 **배포 → 배포 관리 → 수정 → 새 버전**으로 올려야 반영됩니다.
+
+## v2.3.1 — 게이트(미로그인) 막달러 등록이 서버로 안 가던 버그 수정
+
+- 게이트 `막달러 등록`은 로그인 전 신청이라 세션 토큰이 없는데, 기존 코드가 `syncPush()`(토큰 필수)를
+  거쳐 `registerPending` 이 **서버로 전송되지 않고 이 기기에만** 남았습니다.
+- 이제 `submitRequest()` 가 `apiPost("registerPending", …)` 를 토큰 없이 직접 호출합니다
+  (서버 `actRegisterPending_` 는 원래 토큰을 요구하지 않습니다 · `apps-script.js` 변경 없음).
+- 응답이 `ok:true` 면 접수 완료 화면 유지, `ok:false`·연결 실패면 방금 넣은 로컬 요청을 되돌리고
+  입력 화면으로 돌아가 서버가 준 오류를 보여 줍니다(버튼은 응답이 올 때까지 '보내는 중…').
 
 ## v2.3 — 모임 상세 📸 단체사진 (드라이브 저장)
 
