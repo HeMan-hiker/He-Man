@@ -1,4 +1,4 @@
-# 남산 막달리기 · 출결 대시보드 v2.4 (실서비스)
+# 남산 막달리기 · 출결 대시보드 v2.5 (실서비스)
 
 - 화면: https://heman-hiker.github.io/He-Man/makdal/
 - DB(구글 시트): **막달리기 출결 DB** — https://docs.google.com/spreadsheets/d/1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4/edit
@@ -12,7 +12,7 @@
 | `index.html` | 화면(단일 파일). 상단 `API_URL` 이 비어 있으면 로컬 모드, 채우면 서버 모드 |
 | `apps-script.js` | Apps Script 웹앱 코드 (`doGet` / `doPost`) |
 
-시트 탭: `members` · `pending` · `events` · `rsvps` · `attendance` · `regNotes` · `config` · `comments` · `photos`
+시트 탭: `members` · `pending` · `events` · `rsvps` · `attendance` · `regNotes` · `config` · `comments` · `photos` · `likes`
 (1행 헤더는 바꾸지 마세요. 2행부터 데이터입니다.)
 
 ## 배포 순서 (처음 한 번)
@@ -27,6 +27,26 @@
 5. 운영자 콘솔 → **☁ 서버 연결** 카드에서 `연결 테스트`로 확인
 
 코드를 고칠 때마다 **배포 → 배포 관리 → 수정 → 새 버전**으로 올려야 반영됩니다.
+
+## v2.5 — 운영 콘솔 게스트 삭제 🗑 + 모임·댓글 좋아요 ♡❤️
+
+**`apps-script.js`(API 2.5)를 새 버전으로 다시 배포해야 아래 기능이 동작합니다.**
+재배포 전 서버에서는 화면이 `🛠 … Apps Script 새 버전 배포가 필요해요` 토스트로 알려 주고, 바꾼 내용을 되돌립니다.
+
+### 🗑 게스트 삭제 (운영자만)
+- 운영 콘솔 `🗂 막달러 명단` → **게스트** 탭의 각 행 오른쪽 `🗑`, 또는 게스트 상세 시트의 **명단에서 삭제** 버튼.
+- 확인창: `이 게스트 ID(이름)를 명단에서 삭제할까요? 출석·신청 기록도 함께 지워집니다.`
+- 서버 `deleteGuest`: `members` 행 + 그 사람의 `rsvps`·`attendance` 행 + 승격 스탬프 `config.approval:<아이디>`, 그 사람이 누른 `likes` 행을 함께 지웁니다(고아 데이터 방지).
+- **막달러(`role=member`)·운영자는 지울 수 없습니다** — 화면에서 버튼을 숨기고 서버에서도 `deny` 로 막습니다.
+- `actApprovePending_` 보정: 이미 명단에 있는 게스트가 비밀번호를 정해 막달러 등록을 신청하면, 승인 시 `pwHash/salt` 와 함께 **`role=member`·`joinedAt` 도 갱신**해 막달러 탭에서 로그인할 수 있게 했습니다(예전에는 게스트로 남아 로그인이 막혔습니다).
+
+### ♡❤️ 좋아요 (`likes` 탭 · `toggleLike`)
+- `likes` 탭: `targetType`(`comment`|`event`) · `targetId`(commentId 또는 eventKey) · `memberId` · `createdAt`.
+  탭이 없으면 `setupMakdal()` 이 만들고, `toggleLike` 때도 없으면 자동으로 만듭니다(예전 배포본 대비).
+- 누를 수 있는 곳: **모임 상세**(제목 아래 `❤️ 좋아요 N`), **RUN 탭 일정 카드**(발치의 `♡ N`), **댓글마다**(삭제 버튼 옆 `♡ N`).
+- 로그인한 사람(막달러·운영자·게스트) 모두 가능. 화면에 바로 반영한 뒤 서버로 보내고, 서버가 거절하면 되돌립니다.
+- `fullState_().likes = { comment: { 댓글ID: [회원ID…] }, event: { eventKey: [회원ID…] } }`, `?action=config` 카운트에도 `likes` 추가.
+- 댓글 삭제 · 모임 삭제 · 게스트 삭제 때 해당 좋아요 행도 함께 정리합니다.
 
 ## v2.4 — 정기런 장소 '안씨막걸리' + 장소 → 지도 앱 연결 + 모바일 키보드 '다음'
 

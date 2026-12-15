@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- *  남산 막달리기 · 출결 DB API  v2.3
+ *  남산 막달리기 · 출결 DB API  v2.5
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
@@ -21,6 +21,10 @@
  *   (v2.1 — 모임 상세 댓글: comments 탭 · addComment / deleteComment)
  *   (v2.3 — 모임 상세 단체사진: photos 탭 · uploadEventPhoto / deleteEventPhoto,
  *           사진 파일은 구글 드라이브 '막달리기 단체사진' 폴더에 저장하고 링크로 봅니다)
+ *   (v2.5 — 운영 콘솔 게스트 삭제: deleteGuest · members 행과 그 사람의 rsvps/attendance
+ *           행을 함께 지웁니다. 운영자·막달러는 서버에서도 삭제를 막습니다.)
+ *   (v2.5 — 좋아요: likes 탭 · toggleLike. 모임(eventKey)·댓글(commentId)에 사람마다 1개씩,
+ *           다시 누르면 취소. 지워진 모임·댓글·게스트의 좋아요 행도 함께 정리합니다.)
  *
  *  [v2.3 배포 시]  DriveApp 권한(내 드라이브의 파일 만들기·공유) 승인이 새로 필요합니다.
  *   배포 → 새 버전 → 승인 화면에서 '고급 → 안전하지 않음으로 이동 → 허용'을 한 번 눌러 주세요.
@@ -33,7 +37,7 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.3";   // 2.3 — 모임 상세 단체사진(드라이브 저장·photos 탭)
+var API_VERSION = "2.5";   // 2.5 — 게스트 삭제(deleteGuest) · 좋아요(toggleLike) · 게스트→막달러 승인 시 role 승격
 var PHOTO_FOLDER_NAME = "막달리기 단체사진";   // 구글 드라이브 루트의 사진 폴더
 var PHOTO_MAX_BASE64 = 4000000;               // 이미지 base64 최대 길이(약 3MB 원본) — 화면은 1200px·JPEG 0.82로 줄여 보냅니다
 var TOKEN_DAYS = 30;
@@ -50,7 +54,8 @@ var SHEETS = {
   regNotes:   ["date", "note", "updatedAt", "updatedBy"],
   config:     ["key", "value", "updatedAt"],
   comments:   ["id", "eventKey", "authorId", "authorName", "authorRole", "body", "createdAt"],
-  photos:     ["eventKey", "fileId", "imageUrl", "uploaderId", "uploaderName", "updatedAt"]
+  photos:     ["eventKey", "fileId", "imageUrl", "uploaderId", "uploaderName", "updatedAt"],
+  likes:      ["targetType", "targetId", "memberId", "createdAt"]
 };
 
 var COMMENT_MAX = 500;   // 댓글 1건 최대 글자 수
@@ -81,7 +86,8 @@ function doGet(e) {
         regNotes: readTable_("regNotes").length,
         config: readTable_("config").length,
         comments: commentsRows_().length,
-        photos: photosRows_().length
+        photos: photosRows_().length,
+        likes: likesRows_().length
       } });
     }
     return json_({ ok: false, error: "unknown action: " + action, code: "action" });
@@ -130,6 +136,7 @@ function routePost_(action, b) {
     case "saveEvent":        return actSaveEvent_(b);
     case "toggleCloseEvent": return actToggleCloseEvent_(b);
     case "deleteEvent":      return actDeleteEvent_(b);
+    case "deleteGuest":      return actDeleteGuest_(b);
     case "saveRegNote":      return actSaveRegNote_(b);
     case "updateProfile":    return actUpdateProfile_(b);
     case "updateAdminConfig":return actUpdateAdminConfig_(b);
@@ -139,6 +146,7 @@ function routePost_(action, b) {
     case "deleteComment":    return actDeleteComment_(b);
     case "uploadEventPhoto": return actUploadEventPhoto_(b);
     case "deleteEventPhoto": return actDeleteEventPhoto_(b);
+    case "toggleLike":       return actToggleLike_(b);
     default:
       return { ok: false, error: "unknown action: " + action, code: "action" };
   }
@@ -575,6 +583,10 @@ function fullState_() {
     return a.createdAt < b.createdAt ? -1 : 1;
   });
 
+  /* 좋아요 — { comment: { 댓글ID: [회원ID…] }, event: { eventKey: [회원ID…] } }
+     likes 탭이 없거나 비어 있어도 sync 전체가 깨지지 않습니다. */
+  var likes = likesMap_();
+
   /* 단체사진 — eventKey → 사진 1장 (photos 탭이 없어도 빈 맵으로 동작) */
   var phrows = photosRows_();
   var photos = {};
@@ -607,7 +619,8 @@ function fullState_() {
     regNotes: regNotes,
     config: config,
     comments: comments,
-    photos: photos
+    photos: photos,
+    likes: likes
   };
 }
 
@@ -798,6 +811,13 @@ function actApprovePending_(b) {
 
   if (target) {
     var patch = { pwHash: str_(preq.pwHash), salt: str_(preq.salt), updatedAt: now_() };
+    /* v2.5 — 이미 명단에 있는 게스트가 비밀번호를 정해 막달러 등록을 신청한 경우,
+       승인과 함께 role 도 막달러로 올려야 막달러 탭에서 로그인할 수 있습니다.
+       (예전에는 해시만 넣어 role 이 guest 로 남아 로그인이 막혔습니다.) */
+    if (!truthy_(target.isAdmin) && str_(target.role) !== "member") {
+      patch.role = "member";
+      patch.joinedAt = dateStr_(target.joinedAt) || today_();
+    }
     var newId = str_(target.id);
     if (byName && normId_(byName.id) !== normId_(pid)) {
       if (findMemberByNick_(pid)) return { ok: false, error: "같은 아이디가 이미 있습니다.", code: "dup" };
@@ -1064,6 +1084,7 @@ function actDeleteEvent_(b) {
   deleteRows_("rsvps", function (r) { return str_(r.eventKey) === key; });
   deleteRows_("attendance", function (r) { return str_(r.eventKey) === key; });
   try { deleteRows_("comments", function (c) { return str_(c.eventKey) === key; }); } catch (e) {}
+  try { deleteRows_("likes", function (l) { return str_(l.targetType) === "event" && str_(l.targetId) === key; }); } catch (eL) {}
   try {
     deleteRows_("photos", function (p) {
       if (str_(p.eventKey) !== key) return false;
@@ -1074,6 +1095,115 @@ function actDeleteEvent_(b) {
   } catch (e3) {}
   deleteRow_("events", row.__row);
   return { ok: true, you: who.id, state: fullState_() };
+}
+
+/* ─────────────────────────────  게스트 삭제 (v2.5)  ─────────────────────────────
+   운영 콘솔 🗂 막달러 명단 → 게스트 탭의 🗑 삭제.
+   실수로 막달러·운영자가 지워지지 않도록 서버에서 한 번 더 막고(운영자만 · isAdmin/role=member 차단),
+   그 사람의 rsvps·attendance 행과 승격 승인 스탬프(approval:<id>)를 함께 지워 고아 데이터를 남기지 않습니다. */
+function actDeleteGuest_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  if (!isAdminRow_(who.row)) return { ok: false, error: "게스트 삭제는 운영자만 할 수 있습니다.", code: "deny" };
+
+  var mid = str_(b.memberId);
+  if (!mid) return { ok: false, error: "삭제할 게스트를 찾을 수 없습니다.", code: "notfound" };
+  var target = findMemberByNick_(mid);
+  if (!target) return { ok: false, error: "삭제할 게스트를 찾을 수 없습니다.", code: "notfound" };
+  if (isAdminRow_(target)) return { ok: false, error: "운영자는 삭제할 수 없습니다.", code: "deny" };
+  if (str_(target.role) === "member") {
+    return { ok: false, error: "막달러는 삭제할 수 없습니다. 자격 변경은 승인 절차로 처리해 주세요.", code: "deny" };
+  }
+
+  var targetId = str_(target.id);
+  var want = normId_(targetId);
+  var nRsvp = deleteRows_("rsvps", function (r) { return normId_(str_(r.memberId)) === want; });
+  var nAtt = deleteRows_("attendance", function (r) { return normId_(str_(r.memberId)) === want; });
+  deleteRow_("members", target.__row);
+
+  /* 이 사람이 눌렀던 좋아요도 함께 정리 (다른 사람이 누른 좋아요는 그대로) */
+  try { deleteRows_("likes", function (l) { return normId_(str_(l.memberId)) === want; }); } catch (e) {}
+
+  /* 남겨 두면 같은 아이디가 다시 들어와 한 사람만 스탬프를 찍어도 두 스탬프가 모두 찬 것으로 보입니다. */
+  try {
+    var cfgKey = findRow_("config", "key", "approval:" + want);
+    if (cfgKey) deleteRow_("config", cfgKey.__row);
+  } catch (e) {}
+
+  return { ok: true, memberId: targetId, removed: { rsvps: nRsvp, attendance: nAtt }, you: who.id, state: fullState_() };
+}
+
+/* ─────────────────────────────  좋아요 (v2.5)  ─────────────────────────────
+   모임(eventKey)과 댓글(commentId)에 사람마다 1개씩. 다시 누르면 취소.
+   likes 탭: targetType("comment"|"event") · targetId · memberId · createdAt */
+function likesRows_() {
+  try { return readTable_("likes"); } catch (e) { return []; }
+}
+
+/* likes 탭이 없으면 만들어 줍니다 — 예전 배포본이어도 좋아요가 깨지지 않게. */
+function likesSheetReady_() {
+  try { sheet_("likes"); return true; } catch (e) {}
+  try {
+    var sh = ss_().insertSheet("likes");
+    sh.getRange(1, 1, 1, SHEETS.likes.length).setValues([SHEETS.likes]);
+    return true;
+  } catch (e2) { return false; }
+}
+
+function likesMap_() {
+  var out = { comment: {}, event: {} };
+  var rows = likesRows_();
+  for (var i = 0; i < rows.length; i++) {
+    var t = str_(rows[i].targetType);
+    if (t !== "comment" && t !== "event") continue;
+    var id = str_(rows[i].targetId), mid = str_(rows[i].memberId);
+    if (!id || !mid) continue;
+    out[t][id] = out[t][id] || [];
+    if (out[t][id].indexOf(mid) < 0) out[t][id].push(mid);
+  }
+  return out;
+}
+
+function commentExists_(cid) {
+  var rows = commentsRows_();
+  for (var i = 0; i < rows.length; i++) if (str_(rows[i].id) === cid) return true;
+  return false;
+}
+
+function actToggleLike_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var type = str_(b.targetType);
+  if (type !== "comment" && type !== "event") {
+    return { ok: false, error: "좋아요 대상이 올바르지 않습니다.", code: "target" };
+  }
+  var id = str_(b.targetId);
+  if (!id) return { ok: false, error: "좋아요 대상을 찾을 수 없습니다.", code: "target" };
+  if (type === "event") {
+    if (!meetingByKey_(id)) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  } else if (!commentExists_(id)) {
+    return { ok: false, error: "댓글을 찾을 수 없습니다.", code: "notfound" };
+  }
+  if (!likesSheetReady_()) {
+    return { ok: false, error: "likes 시트를 만들지 못했습니다. 시트 편집 권한을 확인해 주세요.", code: "sheet" };
+  }
+
+  var rows = likesRows_();
+  var existing = null;
+  for (var i = 0; i < rows.length; i++) {
+    if (str_(rows[i].targetType) === type &&
+        str_(rows[i].targetId) === id &&
+        normId_(str_(rows[i].memberId)) === normId_(who.id)) { existing = rows[i]; break; }
+  }
+  var on;
+  if (existing) {
+    deleteRow_("likes", existing.__row);
+    on = false;
+  } else {
+    writeRow_("likes", { targetType: type, targetId: id, memberId: who.id, createdAt: now_() });
+    on = true;
+  }
+  return { ok: true, on: on, targetType: type, targetId: id, you: who.id, state: fullState_() };
 }
 
 function actSaveRegNote_(b) {
@@ -1312,6 +1442,7 @@ function actDeleteComment_(b) {
     return { ok: false, error: "내 댓글과 운영자만 삭제할 수 있습니다.", code: "deny" };
   }
   deleteRow_("comments", row.__row);
+  try { deleteRows_("likes", function (l) { return str_(l.targetType) === "comment" && str_(l.targetId) === cid; }); } catch (e) {}
   return { ok: true, id: cid, you: who.id, state: fullState_() };
 }
 

@@ -643,6 +643,33 @@ ul,ol{list-style:none}
   border-left:1px solid rgba(31,29,26,0.03);
 }
 .row-more:active{background:rgba(31,29,26,0.03);color:var(--muted)}
+/* ── 운영 콘솔 게스트 명단 🗑 삭제 (운영자 로그인 시에만 · v2.5) ── */
+.row-del{
+  width:36px;align-self:stretch;display:grid;place-items:center;font-size:12px;line-height:1;
+  color:#8E2F2A;border-left:1px solid rgba(156,59,50,.12);background:rgba(156,59,50,.05);
+}
+.row-del:active{background:rgba(156,59,50,.17);color:#7C2620}
+/* ── 좋아요 (v2.5) — 모임·댓글 공통 ── */
+.like-btn{
+  display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:999px;
+  border:1px solid var(--line2);background:rgba(31,29,26,.02);color:#5A5248;
+  font-family:inherit;font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,color .15s;
+}
+.like-btn .lk-h{font-size:12.5px;line-height:1}
+.like-btn b{font-family:var(--f-disp);font-weight:700;font-size:11px}
+.like-btn:active{transform:scale(.96)}
+.like-btn[disabled]{opacity:.45}
+.like-btn.on{border-color:rgba(156,59,50,.42);background:rgba(156,59,50,.11);color:#8E2F2A}
+.md-like-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+.md-like-row .like-btn{height:36px;padding:0 14px;font-size:12.5px}
+.md-like-row .like-btn .lk-h{font-size:14px}
+.mt-foot .like-btn{height:28px;padding:0 9px;font-size:10.5px;gap:3px;flex:0 0 auto}
+.mt-foot .like-btn .lk-h{font-size:11.5px}
+.cmt-tools{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:2px}
+.cmt-tools .like-btn{height:24px;padding:0 7px;font-size:10.5px;gap:3px;border-color:rgba(31,29,26,.1);background:none;color:var(--dim)}
+.cmt-tools .like-btn .lk-h{font-size:10.5px}
+.cmt-tools .like-btn.on{color:#8E2F2A;border-color:rgba(156,59,50,.32);background:rgba(156,59,50,.07)}
 
 /* ── 시트(상세) ── */
 .sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
@@ -2028,7 +2055,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.4";
+  var APP_VER = "v2.5";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -2316,6 +2343,40 @@ body{
     return (state.comments || []).filter(function (c) { return c.eventKey === key; });
   }
 
+  /* ────────────────────────────  좋아요 (v2.5)  ────────────────────────────
+     모임(eventKey)과 댓글(commentId)에 사람마다 1개씩. 다시 누르면 취소.
+     state.likes = { comment: { 댓글ID: [회원ID…] }, event: { eventKey: [회원ID…] } } */
+  function normalizeLikes(x) {
+    var out = { comment: {}, event: {} };
+    ["comment", "event"].forEach(function (t) {
+      var src = (x && x[t]) || {};
+      Object.keys(src).forEach(function (id) {
+        if (!id) return;
+        var ids = (src[id] || []).map(String).filter(function (v) { return !!v; });
+        var uniq = [];
+        ids.forEach(function (v) { if (uniq.indexOf(v) < 0) uniq.push(v); });
+        if (uniq.length) out[t][id] = uniq;
+      });
+    });
+    return out;
+  }
+  function likeIds(type, id) {
+    var L = (state.likes || {})[type === "comment" ? "comment" : "event"] || {};
+    return (L[id] || []).slice();
+  }
+  function likeCount(type, id) { return likeIds(type, id).length; }
+  function likedBy(type, id, memberId) { return !!memberId && likeIds(type, id).indexOf(String(memberId)) >= 0; }
+  /* ♡/❤️ 좋아요 버튼 — 로그인한 사람이면 누구나(게스트 포함) 누를 수 있습니다. */
+  function likeBtnHtml(type, id, extraCls) {
+    var s = session();
+    var on = s ? likedBy(type, id, s.id) : false;
+    var n = likeCount(type, id);
+    return '<button type="button" class="like-btn' + (on ? " on" : "") + (extraCls ? " " + extraCls : "") + '"' +
+      ' data-act="like-toggle" data-type="' + type + '" data-id="' + esc(id) + '"' +
+      ' aria-pressed="' + on + '" aria-label="좋아요 ' + n + '개' + (on ? " · 누름" : "") + '">' +
+      '<span class="lk-h" aria-hidden="true">' + (on ? "❤️" : "♡") + '</span><b>' + n + '</b></button>';
+  }
+
   /* ────────────────────────────  모임 단체사진 (v2.3)  ────────────────────────────
      모임 상세의 📸 단체사진 — 한 모임에 한 장. 사진은 서버(Apps Script)가 구글 드라이브
      '막달리기 단체사진' 폴더에 올리고, 화면에는 링크(imageUrl)만 옵니다.
@@ -2406,7 +2467,9 @@ body{
             '<div class="cmt-main">' +
               '<div class="cmt-top"><b>' + esc(commentAuthor(c)) + '</b>' + commentRoleTag(c) +
                 '<span class="cmt-time">' + cmtTime(c.createdAt) + '</span>' +
-                (canDel ? '<button class="cmt-del" data-act="comment-del" data-id="' + esc(c.id) + '" aria-label="댓글 삭제">삭제</button>' : '') +
+                '<span class="cmt-tools">' + likeBtnHtml("comment", c.id, "cmt-like") +
+                  (canDel ? '<button class="cmt-del" data-act="comment-del" data-id="' + esc(c.id) + '" aria-label="댓글 삭제">삭제</button>' : '') +
+                '</span>' +
               '</div>' +
               '<p class="cmt-tx">' + nl2br(esc(c.body)) + '</p>' +
             '</div>' +
@@ -2642,6 +2705,7 @@ body{
     attended: {},         // 이벤트 방 출석 { "ev:e1": ["m1", ...] } — 정기런은 출석 기록(visits)을 그대로 씁니다.
     comments: [],         // v2.1 모임 댓글 [{ id, eventKey, authorId, authorName, authorRole, body, createdAt }]
     photos: {},           // v2.3 단체사진 { "ev:e1": { eventKey, fileId, imageUrl, uploaderId, uploaderName, updatedAt } }
+    likes: { comment: {}, event: {} },   // v2.5 좋아요 { comment: { 댓글ID: [회원ID…] }, event: { eventKey: [회원ID…] } }
     remember: true        // v2.2 로그인 '자동 로그인' 체크 — true면 localStorage, false면 sessionStorage에만 저장
   };
   state.regular = normalizeRegular(REGULAR_DEFAULT);
@@ -2742,6 +2806,7 @@ body{
       state.attended = p.attended || {};
       state.comments = normalizeComments(p.comments);
       state.photos = normalizePhotos(p.photos);
+      state.likes = normalizeLikes(p.likes);
       /* v0.8 이전에는 사람마다 rsvps(날짜 배열)로 신청을 들고 있었습니다.
          그 신청을 그날 정기런 방의 신청으로 옮깁니다. */
       if (!p.rsvps) {
@@ -2765,6 +2830,7 @@ body{
         events: state.events, rsvps: state.rsvps, attended: state.attended,
         comments: (state.comments || []).slice(-400),
         photos: state.photos || {},
+        likes: state.likes || { comment: {}, event: {} },
         remember: state.remember !== false
       });
       /* v2.2 — '자동 로그인' 체크: 켜져 있으면 localStorage(창을 닫아도 유지),
@@ -3071,6 +3137,7 @@ body{
     for (k in (st.regNotes || {})) if (st.regNotes.hasOwnProperty(k)) state.regNotes[k] = String(st.regNotes[k] || "");
     state.comments = normalizeComments(st.comments);
     state.photos = normalizePhotos(st.photos);
+    state.likes = normalizeLikes(st.likes);
     var cfg = st.config || {};
     state.guest = normalizeGuest({ code: cfg.guestCode, cycle: cfg.guestCodePeriod, changedAt: cfg.guestCodeChangedAt });
     state.regular = normalizeRegular({
@@ -3765,6 +3832,7 @@ body{
           '<span class="mt-people">신청 <b>' + people.length + '</b>명' +
             (on && !here ? ' · 현장에서 출석 체크' : '') +
             '<em class="mt-names">' + nameLine + '</em></span>' +
+          likeBtnHtml("event", mt.key, "mt-like") +
           btn +
           (canCheckMeeting(mt, s) ? '<button class="mt-check" data-act="meet-check" data-key="' + esc(mt.key) + '" aria-label="' + esc(mt.title) + ' 출석 체크"><span aria-hidden="true">⚡</span>출석 체크</button>' : '') +
         '</div>' +
@@ -4319,6 +4387,8 @@ body{
     var R = memberRanking();
     var room = ui.rosterRoom === "guest" ? "guest" : "member";
     var rd = ROOMS[room];
+    /* 🗑 게스트 삭제는 운영자 로그인일 때만 — 막달러(자격 보유자) 행에는 달지 않습니다. */
+    var canDel = isAdminSession();
     var fKey = ui.rosterFilter || "all";
     var inRoom = roomRows[room];
     var shown = inRoom.filter(function (r) { return fKey === "all" || r.d.state === fKey; });
@@ -4361,13 +4431,20 @@ body{
               '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + '</span>' +
             '</span>' +
           '</button>' +
+          (room === "guest" && canDel
+            ? '<button class="row-del" data-act="guest-del" data-id="' + r.m.id + '" aria-label="' + esc(displayName(r.m)) + ' 삭제" title="명단에서 삭제">🗑</button>'
+            : '') +
           '<button class="row-more" data-act="open" data-id="' + r.m.id + '" aria-label="' + esc(displayName(r.m)) + ' 상세">›</button>' +
         '</li>';
       }).join("") + '</ul>' : '<div class="empty"><span class="em">🗂</span>' +
         (room === "member" ? "해당 상태의 막달러가 없습니다." : "해당 상태의 게스트가 없습니다.") + '</div>';
 
       body = roomTabs + chips + list +
-        '<p class="hint">ID(이름) 또는 › 를 누르면 상세가 열립니다. 막달러 상세에서 <b>🎖️ 임시 캡틴 지정·해제</b>, 승격 대기 상세에서 운영진 <b>2인 스탬프</b>를 다룹니다.<br>비밀번호는 이 화면에서도 보이지 않습니다 — <b>SHA-256 해시</b>로만 저장됩니다.</p>';
+        '<p class="hint">ID(이름) 또는 › 를 누르면 상세가 열립니다. 막달러 상세에서 <b>🎖️ 임시 캡틴 지정·해제</b>, 승격 대기 상세에서 운영진 <b>2인 스탬프</b>를 다룹니다.<br>' +
+        (room === "guest"
+          ? '게스트 오른쪽 <b>🗑</b> 로 명단에서 지울 수 있습니다(출석·신청 기록도 함께 삭제 · 운영자만).<br>'
+          : '') +
+        '비밀번호는 이 화면에서도 보이지 않습니다 — <b>SHA-256 해시</b>로만 저장됩니다.</p>';
     }
 
     return '<section class="hud roster-card" id="rosterCard">' +
@@ -4706,6 +4783,7 @@ body{
         '<div class="md-sub"><span>🕖 ' + esc(mt.time) + '</span>' +
           placeLinkHtml(mt.location) +
           (creator ? '<span>👤 개설 ' + esc(creator) + '</span>' : '') + '</div>' +
+        '<div class="md-like-row">' + likeBtnHtml("event", mt.key, "md-like") + '</div>' +
         '<div class="md-mark" aria-hidden="true">' + namsanSvg() + '</div>' +
         (ui.mdEdit ? meetFormHtml(mt, s, "detail") : kvHtml) +
       '</article>' +
@@ -4773,6 +4851,13 @@ body{
         '<div class="sheet-act"><button class="' + (m.captain ? "danger" : "") + '" data-act="captain-toggle" data-id="' + m.id + '">' +
           (m.captain ? "🎖️ 임시 캡틴 해제" : "🎖️ 임시 캡틴 지정") + '</button></div>' +
         '<p class="hint">지정하면 이 막달러가 본인 비번으로 로그인해 <b>출석 체크만</b> 대행합니다. 승인·코드·캡틴 지정 메뉴는 보이지 않습니다.</p>';
+    }
+
+    /* 게스트 삭제 — 운영자만 (v2.5) */
+    if (isAdminSession() && roomOf(d) === "guest") {
+      html += '<div class="sheet-sub">운영진 도구 · GUEST DELETE</div>' +
+        '<div class="sheet-act"><button class="danger" data-act="guest-del" data-id="' + m.id + '">🗑 명단에서 삭제</button></div>' +
+        '<p class="hint">이 게스트를 명단에서 지웁니다. <b>출석·참석 신청 기록도 함께 삭제</b>되고 되돌릴 수 없습니다. 막달러·운영자는 지울 수 없습니다.</p>';
     }
 
     html += '<div class="sheet-sub">출석 기록 · ' + visits.length + '회 · 막달러 ' + split.member + ' · 게스트 ' + split.guest + '</div>' +
@@ -5610,6 +5695,8 @@ body{
     if (!window.confirm("댓글을 삭제할까요?\n\n" + commentAuthor(c) + " · " + shortTx)) return;
 
     state.comments = normalizeComments((state.comments || []).filter(function (x) { return x.id !== c.id; }));
+    /* 이 댓글에 붙은 좋아요도 함께 지웁니다 (고아 좋아요 방지) */
+    if (state.likes && state.likes.comment) delete state.likes.comment[c.id];
     save();
     render();
     if (!api.url || !state.token) { toast("🗑 댓글을 삭제했어요"); return; }
@@ -5911,6 +5998,11 @@ body{
       m.pwAlgo = r.pwAlgo;
       m.pw = null;
       if (!m.nickname) m.nickname = r.nickname;
+      /* v2.5 — 게스트였던 사람이 승인되면 role 도 막달러로 올려야 막달러 탭에서 로그인됩니다. */
+      if (!m.isAdmin && m.role !== "member") {
+        m.role = "member";
+        m.memberSince = m.memberSince || TODAY;
+      }
     } else {
       m = {
         id: "p" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
@@ -6268,6 +6360,11 @@ body{
     state.events = state.events.filter(function (x) { return x.id !== e.id; });
     delete state.rsvps["ev:" + e.id];
     delete state.attended["ev:" + e.id];
+    /* 이 방의 좋아요·댓글 좋아요도 함께 정리 */
+    if (state.likes) {
+      if (state.likes.event) delete state.likes.event["ev:" + e.id];
+      (state.comments || []).forEach(function (c) { if (c.eventKey === "ev:" + e.id && state.likes.comment) delete state.likes.comment[c.id]; });
+    }
     if (ui.meetingKey === "ev:" + e.id) {
       ui.meetingKey = "reg:" + latestMonday();
       ui.date = latestMonday();
@@ -6279,6 +6376,127 @@ body{
     render();
     var delMsg = "🗑 이벤트 방 삭제 · " + e.title;
     if (api.url && state.token) { syncPush("deleteEvent", { eventId: e.id }, delMsg); return; }
+    toast(delMsg);
+  }
+
+  /* ── 좋아요 토글 (v2.5) — 모임·댓글 공통 ──
+     누르면 화면에 바로 반영(낙관적)하고 서버로 보냅니다. 서버가 거절하면 되돌립니다.
+     구버전 서버(code:"action")면 배포 안내만 하고 롤백, 로컬 모드에서는 이 기기에만 반영됩니다. */
+  function toggleLike(type, id) {
+    var s = session();
+    if (!s) { toast("로그인하면 좋아요를 누를 수 있어요"); return; }
+    type = type === "comment" ? "comment" : "event";
+    if (!id) return;
+    if (!state.likes) state.likes = { comment: {}, event: {} };
+    if (!state.likes[type]) state.likes[type] = {};
+    var myId = String(s.id);
+    var was = likeIds(type, id).indexOf(myId) >= 0;
+
+    var apply = function (on) {
+      if (!state.likes) state.likes = { comment: {}, event: {} };
+      var m = state.likes[type] || (state.likes[type] = {});
+      var cur = (m[id] || []).slice();
+      if (on) { if (cur.indexOf(myId) < 0) cur.push(myId); }
+      else cur = cur.filter(function (x) { return x !== myId; });
+      if (cur.length) m[id] = cur; else delete m[id];
+    };
+
+    apply(!was);
+    save();
+    render();
+    if (!(api.url && state.token)) return;
+
+    apiPost("toggleLike", { targetType: type, targetId: id }).then(function (res) {
+      if (res && res.ok) {
+        api.online = true;
+        api.error = null;
+        api.lastSync = new Date();
+        if (res.state) applyServerState(res.state, res.you);
+        render();
+        return;
+      }
+      apply(was);           // 서버 거절 → 낙관적 반영 되돌리기
+      save();
+      render();
+      if (res && res.code === "auth") { authLost(res.error || "세션이 만료되었습니다."); return; }
+      if (res && res.code === "action") { toast("🛠 좋아요 기능은 Apps Script 새 버전 배포가 필요해요"); return; }
+      api.online = false;
+      api.error = (res && res.error) || "좋아요 저장에 실패했습니다";
+      toast("⚠ 좋아요 저장 실패 · " + api.error);
+    }, function () {
+      apply(was);
+      save();
+      render();
+      api.online = false;
+      api.error = "서버에 연결하지 못했습니다";
+      toast("⚠ 서버 연결 실패 · 이 기기에만 반영했습니다");
+    });
+  }
+
+  /* ── 게스트 삭제 (운영자만 · v2.5) ──
+     운영 콘솔 🗂 막달러 명단 → 게스트 탭의 🗑, 또는 게스트 상세 시트의 '명단에서 삭제'.
+     막달러·운영자는 화면에서도 막고, 서버(actDeleteGuest_)에서도 다시 막습니다. */
+  function deleteGuest(id) {
+    var s = session();
+    if (!s || !s.isAdmin) { toast("게스트 삭제는 운영자만 할 수 있어요"); return; }
+    var m = byId(id);
+    if (!m) return;
+    if (roomOf(derive(m)) !== "guest") { toast("막달러는 명단에서 지울 수 없어요 · 자격은 승인 절차로 바꿉니다"); return; }
+    if (!window.confirm("이 게스트 " + displayName(m) + "를 명단에서 삭제할까요?\n출석·신청 기록도 함께 지워집니다.")) return;
+
+    var delMsg = "🗑 게스트 삭제 · " + displayName(m);
+    var after = function () { if (ui.sheetId === m.id) ui.sheetId = null; };
+
+    /* 서버 모드 — 새 버전(API 2.5)이 배포되어야 deleteGuest 가 있습니다. */
+    if (api.url && state.token) {
+      apiPost("deleteGuest", { memberId: m.id }).then(function (res) {
+        if (!res || !res.ok) {
+          if (res && res.code === "auth") { authLost(res.error || "세션이 만료되었습니다."); return; }
+          if (res && res.code === "action") { toast("🛠 게스트 삭제는 Apps Script 새 버전 배포가 필요해요"); return; }
+          api.online = false;
+          api.error = (res && res.error) || "삭제에 실패했습니다";
+          toast("⚠ 서버 삭제 실패 · " + api.error);
+          render();
+          return;
+        }
+        api.online = true;
+        api.error = null;
+        api.lastSync = new Date();
+        if (res.state) applyServerState(res.state, res.you);
+        after();
+        render();
+        toast(delMsg);
+      }, function () {
+        api.online = false;
+        api.error = "서버에 연결하지 못했습니다";
+        toast("⚠ 서버 연결 실패 · 잠시 후 다시 시도해 주세요");
+        render();
+      });
+      return;
+    }
+
+    /* 로컬 모드 — 이 기기 저장본에서 바로 삭제(출석·신청 기록도 함께) */
+    state.members = state.members.filter(function (x) { return x.id !== m.id; });
+    [state.rsvps, state.attended].forEach(function (map) {
+      if (!map) return;
+      Object.keys(map).forEach(function (k) {
+        var next = (map[k] || []).filter(function (x) { return x !== m.id; });
+        if (next.length) map[k] = next; else delete map[k];
+      });
+    });
+    /* 이 사람이 누른 좋아요도 정리 */
+    if (state.likes) {
+      ["comment", "event"].forEach(function (t) {
+        var map2 = state.likes[t] || {};
+        Object.keys(map2).forEach(function (k) {
+          var next = (map2[k] || []).filter(function (x) { return x !== m.id; });
+          if (next.length) map2[k] = next; else delete map2[k];
+        });
+      });
+    }
+    after();
+    save();
+    render();
     toast(delMsg);
   }
 
@@ -6520,6 +6738,8 @@ body{
     else if (act === "save-pw") { changeMyPw(); }
     else if (act === "me-tab") { ui.meTab = el.getAttribute("data-tab") === "captain" ? "captain" : "me"; render(); }
     else if (act === "captain-toggle") { toggleCaptain(id); }
+    else if (act === "guest-del") { e.stopPropagation(); deleteGuest(id); }
+    else if (act === "like-toggle") { e.stopPropagation(); toggleLike(el.getAttribute("data-type"), el.getAttribute("data-id")); }
     else if (act === "check-filter") { ui.checkFilter = el.getAttribute("data-f"); render(); }
     else if (act === "logout" || act === "menu-logout") { doLogout(); }
     else if (act === "avatar-pick") { pickAvatar(); }
