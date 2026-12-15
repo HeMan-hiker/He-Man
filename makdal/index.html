@@ -821,6 +821,14 @@ ul,ol{list-style:none}
 .mt-card .mt-date{margin-left:auto}
 .mt-meta{display:flex;flex-wrap:wrap;gap:3px 11px;margin-top:7px;font-size:11.5px;color:var(--muted)}
 .mt-meta span{display:inline-flex;align-items:center;gap:4px;min-width:0}
+/* v2.4 — 장소 → 지도 앱 연결 (누를 수 있는 장소 링크) */
+.mt-loc{display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;color:#2E4636;font-weight:700;text-decoration:none;border-bottom:1px dashed rgba(63,93,73,.5);padding-bottom:1px;-webkit-tap-highlight-color:transparent;transition:color .15s,border-color .15s}
+.mt-loc .mt-loc-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-loc .mt-loc-ar{flex:0 0 auto;font-size:10px;line-height:1;opacity:.7;transform:translateY(-.5px)}
+.mt-loc:hover,.mt-loc:focus-visible{color:#1F3B29;border-bottom-color:#2E4636;border-bottom-style:solid;outline:none}
+.mt-loc:focus-visible{box-shadow:0 0 0 3px rgba(63,93,73,.18);border-radius:5px}
+.md-sub .mt-loc{font-size:12px}
+.md-kv b .mt-loc{display:inline-flex;font-size:12.5px;font-weight:700;margin-top:0}
 .mt-note{margin-top:9px;padding:9px 10px;border-radius:11px;background:rgba(169,119,46,.09);border:1px solid rgba(169,119,46,.3);font-size:12px;line-height:1.62;color:#6B4A14}
 .mt-note .mk{display:block;font-family:var(--f-disp);font-size:9px;letter-spacing:.14em;color:#8A6420;margin-bottom:4px}
 .mt-empty-note{margin-top:9px;font-size:11.5px;color:var(--dim);line-height:1.6}
@@ -2015,7 +2023,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.3.1";
+  var APP_VER = "v2.4";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -2040,10 +2048,11 @@ body{
 
   /* 기본 정기런 방 기본값 — 운영자 콘솔 '내용 수정'에서 바꿀 수 있습니다. */
   var OLD_REGULAR_TITLE = "월요 남산 정기런";   // v1.7 이전 기본 이름 — 저장된 값을 새 이름으로 옮길 때 씁니다.
+  var OLD_REGULAR_PLACE = "남산 남측순환로 · 안씨막걸리";   // v2.3까지 쓰던 기본 장소 — 새 기본값으로 옮길 때 씁니다.
   var REGULAR_DEFAULT = {
     title: "막달리기 정기런",
     time: "19:00",
-    location: "남산 남측순환로 · 안씨막걸리",
+    location: "안씨막걸리",
     target: "all",
     countForQual: true
   };
@@ -2637,7 +2646,10 @@ body{
     return {
       title: (function (t) { return t === OLD_REGULAR_TITLE ? REGULAR_DEFAULT.title : t; })(String(r.title || REGULAR_DEFAULT.title)),
       time: String(r.time || REGULAR_DEFAULT.time),
-      location: String(r.location === undefined ? REGULAR_DEFAULT.location : r.location),
+      location: (function (v) {
+        var s = String(v === undefined ? REGULAR_DEFAULT.location : v);
+        return s.replace(/\s+/g, " ").trim() === OLD_REGULAR_PLACE ? REGULAR_DEFAULT.location : s;
+      })(r.location),
       target: r.target === "member" ? "member" : "all",
       countForQual: r.countForQual === false ? false : true
     };
@@ -3682,6 +3694,29 @@ body{
       footNote(s);
   }
 
+  /* ── 장소 → 지도 앱 연결 (v2.4) ──────────────────────────────────────────
+     · '안씨막걸리'(막달리기 뒤풀이 장소)는 확인한 네이버 지도 '장소' 페이지로 바로 엽니다.
+       → 한국술집 안씨막걸리 · 서울 용산구 회나무로 3 · 네이버 장소 ID 37704375
+     · 그 밖의 일정 장소는 네이버 지도 검색으로 엽니다. */
+  var NA_MAP_PLACE = { "안씨막걸리": "https://map.naver.com/p/entry/place/37704375" };
+  function mapUrlFor(place) {
+    var p = String(place || "").replace(/\s+/g, " ").trim();
+    if (!p) return "";
+    if (p.indexOf("안씨막걸리") >= 0) return NA_MAP_PLACE["안씨막걸리"];
+    /* 'A · B'처럼 두 곳을 적었으면 앞 장소로 검색합니다. */
+    var head = (p.split("·")[0] || "").replace(/^[\s,\/·-]+|[\s,\/·-]+$/g, "").trim();
+    return "https://map.naver.com/p/search/" + encodeURIComponent(head || p);
+  }
+  /* 카드·상세 어디서나 같은 모양의 장소 링크. 누르면 지도(새 창)로 가고
+     카드 전체 클릭(모임 상세 열기)으로 번지지 않습니다(data-act + stopPropagation). */
+  function placeLinkHtml(place) {
+    if (!place) return "";
+    return '<a class="mt-loc" href="' + esc(mapUrlFor(place)) + '" target="_blank" rel="noopener noreferrer"' +
+      ' data-act="place-map" title="지도에서 열기" aria-label="' + esc(place) + ' 지도에서 열기(새 창)">' +
+      '<span class="mt-loc-pin" aria-hidden="true">📍</span><span class="mt-loc-t">' + esc(place) + '</span>' +
+      '<span class="mt-loc-ar" aria-hidden="true">↗</span></a>';
+  }
+
   /* 모임 카드 — 누르면 상세 페이지로. 카드 안의 신청 버튼은 카드 클릭과 분리됩니다. */
   function runMeetCard(mt, s, viewerPass) {
     var cat = catOf(mt), C = CATS[cat];
@@ -3712,7 +3747,7 @@ body{
         '</div>' +
         '<div class="mt-meta">' +
           '<span>🕖 ' + esc(mt.time) + '</span>' +
-          (mt.location ? '<span>📍 ' + esc(mt.location) + '</span>' : '') +
+          placeLinkHtml(mt.location) +
           (mt.target === "member" ? '<span>🎖️ 막달러 전용</span>' : '') +
           (creator ? '<span>👤 개설 ' + esc(creator) + '</span>' : '') +
         '</div>' +
@@ -4091,7 +4126,7 @@ body{
           '<b class="mt-title">' + esc(mt.title) + '</b>' +
           '<span class="mt-date">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span></div>' +
         '<div class="mt-meta"><span>🕖 ' + esc(mt.time) + '</span>' +
-          (mt.location ? '<span>📍 ' + esc(mt.location) + '</span>' : '') +
+          placeLinkHtml(mt.location) +
           '<span>' + (mt.target === "member" ? "막달러 전용" : "전체 참여") + '</span></div>' +
         (mt.note
           ? '<div class="mt-note"><span class="mk">진행 내용 · 특이사항</span>' + nl2br(mt.note) + '</div>'
@@ -4239,7 +4274,7 @@ body{
           catField +
           dateField +
           '<div class="mf-field"><label for="mfTime">시간</label><input id="mfTime" type="text" value="' + esc(time) + '" placeholder="19:00" maxlength="20"></div>' +
-          '<div class="mf-field full"><label for="mfLoc">장소</label><input id="mfLoc" type="text" value="' + esc(loc) + '" placeholder="예: 남산 남측순환로 / 안씨막걸리" maxlength="60"></div>' +
+          '<div class="mf-field full"><label for="mfLoc">장소</label><input id="mfLoc" type="text" value="' + esc(loc) + '" placeholder="예: 안씨막걸리 / 백범광장" maxlength="60"></div>' +
           targetField +
           '<div class="mf-field full"><label for="mfNote">진행 내용 · 특이사항</label><textarea id="mfNote" placeholder="예: 이번 주는 우천으로 코스 단축 · 19:00 백범광장 집합 · 뒤풀이 안씨막걸리">' + esc(note) + '</textarea></div>' +
         '</div>' +
@@ -4620,7 +4655,7 @@ body{
     var kvHtml = '<div class="md-kv">' +
           '<div><span>날짜</span><b>' + fmt(mt.date) + ' (' + wd(mt.date) + ')</b></div>' +
           '<div><span>시간</span><b>' + esc(mt.time) + '</b></div>' +
-          '<div class="wide"><span>장소</span><b>' + (mt.location ? esc(mt.location) : "미정") + '</b></div>' +
+          '<div class="wide"><span>장소</span><b>' + (mt.location ? placeLinkHtml(mt.location) : "미정") + '</b></div>' +
           '<div><span>참여 대상</span><b>' + (mt.target === "member" ? "막달러 전용" : "전체 (게스트 포함)") + '</b></div>' +
           '<div><span>참석 신청</span><b>' + people.length + '명</b></div>' +
           '<div class="wide"><span>개설</span><b>' + (creator ? esc(creator) : (mt.kind === "regular" ? "운영진 정기런" : "-")) + '</b></div>' +
@@ -4642,7 +4677,7 @@ body{
         '</div>' +
         '<h2 class="md-title">' + esc(mt.title) + '</h2>' +
         '<div class="md-sub"><span>🕖 ' + esc(mt.time) + '</span>' +
-          (mt.location ? '<span>📍 ' + esc(mt.location) + '</span>' : '') +
+          placeLinkHtml(mt.location) +
           (creator ? '<span>👤 개설 ' + esc(creator) + '</span>' : '') + '</div>' +
         '<div class="md-mark" aria-hidden="true">' + namsanSvg() + '</div>' +
         (ui.mdEdit ? meetFormHtml(mt, s, "detail") : kvHtml) +
@@ -6378,6 +6413,10 @@ body{
     else if (act === "req-reject") { rejectRequest(id); }
     else if (act === "rsvp-toggle") { e.stopPropagation(); toggleMyRsvp(el.getAttribute("data-key")); }
     else if (act === "rsvp-noop") { /* 마감·전용 모임 안내 버튼 */ }
+    else if (act === "place-map") {
+      /* 장소 링크 — 모임 상세로 번지지 않고, <a> 기본 동작으로 지도(새 창)를 엽니다. */
+      e.stopPropagation();
+    }
     else if (act === "mt-open") {
       if (e.target.closest && e.target.closest('[data-act="rsvp-toggle"]')) return;
       openMeetingDetail(el.getAttribute("data-key"));
@@ -6586,7 +6625,55 @@ body{
   window.addEventListener("scroll", function () { if (ui.calPop) placeCalPop(); }, { capture: true, passive: true });
   window.addEventListener("resize", function () { if (ui.calPop) placeCalPop(); });
 
+  /* ── 모바일 키보드 '다음' 키 (v2.4) ───────────────────────────────────────
+     각 입력칸의 enterkeyhint="next"에 맞춰 Enter로 다음 칸으로 넘어가고,
+     마지막 칸(enterkeyhint="go")에서는 그 화면의 버튼을 그대로 누릅니다.
+       막달러 탭   : inId → inPw → 로그인
+       게스트 탭   : inId → inName → inCode → 게스트 입장
+       막달러 등록 : reqId → reqName → reqPw → reqPw2 → 등록 */
+  function focusField(id) {
+    var el = $(id);
+    if (!el || el.hidden || !el.offsetParent) return false;   /* 숨은 칸(다른 탭의 칸)은 건너뜁니다 */
+    try { el.focus(); } catch (e) { return false; }
+    try {
+      if (typeof el.setSelectionRange === "function") {
+        var n = el.value.length;
+        el.setSelectionRange(n, n);                            /* 커서를 끝에 두어 이어 쓰게 */
+      }
+    } catch (e2) {}
+    return document.activeElement === el;
+  }
+  var ENTER_NEXT = {
+    inId:   function () { return ui.gateTab === "guest" ? "inName" : "inPw"; },
+    inName: function () { return "inCode"; },
+    reqId:  function () { return "reqName"; },
+    reqName: function () { return "reqPw"; },
+    reqPw:  function () { return "reqPw2"; }
+  };
+  var ENTER_GO = { inPw: "loginForm", inCode: "loginForm", reqPw2: "reqForm" };
+  function submitForm(id) {
+    var f = $(id);
+    if (!f || f.hidden || !f.offsetParent) return;
+    if (typeof f.requestSubmit === "function") { f.requestSubmit(); return; }
+    var btn = f.querySelector("button[type=submit]");
+    if (btn) btn.click();
+  }
+
   document.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.keyCode === 13) && e.target && e.target.id) {
+      var tid = e.target.id;
+      var next = ENTER_NEXT[tid] ? ENTER_NEXT[tid]() : null;
+      var go = ENTER_GO[tid];
+      if (next || go) {
+        /* 한글·일본어 조합 중의 Enter는 조합 확정이므로 건드리지 않습니다. */
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();                                     /* 폼 자동 제출을 막고 */
+        if (next) focusField(next);                             /* 다음 칸으로 */
+        else submitForm(go);                                    /* 마지막 칸이면 그 화면 제출 */
+        return;
+      }
+    }
     if (e.key === "Enter" && e.target && e.target.id === "newGuestName") {
       e.preventDefault();
       addGuest();

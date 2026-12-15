@@ -1,4 +1,4 @@
-# 남산 막달리기 · 출결 대시보드 v2.3.1 (실서비스)
+# 남산 막달리기 · 출결 대시보드 v2.4 (실서비스)
 
 - 화면: https://heman-hiker.github.io/He-Man/makdal/
 - DB(구글 시트): **막달리기 출결 DB** — https://docs.google.com/spreadsheets/d/1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4/edit
@@ -27,6 +27,23 @@
 5. 운영자 콘솔 → **☁ 서버 연결** 카드에서 `연결 테스트`로 확인
 
 코드를 고칠 때마다 **배포 → 배포 관리 → 수정 → 새 버전**으로 올려야 반영됩니다.
+
+## v2.4 — 정기런 장소 '안씨막걸리' + 장소 → 지도 앱 연결 + 모바일 키보드 '다음'
+
+- 정기런 기본 장소를 `남산 남측순환로 · 안씨막걸리` → **`안씨막걸리`** 로 바꿨습니다.
+  시트 `config` 탭 `regularPlace` 도 같은 값으로 갱신했고(2026-12-16),
+  `index.html` `REGULAR_DEFAULT` · `apps-script.js` 기본값/`setup` 시드도 함께 고쳤습니다.
+  예전 문자열이 저장된 기기·시트에는 그대로 남지 않도록 `OLD_REGULAR_PLACE` 마이그레이션을 넣었습니다.
+- 일정 카드 · 날짜 팝오버에서 들어가는 모임 상세(`#mdetail`) · 출석 체크의 모임 요약에서
+  **장소가 지도 링크**가 됩니다(`target="_blank" rel="noopener noreferrer"`).
+  - `안씨막걸리` → 네이버 지도 **장소** 페이지 (한국술집 안씨막걸리 · 용산구 회나무로 3 · 장소 ID `37704375`)
+    `https://map.naver.com/p/entry/place/37704375`
+  - 그 밖의 장소 → `https://map.naver.com/p/search/<장소명>`(‘A · B’면 앞 장소로 검색)
+  - 카드 전체가 모임 상세로 들어가는 구조라 링크에 `data-act="place-map"` + `e.stopPropagation()` 을 걸어
+    지도만 열리고 상세로 넘어가지 않습니다.
+- 모바일 키보드: 게이트 로그인·막달러 등록 입력칸에 `enterkeyhint`(next/go)를 두고,
+  Enter로 다음 칸 이동 — 막달러 `inId→inPw→로그인`, 게스트 `inId→inName→inCode→입장`,
+  등록 `reqId→reqName→reqPw→reqPw2→등록`. 마지막 칸 Enter는 그 화면의 제출 버튼을 누릅니다.
 
 ## v2.3.1 — 게이트(미로그인) 막달러 등록이 서버로 안 가던 버그 수정
 

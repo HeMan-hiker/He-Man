@@ -589,7 +589,7 @@ function fullState_() {
     guestCodeChangedAt: cfg.guestCodeChangedAt || today_(),
     regularTitle: cfg.regularTitle || "막달리기 정기런",
     regularTime: cfg.regularTime || "19:00",
-    regularPlace: cfg.regularPlace || "남산 남측순환로 · 안씨막걸리",
+    regularPlace: cfg.regularPlace || "안씨막걸리",
     regularTarget: cfg.regularTarget === "member" ? "member" : "all",
     regularCountForQual: cfg.regularCountForQual === "false" ? "false" : "true"
   };
@@ -1343,7 +1343,7 @@ function setupMakdal() {
     guestCodeChangedAt: today_(),
     regularTitle: "막달리기 정기런",
     regularTime: "19:00",
-    regularPlace: "남산 남측순환로 · 안씨막걸리",
+    regularPlace: "안씨막걸리",
     regularTarget: "all",
     regularCountForQual: "true"
   };
