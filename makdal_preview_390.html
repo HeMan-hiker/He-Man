@@ -12,6 +12,12 @@
 </head>
 <body>
 <div class="bar">MAKDAL · MOBILE PREVIEW 390px</div>
-<div class="stage"><iframe id="fr" src="makdal/index.html?v=06-preview" title="makdal 390"></iframe></div>
+<div class="stage"><iframe id="fr" title="makdal 390"></iframe></div>
+<script>
+  (function () {
+    var v = new URLSearchParams(location.search).get("v") || String(Date.now());
+    document.getElementById("fr").src = "makdal/index.html?pv=" + encodeURIComponent(v);
+  })();
+</script>
 </body>
 </html>
