@@ -1607,6 +1607,18 @@ body{
 /* ── 스크롤바 ── */
 *{scrollbar-width:thin;scrollbar-color:#CFC5B5 transparent}
 
+/* ── v2.1 좌측 상단 로고 = 일정 홈(RUN) 이동 버튼 ── */
+.top-home{
+  display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto;
+  margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;
+  cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:10px;
+  transition:opacity .15s, transform .12s;
+}
+.top-home:hover{opacity:.72}
+.top-home:active{transform:scale(.97)}
+.top-home:focus-visible{outline:2px solid rgba(110,90,115,.55);outline-offset:3px}
+.top-home .top-brand{min-width:0}
+
 /* ── v1.1 마무리 보정 ── */
 .top-in{gap:8px}
 .top-brand{font-size:15px;letter-spacing:-.01em}
@@ -1760,8 +1772,10 @@ body{
 <div id="app" hidden>
   <header class="top">
     <div class="top-in">
-      <span class="top-mark" id="topMark" aria-hidden="true"></span>
-      <span class="top-brand">남산 막달리기</span>
+      <button class="top-home" data-act="home" id="topHome" title="일정 홈으로" aria-label="남산 막달리기 · 일정 홈으로 이동">
+        <span class="top-mark" id="topMark" aria-hidden="true"></span>
+        <span class="top-brand">남산 막달리기</span>
+      </button>
       <div class="top-right">
         <button class="who-chip" data-act="go-my" id="whoChip" title="MY 탭 열기" aria-label="내 정보 · MY 탭 열기"><b id="whoName">-</b><i id="whoRole">MAKDALER</i></button>
         <button class="icon-btn menu-btn" data-act="menu-open" aria-label="메뉴 열기" aria-haspopup="dialog" title="메뉴">☰</button>
@@ -1914,7 +1928,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.0";
+  var APP_VER = "v2.1";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -2714,6 +2728,9 @@ body{
         id: String(m.id || ""), nickname: String(m.nickname || m.id || ""), name: String(m.name || ""),
         role: m.role === "member" ? "member" : "guest",
         isAdmin: !!m.isAdmin, captain: !!m.captain,
+        roleLabel: m.roleLabel || (m.isAdmin ? "운영자" : ""),
+        aliases: (m.aliases || []).slice(),
+        who: m.who || normId(m.nickname || m.id || ""),
         memberSince: m.memberSince || null, avatar: m.avatar || null,
         visits: (m.visits || []).map(function (v) {
           return { d: vDate(v), role: v && v.role === "member" ? "member" : "guest" };
@@ -4059,7 +4076,7 @@ body{
 
     return '' +
       '<div class="hello">' +
-        '<div class="hello-eyebrow">OPERATOR · ' + esc(s.roleLabel) + '</div>' +
+        '<div class="hello-eyebrow">OPERATOR · ' + esc(s.roleLabel || "운영자") + '</div>' +
         '<h1 class="hello-n">운영 콘솔 <span class="badge st-pending-t">⚡ LIVE</span>' +
           (codeState().due ? ' <span class="badge st-warn-t">⏰ 코드 변경 주기 도래</span>' : '') + '</h1>' +
         '<p class="hello-s">' + fmt(TODAY) + ' (' + wd(TODAY) + ') 기준 · ' + esc(quarterOf(TODAY).full) + ' · 막달러 ' + members + ' · 게스트 ' + (cnt.guest + cnt.pending) + ' · 자격 만료 ' + cnt.expired + '</p>' +
@@ -5119,6 +5136,30 @@ body{
     try { window.scrollTo(0, 0); } catch (e) {}
     render();
   }
+  /* v2.1 — 왼쪽 위 '남산 막달리기' 로고 → 일정 홈(RUN) */
+  function goHome() {
+    if (!session()) return;              /* 게이트(미로그인) 화면에서는 이동하지 않습니다 */
+    ui.screen = "run";
+    ui.menu = false;
+    ui.ovl = null;
+    ui.calPop = null;
+    ui.mtKey = null;
+    ui.mdEdit = false;
+    ui.meetNew = false;
+    ui.meetNewDate = null;
+    ui.meetEdit = null;
+    ui.checkFrom = null;
+    ui.checkFilter = "all";
+    ui.walkin = false;
+    ui.sheetId = null;
+    var sh = $("sheet"); if (sh) sh.hidden = true;
+    var cel = $("cel"); if (cel) cel.hidden = true;
+    renderOvl();
+    renderDetail();
+    render();
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); }
+    catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
+  }
 
   function changeMyPw() {
     var s = session();
@@ -5759,6 +5800,7 @@ body{
     else if (act === "meet-check") { startMeetingCheck(el.getAttribute("data-key")); }
     else if (act === "check-back") { backFromCheck(); }
     else if (act === "go-my") { goMy(); }
+    else if (act === "home") { goHome(); }
     else if (act === "save-id") { saveMyId(); }
     else if (act === "save-admin-id") { saveAdminId(); }
     else if (act === "save-admin-code") { saveAdminCode(); }
