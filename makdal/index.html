@@ -1121,6 +1121,10 @@ body.locked{overflow:hidden}
 .lock-n b{color:#3E3446;font-family:var(--f-disp)}
 .rk .rk-n{display:block;line-height:1.25}
 .rk-split{display:block;font-style:normal;font-size:10px;color:var(--dim);margin-top:2px;letter-spacing:0}
+/* v1.8 — 랭킹 개인 박스 안의 연속 출석: 1연속은 담백하게, 2연속 이상은 불꽃 포인트 컬러, 0은 더 옅게 */
+.rk-streak{font-style:normal;font-weight:800;color:var(--lime);font-variant-numeric:tabular-nums}
+.rk-streak.hot{color:var(--amber)}
+.rk-streak.zero{font-weight:400;color:#B3AA9C}
 .rk.me .rk-split{color:rgba(234,255,201,.62)}
 
 /* ── MY: 계정 설정 ── */
@@ -1656,25 +1660,24 @@ body{
 .hello-n .hn{display:inline-flex;align-items:center;gap:9px;vertical-align:middle;min-width:0}
 .hello-n .hn .av{width:38px;height:38px;border-radius:50%;font-size:15px}
 
-/* ── v1.6 MY 상단 히어로 — 한 줄 정렬 + 배지 크기 통일 ──
-   왼쪽 원형 사진(60px) · 가운데 아이디(이름) · 오른쪽 배지 열.
-   배지 열은 사진과 같은 높이(60px) 안에서 위=CAPTAIN/ADMIN, 아래=● 등급 순으로 오른쪽에 붙고,
-   배지가 1개뿐이면(.n2 아님) 그 높이에서 세로 중앙에 옵니다.
-   등급 배지는 CAPTAIN 칩과 같은 폰트·크기·패딩·테두리로 맞추고, 구분은 점(●) 색만 남깁니다. */
+/* ── v1.8 MY 상단 히어로 — 배지를 이름 아래 가로 한 줄로 ──
+   왼쪽 원형 사진(60px) · 오른쪽은 위=아이디(이름), 아래=배지 줄 두 줄을 사진과 세로 중앙 정렬.
+   배지 줄은 가로(flex row, gap 6px)로 나란히, 순서는 개인 등급(● 막달러 / ● 게스트)이 먼저(왼쪽),
+   권한 배지(🎖️ CAPTAIN / ADMIN)가 뒤(오른쪽)입니다. 배지 크기·디자인은 v1.6 통일값 그대로.
+   v1.6에서 오른쪽에 따로 세로로 쌓던 배지 열은 없앴습니다. */
 .hello-hero{padding:6px 2px 0}
 .hero-row{display:flex;align-items:center;gap:10px;min-width:0}
 .hero-row .av.hero-av{width:60px;height:60px;flex:0 0 auto;border-radius:50%;font-size:20px}
-.hero-mid{flex:1 1 auto;min-width:0}
+.hero-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px}
 .hero-mid .hello-n{
   display:block;margin:0;font-family:var(--f-head);font-weight:900;
-  font-size:21px;line-height:1.24;letter-spacing:-.025em;
+  font-size:21px;line-height:1.24;letter-spacing:-.025em;max-width:100%;
 }
 .hero-mid .hello-n .hn-p{font-style:normal;display:inline-block;vertical-align:top;max-width:100%}
-.hero-chips{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;flex:0 0 auto}
-.hero-chips.n2{height:60px;justify-content:space-between}
+.hero-chips{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;max-width:100%;min-width:0}
 .hero-chips>.badge,
 .hero-chips>.grade-badge{
-  display:inline-flex;align-items:center;flex:0 0 auto;gap:5px;
+  display:inline-flex;align-items:center;flex:0 0 auto;gap:5px;height:19px;
   font-family:var(--f-disp);font-size:9.5px;font-weight:700;letter-spacing:.08em;line-height:1.15;
   padding:3px 8px;border-radius:999px;white-space:nowrap;
 }
@@ -1879,10 +1882,10 @@ body{
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
   /* 저장 키는 v1.1 그대로 둡니다 — 이미 이 브라우저에 저장된 데모 데이터(명단·출석·방)를
-     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:17 · v1.7은 모임 종류 배지를 필터 칩과 같은 모양으로 통일하고,
-     문구를 '막달리기 일정·막달리기 정기런·일정 개설'로 바꾸었습니다). */
+     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:18 · v1.8은 MY 상단 배지를 이름 아래 가로 한 줄로 내리고
+     순서를 개인 등급 → 권한 배지(CAPTAIN/ADMIN)로 바꿨습니다). */
   var STORE_KEY = "makdal.proto.v11";
-  var APP_VER = "v1.7";                   // 하단 표기 · 저장 키와 함께 올립니다
+  var APP_VER = "v1.8";                   // 하단 표기 · 저장 키와 함께 올립니다
   var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
   var HASH_ALGO = "SHA-256";                // 비밀번호 단방향 해시
   var HASH_SALT_BYTES = 16;                 // 사람마다 다른 salt
@@ -2138,6 +2141,17 @@ body{
     for (var i = 0; i < a.length; i++) if (vDate(a[i]) === date) return true;
     return false;
   }
+  /* ── 연속 출석(스트릭) ──
+     매주 월요일 정기런 기준입니다. 가장 최근 정기런 월요일(latestMonday = 2027-04-05)부터
+     7일씩 거슬러 올라가며 그 주에 출석이 이어지는 동안만 셉니다.
+       04.05 출석 → 03.29 출석 → 03.22 미출석  ⇒ 2연속
+       04.05 미출석                               ⇒ 0연속
+     그 주에 정기런이 열리지 않은 경우(달력상 모임 없음)도 지금은 '그 날짜 출석 없음'으로 보아 끊깁니다. */
+  function calcStreak(m) {
+    var d = latestMonday(), n = 0;
+    while (hasVisit(m, d)) { n++; d = addDays(d, -7); }
+    return n;
+  }
   function addVisit(m, date, role) {
     if (hasVisit(m, date)) return false;
     m.visits = m.visits || [];
@@ -2276,13 +2290,17 @@ body{
        DEMO_TODAY(2027-04-05)는 2분기 첫 모임 — 1분기는 -91 ~ -7, 2분기는 0.
        · 유지 : heman · ahn · runner_lee · run_kim · flash_yoon · trail_moon (1분기 + 2분기 출석)
        · 미출석(마감 임박) : finish_park · mon_oh — 1분기는 출석, 2분기 아직 0회
-       · 자격 만료 : hike_bae — 1분기(1~3월) 출석 0회로 2분기 시작과 함께 자격 상실 */
+       · 자격 만료 : hike_bae — 1분기(1~3월) 출석 0회로 2분기 시작과 함께 자격 상실
+       v1.8 — 연속 출석(최근 월요일부터 7일 간격으로 이어지는 주 수)이 화면에서 잘 보이도록
+       최근 월요일에 출석이 있는 사람의 앞 주 기록을 조금 보강했습니다.
+         runner_lee 6연속(04.05~03.01) · run_kim 4연속(04.05~03.15) · heman 2연속 · trail_choi 0.
+       넣은 날짜(-28 · -14 · -7)는 모두 1분기(1~3월) 월요일이라 1·2분기 자격·게스트 미션 계산은 그대로입니다. */
     var rows = [
-      person("m1", "runner_lee", "이러너", "1024", "member", { since: -49, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -21, -7, 0], rsvps: [0], captain: true }),
+      person("m1", "runner_lee", "이러너", "1024", "member", { since: -49, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -28, -21, -14, -7, 0], rsvps: [0], captain: true }),
       person("m2", "finish_park", "박마감", "3301", "member", { since: -91, heman: true, ahn: true, visits: [-91, -84, -77], rsvps: [0] }),
       person("m3", "trail_choi", "최달림", "7788", "guest",  { heman: true, visits: [-42, -28, -14], rsvps: [0] }),
       person("m4", "new_jung", "정신입", "2027", "guest",  { visits: [-21, -7], rsvps: [0] }),
-      person("m5", "run_kim", "김달리", "0517", "member", { since: -91, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -21, -14, 0], rsvps: [0] }),
+      person("m5", "run_kim", "김달리", "0517", "member", { since: -91, heman: true, ahn: true, visits: [-91, -77, -63, -49, -35, -21, -14, -7, 0], rsvps: [0] }),
       person("m6", "weekend_han", "한주말", "8802", "guest",  { visits: [-35] }),
       person("m7", "mon_oh", "오월요", "1203", "member", { since: -91, heman: true, ahn: true, visits: [-91, -7], pw: null }),
       person("m8", "flash_yoon", "윤번개", "4411", "member", { since: -91, heman: true, ahn: true, visits: [-91, -70, -49, -28, 0], rsvps: [0] }),
@@ -2532,7 +2550,7 @@ body{
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 17, members: state.members, requests: state.requests, sessionId: state.sessionId,
+        v: 18, members: state.members, requests: state.requests, sessionId: state.sessionId,
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
         events: state.events, rsvps: state.rsvps, attended: state.attended
       }));
@@ -2593,6 +2611,7 @@ body{
       heman: heman, ahn: ahn, expiredAt: expiredAt, visits: visits,
       q: Q, pq: PQ, nq: NQ, qCount: qCount, pqCount: pqCount,
       deadline: deadline, grace: grace,
+      streak: calcStreak(m),
       keepsNext: stateKey === "active" && qCount > 0
     };
   }
@@ -2883,13 +2902,14 @@ body{
     /* v1.5 — MY 상단 정리: 영문 역할·번호 라벨(PLAYER · MK-…), 이름 옆 등급 배지(🟢 MAKDALER),
        히어로 서브텍스트를 모두 뺐습니다.
        v1.6 — 히어로를 한 줄로 묶습니다: 왼쪽 원형 사진(60px) · 가운데 아이디(이름) · 오른쪽 배지 열.
-       등급(● 막달러·게스트) 배지는 🎖️ CAPTAIN 칩과 같은 크기·패딩·폰트로 맞추고,
-       사진과 같은 높이 안에서 위=CAPTAIN(운영자는 ADMIN), 아래=등급 순으로 오른쪽 정렬해 쌓습니다.
-       배지가 1개뿐이면 그 높이에서 세로 중앙 정렬합니다. (열 정렬·크기는 아래 v1.6 CSS 블록이 맡습니다) */
+       v1.8 — 오른쪽 배지 열을 없애고 배지를 이름 아래로 내렸습니다. 왼쪽 사진 옆 오른쪽 영역은
+       위=아이디(이름), 아래=배지 줄(가로 한 줄·줄바꿈 허용) 두 줄이고 사진과 세로 중앙 정렬입니다.
+       배지 순서는 개인 등급(● 막달러·게스트)이 먼저, 권한 배지(🎖️ CAPTAIN·운영자 ADMIN)가 뒤.
+       크기·패딩·폰트는 v1.6에서 통일한 작은 알약 칩 그대로입니다. (배치·정렬은 위 v1.8 CSS 블록) */
     var chips = [];
-    if (m.isAdmin) chips.push('<span class="badge st-pending-t">ADMIN</span>');
-    if (m.captain) chips.push('<span class="badge st-active-t">🎖️ CAPTAIN</span>');
     chips.push(gradeBadge(d, false));
+    if (m.captain) chips.push('<span class="badge st-active-t">🎖️ CAPTAIN</span>');
+    if (m.isAdmin) chips.push('<span class="badge st-pending-t">ADMIN</span>');
     /* 이름은 아이디와 (이름) 사이에서만 줄이 바뀌게 나눕니다(글자 중간에서 끊기지 않게). */
     var dn = displayName(m), cut = dn.indexOf("(");
     var nameHtml = (cut > 0 && dn.charAt(dn.length - 1) === ")")
@@ -2899,8 +2919,10 @@ body{
       '<div class="hello hello-hero">' +
         '<div class="hero-row">' +
           avatarHtml(m, "hero-av " + st.cls) +
-          '<div class="hero-mid"><h1 class="hello-n">' + nameHtml + '</h1></div>' +
-          '<div class="hero-chips' + (chips.length === 2 ? " n2" : "") + '">' + chips.join("") + '</div>' +
+          '<div class="hero-mid">' +
+            '<h1 class="hello-n">' + nameHtml + '</h1>' +
+            '<div class="hero-chips">' + chips.join("") + '</div>' +
+          '</div>' +
         '</div>' +
       '</div>' +
       attSummary(m, d) +
@@ -3289,32 +3311,29 @@ body{
   function rankRow(m, d, rank, isMe) {
     var medal = medalOf(rank);
     var split = visitSplit(m);
+    var stk = typeof d.streak === "number" ? d.streak : calcStreak(m);
+    var stkHtml = '<b class="rk-streak' + (stk >= 2 ? " hot" : (stk ? "" : " zero")) + '">' +
+      (stk > 0 ? "🔥 " + stk + "연속" : "연속 0회") + '</b>';
     return '<li class="rk ' + (medal ? "top" : "") + (isMe ? " me" : "") + '">' +
       '<span class="rk-pos">' + (medal || rank) + '</span>' +
       rankAvatarHtml(m) +
       '<span class="rk-n">' + esc(displayName(m)) + (isMe ? '<i>나</i>' : '') +
-        '<em class="rk-split">막달러 ' + split.member + ' · 게스트 ' + split.guest + '</em></span>' +
+        '<em class="rk-split">막달러 ' + split.member + ' · 게스트 ' + split.guest + ' · ' + stkHtml + '</em></span>' +
       '<span class="rk-c"><b>' + m.visits.length + '</b>회</span>' +
       '<span class="rk-d">' + (d.last ? fmtShort(d.last) : '-') + '</span>' +
     '</li>';
   }
 
-  /* 출석 현황 — 마이페이지 최상단 요약 (출석 당시 등급별 횟수 + 범례) */
+  /* 출석 현황 — 마이페이지 최상단 요약 (출석 당시 등급별 횟수 + 범례)
+     v1.8 — 네 번째 칸을 '분기 자격'에서 '연속 출석'으로 바꿉니다(연속 주간 수, 없으면 0회).
+     분기 자격은 아래 패스 카드(VALID)·퀘스트 카드에서 그대로 보입니다. */
   function attSummary(m, d) {
     var split = visitSplit(m);
     var lastBit = d.last ? fmtShort(d.last) : "-";
-    var fourthK, fourthV, fourthC = "";
-    if (d.state === "active") {
-      fourthK = "분기 자격"; fourthV = d.qCount > 0 ? "유지" : "대기"; fourthC = "on";
-    } else if (d.state === "warn") {
-      fourthK = "분기 마감"; fourthV = "D-" + d.dday; fourthC = "am";
-    } else if (d.state === "pending") {
-      fourthK = "심사"; fourthV = "확인 중"; fourthC = "cy";
-    } else if (d.state === "guest") {
-      fourthK = "3회 미션"; fourthV = Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED; fourthC = "cy";
-    } else {
-      fourthK = "재도전"; fourthV = Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED; fourthC = "am";
-    }
+    var stk = typeof d.streak === "number" ? d.streak : calcStreak(m);
+    var stkK = "연속 출석";
+    var stkV = stk > 0 ? "🔥 " + stk + "연속" : "0회";
+    var stkC = stk >= 2 ? "on" : (stk === 0 ? "off" : "");
     return '' +
       '<section class="hud" style="padding:14px 14px 15px">' +
         '<div class="sec-h"><h2>출석 현황</h2><em>ATTENDANCE</em><span class="right">' + esc(d.q.name) + ' · ' + (d.qCount ? d.qCount + "회 출석" : "미출석") + '</span></div>' +
@@ -3322,7 +3341,7 @@ body{
           '<div><span>이번 분기</span><b class="' + (d.qCount ? "on" : "off") + '">' + d.qCount + '회</b></div>' +
           '<div><span>누적 출석</span><b>' + m.visits.length + '회</b></div>' +
           '<div><span>최근 출석</span><b>' + lastBit + '</b></div>' +
-          '<div><span>' + fourthK + '</span><b class="' + fourthC + '">' + fourthV + '</b></div>' +
+          '<div><span>' + stkK + '</span><b class="' + stkC + '" data-kpi="streak">' + stkV + '</b></div>' +
         '</div>' +
         '<div class="att-split">' +
           '<span class="as-b g-member"><span class="gd"></span>막달러 <b>' + split.member + '</b>회</span>' +
