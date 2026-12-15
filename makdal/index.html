@@ -905,7 +905,7 @@ ul,ol{list-style:none}
 .code-meta .due{color:var(--amber);font-weight:700}
 .code-meta .mini-btn{margin-left:auto}
 
-/* ── 막달러 출석 랭킹 ── */
+/* ── 막달리기 출석 랭킹 ── */
 .rank-card{border-color:rgba(169,119,46,.26);background:linear-gradient(180deg,rgba(169,119,46,.07),rgba(250,246,239,.97) 55%,#FAF6EE)}
 .rank-me-bar{display:flex;align-items:center;gap:9px;margin-top:11px;padding:10px 12px;border-radius:13px;background:linear-gradient(100deg,rgba(63,93,73,.17),rgba(110,90,115,.05));border:1px solid rgba(63,93,73,.42)}
 .rank-me-bar .k{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.16em;color:rgba(63,93,73,.82)}
@@ -1659,6 +1659,31 @@ body{
 .hello-n .hn{display:inline-flex;align-items:center;gap:9px;vertical-align:middle;min-width:0}
 .hello-n .hn .av{width:38px;height:38px;border-radius:50%;font-size:15px}
 
+/* ── v1.6 MY 상단 히어로 — 한 줄 정렬 + 배지 크기 통일 ──
+   왼쪽 원형 사진(60px) · 가운데 아이디(이름) · 오른쪽 배지 열.
+   배지 열은 사진과 같은 높이(60px) 안에서 위=CAPTAIN/ADMIN, 아래=● 등급 순으로 오른쪽에 붙고,
+   배지가 1개뿐이면(.n2 아님) 그 높이에서 세로 중앙에 옵니다.
+   등급 배지는 CAPTAIN 칩과 같은 폰트·크기·패딩·테두리로 맞추고, 구분은 점(●) 색만 남깁니다. */
+.hello-hero{padding:6px 2px 0}
+.hero-row{display:flex;align-items:center;gap:10px;min-width:0}
+.hero-row .av.hero-av{width:60px;height:60px;flex:0 0 auto;border-radius:50%;font-size:20px}
+.hero-mid{flex:1 1 auto;min-width:0}
+.hero-mid .hello-n{
+  display:block;margin:0;font-family:var(--f-head);font-weight:900;
+  font-size:21px;line-height:1.24;letter-spacing:-.025em;
+}
+.hero-mid .hello-n .hn-p{font-style:normal;display:inline-block;vertical-align:top;max-width:100%}
+.hero-chips{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;flex:0 0 auto}
+.hero-chips.n2{height:60px;justify-content:space-between}
+.hero-chips>.badge,
+.hero-chips>.grade-badge{
+  display:inline-flex;align-items:center;flex:0 0 auto;gap:5px;
+  font-family:var(--f-disp);font-size:9.5px;font-weight:700;letter-spacing:.08em;line-height:1.15;
+  padding:3px 8px;border-radius:999px;white-space:nowrap;
+}
+.hero-chips>.grade-badge{font-family:var(--f-head);font-weight:800;letter-spacing:.02em}
+.hero-chips>.grade-badge .gd{width:5px;height:5px;margin:0}
+
 /* ☰ → 계정 설정 오버레이 — 패널 안의 카드 테두리를 겹치지 않게 정리 */
 #acctWrap{padding:0;border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin-top:16px}
 #acctWrap .set-card{padding:0;margin-top:0;border:0;background:transparent;box-shadow:none}
@@ -1857,9 +1882,9 @@ body{
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
   /* 저장 키는 v1.1 그대로 둡니다 — 이미 이 브라우저에 저장된 데모 데이터(명단·출석·방)를
-     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:15 · v1.5는 MY 상단 정리·출석 체크 진입 변경만). */
+     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:16 · v1.6은 MY 상단 히어로 한 줄 정렬·배지 크기 통일·랭킹 제목 변경만). */
   var STORE_KEY = "makdal.proto.v11";
-  var APP_VER = "v1.5";                   // 하단 표기 · 저장 키와 함께 올립니다
+  var APP_VER = "v1.6";                   // 하단 표기 · 저장 키와 함께 올립니다
   var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
   var HASH_ALGO = "SHA-256";                // 비밀번호 단방향 해시
   var HASH_SALT_BYTES = 16;                 // 사람마다 다른 salt
@@ -2508,7 +2533,7 @@ body{
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 15, members: state.members, requests: state.requests, sessionId: state.sessionId,
+        v: 16, members: state.members, requests: state.requests, sessionId: state.sessionId,
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
         events: state.events, rsvps: state.rsvps, attended: state.attended
       }));
@@ -2627,7 +2652,7 @@ body{
   function isPassHolder(d) { return d.state === "active" || d.state === "warn"; }
   function usesSharedCode(d) { return !isPassHolder(d); }
 
-  /* ────────────────────────────  막달러 출석 랭킹  ──────────────────────────── */
+  /* ────────────────────────────  막달리기 출석 랭킹  ──────────────────────────── */
   /* 누적 출석 횟수 내림차순 · 동점은 최근 출석일이 더 최신인 사람 우선 */
   function memberRanking() {
     var rows = allRows().filter(function (r) { return isPassHolder(r.d); });
@@ -2857,17 +2882,27 @@ body{
     var d = derive(m);
     var st = ST[d.state];
     /* v1.5 — MY 상단 정리: 영문 역할·번호 라벨(PLAYER · MK-…), 이름 옆 등급 배지(🟢 MAKDALER),
-       히어로 서브텍스트를 모두 뺐습니다. 등급은 우측 상단 배지 하나로만 보여 주고,
-       캡틴·운영자 구분 배지(🎖️ CAPTAIN · ADMIN)는 그대로 둡니다.
-       상태 안내(D-day·게스트 진행 등)는 아래 출석 현황·패스 카드가 대신합니다. */
+       히어로 서브텍스트를 모두 뺐습니다.
+       v1.6 — 히어로를 한 줄로 묶습니다: 왼쪽 원형 사진(60px) · 가운데 아이디(이름) · 오른쪽 배지 열.
+       등급(● 막달러·게스트) 배지는 🎖️ CAPTAIN 칩과 같은 크기·패딩·폰트로 맞추고,
+       사진과 같은 높이 안에서 위=CAPTAIN(운영자는 ADMIN), 아래=등급 순으로 오른쪽 정렬해 쌓습니다.
+       배지가 1개뿐이면 그 높이에서 세로 중앙 정렬합니다. (열 정렬·크기는 아래 v1.6 CSS 블록이 맡습니다) */
+    var chips = [];
+    if (m.isAdmin) chips.push('<span class="badge st-pending-t">ADMIN</span>');
+    if (m.captain) chips.push('<span class="badge st-active-t">🎖️ CAPTAIN</span>');
+    chips.push(gradeBadge(d, false));
+    /* 이름은 아이디와 (이름) 사이에서만 줄이 바뀌게 나눕니다(글자 중간에서 끊기지 않게). */
+    var dn = displayName(m), cut = dn.indexOf("(");
+    var nameHtml = (cut > 0 && dn.charAt(dn.length - 1) === ")")
+      ? '<i class="hn-p">' + esc(dn.slice(0, cut)) + '</i><i class="hn-p">' + esc(dn.slice(cut)) + '</i>'
+      : esc(dn);
     return '' +
-      '<div class="hello">' +
-        '<div class="hello-top">' +
-          gradeBadge(d, true) +
+      '<div class="hello hello-hero">' +
+        '<div class="hero-row">' +
+          avatarHtml(m, "hero-av " + st.cls) +
+          '<div class="hero-mid"><h1 class="hello-n">' + nameHtml + '</h1></div>' +
+          '<div class="hero-chips' + (chips.length === 2 ? " n2" : "") + '">' + chips.join("") + '</div>' +
         '</div>' +
-        '<h1 class="hello-n"><span class="hn">' + avatarHtml(m, st.cls) + esc(displayName(m)) + '</span>' +
-          (m.isAdmin ? ' <span class="badge st-pending-t">ADMIN</span>' : '') +
-          (m.captain ? ' <span class="badge st-active-t">🎖️ CAPTAIN</span>' : '') + '</h1>' +
       '</div>' +
       attSummary(m, d) +
       logCard(m, d) +
@@ -3235,7 +3270,7 @@ body{
     return '' +
       '<div class="hello">' +
         '<div class="hello-eyebrow">RANKING · MAKDALER ONLY</div>' +
-        '<h1 class="hello-n">🏆 막달러 출석 랭킹 <span class="badge st-active-t">🔒 멤버 전용</span></h1>' +
+        '<h1 class="hello-n">🏆 막달리기 출석 랭킹 <span class="badge st-active-t">🔒 멤버 전용</span></h1>' +
         '<p class="hello-s">누적 출석 순위입니다. 동점이면 최근 출석일이 더 빠른 막달러가 앞섭니다.</p>' +
       '</div>' +
       '<section class="hud rank-card">' +
