@@ -2063,7 +2063,10 @@ ul,ol{list-style:none}
       ui.view = "me";
       $("viewMe").hidden = false;
       $("viewAdmin").hidden = true;
-      $("viewMe").innerHTML = renderMemberView(s);
+      $("viewMe").innerHTML = (function () {
+        try { return renderMemberView(s); }
+        catch (err) { return '<pre style="color:#ff4f6d;font-size:12px;white-space:pre-wrap">' + esc(String(err && err.stack || err)) + '</pre>'; }
+      })();
     }
     renderSheet();
   }
