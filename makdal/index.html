@@ -1620,30 +1620,28 @@ body{
 .hero-check .badge.st-active-t{background:rgba(78,107,88,.10)}
 .hp-qline{color:#2B2825}
 
-/* ── v1.3 캘린더 날짜 팝업 (작은 모달) ── */
-.calpop{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(12px + env(safe-area-inset-bottom,0px))}
-.calpop-bg{position:absolute;inset:0;background:rgba(31,29,26,.34);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fade .16s}
+/* ── v1.4 캘린더 날짜 옆 미니 팝오버 ──
+   날짜를 탭하면 그 셀 바로 옆에 작은 말풍선이 뜹니다. 배경 흐림·딤은 없고(달력이 그대로 보임),
+   내용은 그날 일정 타이틀만. 화면 밖으로 나가지 않도록 좌우/상하를 자동 보정합니다(placeCalPop). */
+.calpop{position:fixed;inset:0;z-index:96;pointer-events:none}
+.calpop[hidden]{display:none}
 .calpop-card{
-  position:relative;width:100%;max-width:380px;max-height:72vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  border-radius:20px;border:1px solid var(--line2);background:linear-gradient(180deg,#FFFDFA,#F7F2E9);
-  box-shadow:0 -16px 46px -26px rgba(31,29,26,.55);padding:13px 14px 15px;
-  animation:calpopIn .2s cubic-bezier(.2,.8,.2,1);
+  position:absolute;left:0;top:0;pointer-events:auto;
+  width:max-content;min-width:96px;max-width:196px;
+  border-radius:13px;border:1px solid var(--line2);background:#FFFDFA;
+  box-shadow:0 12px 28px -14px rgba(31,29,26,.46),0 2px 6px -3px rgba(31,29,26,.16);
+  padding:6px 7px;text-align:left;
+  animation:calpopIn .13s ease-out;
 }
-@keyframes calpopIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-.calpop-h{display:flex;align-items:center;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--line)}
-.calpop-h b{font-family:var(--f-serif);font-size:15.5px;font-weight:700;color:#1F1D1A;letter-spacing:-.01em}
-.calpop-h span.cp-wd{font-family:var(--f-disp);font-size:10px;letter-spacing:.14em;color:#8C8377}
-.calpop-h .sheet-x{margin-left:auto;width:30px;height:30px;border-radius:9px}
-.cp-list{display:flex;flex-direction:column;gap:7px;margin-top:11px}
-.cp-item{display:flex;align-items:center;gap:8px;width:100%;padding:10px 11px;border-radius:13px;border:1px solid var(--line2);background:#FFFFFF;text-align:left;color:inherit}
+@keyframes calpopIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.cp-list{display:flex;flex-direction:column;gap:1px}
+.cp-item{display:flex;align-items:center;gap:6px;width:100%;padding:5px 5px;border:0;border-radius:8px;background:transparent;text-align:left;color:inherit;cursor:pointer}
 .cp-item:active{background:#F1EADD}
-.cp-item .mt-badge{flex:0 0 auto}
-.cp-t{flex:1 1 auto;min-width:0;font-family:var(--f-head);font-size:13px;font-weight:800;color:#1F1D1A;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cp-time{flex:0 0 auto;font-family:var(--f-disp);font-size:11px;color:#8C8377;font-variant-numeric:tabular-nums}
-.cp-empty{margin-top:12px;font-size:12.5px;color:var(--muted);line-height:1.55}
-.calpop-foot{margin-top:12px;display:flex;flex-direction:column;gap:6px}
-.calpop-foot .mini-btn{width:100%;height:42px}
-.calpop-note{margin:0;font-size:11px;color:#8C8377;line-height:1.5}
+.cp-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;display:block}
+.cp-t{flex:1 1 auto;min-width:0;font-family:var(--f-head);font-size:11.5px;font-weight:800;color:#1F1D1A;letter-spacing:-.01em;line-height:1.32;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.cp-empty{margin:2px 5px;font-size:11px;color:var(--muted);line-height:1.4;white-space:nowrap}
+.cp-add{margin-top:5px;align-self:flex-start;height:24px;padding:0 9px;border-radius:7px;border:1px dashed rgba(63,93,73,.45);background:rgba(255,255,255,.72);font-family:var(--f-disp);font-size:10px;font-weight:700;letter-spacing:.02em;color:#3F5D49;cursor:pointer;white-space:nowrap}
+.cp-add:active{background:#EAF0E8}
 
 /* ── v1.3 MY 상단 원형 프로필 사진 ── */
 .hello-n .hn{display:inline-flex;align-items:center;gap:9px;vertical-align:middle;min-width:0}
@@ -1824,14 +1822,9 @@ body{
   <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-label="참가자 상세"></div>
 </div>
 
-<!-- 캘린더 날짜 팝업 (v1.3 · 작은 모달) -->
+<!-- 캘린더 날짜 옆 미니 팝오버 (v1.4 · 배경 흐림 없음 · 타이틀만) -->
 <div id="calpop" class="calpop" hidden>
-  <div class="calpop-bg" data-act="calpop-close"></div>
-  <div class="calpop-card" role="dialog" aria-modal="true" aria-labelledby="calpopTitle">
-    <div class="calpop-h">
-      <b id="calpopTitle">-</b><span class="cp-wd" id="calpopWd"></span>
-      <button class="sheet-x" data-act="calpop-close" aria-label="닫기">✕</button>
-    </div>
+  <div class="calpop-card" id="calpopCard" role="dialog" aria-label="선택한 날짜 일정">
     <div id="calpopBody"></div>
   </div>
 </div>
@@ -1857,9 +1850,9 @@ body{
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
   /* 저장 키는 v1.1 그대로 둡니다 — 이미 이 브라우저에 저장된 데모 데이터(명단·출석·방)를
-     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:13 · v1.3은 저장 구조 변경 없음). */
+     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:14 · v1.4는 저장 구조 변경 없음). */
   var STORE_KEY = "makdal.proto.v11";
-  var APP_VER = "v1.3";                   // 하단 표기 · 저장 키와 함께 올립니다
+  var APP_VER = "v1.4";                   // 하단 표기 · 저장 키와 함께 올립니다
   var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
   var HASH_ALGO = "SHA-256";                // 비밀번호 단방향 해시
   var HASH_SALT_BYTES = 16;                 // 사람마다 다른 salt
@@ -2508,7 +2501,7 @@ body{
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 13, members: state.members, requests: state.requests, sessionId: state.sessionId,
+        v: 14, members: state.members, requests: state.requests, sessionId: state.sessionId,
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
         events: state.events, rsvps: state.rsvps, attended: state.attended
       }));
@@ -2722,7 +2715,8 @@ body{
      [막달러 등록]과 [운영자 설정]은 오버레이로 열려서
      보던 화면을 잃지 않고 닫기(←)로 돌아옵니다.                     */
   function setLock() {
-    if (ui.ovl || ui.menu || ui.calPop) document.body.classList.add("locked");
+    /* v1.4 — 날짜 미니 팝오버는 배경 조작을 막지 않는 말풍선이라 스크롤 잠금에서 빠집니다. */
+    if (ui.ovl || ui.menu) document.body.classList.add("locked");
     else document.body.classList.remove("locked");
   }
   function renderMenu() {
@@ -2990,15 +2984,14 @@ body{
         '<div class="cal-leg">' + CAT_ORDER.map(function (c) {
           return '<span><i style="background:' + CATS[c].color + '"></i>' + CATS[c].label + '</span>';
         }).join("") + '</div>' +
-        '<p class="hint">날짜를 탭하면 그날 일정이 작은 팝업으로 뜨고, 팝업에서 일정을 누르면 모임 상세로 넘어갑니다.</p>' +
+        '<p class="hint">날짜를 탭하면 그날 일정이 그 날짜 옆에 작게 뜨고, 일정 타이틀을 누르면 모임 상세로 넘어갑니다.</p>' +
       '</section>';
   }
 
-  /* ── 캘린더 날짜 팝업 (v1.3) ────────────────────────────────
-     날짜를 탭하면 아래 목록을 필터링하는 대신 작은 모달을 띄웁니다.
-     · 일정이 있으면: 그날 일정 목록(종류 배지 + 제목 + 시간), 하단 [+ 일정 추가]
-     · 일정이 없으면: 안내 한 줄 + [+ 일정 추가] (게스트는 안내 한 줄만)
-     · 일정을 누르면 팝업을 닫고 모임 상세(#mdetail)로 이동합니다.
+  /* ── 캘린더 날짜 옆 미니 팝오버 (v1.4) ──────────────────────
+     날짜를 탭하면 그 셀 바로 옆에 작은 말풍선이 뜹니다. 배경 흐림·딤 없이 달력이 그대로 보입니다.
+     · 일정이 있으면: 그날 일정 타이틀만(종류 점 색) — 타이틀을 누르면 모임 상세(#mdetail)로
+     · 일정이 없으면: 정식 막달러·운영자는 [+ 일정 추가]만, 게스트는 '일정 없음' 한 줄
      · [+ 일정 추가]는 그 날짜가 채워진 새 이벤트 방 개설 폼을 엽니다. */
   function meetingsOnDate(iso) {
     var out = [];
@@ -3007,47 +3000,76 @@ body{
     return out.sort(sortMeetings);
   }
   function canAddMeeting() { return isMakerSession(session()); }
+  function calPopCell(iso) {
+    if (!iso) return null;
+    return document.querySelector('.cal-d[data-d="' + iso + '"]');
+  }
+  /* 팝오버 위치 — 선택한 날짜 셀 옆에 붙이되, 화면(390px) 좌우·상하 밖으로 나가지 않게 자동 보정.
+     오른쪽에 자리가 없으면 왼쪽으로, 왼쪽에도 없으면 자리가 넓은 쪽으로 붙이고 안쪽으로 밀어 넣습니다.
+     스크롤·창 크기 변경 때도 다시 계산하며, 셀이 화면 밖으로 완전히 벗어나면 잠시 숨깁니다. */
+  function placeCalPop() {
+    var box = $("calpop"), card = $("calpopCard");
+    if (!box || !card || !ui.calPop) return;
+    var cell = calPopCell(ui.calPop);
+    if (!cell || !document.body.contains(cell)) { box.hidden = true; return; }
+    var r = cell.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 844;
+    var gap = 7, pad = 8;
+    if (r.bottom < 2 || r.top > vh - 2 || r.right < 2 || r.left > vw - 2) { box.hidden = true; return; }
+    box.hidden = false;                       /* 폭·높이를 재려면 먼저 보여야 합니다 */
+    var w = card.offsetWidth, h = card.offsetHeight;
+    var rightRoom = (vw - pad) - (r.right + gap);
+    var leftRoom = (r.left - gap) - pad;
+    var left;
+    if (rightRoom >= w) left = r.right + gap;
+    else if (leftRoom >= w) left = r.left - gap - w;
+    else if (rightRoom >= leftRoom) left = r.right + gap;
+    else left = r.left - gap - w;
+    left = Math.max(pad, Math.min(left, vw - pad - w));
+    var top = r.top + r.height / 2 - h / 2;
+    top = Math.max(pad, Math.min(top, vh - pad - h));
+    card.style.left = Math.round(left) + "px";
+    card.style.top = Math.round(top) + "px";
+  }
   function openCalPop(iso) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return;
+    if (ui.calPop === iso) { closeCalPop(); return; }   /* 같은 날짜를 다시 탭하면 닫힘 */
     ui.calPop = iso;
     render();
   }
   function closeCalPop() {
+    if (!ui.calPop) return;
     ui.calPop = null;
     render();
   }
   function renderCalPop() {
-    var box = $("calpop");
+    var box = $("calpop"), card = $("calpopCard");
     if (!box) return;
     var iso = ui.calPop;
     if (!iso || !session()) { box.hidden = true; setLock(); return; }
+    if (!calPopCell(iso)) { ui.calPop = null; box.hidden = true; setLock(); return; }
     var list = meetingsOnDate(iso);
     var maker = canAddMeeting();
-    $("calpopTitle").textContent = fmt(iso) + " (" + wd(iso) + ")";
-    $("calpopWd").textContent = list.length ? list.length + "개 일정" : "";
-
     var body = "";
     if (list.length) {
       body += '<div class="cp-list">' + list.map(function (mt) {
         var cat = catOf(mt), C = CATS[cat];
         return '<button class="cp-item" data-act="calpop-open" data-key="' + esc(mt.key) + '" aria-label="' + esc(mt.title) + ' 상세 보기">' +
-            '<span class="mt-badge b-' + cat + '"><i class="cd"></i>' + C.label + '</span>' +
+            '<i class="cp-dot" style="background:' + C.color + '"></i>' +
             '<span class="cp-t">' + esc(mt.title) + '</span>' +
-            '<span class="cp-time">' + esc(mt.time) + '</span>' +
           '</button>';
       }).join("") + '</div>';
-    } else {
-      body += '<p class="cp-empty">등록된 일정이 없습니다.</p>';
+    } else if (!maker) {
+      body += '<p class="cp-empty">일정 없음</p>';
     }
-
-    body += '<div class="calpop-foot">' +
-      (maker
-        ? '<button class="mini-btn primary" data-act="calpop-add" data-d="' + esc(iso) + '">+ 일정 추가</button>'
-        : '<p class="calpop-note">일정 추가는 막달러(정식 멤버)와 운영자만 할 수 있어요.</p>') +
-    '</div>';
-
+    if (maker) {
+      body += '<button class="cp-add" data-act="calpop-add" data-d="' + esc(iso) + '">+ 일정 추가</button>';
+    }
     $("calpopBody").innerHTML = body;
+    if (card) card.setAttribute("aria-label", fmt(iso) + " (" + wd(iso) + ") 일정");
     box.hidden = false;
+    placeCalPop();
     setLock();
   }
 
@@ -5342,6 +5364,10 @@ body{
     var act = el.getAttribute("data-act");
     var id = el.getAttribute("data-id");
 
+    /* v1.4 — 날짜 미니 팝오버가 떠 있을 때 다른 곳(탭·버튼)을 누르면 먼저 조용히 닫습니다.
+       다른 날짜(cal-day)는 아래 openCalPop이 새 날짜로 바로 갈아 끼웁니다. */
+    if (ui.calPop && act !== "cal-day" && !(el.closest && el.closest("#calpop"))) closeCalPop();
+
     if (act === "gate-tab") { setGateTab(el.getAttribute("data-tab")); }
     else if (act === "menu-open") { ui.menu = true; renderMenu(); }
     else if (act === "menu-close") { ui.menu = false; renderMenu(); }
@@ -5402,7 +5428,6 @@ body{
     else if (act === "cal-day") {
       openCalPop(el.getAttribute("data-d"));
     }
-    else if (act === "calpop-close") { closeCalPop(); }
     else if (act === "calpop-open") {
       var pk = el.getAttribute("data-key");
       closeCalPop();
@@ -5548,6 +5573,16 @@ body{
   document.addEventListener("input", function (e) {
     if (e.target && e.target.id === "guestCodeIn") ui.codeDraft = e.target.value;
   });
+
+  /* v1.4 — 날짜 미니 팝오버: 바깥(빈 곳)을 살짝 누르면 닫히고, 스크롤·창 크기 변경에 위치를 다시 잡습니다. */
+  document.addEventListener("click", function (e) {
+    if (!ui.calPop) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest("#calpop") || t.closest(".cal-d"))) return;
+    closeCalPop();
+  });
+  window.addEventListener("scroll", function () { if (ui.calPop) placeCalPop(); }, { capture: true, passive: true });
+  window.addEventListener("resize", function () { if (ui.calPop) placeCalPop(); });
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target && e.target.id === "newGuestName") {
