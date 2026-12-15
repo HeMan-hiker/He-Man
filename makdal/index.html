@@ -793,6 +793,7 @@ ul,ol{list-style:none}
 .mt-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .mt-people{flex:1 1 110px;min-width:0;font-size:11.5px;color:var(--muted);line-height:1.5}
 .mt-people b{font-family:var(--f-disp);font-size:12.5px;color:#e6dcff}
+.mt-done{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 13px;border-radius:13px;background:rgba(185,255,61,.14);border:1px solid rgba(185,255,61,.45);color:#d6ff9e;font-family:var(--f-head);font-size:12.5px;font-weight:800;white-space:nowrap}
 .mt-foot .rsvp-btn{height:40px;padding:0 13px;font-size:12.5px}
 
 /* ── 출석 체크: 모임 선택기 · 방 요약 · 방 편집 ── */
@@ -1816,7 +1817,7 @@ body.locked{overflow:hidden}
       var badgeTxt = mt.kind === "regular" ? "정기런" : "이벤트";
       var btn;
       if (closed) btn = '<button class="rsvp-btn" disabled style="opacity:.55">마감된 모임</button>';
-      else if (here) btn = '<button class="rsvp-btn on" data-act="rsvp-toggle" data-key="' + esc(mt.key) + '" aria-pressed="true"><span class="em">✓</span>출석 완료</button>';
+      else if (here) btn = '<span class="mt-done">✓ 출석 완료</span>';
       else if (locked) btn = '<button class="rsvp-btn" disabled style="opacity:.55">막달러 전용</button>';
       else btn = '<button class="rsvp-btn ' + (on ? "on" : "") + '" data-act="rsvp-toggle" data-key="' + esc(mt.key) + '" aria-pressed="' + on + '"><span class="em">' + (on ? "✓" : "✋") + '</span>' + (on ? "신청 완료" : "참석 신청") + '</button>';
       return '<article class="mt-card ' + badgeCls + '">' +
@@ -1835,7 +1836,7 @@ body.locked{overflow:hidden}
           '<div class="mt-foot">' +
             '<span class="mt-people">신청 <b>' + people.length + '</b>명' +
               (names ? ' · 함께 신청 ' + esc(names) : '') +
-              (here ? ' · <b style="color:#eaffc9">출석 완료</b>' : (on ? ' · 현장에서 출석 체크' : '')) + '</span>' +
+              (on && !here ? ' · 현장에서 출석 체크' : '') + '</span>' +
             btn +
           '</div>' +
         '</article>';
