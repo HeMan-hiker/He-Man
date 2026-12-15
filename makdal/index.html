@@ -8,9 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>막달리기 — 멤버십 콘솔 (시안)</title>
-<meta name="description" content="막달리기 월요 러닝 모임 출결 대시보드 시안 — 출석 체크 중심, 게스트 3회 출석 미션, 안씨막걸리 30% 멤버십 패스, 90일 유지 게이지.">
-<meta property="og:title" content="막달리기 — 멤버십 콘솔">
+<title>막달리기 — 막달러 콘솔 (시안 v0.4)</title>
+<meta name="description" content="막달리기 월요 러닝 모임 출결 콘솔 — 게스트 3회 출석 미션, 안씨막걸리 30% 막달러 패스, 90일 유지 게이지.">
+<meta property="og:title" content="막달리기 — 막달러 콘솔">
 <meta property="og:description" content="월요일 한 번의 러닝이 30% 패스를 지켜줍니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://heman-hiker.github.io/He-Man/makdal/">
@@ -184,40 +184,6 @@ ul,ol{list-style:none}
 .shake{animation:shake .34s}
 @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-6px)}44%{transform:translateX(5px)}66%{transform:translateX(-3px)}88%{transform:translateX(2px)}}
 
-.demo{margin-top:24px}
-.demo-h{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
-.demo-h b{font-family:var(--f-head);font-size:12.5px;font-weight:800;color:#dbe7f1}
-.demo-h span{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.18em;color:var(--dim)}
-.demo-d{font-size:11.5px;color:var(--dim);margin-bottom:10px}
-.demo-list{display:flex;flex-direction:column;gap:8px}
-.dcard{
-  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
-  padding:11px 12px;border-radius:15px;
-  background:linear-gradient(180deg,rgba(18,26,37,.85),rgba(11,17,24,.85));
-  border:1px solid var(--line);
-  transition:border-color .15s, transform .12s, background .15s;
-}
-.dcard:active{transform:scale(.99)}
-.dcard:hover{border-color:var(--line2)}
-.dcard .ico{
-  width:34px;height:34px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;
-  font-size:15px;background:#0a1119;border:1px solid var(--line2);
-}
-.dcard .who{flex:1;min-width:0}
-.dcard .who b{display:block;font-size:13.5px;font-weight:700;color:#eef6fb;letter-spacing:-.01em}
-.dcard .who b i{font-family:var(--f-disp);font-style:normal;color:var(--dim);font-size:11px;margin-left:6px;letter-spacing:.06em}
-.dcard .who span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dcard .go{font-family:var(--f-disp);color:var(--dim);font-size:15px}
-.dcard.s-active{border-color:rgba(185,255,61,.22)}
-.dcard.s-warn{border-color:rgba(255,194,77,.24)}
-.dcard.s-pending{border-color:rgba(47,228,255,.24)}
-.dcard.s-expired{border-color:rgba(255,79,109,.22)}
-.dcard.s-admin{border-color:rgba(160,125,255,.26)}
-.demo-admin{margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.demo-admin .dcard{padding:9px 10px}
-.demo-admin .ico{width:28px;height:28px;border-radius:9px;font-size:13px}
-.demo-admin .who b{font-size:12.5px}
-.demo-admin .who span{font-size:10.5px}
 .fine{margin-top:20px;font-size:11px;color:#46586a;line-height:1.6;text-align:center}
 
 /* ── 상단바 ── */
@@ -679,28 +645,24 @@ ul,ol{list-style:none}
 .foot .reset:active{background:rgba(255,255,255,.04)}
 .foot .demo-date{margin-top:12px;font-family:var(--f-disp);letter-spacing:.1em;font-size:9.5px;color:#38495a}
 
-/* ── 룸 스위치 (게이트) ── */
-.room-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:22px;padding:5px;border-radius:16px;background:#070d13;border:1px solid var(--line)}
-.room-btn{
-  display:flex;align-items:center;justify-content:center;gap:6px;
-  padding:11px 8px;border-radius:12px;border:1px solid transparent;
-  font-family:var(--f-head);font-size:12.5px;font-weight:800;color:var(--muted);
+/* ── 입장 탭 (게이트) — 막달러 로그인 · 막달러 입장 요청 · 게스트 입장 ── */
+.gate-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:22px;padding:5px;border-radius:16px;background:#070d13;border:1px solid var(--line)}
+.gate-tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:11px 4px;border-radius:12px;border:1px solid transparent;
+  font-family:var(--f-head);font-size:11.5px;font-weight:800;color:var(--muted);
+  line-height:1.25;text-align:center;letter-spacing:-.02em;
   transition:color .15s, background .15s, border-color .15s;
 }
-.room-btn .rb-ico{font-size:12px;filter:grayscale(1);opacity:.65;transition:filter .15s,opacity .15s}
-.room-btn.on{color:#fff;background:rgba(255,255,255,.05);border-color:var(--line2)}
-.room-btn.on .rb-ico{filter:none;opacity:1}
-.room-btn[data-room="member"].on{background:linear-gradient(180deg,rgba(185,255,61,.17),rgba(185,255,61,.04));border-color:rgba(185,255,61,.42);box-shadow:0 0 26px -16px rgba(185,255,61,.95)}
-.room-btn[data-room="guest"].on{background:linear-gradient(180deg,rgba(47,228,255,.17),rgba(47,228,255,.04));border-color:rgba(47,228,255,.44);box-shadow:0 0 26px -16px rgba(47,228,255,.95)}
-.room-note{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6;padding:0 2px}
-.room-note b{color:#e2eef7;font-weight:700}
-
-/* ── 입장 방식 전환 (기존 로그인 · 처음 입장 요청) ── */
-.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:20px;padding:4px;border-radius:14px;background:#070d13;border:1px solid var(--line)}
-.mode-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border-radius:11px;border:1px solid transparent;font-family:var(--f-head);font-size:12.5px;font-weight:800;color:var(--muted);transition:color .15s,background .15s,border-color .15s}
-.mode-btn.on{background:rgba(255,255,255,.055);border-color:var(--line2);color:#fff}
-.mode-btn.on[data-mode="request"]{border-color:rgba(185,255,61,.42);background:linear-gradient(180deg,rgba(185,255,61,.17),rgba(185,255,61,.03));color:#eaffc9;box-shadow:0 0 24px -16px rgba(185,255,61,.95)}
-.mode-switch + .panel{margin-top:12px}
+.gate-tab .gt-ico{font-size:14px;filter:grayscale(1);opacity:.6;transition:filter .15s,opacity .15s}
+.gate-tab.on{color:#fff;background:rgba(255,255,255,.055);border-color:var(--line2)}
+.gate-tab.on .gt-ico{filter:none;opacity:1}
+.gate-tab[data-tab="login"].on{border-color:rgba(185,255,61,.42);background:linear-gradient(180deg,rgba(185,255,61,.17),rgba(185,255,61,.04));box-shadow:0 0 26px -16px rgba(185,255,61,.95)}
+.gate-tab[data-tab="request"].on{border-color:rgba(47,228,255,.44);background:linear-gradient(180deg,rgba(47,228,255,.16),rgba(47,228,255,.03));box-shadow:0 0 26px -16px rgba(47,228,255,.95)}
+.gate-tab[data-tab="guest"].on{border-color:rgba(160,125,255,.44);background:linear-gradient(180deg,rgba(160,125,255,.16),rgba(160,125,255,.03));box-shadow:0 0 26px -16px rgba(160,125,255,.9)}
+.gate-note{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6;padding:0 2px}
+.gate-note b{color:#e2eef7;font-weight:700}
+.gate-note + .panel{margin-top:12px}
 .field input.pw{letter-spacing:.18em;font-family:var(--f-disp)}
 .req-note{margin-top:10px;font-size:11.5px;color:var(--dim);line-height:1.55}
 .req-note b{color:#c9d8e4;font-weight:700}
@@ -773,7 +735,7 @@ ul,ol{list-style:none}
 .linkbox p{margin-top:6px;font-size:11px;color:var(--dim);line-height:1.55}
 .linkbox p b{color:#b7c8d6;font-weight:700}
 .linkbox .lb-url{margin-top:8px;padding:7px 9px;border-radius:9px;background:#070d13;border:1px solid var(--line);font-family:var(--f-disp);font-size:10.5px;color:#8fd8e6;word-break:break-all;line-height:1.4}
-.linkbox .lb-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.linkbox .lb-btns{display:grid;grid-template-columns:1fr;gap:6px;margin-top:9px}
 .linkbox button{height:40px;border-radius:11px;border:1px solid var(--line2);background:#0b1219;color:#cfdde8;font-size:11.5px;font-weight:700}
 .linkbox button:active{transform:scale(.98)}
 .linkbox button.hi{border-color:rgba(47,228,255,.42);background:rgba(47,228,255,.1);color:#bfeeff}
@@ -808,7 +770,7 @@ ul,ol{list-style:none}
 .code-meta .due{color:var(--amber);font-weight:700}
 .code-meta .mini-btn{margin-left:auto}
 
-/* ── 정식 멤버 출석 랭킹 ── */
+/* ── 막달러 출석 랭킹 ── */
 .rank-card{border-color:rgba(255,194,77,.26);background:linear-gradient(180deg,rgba(255,194,77,.07),rgba(10,16,23,.97) 55%,#0a1017)}
 .rank-me-bar{display:flex;align-items:center;gap:9px;margin-top:11px;padding:10px 12px;border-radius:13px;background:linear-gradient(100deg,rgba(185,255,61,.17),rgba(47,228,255,.05));border:1px solid rgba(185,255,61,.42)}
 .rank-me-bar .k{font-family:var(--f-disp);font-size:9.5px;letter-spacing:.16em;color:rgba(220,255,158,.82)}
@@ -864,10 +826,8 @@ ul,ol{list-style:none}
       매주 월요일 한 번의 러닝이 그 자격을 지켜줍니다.
     </p>
 
-    <div class="room-switch" id="roomSwitch" role="tablist" aria-label="입장할 룸 선택"></div>
-    <p class="room-note" id="roomNote"></p>
-
-    <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="입장 방식"></div>
+    <div class="gate-tabs" id="gateTabs" role="tablist" aria-label="입장 방법 선택"></div>
+    <p class="gate-note" id="gateNote"></p>
 
     <form class="panel" id="loginForm" autocomplete="off">
       <div class="field">
@@ -882,7 +842,7 @@ ul,ol{list-style:none}
         <label for="inCode" id="codeLabel">게스트 공통 코드 · GUEST CODE</label>
         <input id="inCode" class="code" name="code" type="text" placeholder="공통 코드 (공지 확인)" autocapitalize="characters" enterkeyhint="go" maxlength="12">
       </div>
-      <button class="btn-main" type="submit" id="loginBtn">출석 콘솔 입장</button>
+      <button class="btn-main" type="submit" id="loginBtn">막달러 로그인</button>
       <p class="err" id="loginErr"><span>⚠</span><span id="loginErrTx">성명과 비밀번호를 확인해 주세요.</span></p>
     </form>
 
@@ -901,24 +861,21 @@ ul,ol{list-style:none}
       </div>
       <button class="btn-main" type="submit">입장 요청</button>
       <p class="err" id="reqErr"><span>⚠</span><span id="reqErrTx">이름과 비밀번호를 확인해 주세요.</span></p>
-      <p class="req-note">입장 요청은 <b>운영진 승인 후</b> 효력이 생깁니다. 승인이 끝나면 <b>이 이름과 비밀번호</b>로 [기존 로그인]에서 입장하세요.</p>
+      <p class="req-note">입장 요청은 <b>운영진 승인 후</b> 효력이 생깁니다. 승인이 끝나면 <b>이 이름과 비밀번호</b>로 [막달러 로그인]에서 입장하세요.</p>
     </form>
 
     <div class="panel req-done" id="reqDone" hidden></div>
 
-    <div class="demo" id="demoWrap"></div>
-
     <div class="linkbox">
-      <div class="lb-h">🔗 룸별 링크 공유 <span>SHARE</span></div>
-      <p>카톡 멤버방·게스트방 공지에 각각 붙여 넣으면 해당 룸으로 바로 열립니다. 지금 보는 링크는 <b id="linkRoomLabel">정식 멤버 룸</b>입니다.</p>
+      <div class="lb-h">🔗 공유 링크 <span>SHARE</span></div>
+      <p>링크 <b>하나</b>만 멤버방·게스트방 공지에 붙여 넣으면 됩니다. 들어온 사람이 <b>막달러 로그인</b>·<b>막달러 입장 요청</b>·<b>게스트 입장</b> 중 맞는 탭을 골라 들어옵니다.</p>
       <div class="lb-url" id="roomUrl"></div>
       <div class="lb-btns">
-        <button data-act="copy-link" data-room="member">멤버 룸 링크 복사</button>
-        <button class="hi" data-act="copy-link" data-room="guest">게스트 룸 링크 복사</button>
+        <button class="hi" data-act="copy-link">링크 복사</button>
       </div>
     </div>
 
-    <p class="fine">막달리기 멤버십 콘솔 · 시안 v0.3<br>모든 수치는 샘플 데이터이며, 조작 내용은 이 브라우저에만 저장됩니다.</p>
+    <p class="fine">막달리기 막달러 콘솔 · 시안 v0.4<br>샘플 데이터로 동작하며, 입력·조작 내용은 이 브라우저에만 저장됩니다.</p>
   </div>
 </div>
 
@@ -927,9 +884,9 @@ ul,ol{list-style:none}
   <header class="top">
     <div class="top-in">
       <span class="logo-mark">M</span>
-      <span class="logo-txt"><b>MAKDAL</b><small id="topSub">MEMBERSHIP CONSOLE</small></span>
+      <span class="logo-txt"><b>MAKDAL</b><small id="topSub">MAKDALER CONSOLE</small></span>
       <div class="top-right">
-        <span class="who-chip"><b id="whoName">-</b><i id="whoRole">MEMBER</i></span>
+        <span class="who-chip"><b id="whoName">-</b><i id="whoRole">MAKDALER</i></span>
         <button class="icon-btn" data-act="logout" aria-label="나가기" title="나가기">⏻</button>
       </div>
     </div>
@@ -962,7 +919,7 @@ ul,ol{list-style:none}
   var WARN_DAYS = 14;                      // 임박 경고 기준
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
-  var STORE_KEY = "makdal.proto.v3";
+  var STORE_KEY = "makdal.proto.v4";
   var BASE_URL = "https://heman-hiker.github.io/He-Man/makdal/";
 
   /* 게스트 공통 코드 기본값 — 운영자 콘솔에서 변경 가능 */
@@ -975,7 +932,7 @@ ul,ol{list-style:none}
   ];
   var ROOMS = {
     member: {
-      key: "member", label: "정식 멤버 룸", icon: "🟢",
+      key: "member", label: "막달러", icon: "🟢",
       filters: [
         { key: "all",     label: "전체" },
         { key: "active",  label: "활성" },
@@ -984,7 +941,7 @@ ul,ol{list-style:none}
       ]
     },
     guest: {
-      key: "guest", label: "게스트 룸", icon: "⚪",
+      key: "guest", label: "게스트", icon: "⚪",
       filters: [
         { key: "all",     label: "전체" },
         { key: "guest",   label: "진행중" },
@@ -1017,7 +974,7 @@ ul,ol{list-style:none}
 
   /* ────────────────────────────  상태 정의  ──────────────────────────── */
   var ST = {
-    active:  { key: "active",  ko: "정식 멤버",  latin: "ACTIVE PASS",  icon: "🟢", cls: "st-active",  badge: "st-active-t"  },
+    active:  { key: "active",  ko: "막달러",     latin: "MAKDALER",     icon: "🟢", cls: "st-active",  badge: "st-active-t"  },
     warn:    { key: "warn",    ko: "자격 임박",  latin: "WARNING",      icon: "🟡", cls: "st-warn",    badge: "st-warn-t"    },
     pending: { key: "pending", ko: "승격 대기",  latin: "QUEST CLEAR",  icon: "🔵", cls: "st-pending", badge: "st-pending-t" },
     guest:   { key: "guest",   ko: "게스트",     latin: "GUEST QUEST",  icon: "⚪", cls: "st-guest",   badge: "st-guest-t"   },
@@ -1059,7 +1016,7 @@ ul,ol{list-style:none}
   }
 
   /* 입장 요청 시드 — 운영자 화면에서 바로 보이도록 2건을 대기 상태로 둡니다.
-     · 한승우  : 명단에 없는 새 이름 → 승인하면 정식 멤버로 신규 등록
+     · 한승우  : 명단에 없는 새 이름 → 승인하면 막달러로 신규 등록
      · 오월요  : 기존 명단(m7)에 있는 이름 → 승인하면 출석 기록은 그대로, 비번만 활성화   */
   function seedRequests() {
     return [
@@ -1105,7 +1062,7 @@ ul,ol{list-style:none}
     } catch (e) { return false; }
   }
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 3, members: state.members, requests: state.requests, sessionId: state.sessionId, guest: state.guest })); }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 4, members: state.members, requests: state.requests, sessionId: state.sessionId, guest: state.guest })); }
     catch (e) { /* 사파리 사생활 모드 등 */ }
   }
   function resetAll() {
@@ -1170,16 +1127,16 @@ ul,ol{list-style:none}
     return "lime";
   }
   function statusLine(m, d) {
-    if (d.state === "active") return "정식 멤버 · " + ddayText(d) + " 남음";
-    if (d.state === "warn") return "정식 멤버 · " + ddayText(d) + " · 이번 주 참석 필요";
+    if (d.state === "active") return "막달러 · " + ddayText(d) + " 남음";
+    if (d.state === "warn") return "막달러 · " + ddayText(d) + " · 이번 주 참석 필요";
     if (d.state === "pending") return (d.questDone ? "게스트 " + QUEST_NEED + "/" + QUEST_NEED + " 완료" : "게스트 " + d.count + "/" + QUEST_NEED) + " · 운영진 확인 중";
     if (d.state === "guest") return "게스트 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED + " · " + d.left + "회 남음";
     return "자격 만료 · 게스트 재도전 " + Math.min(d.count, QUEST_NEED) + "/" + QUEST_NEED + " · 공통 코드 입장";
   }
 
   /* ────────────────────────────  룸 구분  ──────────────────────────── */
-  /* 정식 멤버 룸 = 자격을 가진/가졌던 정식 멤버 (게이트는 이름·비밀번호)
-     게스트 룸     = 게스트 · 승격대기 (게이트는 게스트 공통 코드)          */
+  /* 막달러 명단 = 자격을 가진/가졌던 막달러 (로그인은 이름·비밀번호)
+     게스트 명단 = 게스트 · 승격대기 (입장은 게스트 공통 코드)          */
   function roomOf(d) {
     if (d.state === "active" || d.state === "warn" || d.state === "expired") return "member";
     return "guest";
@@ -1187,7 +1144,7 @@ ul,ol{list-style:none}
   function isPassHolder(d) { return d.state === "active" || d.state === "warn"; }
   function usesSharedCode(d) { return !isPassHolder(d); }
 
-  /* ────────────────────────────  정식 멤버 출석 랭킹  ──────────────────────────── */
+  /* ────────────────────────────  막달러 출석 랭킹  ──────────────────────────── */
   /* 누적 출석 횟수 내림차순 · 동점은 최근 출석일이 더 최신인 사람 우선 */
   function memberRanking() {
     var rows = allRows().filter(function (r) { return isPassHolder(r.d); });
@@ -1214,8 +1171,7 @@ ul,ol{list-style:none}
   /* ────────────────────────────  UI 상태  ──────────────────────────── */
   var ui = {
     view: "me",
-    gateRoom: "member",
-    gateMode: "login",
+    gateTab: "login",
     reqDone: null,
     meTab: "me",
     room: "member",
@@ -1232,61 +1188,41 @@ ul,ol{list-style:none}
   function latestMonday() { return mondayOf(DEMO_TODAY); }
 
   /* ────────────────────────────  게이트 렌더  ──────────────────────────── */
-  var DEMO_GROUPS = {
-    member: [
-      { id: "m1", icon: "🟢", cls: "s-active", line: "정식 멤버 · 안씨막걸리 30% 패스 활성" },
-      { id: "m2", icon: "🟡", cls: "s-warn",   line: "D-13 · 이번 주 참석 필요" }
-    ],
-    guest: [
-      { id: "m3", icon: "🔵", cls: "s-pending", line: "3/3 출석 완료 · 승격 심사 대기" },
-      { id: "m4", icon: "⚪", cls: "s-guest",   line: "게스트 2/3 · 1회만 더 달리면 됨" },
-      { id: "m12", icon: "🔴", cls: "s-expired", line: "자격 만료 후 재도전 · 게스트 룸" }
-    ]
-  };
-
-  function linkFor(room) { return BASE_URL + "?room=" + room; }
+  /* 로그인 전 게이트에는 서비스 소개와 입력 폼만 보입니다.
+     멤버 이름 · 인원 · 출석 현황 · 랭킹 · 승인 대기 · 게스트 공통 코드는
+     로그인 이후 화면에서만 다룹니다.                                    */
+  var GATE_TABS = [
+    { k: "login",   em: "🔑", label: "막달러 로그인" },
+    { k: "request", em: "✍️", label: "막달러 입장 요청" },
+    { k: "guest",   em: "⚪", label: "게스트 입장" }
+  ];
 
   function renderGate() {
-    var r = ui.gateRoom === "guest" ? "guest" : "member";
-    if (r === "guest") ui.gateMode = "login";
+    var tab = ui.gateTab === "request" || ui.gateTab === "guest" ? ui.gateTab : "login";
 
-    $("roomSwitch").innerHTML = ROOM_ORDER.map(function (k) {
-      var d = ROOMS[k], on = r === k;
-      return '<button class="room-btn ' + (on ? "on" : "") + '" data-act="room" data-room="' + k + '" role="tab" aria-selected="' + (on ? "true" : "false") + '">' +
-        '<span class="rb-ico">' + d.icon + '</span>' + esc(d.label) + '</button>';
+    $("gateTabs").innerHTML = GATE_TABS.map(function (o) {
+      var on = tab === o.k;
+      return '<button class="gate-tab ' + (on ? "on" : "") + '" data-act="gate-tab" data-tab="' + o.k + '" role="tab" aria-selected="' + (on ? "true" : "false") + '">' +
+        '<span class="gt-ico">' + o.em + '</span><span>' + o.label + '</span></button>';
     }).join("");
 
-    $("roomNote").innerHTML = r === "guest"
-      ? '게스트 룸 · <b>게스트 공통 코드</b> 하나로 입장합니다. 진행중·승격대기·만료 후 재도전 모두 같은 코드예요. 코드는 카톡 게스트방 공지에서 확인하세요.'
-      : '정식 멤버 룸 · <b>이름과 본인이 정한 비밀번호</b>로 입장합니다. 처음이면 <b>처음 입장 요청</b>을 보내고 운영진 승인을 받아 주세요.';
-
-    /* 입장 방식 전환 — 멤버 룸에서만 */
-    var msw = $("modeSwitch");
-    if (r === "guest") {
-      msw.hidden = true;
-      msw.innerHTML = "";
-    } else {
-      msw.hidden = false;
-      msw.innerHTML = [
-        { k: "login", em: "🔑", label: "기존 로그인" },
-        { k: "request", em: "✍️", label: "처음 입장 요청" }
-      ].map(function (o) {
-        var on = ui.gateMode === o.k;
-        return '<button class="mode-btn ' + (on ? "on" : "") + '" data-act="gate-mode" data-mode="' + o.k + '" role="tab" aria-selected="' + (on ? "true" : "false") + '">' +
-          '<span>' + o.em + '</span>' + o.label + '</button>';
-      }).join("");
-    }
+    $("gateNote").innerHTML = tab === "guest"
+      ? '게스트는 <b>게스트 공통 코드</b>로 입장합니다. 코드는 카톡 게스트방 공지에서 확인해 주세요.'
+      : tab === "request"
+        ? '처음 오셨다면 <b>이름과 쓸 비밀번호</b>를 보내 주세요. 운영진 승인 뒤 <b>막달러 로그인</b>으로 들어옵니다.'
+        : '등록된 <b>이름과 본인이 정한 비밀번호</b>로 입장합니다. 처음이면 <b>막달러 입장 요청</b>을 먼저 보내 주세요.';
 
     /* 폼 전환 */
-    var showReq = r === "member" && ui.gateMode === "request";
-    $("loginForm").hidden = showReq || !!ui.reqDone;
-    $("reqForm").hidden = !showReq || !!ui.reqDone;
+    var showReq = tab === "request" && !ui.reqDone;
+    $("loginForm").hidden = tab === "request" || !!ui.reqDone;
+    $("reqForm").hidden = !showReq;
     $("reqDone").hidden = !ui.reqDone;
 
-    $("fldPw").hidden = r === "guest";
-    $("fldCode").hidden = r === "member";
-    $("loginBtn").textContent = r === "guest" ? "게스트 룸 입장" : "출석 콘솔 입장";
+    $("fldPw").hidden = tab === "guest";
+    $("fldCode").hidden = tab !== "guest";
     $("inPw").placeholder = "본인이 정한 비밀번호";
+    $("inCode").placeholder = "게스트 공통 코드 (공지 확인)";
+    $("loginBtn").textContent = tab === "guest" ? "게스트 입장" : "막달러 로그인";
 
     if (ui.reqDone) {
       $("reqDone").innerHTML =
@@ -1295,41 +1231,11 @@ ul,ol{list-style:none}
         '</div></div>' +
         '<p><b>' + esc(ui.reqDone.name) + '</b> 님, 입장 요청이 접수됐어요. 운영진 승인 후 로그인할 수 있어요.</p>' +
         '<div class="rd-meta"><span>요청 시간 <b>' + esc(ui.reqDone.at) + '</b></span><span>상태 <b>승인 대기</b></span></div>' +
-        '<p class="req-note">승인이 끝나면 [기존 로그인]에서 <b>이 이름과 방금 정한 비밀번호</b>로 들어오세요.</p>' +
-        '<div class="rd-btns"><button data-act="gate-mode" data-mode="login">기존 로그인으로 가기</button></div>';
+        '<p class="req-note">승인이 끝나면 [막달러 로그인]에서 <b>이 이름과 방금 정한 비밀번호</b>로 들어오세요.</p>' +
+        '<div class="rd-btns"><button data-act="gate-tab" data-tab="login">막달러 로그인으로 가기</button></div>';
     }
 
-    var head = r === "guest"
-      ? { t: "게스트 데모", d: "게스트 룸 · 현재 설정된 게스트 공통 코드가 자동으로 입력됩니다." }
-      : { t: "멤버 데모", d: "정식 멤버 룸 · 시안 테스트용 비밀번호는 1234로 통일되어 있습니다." };
-
-    var cards = (DEMO_GROUPS[r] || []).map(function (c) {
-      var m = byId(c.id);
-      if (!m) return "";
-      var tag = r === "guest" ? "공통 코드" : (m.pw ? "비번 " + esc(m.pw) : "승인 대기");
-      return '<button class="dcard ' + c.cls + '" data-act="demo" data-room="' + r + '" data-id="' + m.id + '">' +
-        '<span class="ico">' + c.icon + '</span>' +
-        '<span class="who"><b>' + esc(m.name) + ' <i>' + tag + '</i></b><span>' + esc(c.line) + '</span></span>' +
-        '<span class="go">›</span></button>';
-    }).join("");
-
-    var admins = ADMINS.map(function (a) {
-      return '<button class="dcard s-admin" data-act="demo-admin" data-id="' + a.id + '">' +
-        '<span class="ico">' + (a.who === "heman" ? "🧢" : "🍶") + '</span>' +
-        '<span class="who"><b>' + esc(a.name) + ' <i>' + esc(a.code) + '</i></b><span>운영자 · ' + esc(a.roleLabel) + '</span></span>' +
-        '</button>';
-    }).join("");
-
-    $("demoWrap").innerHTML =
-      '<div class="demo-h"><b>' + head.t + '</b><span>DEMO</span></div>' +
-      '<p class="demo-d">' + head.d + '</p>' +
-      '<div class="demo-list">' + cards + '</div>' +
-      '<div class="demo-h" style="margin-top:14px"><b>운영자 데모</b><span>OPERATOR</span></div>' +
-      '<p class="demo-d">운영 콘솔은 히맨·사장님만 사용합니다.</p>' +
-      '<div class="demo-admin">' + admins + '</div>';
-
-    $("roomUrl").textContent = linkFor(r);
-    $("linkRoomLabel").textContent = ROOMS[r].label;
+    $("roomUrl").textContent = BASE_URL;
   }
 
   /* ────────────────────────────  상단바  ──────────────────────────── */
@@ -1342,8 +1248,8 @@ ul,ol{list-style:none}
       $("topSub").textContent = "OPERATOR CONSOLE";
     } else {
       var pass = isPassHolder(derive(s));
-      $("whoRole").textContent = s.captain ? "CAPTAIN" : (pass ? "MEMBER" : "GUEST");
-      $("topSub").textContent = s.captain ? "CAPTAIN CONSOLE" : (pass ? "MEMBERSHIP CONSOLE" : "GUEST CONSOLE");
+      $("whoRole").textContent = s.captain ? "CAPTAIN" : (pass ? "MAKDALER" : "GUEST");
+      $("topSub").textContent = s.captain ? "CAPTAIN CONSOLE" : (pass ? "MAKDALER CONSOLE" : "GUEST CONSOLE");
     }
   }
 
@@ -1424,7 +1330,7 @@ ul,ol{list-style:none}
       '</section>';
   }
 
-  /* 출석 랭킹 — 정식 멤버 룸(횕성·임박) 전용, 게스트 룸에는 띄지 않습니다 */
+  /* 출석 랭킹 — 막달러(활성·임박) 전용, 게스트에게는 띄지 않습니다 */
   function rankCard(m, d) {
     if (!isPassHolder(d)) return "";
     var R = memberRanking();
@@ -1444,13 +1350,13 @@ ul,ol{list-style:none}
     var gap = topVisit - m.visits.length;
     return '' +
       '<section class="hud rank-card">' +
-        '<div class="sec-h"><h2>🏆 출석 랭킹</h2><em>LEADERBOARD</em><span class="right">누적 출석 기준</span></div>' +
+        '<div class="sec-h"><h2>🏆 막달러 출석 랭킹</h2><em>LEADERBOARD</em><span class="right">누적 출석 기준</span></div>' +
         '<div class="rank-me-bar">' +
           '<span class="k">MY RANK</span>' +
           '<b>' + myRank + '<span>위</span></b>' +
           '<span class="r">전체 ' + R.total + '명 중 · ' + (topVisit ? (gap > 0 ? "1위까지 " + gap + "회" : "공동 1위") : "-") + '</span>' +
         '</div>' +
-        '<p class="sec-d">정식 멤버 누적 출석 순위입니다. 동점이면 최근 출석일이 더 빠른 멤버가 앞섭니다.</p>' +
+        '<p class="sec-d">막달러 누적 출석 순위입니다. 동점이면 최근 출석일이 더 빠른 막달러가 앞섭니다.</p>' +
         '<ol class="rank-list">' + rowsHtml + '</ol>' +
         '<p class="hint">매주 월요일 출석이 쌓일수록 순위가 올라갑니다. 이번 주 출석 전이면 아래 미션을 확인하세요.</p>' +
       '</section>';
@@ -1565,7 +1471,7 @@ ul,ol{list-style:none}
 
     var msg;
     if (d.state === "pending") msg = "운영진 확인이 끝나면 이 게이지가 열리고 첫 D-90이 시작됩니다.";
-    else if (d.state === "guest") msg = "정식 멤버가 되면 90일 유지 게이지가 열립니다. 지금은 게스트 퀘스트만 보입니다.";
+    else if (d.state === "guest") msg = "막달러가 되면 90일 유지 게이지가 열립니다. 지금은 게스트 퀘스트만 보입니다.";
     else msg = "자격이 만료되어 게이지가 꺼졌습니다. 게스트 3회를 다시 채우면 새 게이지가 열립니다.";
 
     return '' +
@@ -1638,9 +1544,9 @@ ul,ol{list-style:none}
       '<section class="hud">' +
         '<div class="sec-h"><h2>모임 규칙</h2><em>RULES</em></div>' +
         '<ol class="rules">' +
-          '<li><span class="num">1</span><span class="tx">게스트 <b>3회 출석</b> 시 카톡 오픈채팅방 입장 자격이 생깁니다. 운영진 확인 후 <b>정식 멤버</b>로 승격됩니다.</span></li>' +
-          '<li><span class="num">2</span><span class="tx">정식 멤버는 <b>금·토를 제외한</b> 안씨막걸리 방문 시 <b>30% 할인</b>을 받습니다.</span></li>' +
-          '<li><span class="num">3</span><span class="tx">매주 월요일 러닝 참석으로 자격을 유지합니다. <b>90일간 참여 이력이 없으면</b> 멤버 자격이 박탈되고 오픈채팅방에서 나가게 됩니다.</span></li>' +
+          '<li><span class="num">1</span><span class="tx">게스트 <b>3회 출석</b> 시 카톡 오픈채팅방 입장 자격이 생깁니다. 운영진 확인 후 <b>막달러</b>로 승격됩니다.</span></li>' +
+          '<li><span class="num">2</span><span class="tx">막달러는 <b>금·토를 제외한</b> 안씨막걸리 방문 시 <b>30% 할인</b>을 받습니다.</span></li>' +
+          '<li><span class="num">3</span><span class="tx">매주 월요일 러닝 참석으로 자격을 유지합니다. <b>90일간 참여 이력이 없으면</b> 막달러 자격이 박탈되고 오픈채팅방에서 나가게 됩니다.</span></li>' +
           '<li><span class="num">4</span><span class="tx">참석 횟수 제한은 없습니다. 자격이 박탈돼도 게스트로 다시 <b>3회</b>를 채우면 재입장 자격이 주어집니다.</span></li>' +
         '</ol>' +
       '</section>';
@@ -1648,7 +1554,7 @@ ul,ol{list-style:none}
 
   function footNote(m) {
     return '<div class="foot">' +
-      '시안 v0.3 · 샘플 데이터로 동작합니다. 참석 신청·입장 요청은 이 브라우저에만 저장됩니다.' +
+      '시안 v0.4 · 샘플 데이터로 동작합니다. 참석 신청·입장 요청은 이 브라우저에만 저장됩니다.' +
       '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
       '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button>' +
       '</div>';
@@ -1666,7 +1572,7 @@ ul,ol{list-style:none}
     var reqs = state.requests.slice().sort(function (a, b) { return a.at < b.at ? -1 : (a.at > b.at ? 1 : 0); });
     var body;
     if (!reqs.length) {
-      body = '<div class="empty" style="margin-top:10px"><span class="em">📭</span>대기 중인 입장 요청이 없습니다.<br>멤버가 [처음 입장 요청]을 보내면 이곳에 올라옵니다.</div>';
+      body = '<div class="empty" style="margin-top:10px"><span class="em">📭</span>대기 중인 입장 요청이 없습니다.<br>막달러가 [막달러 입장 요청]을 보내면 이곳에 올라옵니다.</div>';
     } else {
       body = '<p class="sec-d">요청한 <b>이름 그대로</b> 승인하면, 본인이 정한 비밀번호로 바로 로그인할 수 있습니다.</p>' +
         reqs.map(function (r) {
@@ -1676,7 +1582,7 @@ ul,ol{list-style:none}
             var d = derive(m);
             match = '<b>기존 명단 매칭</b> · ' + ST[d.state].ko + ' · 누적 출석 ' + m.visits.length + '회 유지';
           } else {
-            match = '<b>신규 이름</b> · 승인 시 정식 멤버로 등록';
+            match = '<b>신규 이름</b> · 승인 시 막달러로 등록';
           }
           return '<div class="appr-row">' +
             '<span class="av st-pending">' + esc(r.name.charAt(0)) + '</span>' +
@@ -1689,7 +1595,7 @@ ul,ol{list-style:none}
         }).join("");
     }
     return '<section class="hud appr-card">' +
-      '<div class="sec-h"><h2>🔔 멤버 입장 승인 대기</h2><em>ACCESS REQUEST</em>' +
+      '<div class="sec-h"><h2>🔔 막달러 입장 승인 대기</h2><em>ACCESS REQUEST</em>' +
         '<span class="right">' + (reqs.length ? '<span class="badge st-active-t">' + reqs.length + '명 대기</span>' : '0명') + '</span></div>' +
       body + '</section>';
   }
@@ -1760,17 +1666,17 @@ ul,ol{list-style:none}
       '</li>';
     }).join("") + '</ul>' : '<div class="empty"><span class="em">🗂</span>' +
       (fKey === "rsvp"
-        ? "이 날짜에 참석 신청한 " + (ui.room === "member" ? "정식 멤버" : "게스트") + "가 없습니다."
-        : (ui.room === "member" ? "해당 상태의 정식 멤버가 없습니다." : "해당 상태의 게스트가 없습니다.")) + '</div>';
+        ? "이 날짜에 참석 신청한 " + (ui.room === "member" ? "막달러" : "게스트") + "가 없습니다."
+        : (ui.room === "member" ? "해당 상태의 막달러가 없습니다." : "해당 상태의 게스트가 없습니다.")) + '</div>';
 
-    /* 즉석 게스트 추가 — 게스트 룸 탭에서만 (개인 코드 발급 없음) */
+    /* 즉석 게스트 추가 — 게스트 명단 탭에서만 (개인 코드 발급 없음) */
     var quick = ui.room === "guest"
       ? '<div class="quickadd">' +
           '<input id="newGuestName" class="qa-in" type="text" placeholder="새 게스트 이름" autocomplete="off" enterkeyhint="done">' +
           '<button class="qa-btn" data-act="add-guest">등록 · 출석</button>' +
         '</div>' +
-        '<p class="hint">이름만 넣고 누르면 이 날짜로 <b>게스트 룸 등록 + 출석</b>이 한 번에 됩니다. 개인 코드 없이 <b>게스트 공통 코드(' + esc(state.guest.code) + ')</b>로 입장합니다.</p>'
-      : '<p class="hint">새 게스트는 <b>⚪ 게스트 룸</b> 탭에서 이름만 넣으면 바로 등록·출석됩니다. 이름을 탭하면 출석 체크, <b>✋ 신청함</b> 배지가 붙은 사람부터 위에 모입니다.</p>';
+        '<p class="hint">이름만 넣고 누르면 이 날짜로 <b>게스트 등록 + 출석</b>이 한 번에 됩니다. 개인 코드 없이 <b>게스트 공통 코드(' + esc(state.guest.code) + ')</b>로 입장합니다.</p>'
+      : '<p class="hint">새 게스트는 <b>⚪ 게스트</b> 탭에서 이름만 넣으면 바로 등록·출석됩니다. 이름을 탭하면 출석 체크, <b>✋ 신청함</b> 배지가 붙은 사람부터 위에 모입니다.</p>';
 
     var sortBtn = ui.room === "member"
       ? '<button class="sortb ' + (ui.sort === "rank" ? "on" : "") + '" data-act="sort">' + (ui.sort === "rank" ? "🏆 랭킹순" : "상태순 ↕") + '</button>'
@@ -1782,13 +1688,13 @@ ul,ol{list-style:none}
     var rsvpTodo = rsvpInRoom.filter(function (r) { return r.m.visits.indexOf(ui.date) < 0; }).length;
     var rsvpSum = '<div class="rsvp-sum">' +
       '<div class="rs-top"><span class="em">✋</span><b>이번 주 참석 신청 명단</b>' +
-        '<span class="rs-c">멤버 <b>' + rsvpMemberN + '명</b> · 게스트 <b>' + rsvpGuestN + '명</b></span></div>' +
+        '<span class="rs-c">막달러 <b>' + rsvpMemberN + '명</b> · 게스트 <b>' + rsvpGuestN + '명</b></span></div>' +
       '<p>' + fmt(ui.date) + ' (' + wd(ui.date) + ') 신청자를 명단 위쪽에 모아 보여줍니다. 실제로 온 사람만 탭해서 출석 체크하세요.</p>' +
       '<button class="mini-btn primary" data-act="rsvp-all"' + (rsvpTodo ? "" : " disabled") + '>✓ ' + rkDef.label + ' 신청자 일괄 출석 · ' + (rsvpTodo ? rsvpTodo + "명" : "없음") + '</button>' +
     '</div>';
 
     var captainBar = captain ? "" :
-      '<div class="cap-bar"><span class="em">🎖️</span><span>임시 캡틴 <b>' + (captainName() || "없음") + '</b> · 멤버 상세(›)에서 지정·해제</span></div>';
+      '<div class="cap-bar"><span class="em">🎖️</span><span>임시 캡틴 <b>' + (captainName() || "없음") + '</b> · 명단에서 이름 오른쪽 › 를 눌러 지정·해제</span></div>';
 
     return '<section class="hud hero-check">' +
       '<div class="hero-eyebrow"><span class="badge st-active-t">⚡ MAIN</span><span>현장 10초 출석 체크</span></div>' +
@@ -1821,8 +1727,8 @@ ul,ol{list-style:none}
     var kpi = '' +
       '<div class="kpi">' +
         kpiCard(ui.date === latestMonday() ? "이번 주 출석" : fmt(ui.date) + " 출석", attended, "/" + total, "출석률 " + Math.round(attended / total * 100) + "%", "highlight") +
-        kpiCard("정식 멤버", members, "명", "활성 " + cnt.active + " · 임박 " + cnt.warn + " (+만료 " + cnt.expired + ")", "") +
-        kpiCard("승격 대기", cnt.pending, "명", "게스트 룸 · 운영진 심사 대기", "cyan") +
+        kpiCard("막달러", members, "명", "활성 " + cnt.active + " · 임박 " + cnt.warn + " (+만료 " + cnt.expired + ")", "") +
+        kpiCard("승격 대기", cnt.pending, "명", "게스트 명단 · 운영진 심사 대기", "cyan") +
         kpiCard("만료 임박", nearExpire, "명", "D-" + WARN_DAYS + " 이내", "amber") +
       '</div>' +
       '<div class="sbar">' +
@@ -1830,7 +1736,7 @@ ul,ol{list-style:none}
         seg("g", cnt.guest, total) + seg("e", cnt.expired, total) +
       '</div>' +
       '<div class="legend">' +
-        leg("#b9ff3d", "멤버 " + cnt.active) + leg("#ffc24d", "임박 " + cnt.warn) + leg("#2fe4ff", "승격대기 " + cnt.pending) +
+        leg("#b9ff3d", "막달러 " + cnt.active) + leg("#ffc24d", "임박 " + cnt.warn) + leg("#2fe4ff", "승격대기 " + cnt.pending) +
         leg("#3d4f61", "게스트 " + cnt.guest) + leg("#ff4f6d", "만료 " + cnt.expired) +
       '</div>';
 
@@ -1839,9 +1745,9 @@ ul,ol{list-style:none}
     if (!ui.internalOpen) {
       internalBody = '<p class="hint">접혀 있습니다. 히맨·사장님 두 분만 열어 보는 내부 심사입니다.</p>';
     } else if (!pend.length) {
-      internalBody = '<div class="empty"><span class="em">📭</span>심사 대기 중인 멤버가 없습니다.<br>게스트가 3회를 채우면 이곳에 올라옵니다.</div>';
+      internalBody = '<div class="empty"><span class="em">📭</span>심사 대기 중인 사람이 없습니다.<br>게스트가 3회를 채우면 이곳에 올라옵니다.</div>';
     } else {
-      internalBody = '<p class="sec-d">게스트 3회를 채운 멤버입니다. 두 분의 스탬프가 모두 찍히면 자동으로 정식 멤버가 됩니다.</p>' +
+      internalBody = '<p class="sec-d">게스트 3회를 채운 사람입니다. 두 분의 스탬프가 모두 찍히면 자동으로 막달러가 됩니다.</p>' +
         '<div class="promo-list">' + pend.map(function (r) {
           return '<article class="promo">' +
             '<div class="promo-h">' +
@@ -1859,7 +1765,7 @@ ul,ol{list-style:none}
     var promoHtml = '<section class="hud internal">' +
       '<div class="sec-h"><h2>운영진 내부 심사</h2><em>INTERNAL</em><span class="right">' + pend.length + '명</span></div>' +
       '<div class="int-row">' +
-        '<span class="int-badge">🔒 운영진 내부 전용 · 멤버 화면 비노출</span>' +
+        '<span class="int-badge">🔒 운영진 내부 전용 · 참가자 화면 비노출</span>' +
         '<button class="int-toggle" data-act="internal-toggle" aria-expanded="' + (ui.internalOpen ? "true" : "false") + '">' + (ui.internalOpen ? "접기 ▲" : "펼치기 ▼") + '</button>' +
       '</div>' +
       internalBody +
@@ -1870,11 +1776,11 @@ ul,ol{list-style:none}
         '<div class="hello-eyebrow">OPERATOR · ' + esc(s.roleLabel) + '</div>' +
         '<h1 class="hello-n">운영 콘솔 <span class="badge st-pending-t">⚡ LIVE DEMO</span>' +
           (codeState().due ? ' <span class="badge st-warn-t">⏰ 코드 변경 주기 도래</span>' : '') + '</h1>' +
-        '<p class="hello-s">' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ') 기준 샘플 데이터 · 정식 멤버 ' + members + ' · 게스트 ' + (cnt.guest + cnt.pending) + ' · 재도전 ' + cnt.expired + '</p>' +
+        '<p class="hello-s">' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ') 기준 샘플 데이터 · 막달러 ' + members + ' · 게스트 ' + (cnt.guest + cnt.pending) + ' · 재도전 ' + cnt.expired + '</p>' +
       '</div>' +
       approvalCard() +
       kpi + checkPanelHtml(false) + codeCard() + promoHtml +
-      '<div class="foot">시안 v0.3 · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장됩니다.' +
+      '<div class="foot">시안 v0.4 · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장됩니다.' +
         '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
         '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button></div>';
   }
@@ -1918,7 +1824,7 @@ ul,ol{list-style:none}
           '<span class="right">' + (cs.due
             ? '<span class="badge st-warn-t">⏰ 코드 변경 주기 도래</span>'
             : '<span class="badge st-active-t">🟢 정상 운영</span>') + '</span></div>' +
-        '<p class="sec-d">게스트 룸 입장에 쓰는 단일 공통 코드입니다. 진행중·승격대기·만료 후 재도전 게스트 모두 이 코드 하나로 들어오고, 개인별 코드는 발급하지 않습니다.</p>' +
+        '<p class="sec-d">게스트 입장에 쓰는 단일 공통 코드입니다. 진행중·승격대기·만료 후 재도전 게스트 모두 이 코드 하나로 들어오고, 개인별 코드는 발급하지 않습니다.</p>' +
         '<div class="code-now">' +
           '<span class="ck">현재 코드</span>' +
           '<b class="cv">' + esc(g.code) + '</b>' +
@@ -1996,7 +1902,7 @@ ul,ol{list-style:none}
           stampBtn(m.id, "heman", d.heman, "히맨", "창시자") +
           stampBtn(m.id, "ahn", d.ahn, "사장님", "안씨막걸리") +
         '</div>' +
-        '<p class="hint">두 스탬프가 모두 찍히면 정식 멤버로 전환되고 30% 패스가 발급됩니다.</p>';
+        '<p class="hint">두 스탬프가 모두 찍히면 막달러로 전환되고 30% 패스가 발급됩니다.</p>';
     }
 
     /* 임시 캡틴 지정 — 운영자만 */
@@ -2033,8 +1939,8 @@ ul,ol{list-style:none}
         ["#b9ff3d", "#2fe4ff", "#ffffff", "#a07dff"][i % 4] + ';animation-delay:' + (Math.random() * 1.1).toFixed(2) + 's"></i>';
     }
     $("celCard").innerHTML = sparks +
-      '<div class="cel-tag">LEVEL UP · MEMBER</div>' +
-      '<h3>정식 멤버 승격</h3>' +
+      '<div class="cel-tag">LEVEL UP · MAKDALER</div>' +
+      '<h3>막달러 승격</h3>' +
       '<p><b>' + esc(m.name) + '</b> 님이 게스트 3회 퀘스트를 완료하고<br>히맨 · 사장님 두 분의 승인을 받았습니다.</p>' +
       '<div class="cel-pass">안씨막걸리 30% PASS<small>금·토 제외 · 유효기간 90일</small></div>' +
       '<button data-act="cel-ok">패스 확인하기</button>';
@@ -2085,34 +1991,31 @@ ul,ol{list-style:none}
     render();
   }
 
-  /* ── 룸 선택 · URL(?room=member|guest) 동기화 ── */
+  /* ── 입장 탭 · 단일 링크 URL ──
+     모든 사람이 같은 주소 하나로 들어오고, 입장 탭에서 방법을 고릅니다.
+     예전에 나눠 쓰던 ?room=member · ?room=guest 링크로 들어와도
+     오류 없이 해당 탭이 선택된 채 열립니다(주소는 기본 링크로 정리). */
   function roomFromUrl() {
     var m = /[?&]room=(member|guest)/.exec(location.search || "");
-    if (m) return m[1];
+    if (m) return m[1] === "guest" ? "guest" : "login";
     var h = /^#(member|guest)$/i.exec(location.hash || "");
-    return h ? h[1].toLowerCase() : "member";
+    if (h) return h[1].toLowerCase() === "guest" ? "guest" : "login";
+    return "login";
   }
   function syncUrl() {
     try {
       var p = new URLSearchParams(location.search || "");
-      p.set("room", ui.gateRoom);
-      history.replaceState(null, "", location.pathname + "?" + p.toString() + location.hash.replace(/^#(member|guest)$/i, ""));
+      p.delete("room");
+      var q = p.toString();
+      history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash.replace(/^#(member|guest)$/i, ""));
     } catch (e) { /* 구브라우저 무시 */ }
   }
-  function setGateRoom(r) {
-    ui.gateRoom = r === "guest" ? "guest" : "member";
-    ui.gateMode = "login";
+  function setGateTab(t) {
+    ui.gateTab = (t === "request" || t === "guest") ? t : "login";
     ui.reqDone = null;
     clearLoginErr();
     clearReqErr();
     syncUrl();
-    renderGate();
-  }
-  function setGateMode(mode) {
-    ui.gateMode = mode === "request" ? "request" : "login";
-    ui.reqDone = null;
-    clearLoginErr();
-    clearReqErr();
     renderGate();
   }
 
@@ -2167,9 +2070,9 @@ ul,ol{list-style:none}
   }
 
   /* ── 로그인 검증 ────────────────────────────────────────────────
-     정식 멤버 룸 = 이름 + 본인이 설정한 비밀번호 (운영진 승인 후 로그인 가능)
-     게스트 룸   = 이름 + 게스트 공통 코드 (기존 그대로)
-     운영자     = 김희남/HEMAN · 사장님/AHN30
+     막달러 로그인 = 이름 + 본인이 설정한 비밀번호 (운영진 승인 후 로그인 가능)
+     게스트 입장   = 이름 + 게스트 공통 코드
+     운영자       = 김희남/HEMAN · 사장님/AHN30
      ─────────────────────────────────────────────────────────── */
   function attemptMemberLogin(rawName, rawPw) {
     var nm = normName(rawName), pw = String(rawPw == null ? "" : rawPw);
@@ -2216,20 +2119,20 @@ ul,ol{list-style:none}
   }
 
   function loginErrorText(res) {
-    var guest = ui.gateRoom === "guest";
+    var guest = ui.gateTab === "guest";
     if (res.reason === "waiting") return "입장 요청이 접수되어 있어요. 운영진 승인 후 로그인할 수 있어요." + (res.at ? " (요청 " + res.at + ")" : "");
-    if (res.reason === "noPw") return "아직 비밀번호가 설정되지 않았어요. [처음 입장 요청]에서 이름과 비밀번호를 신청해 주세요.";
+    if (res.reason === "noPw") return "아직 비밀번호가 설정되지 않았어요. [막달러 입장 요청]에서 이름과 비밀번호를 신청해 주세요.";
     if (res.reason === "adminPw") return "운영자 코드가 맞지 않아요. 다시 확인해 주세요.";
     if (res.reason === "memberPw") return "비밀번호가 맞지 않아요. 본인이 설정한 비밀번호를 확인해 주세요.";
     if (res.reason === "guestCode") return "게스트 공통 코드가 맞지 않아요. 카톡 게스트방 공지의 최신 코드를 확인해 주세요.";
     if (res.reason === "code") return "게스트 공통 코드를 입력해 주세요.";
     if (res.reason === "pw") return guest ? "게스트 공통 코드를 입력해 주세요." : "비밀번호를 입력해 주세요.";
     if (res.reason === "name") return guest
-      ? "등록된 이름을 찾을 수 없어요. 카톡 공지의 이름 표기와 같게 입력해 주세요."
-      : "등록된 이름이 없어요. 이름 표기를 확인하거나 [처음 입장 요청]으로 신청해 주세요.";
-    if (res.reason === "memberOnly") return "정식 멤버는 '🟢 정식 멤버 룸'에서 이름·비밀번호로 입장해 주세요.";
-    if (res.reason === "guestOnly") return "게스트는 '⚪ 게스트 룸'에서 게스트 공통 코드로 입장해 주세요.";
-    if (res.reason === "expired") return "자격이 만료된 멤버예요. 게스트 룸에서 게스트 공통 코드로 재도전할 수 있어요.";
+      ? "등록된 게스트 이름을 찾을 수 없어요. 카톡 공지의 이름 표기와 같게 입력해 주세요."
+      : "등록된 이름이 없어요. 이름 표기를 확인하거나 [막달러 입장 요청]으로 신청해 주세요.";
+    if (res.reason === "memberOnly") return "막달러는 '🟢 막달러 로그인' 탭에서 이름·비밀번호로 입장해 주세요.";
+    if (res.reason === "guestOnly") return "게스트는 '⚪ 게스트 입장' 탭에서 게스트 공통 코드로 입장해 주세요.";
+    if (res.reason === "expired") return "자격이 만료된 막달러예요. '게스트 입장' 탭에서 게스트 공통 코드로 재도전할 수 있어요.";
     return "이름과 비밀번호를 확인해 주세요.";
   }
   function showLoginErr(msg) {
@@ -2261,37 +2164,6 @@ ul,ol{list-style:none}
     return DEMO_TODAY + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
   }
 
-  /* ── 데모 카드 — 룸에 맞는 값를 자동으로 채워 같은 검증 경로로 입장 ── */
-  function demoLogin(id, room) {
-    if (room === "member" || room === "guest") ui.gateRoom = room === "guest" ? "guest" : "member";
-    ui.gateMode = "login";
-    ui.reqDone = null;
-    clearLoginErr();
-    renderGate();
-
-    var m = byId(id), a = null, i;
-    for (i = 0; i < ADMINS.length; i++) if (ADMINS[i].id === id) a = ADMINS[i];
-
-    if (ui.gateRoom === "guest") {
-      var nm = a ? a.name : (m ? m.name : "");
-      var cd = a ? a.code : state.guest.code;
-      $("inName").value = nm;
-      $("inCode").value = cd;
-      var rg = attemptGuestLogin(nm, cd);
-      if (!rg.ok) { showLoginErr(loginErrorText(rg)); return; }
-      loginAs(rg.user.id);
-      return;
-    }
-
-    var nm2 = a ? a.name : (m ? m.name : "");
-    var pw = a ? a.code : (m && m.pw ? m.pw : "");
-    $("inName").value = nm2;
-    $("inPw").value = pw;
-    var rme = attemptMemberLogin(nm2, pw);
-    if (!rme.ok) { showLoginErr(loginErrorText(rme)); return; }
-    loginAs(rme.user.id);
-  }
-
   /* ── 입장 요청 제출 ── */
   function submitRequest(rawName, pw, pw2) {
     var name = String(rawName == null ? "" : rawName).replace(/\s+/g, " ").trim();
@@ -2303,7 +2175,7 @@ ul,ol{list-style:none}
     if (pw !== pw2) { showReqErr("비밀번호 확인이 일치하지 않아요. 다시확인해 주세요."); return; }
 
     var m = findMemberByName(name);
-    if (m && m.pw) { showReqErr("이미 등록된 이름이에요. [기존 로그인]에서 이름과 비밀번호로 입장해 주세요."); return; }
+    if (m && m.pw) { showReqErr("이미 등록된 이름이에요. [막달러 로그인]에서 이름과 비밀번호로 입장해 주세요."); return; }
 
     var dup = pendingReqByName(name);
     if (dup) {
@@ -2361,7 +2233,7 @@ ul,ol{list-style:none}
     save();
     render();
     toast(created
-      ? "✓ " + r.name + " · 정식 멤버 등록 + 입장 승인 · 이름과 설정한 비밀번호로 로그인"
+      ? "✓ " + r.name + " · 막달러 등록 + 입장 승인 · 이름과 설정한 비밀번호로 로그인"
       : "✓ " + r.name + " · 입장 승인 · 출석 기록 " + kept + "회 유지 · 설정한 비밀번호로 로그인");
   }
   function rejectRequest(id) {
@@ -2404,7 +2276,7 @@ ul,ol{list-style:none}
     if (!isAdminSession()) { toast("캡틴 지정 권한이 없어요"); return; }
     var m = byId(id);
     if (!m) return;
-    if (!isPassHolder(derive(m))) { toast("정식 멤버(활성·임박)만 임시 캡틴으로 지정할 수 있습니다"); return; }
+    if (!isPassHolder(derive(m))) { toast("막달러(활성·임박)만 임시 캡틴으로 지정할 수 있습니다"); return; }
     if (m.captain) {
       m.captain = false;
       save(); renderSheet(); render();
@@ -2477,7 +2349,7 @@ ul,ol{list-style:none}
     render();
   }
 
-  /* 새 게스트 즉석 추가 → 선택 날짜로 바로 출석 체크 (게스트 룸 · 개인 코드 없음) */
+  /* 새 게스트 즉석 추가 → 선택 날짜로 바로 출석 체크 (게스트 명단 · 개인 코드 없음) */
   function addGuest() {
     if (!isAdminSession() && !isCaptainSession()) { toast("게스트 추가 권한이 없어요"); return; }
     var nameEl = $("newGuestName");
@@ -2517,7 +2389,7 @@ ul,ol{list-style:none}
     save();
     render();
     focusGuestName();
-    toast("✓ " + name + " · 게스트 룸 등록 + 출석 · 공통 코드 " + state.guest.code);
+    toast("✓ " + name + " · 게스트 등록 + 출석 · 공통 코드 " + state.guest.code);
   }
   function focusGuestName() {
     var el = $("newGuestName");
@@ -2595,10 +2467,7 @@ ul,ol{list-style:none}
     var act = el.getAttribute("data-act");
     var id = el.getAttribute("data-id");
 
-    if (act === "demo") { demoLogin(id, el.getAttribute("data-room")); }
-    else if (act === "demo-admin") { demoLogin(id, ui.gateRoom); }
-    else if (act === "room") { setGateRoom(el.getAttribute("data-room")); }
-    else if (act === "gate-mode") { setGateMode(el.getAttribute("data-mode")); }
+    if (act === "gate-tab") { setGateTab(el.getAttribute("data-tab")); }
     else if (act === "req-approve") { approveRequest(id); }
     else if (act === "req-reject") { rejectRequest(id); }
     else if (act === "rsvp-toggle") { toggleMyRsvp(); }
@@ -2607,8 +2476,7 @@ ul,ol{list-style:none}
     else if (act === "captain-toggle") { toggleCaptain(id); }
     else if (act === "room-tab") { ui.room = el.getAttribute("data-room") === "guest" ? "guest" : "member"; render(); }
     else if (act === "copy-link") {
-      var rm = el.getAttribute("data-room") === "guest" ? "guest" : "member";
-      copyText(linkFor(rm), "✓ " + ROOMS[rm].label + " 링크 복사");
+      copyText(BASE_URL, "✓ 공유 링크 복사 · " + BASE_URL);
     }
     else if (act === "logout") {
       state.sessionId = null;
@@ -2616,7 +2484,7 @@ ul,ol{list-style:none}
       ui.sheetId = null;
       ui.meTab = "me";
       ui.reqDone = null;
-      ui.gateMode = "login";
+      ui.gateTab = "login";
       $("sheet").hidden = true;
       $("inName").value = "";
       $("inPw").value = "";
@@ -2651,8 +2519,7 @@ ul,ol{list-style:none}
         state.requests = seedRequests();
         state.sessionId = null;
         state.guest = normalizeGuest(GUEST_DEFAULT);
-        var gRoom = ui.gateRoom;
-        ui = { view: "me", gateRoom: gRoom, gateMode: "login", reqDone: null, meTab: "me", room: "member",
+        ui = { view: "me", gateTab: "login", reqDone: null, meTab: "me", room: "member",
                filter: { member: "all", guest: "all" },
                sort: "status", codeDraft: "", date: DEMO_TODAY, sheetId: null, pendingCelebrate: null, internalOpen: true };
         $("cel").hidden = true;
@@ -2686,7 +2553,7 @@ ul,ol{list-style:none}
 
   $("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var res = ui.gateRoom === "guest"
+    var res = ui.gateTab === "guest"
       ? attemptGuestLogin($("inName").value, $("inCode").value)
       : attemptMemberLogin($("inName").value, $("inPw").value);
     if (!res.ok) { showLoginErr(loginErrorText(res)); return; }
@@ -2700,8 +2567,8 @@ ul,ol{list-style:none}
   });
 
   window.addEventListener("popstate", function () {
-    var r = roomFromUrl();
-    if (r !== ui.gateRoom && !session()) { ui.gateRoom = r; ui.gateMode = "login"; ui.reqDone = null; renderGate(); }
+    var t = roomFromUrl();
+    if (t !== ui.gateTab && !session()) { ui.gateTab = t; ui.reqDone = null; renderGate(); }
   });
 
   /* ────────────────────────────  시작  ──────────────────────────── */
@@ -2713,9 +2580,10 @@ ul,ol{list-style:none}
       state.guest = normalizeGuest(GUEST_DEFAULT);
       save();
     }
-    ui.gateRoom = roomFromUrl();
+    ui.gateTab = roomFromUrl();
     if (ui.date > latestMonday()) ui.date = latestMonday();
     render();
+    syncUrl();
   }
   init();
 })();
