@@ -114,7 +114,10 @@ ul,ol{list-style:none}
 .sec-h{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
 .sec-h h2{font-family:var(--f-head);font-size:15px;font-weight:800;letter-spacing:-.01em;color:#1F1D1A}
 .sec-h em{font-family:var(--f-disp);font-style:normal;font-size:10px;letter-spacing:.20em;color:var(--dim);text-transform:uppercase}
-.sec-h .right{margin-left:auto;font-family:var(--f-disp);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sec-h .right{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-family:var(--f-disp);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* v2.4 — 운영 콘솔 ⚡ 출석 체크 카드 첨기/펼치기 */
+.chk-fold{font-size:11px;padding:5px 9px;white-space:nowrap}
+.chk-folded{padding-bottom:12px}
 .sec-d{margin-top:7px;font-size:12.5px;color:var(--muted);line-height:1.55}
 .hint{margin-top:10px;font-size:11.5px;color:var(--dim);line-height:1.5}
 
@@ -1780,6 +1783,8 @@ body{
 /* ☰ → 계정 설정 오버레이 — 패널 안의 카드 테두리를 겹치지 않게 정리 */
 #acctWrap{padding:0;border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin-top:16px}
 #acctWrap .set-card{padding:0;margin-top:0;border:0;background:transparent;box-shadow:none}
+/* v2.4 — ☰ 계정 설정 맨 아래 '운영자 계정 설정' 카드 — 위 프로필 카드와 구분선으로 나눔 */
+#acctWrap #adminSettings{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line2)}
 #acctWrap .set-card::before,#acctWrap .set-card::after{display:none}
 /* ── v2.0 서버 동기화 · API 연결 ── */
 .syncbar{
@@ -2940,7 +2945,8 @@ body{
     photoBusy: false,           // 사진 업로드 진행 중 표시
     sheetId: null,
     pendingCelebrate: null,
-    internalOpen: true
+    internalOpen: true,
+    adminCheckOpen: false        // v2.4 운영 콘솔의 ⚡ 출석 체크 카드 — 기본은 접힘
   };
 
   function $(id) { return document.getElementById(id); }
@@ -3311,13 +3317,14 @@ body{
     if (isReq && ui.reqDone) renderReqDone();
     if (isAcct) renderAcct();
   }
-  /* ☰ → 계정 설정 — MY 탭에 있던 계정 설정 카드를 오버레이 안에 그립니다. */
+  /* ☰ → 계정 설정 — MY 탭에 있던 계정 설정 카드를 오버레이 안에 그립니다.
+     v2.4 — 운영자로 로그인했으면 맨 아래에 '운영자 계정 설정'(아이디·운영자 코드 변경)을 붙입니다. */
   function renderAcct() {
     var box = $("acctWrap");
     if (!box) return;
     var s = session();
     if (!s) { box.innerHTML = ""; return; }
-    box.innerHTML = settingsCard(s, derive(s));
+    box.innerHTML = settingsCard(s, derive(s)) + (isAdminSession() ? adminAccountCard() : "");
   }
   function renderReqDone() {
     var r = ui.reqDone;
@@ -3331,7 +3338,10 @@ body{
       '<div class="rd-btns"><button data-act="ovl-to-login">막달러 탭으로 가기</button>' +
         '<button data-act="ovl-close">닫기</button></div>';
   }
-  /* 운영자 설정 — 이미 운영자면 설정 영역으로 바로 이동 */
+  /* 운영자 설정 — 이미 운영자면 운영 콘솔로 이동합니다.
+     v2.4 — '운영자 계정 설정'(아이디·운영자 코드) 카드는 ☰ 계정 설정 오버레이 맨 아래로 옮겼고,
+     콘솔 화면에는 더 이상 없습니다. 그래서 콘솔에 그 카드가 없으면 그냥 콘솔을 보여 줍니다
+     (계정 설정은 ☰ → 계정 설정에서 엽니다). */
   function goAdminSettings() {
     var el = $("adminSettings");
     if (!el) return;
@@ -3452,8 +3462,7 @@ body{
           ? (isAdmin
             ? '<div class="set-block">' +
                 '<label>운영자 코드 · OPERATOR CODE</label>' +
-                '<div class="hint">운영자 코드는 <b>🛠 운영 콘솔 → 운영자 계정 설정</b>에서 바꿉니다. (salt + SHA-256 해시 저장)</div>' +
-                '<div class="set-line"><button class="mini-btn primary set-full" data-act="admin-acct">운영자 계정 설정 열기</button></div>' +
+                '<div class="hint">운영자 코드는 이 화면 <b>아래 운영자 계정 설정</b>에서 바꿉니다. (salt + SHA-256 해시 저장)</div>' +
               '</div>'
             : '<div class="set-block">' +
                 '<label>비밀번호 변경 · PASSWORD</label>' +
@@ -4073,7 +4082,7 @@ body{
   /* ── 출석 체크 (운영자 · 임시 캡틴 공통) ──
      위 선택기로 정기런 주차와 이벤트 방을 전환하고, 선택한 방의 참석 신청자만 보여줍니다.
      필터는 전체·막달러·게스트 세 개만 쓰고, 전체 명단·임시 캡틴 지정은 아래 '막달러 명단' 카드로 분리했습니다. */
-  function checkPanelHtml(captain, hostOnly) {
+  function checkPanelHtml(captain, hostOnly, fold) {
     var s = session();
     var manage = !captain;                 // 새 일정 개설은 운영 콘솔에서 운영자만
     var mt = selectedMeeting();
@@ -4205,9 +4214,27 @@ body{
         (hostOnly ? '' : '<button class="chip" data-act="date-now">↻ 이번 주 정기런으로</button>') + '</div>';
     }
 
+    /* v2.4 — 운영 콘솔의 ⚡ 출석 체크 카드는 기본 접힘(fold). 모임 상세·일정 카드의
+       ⚡ 버튼으로 들어오는 전체화면 출석 체크(fold 없음)는 그대로 펼쳐서 엽니다. */
+    var foldBtn = fold
+      ? '<button class="mini-btn chk-fold" data-act="admin-check-toggle" aria-expanded="' + (ui.adminCheckOpen ? "true" : "false") + '">' + (ui.adminCheckOpen ? "접기 ▲" : "펼치기 ▼") + '</button>'
+      : '';
+    var dateStr = fmt(mt.date) + ' (' + wd(mt.date) + ')';
+    /* 접힘 상태는 한 줄 색인 카드로 작게 — 펼치면 아래 checkPanel 전체가 열립니다. */
+    if (fold && !ui.adminCheckOpen) {
+      return '<section class="hud hero-check chk-folded">' +
+        '<div class="sec-h"><h2>⚡ 출석 체크</h2>' +
+          '<span class="right"><span>' + dateStr + '</span>' + foldBtn + '</span></div>' +
+        '<p class="hint">접혀 있습니다. <b>펼치기</b>를 누르면 <b>' + esc(mt.title) + '</b> · ' + dateStr + ' 참석 명단과 출석 체크가 열립니다. 모임 상세의 ⚡ 버튼으로 들어가면 바로 펼쳐집니다.</p>' +
+      '</section>';
+    }
+    var head = '<div class="hero-eyebrow"><span class="badge st-active-t">⚡ MAIN</span><span>현장 10초 출석 체크</span></div>' +
+      '<div class="sec-h" style="margin-top:9px"><h2>' + (fold ? "⚡ 출석 체크" : (mt.kind === "regular" ? "정기런 출석 체크" : "이벤트 출석 체크")) + '</h2>' +
+      (fold ? '' : '<em>CHECK-IN</em>') +
+      '<span class="right"><span>' + dateStr + '</span>' + foldBtn + '</span></div>';
+
     return '<section class="hud hero-check">' +
-      '<div class="hero-eyebrow"><span class="badge st-active-t">⚡ MAIN</span><span>현장 10초 출석 체크</span></div>' +
-      '<div class="sec-h" style="margin-top:9px"><h2>' + (mt.kind === "regular" ? "정기런 출석 체크" : "이벤트 출석 체크") + '</h2><em>CHECK-IN</em><span class="right">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span></div>' +
+      head +
       picker +
       summary +
       formHtml +
@@ -4416,9 +4443,9 @@ body{
           (codeState().due ? ' <span class="badge st-warn-t">⏰ 코드 변경 주기 도래</span>' : '') + '</h1>' +
         '<p class="hello-s">' + fmt(TODAY) + ' (' + wd(TODAY) + ') 기준 · ' + esc(quarterOf(TODAY).full) + ' · 막달러 ' + members + ' · 게스트 ' + (cnt.guest + cnt.pending) + ' · 자격 만료 ' + cnt.expired + '</p>' +
       '</div>' +
-      apiCard() +
       approvalCard() +
-      kpi + checkPanelHtml(false) + rosterCardHtml() + adminAccountCard() + codeCard() + promoHtml +
+      kpi + checkPanelHtml(false, false, true) + rosterCardHtml() + codeCard() + promoHtml +
+      apiCard() +
       '<div class="foot">남산 막달리기 · Namsan Makdalgi' +
         apiFootLine() +
         '<div class="foot-ver">' + APP_VER + ' · 출석·심사·입장 승인·일정·코드는 ' + (api.url ? '구글 시트(서버)' : '이 브라우저') + '에 저장되고, 비밀번호는 SHA-256 해시로만 보관됩니다 · 자격은 달력 분기 기준.</div>' +
@@ -5757,7 +5784,7 @@ body{
   function changeMyPw() {
     var s = session();
     if (!s) return;
-    if (s.isAdmin) { toast("운영자 코드는 🛠 운영 콘솔 → 운영자 계정 설정에서 바꿉니다"); return; }
+    if (s.isAdmin) { toast("운영자 코드는 ☰ 메뉴 → 계정 설정 → 운영자 계정 설정에서 바꿉니다"); return; }
     var m = byId(s.id);
     if (!m) return;
     if (!isPassHolder(derive(m))) { toast("막달러가 되면 비밀번호를 설정할 수 있어요"); return; }
@@ -6435,13 +6462,6 @@ body{
     else if (act === "save-id") { saveMyId(); }
     else if (act === "save-admin-id") { saveAdminId(); }
     else if (act === "save-admin-code") { saveAdminCode(); }
-    else if (act === "admin-acct") {
-      ui.ovl = null;
-      ui.menu = false;
-      ui.screen = "console";
-      render();
-      setTimeout(goAdminSettings, 60);
-    }
     else if (act === "rsvp-all") { rsvpAllAttend(); }
     else if (act === "tab") {
       var tk = el.getAttribute("data-t");
@@ -6555,6 +6575,7 @@ body{
     }
     else if (act === "roster-filter") { ui.rosterFilter = el.getAttribute("data-f"); render(); }
     else if (act === "internal-toggle") { ui.internalOpen = !ui.internalOpen; render(); }
+    else if (act === "admin-check-toggle") { ui.adminCheckOpen = !ui.adminCheckOpen; render(); }
     else if (act === "stamp") { toggleStamp(id, el.getAttribute("data-who")); }
     else if (act === "open") { ui.sheetId = id; renderSheet(); }
     else if (act === "sheet-close") { ui.sheetId = null; $("sheet").hidden = true; }
