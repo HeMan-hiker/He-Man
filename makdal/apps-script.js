@@ -28,7 +28,7 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.1";
+var API_VERSION = "2.2";   // 2.2 — 게스트 첫 입장 시 자동 등록(게스트 코드 확인 후 members 행 생성)
 var TOKEN_DAYS = 30;
 var SESSION_PROP = "MAKDAL_SESSIONS_V2";
 var TZ = "Asia/Seoul";
