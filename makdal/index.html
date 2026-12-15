@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>막달리기 — 막달러 콘솔 (시안 v0.4)</title>
-<meta name="description" content="막달리기 월요 러닝 모임 출결 콘솔 — 게스트 3회 출석 미션, 안씨막걸리 30% 막달러 패스, 90일 유지 게이지.">
-<meta property="og:title" content="막달리기 — 막달러 콘솔">
-<meta property="og:description" content="월요일 한 번의 러닝이 30% 패스를 지켜줍니다.">
+<title>남산 막달리기</title>
+<meta name="description" content="남산 막달리기">
+<meta property="og:title" content="남산 막달리기">
+<meta property="og:description" content="남산 막달리기">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://heman-hiker.github.io/He-Man/makdal/">
 <meta name="twitter:card" content="summary">
@@ -129,26 +129,6 @@ ul,ol{list-style:none}
 /* ── 게이트 ── */
 .gate{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
 .gate-in{max-width:520px;width:100%;margin:0 auto;padding:28px 20px 40px}
-.logo{display:flex;align-items:center;gap:11px}
-.logo-mark{
-  width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
-  font-family:var(--f-disp);font-weight:700;font-size:19px;color:#04120a;
-  background:var(--g-main);
-  box-shadow:0 0 0 1px rgba(255,255,255,.12), 0 12px 30px -12px rgba(47,228,255,.85);
-}
-.logo-txt{display:flex;flex-direction:column;line-height:1.1}
-.logo-txt b{font-family:var(--f-disp);font-size:16px;letter-spacing:.26em;color:#fff}
-.logo-txt small{font-family:var(--f-disp);font-size:9px;letter-spacing:.16em;color:var(--dim);margin-top:3px}
-.gate-title{
-  font-family:var(--f-head);font-weight:900;letter-spacing:-.03em;
-  font-size:33px;line-height:1.16;margin:26px 0 0;color:#fff;
-}
-.gate-title b{
-  background:var(--g-main);-webkit-background-clip:text;background-clip:text;color:transparent;
-  text-shadow:0 0 40px rgba(47,228,255,.25);
-}
-.gate-lead{margin-top:13px;color:var(--muted);font-size:13.5px;line-height:1.62}
-.gate-lead b{color:#dfeaf3;font-weight:600}
 
 .panel{
   margin-top:22px;padding:16px;border-radius:var(--r);
@@ -194,14 +174,11 @@ ul,ol{list-style:none}
   padding:calc(env(safe-area-inset-top,0px) + 11px) 16px 12px;
 }
 .top-in{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:10px}
-.top .logo-mark{width:30px;height:30px;border-radius:9px;font-size:13px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
-.top .logo-txt b{font-size:12.5px;letter-spacing:.22em}
-.top .logo-txt small{font-size:8px;letter-spacing:.14em}
-.top-right{margin-left:auto;display:flex;align-items:center;gap:7px}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:7px;flex:0 0 auto}
 .who-chip{
   display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
   background:rgba(255,255,255,.04);border:1px solid var(--line2);
-  font-size:11.5px;color:#d7e4ee;max-width:46vw;
+  font-size:11.5px;color:#d7e4ee;max-width:40vw;
 }
 .who-chip b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who-chip i{font-family:var(--f-disp);font-style:normal;font-size:9px;letter-spacing:.12em;color:var(--dim)}
@@ -645,8 +622,8 @@ ul,ol{list-style:none}
 .foot .reset:active{background:rgba(255,255,255,.04)}
 .foot .demo-date{margin-top:12px;font-family:var(--f-disp);letter-spacing:.1em;font-size:9.5px;color:#38495a}
 
-/* ── 입장 탭 (게이트) — 막달러 로그인 · 막달러 입장 요청 · 게스트 입장 ── */
-.gate-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:22px;padding:5px;border-radius:16px;background:#070d13;border:1px solid var(--line)}
+/* ── 입장 탭 (게이트) — 막달러 로그인 · 게스트 입장 ── */
+.gate-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:22px;padding:5px;border-radius:16px;background:#070d13;border:1px solid var(--line)}
 .gate-tab{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
   padding:11px 4px;border-radius:12px;border:1px solid transparent;
@@ -658,7 +635,6 @@ ul,ol{list-style:none}
 .gate-tab.on{color:#fff;background:rgba(255,255,255,.055);border-color:var(--line2)}
 .gate-tab.on .gt-ico{filter:none;opacity:1}
 .gate-tab[data-tab="login"].on{border-color:rgba(185,255,61,.42);background:linear-gradient(180deg,rgba(185,255,61,.17),rgba(185,255,61,.04));box-shadow:0 0 26px -16px rgba(185,255,61,.95)}
-.gate-tab[data-tab="request"].on{border-color:rgba(47,228,255,.44);background:linear-gradient(180deg,rgba(47,228,255,.16),rgba(47,228,255,.03));box-shadow:0 0 26px -16px rgba(47,228,255,.95)}
 .gate-tab[data-tab="guest"].on{border-color:rgba(160,125,255,.44);background:linear-gradient(180deg,rgba(160,125,255,.16),rgba(160,125,255,.03));box-shadow:0 0 26px -16px rgba(160,125,255,.9)}
 .gate-note{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6;padding:0 2px}
 .gate-note b{color:#e2eef7;font-weight:700}
@@ -798,9 +774,60 @@ ul,ol{list-style:none}
   .rk .rk-d{display:none}
 }
 
+/* ── 헤더 브랜드 · 삼선 메뉴 ── */
+.gate-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.gate-brand{font-family:var(--f-head);font-size:22px;font-weight:900;letter-spacing:-.03em;color:#fff}
+.top-brand{font-family:var(--f-head);font-size:15px;font-weight:900;letter-spacing:-.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.icon-btn.menu-btn{width:38px;height:38px;font-size:17px;line-height:1;color:#dbe9f3;background:rgba(255,255,255,.05)}
+.icon-btn.menu-btn:active{transform:scale(.95)}
+.top .icon-btn{width:32px;height:32px}
+.top .icon-btn.menu-btn{font-size:15px}
+
+.menuw{position:fixed;inset:0;z-index:110;display:flex;align-items:flex-start;justify-content:flex-end}
+.menuw-bg{position:absolute;inset:0;background:rgba(3,6,10,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fade .18s}
+.menuw-card{
+  position:relative;width:100%;max-width:340px;margin:calc(env(safe-area-inset-top,0px) + 10px) 10px 0;
+  border-radius:20px;border:1px solid var(--line2);
+  background:linear-gradient(180deg,#111a26,#080d13);
+  box-shadow:0 30px 70px -30px #000, inset 0 1px 0 rgba(255,255,255,.05);
+  padding:12px 12px 14px;animation:menuIn .2s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes menuIn{from{transform:translateY(-8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.menuw-h{display:flex;align-items:center;gap:8px;padding:0 0 11px 4px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.menuw-h b{font-family:var(--f-disp);font-size:10.5px;letter-spacing:.24em;color:var(--muted)}
+.menuw-h .sheet-x{margin-left:auto;width:30px;height:30px;border-radius:9px}
+.menu-i{display:flex;align-items:center;gap:11px;width:100%;padding:13px 12px;border-radius:14px;border:1px solid var(--line);background:#0a1119;text-align:left;margin-top:9px}
+.menu-i:active{transform:scale(.99);background:#0d1620}
+.mi-ico{width:36px;height:36px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;font-size:16px;background:rgba(255,255,255,.05);border:1px solid var(--line2)}
+.mi-t{flex:1;min-width:0}
+.mi-t b{display:block;font-family:var(--f-head);font-size:14px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.mi-t span{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+.mi-arrow{color:var(--dim);font-size:16px;flex:0 0 auto}
+
+/* ── 전체 화면 오버레이 (입장 요청 · 운영자 로그인) ── */
+.ovl{
+  position:fixed;inset:0;z-index:100;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:fade .16s;
+  background:
+    radial-gradient(900px 520px at 10% -8%, rgba(47,228,255,.11), rgba(47,228,255,0) 62%),
+    radial-gradient(760px 480px at 96% 4%, rgba(185,255,61,.09), rgba(185,255,61,0) 64%),
+    var(--bg);
+}
+.ovl-in{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(44px + env(safe-area-inset-bottom,0px))}
+.ovl-top{display:flex;align-items:center;gap:10px}
+.ovl-top b{font-family:var(--f-head);font-size:17px;font-weight:900;color:#fff;letter-spacing:-.02em}
+.ovl-lead{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.ovl-lead b{color:#dfeaf3;font-weight:700}
+.ovl .panel{margin-top:14px}
+body.locked{overflow:hidden}
+
+.focus-flash{animation:focusFlash 1.6s ease-out}
+@keyframes focusFlash{
+  0%{box-shadow:0 0 0 2px rgba(47,228,255,.85), 0 0 46px -10px rgba(47,228,255,.85)}
+  100%{box-shadow:0 0 0 0 rgba(47,228,255,0)}
+}
+
 @media (min-width:720px){
   .wrap{padding-top:22px}
-  .gate-title{font-size:38px}
   .kpi{grid-template-columns:repeat(4,1fr)}
   .hello-n{font-size:28px}
 }
@@ -815,16 +842,10 @@ ul,ol{list-style:none}
 <!-- ═══ 게이트 ═══ -->
 <div id="gate" class="gate">
   <div class="gate-in">
-    <div class="logo">
-      <span class="logo-mark">M</span>
-      <span class="logo-txt"><b>MAKDAL</b><small>MONDAY NIGHT RUN · SEOUL</small></span>
+    <div class="gate-top">
+      <span class="gate-brand">남산 막달리기</span>
+      <button class="icon-btn menu-btn" data-act="menu-open" aria-label="메뉴 열기" aria-haspopup="dialog" title="메뉴">☰</button>
     </div>
-
-    <h1 class="gate-title">월요일 밤,<br><b>패스가 열린다</b></h1>
-    <p class="gate-lead">
-      게스트 <b>3회</b> 출석을 채우면 <b>안씨막걸리 30% 패스</b>가 열립니다.
-      매주 월요일 한 번의 러닝이 그 자격을 지켜줍니다.
-    </p>
 
     <div class="gate-tabs" id="gateTabs" role="tablist" aria-label="입장 방법 선택"></div>
     <p class="gate-note" id="gateNote"></p>
@@ -846,10 +867,66 @@ ul,ol{list-style:none}
       <p class="err" id="loginErr"><span>⚠</span><span id="loginErrTx">성명과 비밀번호를 확인해 주세요.</span></p>
     </form>
 
-    <form class="panel" id="reqForm" autocomplete="off" hidden>
+    <div class="linkbox">
+      <div class="lb-h">🔗 공유 링크 <span>SHARE</span></div>
+      <p>링크 <b>하나</b>를 공지에 붙여 넣으면 됩니다. 들어온 사람이 <b>막달러 로그인</b>·<b>게스트 입장</b> 중 맞는 탭을 고르고, 처음 오셨다면 우측 상단 <b>☰ → 막달러 입장 요청</b>으로 신청합니다.</p>
+      <div class="lb-url" id="roomUrl"></div>
+      <div class="lb-btns">
+        <button class="hi" data-act="copy-link">링크 복사</button>
+      </div>
+    </div>
+
+    <p class="fine">입력한 내용은 이 브라우저에만 저장됩니다.</p>
+  </div>
+</div>
+
+<!-- ═══ 앱 ═══ -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-in">
+      <span class="top-brand">남산 막달리기</span>
+      <div class="top-right">
+        <span class="who-chip"><b id="whoName">-</b><i id="whoRole">MAKDALER</i></span>
+        <button class="icon-btn menu-btn" data-act="menu-open" aria-label="메뉴 열기" aria-haspopup="dialog" title="메뉴">☰</button>
+        <button class="icon-btn" data-act="logout" aria-label="나가기" title="나가기">⏻</button>
+      </div>
+    </div>
+  </header>
+  <main id="viewMe" class="wrap" hidden></main>
+  <main id="viewAdmin" class="wrap" hidden></main>
+</div>
+
+<!-- 삼선 메뉴 -->
+<div id="menu" class="menuw" hidden>
+  <div class="menuw-bg" data-act="menu-close"></div>
+  <div class="menuw-card" role="dialog" aria-modal="true" aria-label="메뉴">
+    <div class="menuw-h"><b>MENU</b><button class="sheet-x" data-act="menu-close" aria-label="메뉴 닫기">✕</button></div>
+    <button class="menu-i" data-act="menu-request" aria-haspopup="dialog">
+      <span class="mi-ico">✍️</span>
+      <span class="mi-t"><b>막달러 입장 요청</b><span>처음 오셨다면 이름·비밀번호로 신청</span></span>
+      <span class="mi-arrow">›</span>
+    </button>
+    <button class="menu-i" data-act="menu-admin" aria-haspopup="dialog">
+      <span class="mi-ico">⚙️</span>
+      <span class="mi-t"><b>운영자 설정</b><span>운영진 전용 · 운영 콘솔 설정</span></span>
+      <span class="mi-arrow">›</span>
+    </button>
+  </div>
+</div>
+
+<!-- 전체 화면 오버레이: 막달러 입장 요청 · 운영자 설정 -->
+<div id="ovl" class="ovl" hidden>
+  <div class="ovl-in">
+    <div class="ovl-top">
+      <button class="icon-btn" data-act="ovl-close" aria-label="뒤로 가기" title="뒤로">←</button>
+      <b id="ovlTitle">막달러 입장 요청</b>
+    </div>
+    <p class="ovl-lead" id="ovlLead"></p>
+
+    <form class="panel" id="reqForm" autocomplete="off">
       <div class="field">
         <label for="reqName">성명 · NAME</label>
-        <input id="reqName" type="text" placeholder="실명 (공지와 같게)" autocapitalize="off" enterkeyhint="next">
+        <input id="reqName" type="text" placeholder="이름 (공지와 같게)" autocapitalize="off" enterkeyhint="next">
       </div>
       <div class="field">
         <label for="reqPw">비밀번호 설정 · PASSWORD</label>
@@ -866,33 +943,20 @@ ul,ol{list-style:none}
 
     <div class="panel req-done" id="reqDone" hidden></div>
 
-    <div class="linkbox">
-      <div class="lb-h">🔗 공유 링크 <span>SHARE</span></div>
-      <p>링크 <b>하나</b>만 멤버방·게스트방 공지에 붙여 넣으면 됩니다. 들어온 사람이 <b>막달러 로그인</b>·<b>막달러 입장 요청</b>·<b>게스트 입장</b> 중 맞는 탭을 골라 들어옵니다.</p>
-      <div class="lb-url" id="roomUrl"></div>
-      <div class="lb-btns">
-        <button class="hi" data-act="copy-link">링크 복사</button>
+    <form class="panel" id="admForm" autocomplete="off" hidden>
+      <div class="field">
+        <label for="admName">성명 · NAME</label>
+        <input id="admName" type="text" placeholder="운영자 이름" autocapitalize="off" enterkeyhint="next">
       </div>
-    </div>
-
-    <p class="fine">막달리기 · 막달러 콘솔 시안 v0.4<br>입력한 내용은 이 브라우저에만 저장됩니다.</p>
+      <div class="field">
+        <label for="admCode">운영자 코드 · OPERATOR CODE</label>
+        <input id="admCode" class="pw" type="password" placeholder="운영자 코드" autocomplete="off" enterkeyhint="go" maxlength="16">
+      </div>
+      <button class="btn-main" type="submit">운영자 로그인</button>
+      <p class="err" id="admErr"><span>⚠</span><span id="admErrTx">운영자 정보를 확인해 주세요.</span></p>
+      <p class="req-note">운영자 계정으로 전환하면 게스트 공통 코드·변경 주기·승인 대기·임시 캡틴을 관리합니다.</p>
+    </form>
   </div>
-</div>
-
-<!-- ═══ 앱 ═══ -->
-<div id="app" hidden>
-  <header class="top">
-    <div class="top-in">
-      <span class="logo-mark">M</span>
-      <span class="logo-txt"><b>MAKDAL</b><small id="topSub">MAKDALER CONSOLE</small></span>
-      <div class="top-right">
-        <span class="who-chip"><b id="whoName">-</b><i id="whoRole">MAKDALER</i></span>
-        <button class="icon-btn" data-act="logout" aria-label="나가기" title="나가기">⏻</button>
-      </div>
-    </div>
-  </header>
-  <main id="viewMe" class="wrap" hidden></main>
-  <main id="viewAdmin" class="wrap" hidden></main>
 </div>
 
 <!-- 상세 시트 -->
@@ -919,7 +983,7 @@ ul,ol{list-style:none}
   var WARN_DAYS = 14;                      // 임박 경고 기준
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
-  var STORE_KEY = "makdal.proto.v4";
+  var STORE_KEY = "makdal.proto.v5";
   var BASE_URL = "https://heman-hiker.github.io/He-Man/makdal/";
 
   /* 게스트 공통 코드 기본값 — 운영자 콘솔에서 변경 가능 */
@@ -1062,7 +1126,7 @@ ul,ol{list-style:none}
     } catch (e) { return false; }
   }
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 4, members: state.members, requests: state.requests, sessionId: state.sessionId, guest: state.guest })); }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ v: 5, members: state.members, requests: state.requests, sessionId: state.sessionId, guest: state.guest })); }
     catch (e) { /* 사파리 사생활 모드 등 */ }
   }
   function resetAll() {
@@ -1173,6 +1237,9 @@ ul,ol{list-style:none}
     view: "me",
     gateTab: "login",
     reqDone: null,
+    menu: false,
+    ovl: null,
+    ovlScroll: 0,
     meTab: "me",
     room: "member",
     filter: { member: "all", guest: "all" },
@@ -1192,13 +1259,12 @@ ul,ol{list-style:none}
      멤버 이름 · 인원 · 출석 현황 · 랭킹 · 승인 대기 · 게스트 공통 코드는
      로그인 이후 화면에서만 다룹니다.                                    */
   var GATE_TABS = [
-    { k: "login",   em: "🔑", label: "막달러 로그인" },
-    { k: "request", em: "✍️", label: "막달러 입장 요청" },
-    { k: "guest",   em: "🚪", label: "게스트 입장" }
+    { k: "login", em: "🔑", label: "막달러 로그인" },
+    { k: "guest", em: "🚪", label: "게스트 입장" }
   ];
 
   function renderGate() {
-    var tab = ui.gateTab === "request" || ui.gateTab === "guest" ? ui.gateTab : "login";
+    var tab = ui.gateTab === "guest" ? "guest" : "login";
 
     $("gateTabs").innerHTML = GATE_TABS.map(function (o) {
       var on = tab === o.k;
@@ -1208,15 +1274,7 @@ ul,ol{list-style:none}
 
     $("gateNote").innerHTML = tab === "guest"
       ? '게스트는 <b>게스트 공통 코드</b>로 입장합니다. 코드는 카톡 게스트방 공지에서 확인해 주세요.'
-      : tab === "request"
-        ? '처음 오셨다면 <b>이름과 쓸 비밀번호</b>를 보내 주세요. 운영진 승인 뒤 <b>막달러 로그인</b>으로 들어옵니다.'
-        : '등록된 <b>이름과 본인이 정한 비밀번호</b>로 입장합니다. 처음이면 <b>막달러 입장 요청</b>을 먼저 보내 주세요.';
-
-    /* 폼 전환 */
-    var showReq = tab === "request" && !ui.reqDone;
-    $("loginForm").hidden = tab === "request" || !!ui.reqDone;
-    $("reqForm").hidden = !showReq;
-    $("reqDone").hidden = !ui.reqDone;
+      : '등록된 <b>이름과 본인이 정한 비밀번호</b>로 입장합니다. 처음이면 우측 상단 <b>☰ → 막달러 입장 요청</b>을 먼저 보내 주세요.';
 
     $("fldPw").hidden = tab === "guest";
     $("fldCode").hidden = tab !== "guest";
@@ -1224,18 +1282,68 @@ ul,ol{list-style:none}
     $("inCode").placeholder = "게스트 공통 코드 (공지 확인)";
     $("loginBtn").textContent = tab === "guest" ? "게스트 입장" : "막달러 로그인";
 
-    if (ui.reqDone) {
-      $("reqDone").innerHTML =
-        '<div class="rd-h"><span class="rd-ico">✋</span><div>' +
-          '<b class="rd-t">입장 요청 접수 완료</b><span class="rd-s">REQUEST SENT · 운영진 확인 대기</span>' +
-        '</div></div>' +
-        '<p><b>' + esc(ui.reqDone.name) + '</b> 님, 입장 요청이 접수됐어요. 운영진 승인 후 로그인할 수 있어요.</p>' +
-        '<div class="rd-meta"><span>요청 시간 <b>' + esc(ui.reqDone.at) + '</b></span><span>상태 <b>승인 대기</b></span></div>' +
-        '<p class="req-note">승인이 끝나면 [막달러 로그인]에서 <b>이 이름과 방금 정한 비밀번호</b>로 들어오세요.</p>' +
-        '<div class="rd-btns"><button data-act="gate-tab" data-tab="login">막달러 로그인으로 가기</button></div>';
-    }
-
     $("roomUrl").textContent = BASE_URL;
+  }
+
+  /* ── 삼선 메뉴 · 전체 화면 오버레이 ──
+     게이트(로그인 전)와 앱(로그인 후) 어디에서든 같은 ☰ 메뉴를 씁니다.
+     [막달러 입장 요청]과 [운영자 설정]은 오버레이로 열려서
+     보던 화면을 잃지 않고 닫기(←)로 돌아옵니다.                     */
+  function setLock() {
+    if (ui.ovl || ui.menu) document.body.classList.add("locked");
+    else document.body.classList.remove("locked");
+  }
+  function renderMenu() { $("menu").hidden = !ui.menu; setLock(); }
+  function openOvl(kind) {
+    ui.ovlScroll = window.pageYOffset || 0;
+    ui.menu = false;
+    ui.ovl = kind;
+    renderMenu();
+    renderOvl();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function closeOvl() {
+    ui.ovl = null;
+    renderOvl();
+    if (!session()) { ui.gateTab = "login"; renderGate(); }
+    try { window.scrollTo(0, ui.ovlScroll || 0); } catch (e) {}
+  }
+  function renderOvl() {
+    var o = ui.ovl;
+    setLock();
+    $("ovl").hidden = !o;
+    if (!o) return;
+    var isReq = o === "request";
+    $("ovlTitle").textContent = isReq ? "막달러 입장 요청" : "운영자 설정";
+    $("ovlLead").innerHTML = isReq
+      ? '이름과 <b>본인이 쓸 비밀번호</b>를 보내 주세요. 운영진 승인 뒤 [막달러 로그인]으로 들어옵니다.'
+      : '운영자 계정으로 <b>이름과 운영자 코드</b>를 입력하세요. 승인되면 운영 콘솔의 설정 영역으로 이동합니다.';
+    $("reqForm").hidden = !isReq || !!ui.reqDone;
+    $("reqDone").hidden = !isReq || !ui.reqDone;
+    $("admForm").hidden = isReq;
+    if (isReq && ui.reqDone) renderReqDone();
+  }
+  function renderReqDone() {
+    var r = ui.reqDone;
+    $("reqDone").innerHTML =
+      '<div class="rd-h"><span class="rd-ico">✋</span><div>' +
+        '<b class="rd-t">입장 요청 접수 완료</b><span class="rd-s">REQUEST SENT · 운영진 확인 대기</span>' +
+      '</div></div>' +
+      '<p><b>' + esc(r.name) + '</b> 님, 입장 요청이 접수됐어요. 운영진 승인 후 로그인할 수 있어요.</p>' +
+      '<div class="rd-meta"><span>요청 시간 <b>' + esc(r.at) + '</b></span><span>상태 <b>승인 대기</b></span></div>' +
+      '<p class="req-note">승인이 끝나면 [막달러 로그인]에서 <b>이 이름과 방금 정한 비밀번호</b>로 들어오세요.</p>' +
+      '<div class="rd-btns"><button data-act="ovl-to-login">막달러 로그인으로 가기</button>' +
+        '<button data-act="ovl-close">닫기</button></div>';
+  }
+  /* 운영자 설정 — 이미 운영자면 설정 영역으로 바로 이동 */
+  function goAdminSettings() {
+    var el = $("adminSettings");
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    catch (e) { try { el.scrollIntoView(); } catch (e2) {} }
+    el.classList.remove("focus-flash");
+    void el.offsetWidth;
+    el.classList.add("focus-flash");
   }
 
   /* ────────────────────────────  상단바  ──────────────────────────── */
@@ -1245,11 +1353,9 @@ ul,ol{list-style:none}
     $("whoName").textContent = s.name;
     if (s.role === "admin") {
       $("whoRole").textContent = "ADMIN";
-      $("topSub").textContent = "OPERATOR CONSOLE";
     } else {
       var pass = isPassHolder(derive(s));
       $("whoRole").textContent = s.captain ? "CAPTAIN" : (pass ? "MAKDALER" : "GUEST");
-      $("topSub").textContent = s.captain ? "CAPTAIN CONSOLE" : (pass ? "MAKDALER CONSOLE" : "GUEST CONSOLE");
     }
   }
 
@@ -1554,7 +1660,7 @@ ul,ol{list-style:none}
 
   function footNote(m) {
     return '<div class="foot">' +
-      '시안 v0.4 · 샘플 데이터로 동작합니다. 참석 신청·입장 요청은 이 브라우저에만 저장됩니다.' +
+      '시안 v0.5 · 샘플 데이터로 동작합니다. 참석 신청·입장 요청은 이 브라우저에만 저장됩니다.' +
       '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
       '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button>' +
       '</div>';
@@ -1780,7 +1886,7 @@ ul,ol{list-style:none}
       '</div>' +
       approvalCard() +
       kpi + checkPanelHtml(false) + codeCard() + promoHtml +
-      '<div class="foot">시안 v0.4 · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장됩니다.' +
+      '<div class="foot">시안 v0.5 · 출석·심사·입장 승인·코드 조작은 이 브라우저에만 저장됩니다.' +
         '<div class="demo-date">DEMO DATE ' + fmt(DEMO_TODAY) + ' (' + wd(DEMO_TODAY) + ')</div>' +
         '<button class="reset" data-act="reset">↺ 데모 데이터 초기화</button></div>';
   }
@@ -1819,7 +1925,7 @@ ul,ol{list-style:none}
     meta += '<button class="mini-btn" data-act="mark-rotated">오늘로 변경 기록</button>';
 
     return '' +
-      '<section class="hud code-card">' +
+      '<section class="hud code-card" id="adminSettings">' +
         '<div class="sec-h"><h2>게스트 공통 코드</h2><em>GUEST CODE</em>' +
           '<span class="right">' + (cs.due
             ? '<span class="badge st-warn-t">⏰ 코드 변경 주기 도래</span>'
@@ -1954,6 +2060,8 @@ ul,ol{list-style:none}
       $("gate").hidden = false;
       $("app").hidden = true;
       renderGate();
+      renderMenu();
+      renderOvl();
       return;
     }
     $("gate").hidden = true;
@@ -1973,6 +2081,8 @@ ul,ol{list-style:none}
       $("viewMe").innerHTML = renderMemberView(s);
     }
     renderSheet();
+    renderMenu();
+    renderOvl();
   }
 
   /* ────────────────────────────  동작  ──────────────────────────── */
@@ -2011,7 +2121,7 @@ ul,ol{list-style:none}
     } catch (e) { /* 구브라우저 무시 */ }
   }
   function setGateTab(t) {
-    ui.gateTab = (t === "request" || t === "guest") ? t : "login";
+    ui.gateTab = t === "guest" ? "guest" : "login";
     ui.reqDone = null;
     clearLoginErr();
     clearReqErr();
@@ -2118,6 +2228,28 @@ ul,ol{list-style:none}
     return { ok: false, reason: "name" };
   }
 
+  /* 운영자 설정 진입 — 운영자 계정 전환 (이름·코드는 화면에 노출하지 않음) */
+  function attemptAdminLogin(rawName, rawCode) {
+    var a = findAdminByName(rawName);
+    if (!a) return { ok: false, reason: "name" };
+    if (!normCode(rawCode)) return { ok: false, reason: "code" };
+    return normCode(a.code) === normCode(rawCode) ? { ok: true, user: a } : { ok: false, reason: "code" };
+  }
+  function admErrorText(res) {
+    if (res.reason === "code") return "운영자 코드가 맞지 않아요. 다시 확인해 주세요.";
+    if (res.reason === "name") return "운영자 이름을 확인할 수 없어요.";
+    return "운영자 정보를 확인해 주세요.";
+  }
+  function showAdmErr(msg) {
+    $("admErrTx").textContent = msg;
+    $("admErr").classList.add("on");
+    var f = $("admForm");
+    f.classList.remove("shake");
+    void f.offsetWidth;
+    f.classList.add("shake");
+  }
+  function clearAdmErr() { $("admErr").classList.remove("on"); }
+
   function loginErrorText(res) {
     var guest = ui.gateTab === "guest";
     if (res.reason === "waiting") return "입장 요청이 접수되어 있어요. 운영진 승인 후 로그인할 수 있어요." + (res.at ? " (요청 " + res.at + ")" : "");
@@ -2181,7 +2313,7 @@ ul,ol{list-style:none}
     if (dup) {
       clearReqErr();
       ui.reqDone = { name: dup.name, at: dup.at, dup: true };
-      renderGate();
+      renderOvl();
       return;
     }
 
@@ -2193,7 +2325,7 @@ ul,ol{list-style:none}
     $("reqName").value = "";
     $("reqPw").value = "";
     $("reqPw2").value = "";
-    renderGate();
+    renderOvl();
     toast("✋ 입장 요청 접수 · " + name);
   }
 
@@ -2468,6 +2600,15 @@ ul,ol{list-style:none}
     var id = el.getAttribute("data-id");
 
     if (act === "gate-tab") { setGateTab(el.getAttribute("data-tab")); }
+    else if (act === "menu-open") { ui.menu = true; renderMenu(); }
+    else if (act === "menu-close") { ui.menu = false; renderMenu(); }
+    else if (act === "menu-request") { ui.reqDone = null; clearReqErr(); openOvl("request"); }
+    else if (act === "menu-admin") {
+      if (isAdminSession()) { ui.menu = false; renderMenu(); goAdminSettings(); }
+      else { clearAdmErr(); openOvl("admlogin"); }
+    }
+    else if (act === "ovl-close") { closeOvl(); }
+    else if (act === "ovl-to-login") { closeOvl(); if (!session()) setGateTab("login"); }
     else if (act === "req-approve") { approveRequest(id); }
     else if (act === "req-reject") { rejectRequest(id); }
     else if (act === "rsvp-toggle") { toggleMyRsvp(); }
@@ -2485,6 +2626,8 @@ ul,ol{list-style:none}
       ui.meTab = "me";
       ui.reqDone = null;
       ui.gateTab = "login";
+      ui.menu = false;
+      ui.ovl = null;
       $("sheet").hidden = true;
       $("inName").value = "";
       $("inPw").value = "";
@@ -2519,7 +2662,8 @@ ul,ol{list-style:none}
         state.requests = seedRequests();
         state.sessionId = null;
         state.guest = normalizeGuest(GUEST_DEFAULT);
-        ui = { view: "me", gateTab: "login", reqDone: null, meTab: "me", room: "member",
+        ui = { view: "me", gateTab: "login", reqDone: null, menu: false, ovl: null, ovlScroll: 0,
+               meTab: "me", room: "member",
                filter: { member: "all", guest: "all" },
                sort: "status", codeDraft: "", date: DEMO_TODAY, sheetId: null, pendingCelebrate: null, internalOpen: true };
         $("cel").hidden = true;
@@ -2530,8 +2674,11 @@ ul,ol{list-style:none}
         $("reqName").value = "";
         $("reqPw").value = "";
         $("reqPw2").value = "";
+        $("admName").value = "";
+        $("admCode").value = "";
         clearLoginErr();
         clearReqErr();
+        clearAdmErr();
         render();
         toast("✓ 데모 데이터를 처음 상태로 되돌렸습니다");
       }
@@ -2554,6 +2701,8 @@ ul,ol{list-style:none}
       return;
     }
     if (e.key === "Escape") {
+      if (ui.menu) { ui.menu = false; renderMenu(); return; }
+      if (ui.ovl) { closeOvl(); return; }
       if (!$("cel").hidden) { $("cel").hidden = true; return; }
       if (!$("sheet").hidden) { ui.sheetId = null; $("sheet").hidden = true; }
     }
@@ -2572,6 +2721,19 @@ ul,ol{list-style:none}
   $("reqForm").addEventListener("submit", function (e) {
     e.preventDefault();
     submitRequest($("reqName").value, $("reqPw").value, $("reqPw2").value);
+  });
+
+  $("admForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var res = attemptAdminLogin($("admName").value, $("admCode").value);
+    if (!res.ok) { showAdmErr(admErrorText(res)); return; }
+    clearAdmErr();
+    $("admName").value = "";
+    $("admCode").value = "";
+    ui.ovl = null;
+    renderOvl();
+    loginAs(res.user.id);
+    setTimeout(goAdminSettings, 80);
   });
 
   window.addEventListener("popstate", function () {
