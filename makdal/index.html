@@ -1882,10 +1882,10 @@ body{
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var FIRST_MEETING = "2027-01-04";        // 첫 모임 (월)
   /* 저장 키는 v1.1 그대로 둡니다 — 이미 이 브라우저에 저장된 데모 데이터(명단·출석·방)를
-     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:18 · v1.8은 MY 상단 배지를 이름 아래 가로 한 줄로 내리고
-     순서를 개인 등급 → 권한 배지(CAPTAIN/ADMIN)로 바꿨습니다). */
+     잃지 않도록 키는 유지하고 구조만 호환해서 올립니다(v:19 · v1.9는 일정 카드·모임 상세·출석 체크에서
+     '자격 반영/자격 미반영' 표시를 걷어냈습니다. 분기 자격 계산 로직은 그대로입니다). */
   var STORE_KEY = "makdal.proto.v11";
-  var APP_VER = "v1.8";                   // 하단 표기 · 저장 키와 함께 올립니다
+  var APP_VER = "v1.9";                   // 하단 표기 · 저장 키와 함께 올립니다
   var AVATAR_PX = 160;                     // 프로필 사진 저장 크기 (정사각 크롭)
   var HASH_ALGO = "SHA-256";                // 비밀번호 단방향 해시
   var HASH_SALT_BYTES = 16;                 // 사람마다 다른 salt
@@ -2371,7 +2371,7 @@ body{
         date: addDays(DEMO_TODAY, 20),
         time: "08:00",
         location: "여의도 한강공원 → 남산 → 뚝섬",
-        note: "막달리기 팀으로 100K 릴레이 출전합니다. 참가 신청은 4/18까지, 팀 구성은 신청자 보고 맞춥니다. 출석(자격)에는 반영되지 않는 대회 일정입니다.",
+        note: "막달리기 팀으로 100K 릴레이 출전합니다. 참가 신청은 4/18까지, 팀 구성은 신청자 보고 맞춥니다.",
         target: "all",
         countForQual: false,
         creatorId: "a2"
@@ -2550,7 +2550,7 @@ body{
   function save() {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 18, members: state.members, requests: state.requests, sessionId: state.sessionId,
+        v: 19, members: state.members, requests: state.requests, sessionId: state.sessionId,
         guest: state.guest, regular: state.regular, regNotes: state.regNotes,
         events: state.events, rsvps: state.rsvps, attended: state.attended
       }));
@@ -3208,7 +3208,6 @@ body{
   /* 모임 카드 — 누르면 상세 페이지로. 카드 안의 신청 버튼은 카드 클릭과 분리됩니다. */
   function runMeetCard(mt, s, viewerPass) {
     var cat = catOf(mt), C = CATS[cat];
-    var qq = quarterOf(mt.date);
     var creator = creatorLabel(mt);
     var on = isRsvpedBy(mt.key, s);
     var here = isAttendedIn(mt, s);
@@ -3238,7 +3237,6 @@ body{
           '<span>🕖 ' + esc(mt.time) + '</span>' +
           (mt.location ? '<span>📍 ' + esc(mt.location) + '</span>' : '') +
           (mt.target === "member" ? '<span>🎖️ 막달러 전용</span>' : '') +
-          '<span>' + (mt.countForQual ? '🗓 ' + qq.name + ' 자격 반영' : '자격 미반영') + '</span>' +
           (creator ? '<span>👤 개설 ' + esc(creator) + '</span>' : '') +
         '</div>' +
         (mt.note ? '<div class="mt-note"><span class="mk">진행 내용 · 특이사항</span>' + nl2br(mt.note) + '</div>' : '') +
@@ -3486,7 +3484,7 @@ body{
       if (items.length > 8) body += '<p class="hint">외 ' + (items.length - 8) + '회 더 참석</p>';
     }
     if (extra.length) {
-      body += '<div class="log-ev"><b>이벤트 참석 ' + extra.length + '회</b> · 분기 자격에는 반영되지 않는 모임 출석입니다.<br>' +
+      body += '<div class="log-ev"><b>이벤트 참석 ' + extra.length + '회</b> · 정기런 외 모임 출석입니다.<br>' +
         extra.slice(0, 5).map(function (x) { return fmt(x.d) + ' (' + wd(x.d) + ') ' + esc(x.title); }).join('<br>') +
         (extra.length > 5 ? '<br>외 ' + (extra.length - 5) + '회' : '') + '</div>';
     }
@@ -3617,8 +3615,7 @@ body{
           '<span class="mt-date">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span></div>' +
         '<div class="mt-meta"><span>🕖 ' + esc(mt.time) + '</span>' +
           (mt.location ? '<span>📍 ' + esc(mt.location) + '</span>' : '') +
-          '<span>' + (mt.target === "member" ? "막달러 전용" : "전체 참여") + '</span>' +
-          '<span>' + (mt.countForQual ? "출석·자격 반영" : "자격 미반영") + '</span></div>' +
+          '<span>' + (mt.target === "member" ? "막달러 전용" : "전체 참여") + '</span></div>' +
         (mt.note
           ? '<div class="mt-note"><span class="mk">진행 내용 · 특이사항</span>' + nl2br(mt.note) + '</div>'
           : '<p class="mt-empty-note">진행 내용이 비어 있습니다. <b>내용 수정</b>으로 이번 주 코스·집합 장소·준비물을 적어 두면 참석자가 바로 봅니다.</p>') +
@@ -3673,7 +3670,7 @@ body{
           '<input id="newGuestName" class="qa-in" type="text" aria-label="현장에 온 사람 이름" autocomplete="off" enterkeyhint="done">' +
           '<button class="qa-btn" data-act="add-guest">출석 체크</button>' +
         '</div>' +
-        '<p class="hint">이름을 넣고 누르면 <b>' + esc(mt.title) + ' · ' + fmt(mt.date) + '</b> 출석으로 처리됩니다. 명단에 없는 이름은 <b>게스트로 새로 등록</b>되고, 이름에서 <b>아이디(ID)</b>를 자동으로 만들어 게스트 입장에 쓸 수 있습니다' + (mt.countForQual ? '' : ' (자격에는 반영되지 않습니다)') + '.</p>'
+        '<p class="hint">이름을 넣고 누르면 <b>' + esc(mt.title) + ' · ' + fmt(mt.date) + '</b> 출석으로 처리됩니다. 명단에 없는 이름은 <b>게스트로 새로 등록</b>되고, 이름에서 <b>아이디(ID)</b>를 자동으로 만들어 게스트 입장에 쓸 수 있습니다.</p>'
       : '';
 
     var footHint = captain
@@ -4096,7 +4093,6 @@ body{
   }
   function meetingDetailHtml(mt, s) {
     var cat = catOf(mt), C = CATS[cat];
-    var q = quarterOf(mt.date);
     var can = canSeeRoster(s);
     var on = isRsvpedBy(mt.key, s);
     var here = isAttendedIn(mt, s);
@@ -4106,7 +4102,7 @@ body{
     var mine = canManageMeeting(mt, s);   // 개설자 본인 또는 운영자(정기런은 운영자·캡틴)
 
     var action;
-    if (here) action = '<div class="md-done">✓ 출석 완료 · ' + (mt.countForQual ? q.name + " 자격 반영" : "자격 미반영 참석") + '</div>';
+    if (here) action = '<div class="md-done">✓ 출석 완료</div>';
     else if (mt.closed) action = '<button class="rsvp-btn" disabled style="opacity:.55" data-act="rsvp-noop">마감된 모임</button>';
     else if (locked) action = '<button class="rsvp-btn" disabled style="opacity:.55" data-act="rsvp-noop">막달러 전용 모임</button>';
     else action = '<button class="rsvp-btn ' + (on ? "on" : "") + '" data-act="rsvp-toggle" data-key="' + esc(mt.key) + '" aria-pressed="' + on + '">' +
@@ -4146,9 +4142,6 @@ body{
           '<div><span>날짜</span><b>' + fmt(mt.date) + ' (' + wd(mt.date) + ')</b></div>' +
           '<div><span>시간</span><b>' + esc(mt.time) + '</b></div>' +
           '<div class="wide"><span>장소</span><b>' + (mt.location ? esc(mt.location) : "미정") + '</b></div>' +
-          '<div class="wide"><span>' + q.name + ' 자격 반영</span><b>' + (mt.countForQual
-            ? "반영 · 출석 1회 인정 (" + q.range + ")"
-            : "미반영 · 자격과 무관한 모임") + '</b></div>' +
           '<div><span>참여 대상</span><b>' + (mt.target === "member" ? "막달러 전용" : "전체 (게스트 포함)") + '</b></div>' +
           '<div><span>참석 신청</span><b>' + people.length + '명</b></div>' +
           '<div class="wide"><span>개설</span><b>' + (creator ? esc(creator) : (mt.kind === "regular" ? "운영진 정기런" : "-")) + '</b></div>' +
@@ -4215,8 +4208,12 @@ body{
         '<button class="' + (here ? "danger" : "primary") + '" data-act="toggle-att" data-id="' + m.id + '">' + (here ? "출석 취소" : fmt(mt.date) + " 출석 처리") + '</button>' +
       '</div>' +
       '<p class="hint">' + (here
-        ? "이 모임 출석은 <b>" + (hereRole ? (hereRole === "member" ? "막달러" : "게스트") + "</b> 등급으로 기록되어 있습니다." : "</b>자격에 반영되지 않는 참석으로 기록되어 있습니다.")
-        : "출석하면 " + (mt.countForQual ? "그날의 등급(<b>" + (gradeForDate(m, mt.date) === "member" ? "막달러" : "게스트") + "</b>)으로 기록됩니다." : "<b>자격에 반영되지 않는 참석</b>으로 기록됩니다.")) + '</p>';
+        ? (hereRole
+            ? "이 모임 출석은 <b>" + (hereRole === "member" ? "막달러" : "게스트") + "</b> 등급으로 기록되어 있습니다."
+            : "이 모임 출석이 기록되어 있습니다.")
+        : "출석하면 " + (mt.countForQual
+            ? "그날의 등급(<b>" + (gradeForDate(m, mt.date) === "member" ? "막달러" : "게스트") + "</b>)으로"
+            : "이 모임 참석으로") + " 기록됩니다.") + '</p>';
 
     if (d.state === "pending" && isAdminSession()) {
       html += '<div class="sheet-sub">운영진 내부 승인 · INTERNAL</div>' +
@@ -5085,7 +5082,7 @@ body{
     list.forEach(function (r) { setAttendance(mt, r.m, true); });
     save();
     render();
-    toast("✓ " + mt.title + " · 참석 신청자 " + list.length + "명 출석 처리" + (mt.countForQual ? "" : " (자격 미반영)") + " · 온 사람만 남기고 개별 취소 가능");
+    toast("✓ " + mt.title + " · 참석 신청자 " + list.length + "명 출석 처리 · 온 사람만 남기고 개별 취소 가능");
   }
 
   /* ── 프로필 사진: 선택 → 160×160 정사각 크롭 → JPEG dataURL 저장 ── */
@@ -5190,7 +5187,7 @@ body{
       toast("🔵 " + m.name + " · 재도전 퀘스트 완료! 승격 심사로 이동");
     } else if (added) {
       toast("✓ " + m.name + " · " + fmt(date) + " (" + wd(date) + ") " + mt.title + " " +
-        (mt.countForQual ? (roleAt === "member" ? "막달러" : "게스트") + " 출석" : "참석 (자격 미반영)"));
+        (roleAt === "member" ? "막달러 출석" : (roleAt === "guest" ? "게스트 출석" : "참석")));
     } else {
       toast("출석 취소 · " + m.name + " · " + fmt(date) + " " + mt.title);
     }
@@ -5388,7 +5385,7 @@ body{
       save();
       render();
       focusGuestName();
-      toast("✓ " + displayName(existing) + " · " + mt.title + " " + fmt(mt.date) + " 출석 체크" + (mt.countForQual ? "" : " (자격 미반영)"));
+      toast("✓ " + displayName(existing) + " · " + mt.title + " " + fmt(mt.date) + " 출석 체크");
       return;
     }
 
