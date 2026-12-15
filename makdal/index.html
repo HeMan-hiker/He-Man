@@ -1262,8 +1262,7 @@ body.locked{overflow:hidden}
   function rankBadge(rank) {
     if (!rank) return "";
     var cls = rank === 1 ? "p1" : rank === 2 ? "p2" : rank === 3 ? "p3" : "";
-    var mark = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "";
-    return '<i class="rank-tag ' + cls + '">' + (mark ? mark + " " : "") + rank + '위</i>';
+    return '<i class="rank-tag ' + cls + '">' + rank + '위</i>';
   }
   function medalOf(rank) {
     return rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "";
@@ -1801,7 +1800,7 @@ body.locked{overflow:hidden}
     });
 
     var filters = '<div class="chip-row check-filter" role="tablist" aria-label="출석 명단 필터">' +
-      [["all", "전체"], ["member", "🟢 막달러"], ["guest", "⚪ 게스트"]].map(function (f) {
+      [["all", "전체"], ["member", "막달러"], ["guest", "게스트"]].map(function (f) {
         var on = fKey === f[0];
         return '<button class="chip ' + (on ? "on" : "") + '" data-act="check-filter" data-f="' + f[0] + '" role="tab" aria-selected="' + (on ? "true" : "false") + '">' +
           f[1] + ' <b>' + cnt[f[0]] + '</b></button>';
