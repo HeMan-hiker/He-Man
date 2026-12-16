@@ -2062,6 +2062,11 @@ body{
 <script>
 (function () {
   try { localStorage.removeItem("makdal.api.url"); } catch (e) {}
+  if (/[?&]clear=1/.test(location.search)) {
+    try { localStorage.removeItem("makdal.live.v20"); localStorage.removeItem("makdal.api.url"); sessionStorage.removeItem("makdal.live.v20"); } catch (e) {}
+    document.documentElement.setAttribute("data-test-cleared", "1");
+    return;
+  }
   var legacy = /[?&]v=legacy/.test(location.search);
   var bad19 = "Sat Dec 30 1899 18:27:52 GMT+0827 (한국 표준시)";
   var bad15 = "Sat Dec 30 1899 14:27:52 GMT+0827 (한국 표준시)";
