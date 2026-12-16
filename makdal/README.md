@@ -1,4 +1,4 @@
-# 남산 막달리기 · 출결 대시보드 v2.6 (실서비스)
+# 남산 막달리기 · 출결 대시보드 v2.7 (실서비스)
 
 - 화면: https://heman-hiker.github.io/He-Man/makdal/
 - DB(구글 시트): **막달리기 출결 DB** — https://docs.google.com/spreadsheets/d/1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4/edit
@@ -27,6 +27,12 @@
 5. 운영자 콘솔 → **☁ 서버 연결** 카드에서 `연결 테스트`로 확인
 
 코드를 고칠 때마다 **배포 → 배포 관리 → 수정 → 새 버전**으로 올려야 반영됩니다.
+
+## v2.7 — 정기런 기본 시작 시간 19:30
+
+- 화면 기본값 `index.html` `REGULAR_DEFAULT.time` = `19:30`, 서버 기본값 `apps-script.js` `regularTime`(sync 폴백 · `setupMakdal` 기본값) = `19:30`, 시트 `config`의 `regularTime` 값 = `19:30`(칸 서식 **텍스트 `@`** — 1899년 Date 변환 방지).
+- 실제 표시는 시트 `config`의 `regularTime`이 우선입니다. 운영 콘솔 → 정기런 **내용 수정 → 시간**에서 바꾸면 그 값이 `config.regularTime`에 저장되고, 화면 기본값은 시트에 값이 없을 때만 쓰입니다.
+- **`apps-script.js` 재배포 필요 여부:** 19:30 표시 자체에는 **재배포 불필요**(서버는 시트 값을 그대로 읽습니다). 다만 `config.regularTime` 행을 지운 뒤 새 기본값 19:30으로 돌리고 싶거나, 새 시트를 `setupMakdal`로 처음 세팅할 때는 API 2.7로 **새 버전 배포**가 필요합니다.
 
 ## v2.6 — 운영 콘솔 KPI 명단 팝업 · 막달러 삭제 🗑 · 일정 개설 입력 보존 · 종류 4색 · 드라이브 권한
 

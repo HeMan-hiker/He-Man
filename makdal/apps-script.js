@@ -44,7 +44,7 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.6";   // 2.6 — 막달러 삭제(deleteMember) · 단체사진 드라이브 권한 안내(driveperm/setupDrivePermission)
+var API_VERSION = "2.7";   // 2.7 — 정기런 기본 시작 시간 19:30 (config.regularTime · setupMakdal 기본값) · 2.6 막달러 삭제 · 단체사진 드라이브 권한
 var PHOTO_FOLDER_NAME = "막달리기 단체사진";   // 구글 드라이브 루트의 사진 폴더
 var PHOTO_MAX_BASE64 = 4000000;               // 이미지 base64 최대 길이(약 3MB 원본) — 화면은 1200px·JPEG 0.82로 줄여 보냅니다
 var TOKEN_DAYS = 30;
@@ -758,7 +758,7 @@ function fullState_() {
     guestCodePeriod: cfg.guestCodePeriod || "monthly",
     guestCodeChangedAt: cfg.guestCodeChangedAt || today_(),
     regularTitle: cfg.regularTitle || "막달리기 정기런",
-    regularTime: hm24_(cfg.regularTime) || cfg.regularTime || "19:00",
+    regularTime: hm24_(cfg.regularTime) || cfg.regularTime || "19:30",
     regularPlace: cfg.regularPlace || "안씨막걸리",
     regularTarget: cfg.regularTarget === "member" ? "member" : "all",
     regularCountForQual: cfg.regularCountForQual === "false" ? "false" : "true"
@@ -1424,7 +1424,7 @@ function actSaveRegNote_(b) {
 
   var cfg = [];
   if (b.title !== undefined) cfg.push(["regularTitle", str_(b.title) || "막달리기 정기런"]);
-  if (b.time !== undefined) cfg.push(["regularTime", hm24_(b.time) || str_(b.time) || "19:00"]);
+  if (b.time !== undefined) cfg.push(["regularTime", hm24_(b.time) || str_(b.time) || "19:30"]);
   if (b.place !== undefined) cfg.push(["regularPlace", str_(b.place)]);
   if (b.target !== undefined) cfg.push(["regularTarget", str_(b.target) === "member" ? "member" : "all"]);
   if (b.countForQual !== undefined) cfg.push(["regularCountForQual", truthy_(b.countForQual) ? "true" : "false"]);
@@ -1674,7 +1674,7 @@ function setupMakdal() {
     guestCodePeriod: "monthly",
     guestCodeChangedAt: today_(),
     regularTitle: "막달리기 정기런",
-    regularTime: "19:00",
+    regularTime: "19:30",
     regularPlace: "안씨막걸리",
     regularTarget: "all",
     regularCountForQual: "true"
