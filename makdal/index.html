@@ -403,6 +403,16 @@ ul,ol{list-style:none}
 .kpi-c .v.g{background:var(--g-main);-webkit-background-clip:text;background-clip:text;color:transparent}
 .kpi-c .sub{margin-top:5px;font-size:10.5px;color:var(--dim)}
 .kpi-c.hl{border-color:rgba(110,90,115,.3);box-shadow:0 0 26px -18px rgba(31,29,26,.14)}
+/* v2.6 — KPI 카드를 누르면 그 명단이 시트 팝업으로 열립니다. */
+.kpi-c.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .18s ease}
+.kpi-c.tap:active{transform:scale(.982)}
+.kpi-c .kc-go{position:absolute;right:10px;top:9px;font-family:var(--f-disp);font-size:10px;letter-spacing:.06em;color:#B3A895;display:flex;align-items:center;gap:3px}
+.kpi-c.tap:hover .kc-go,.kpi-c.tap:focus-visible .kc-go{color:#2E4636}
+.kpi-pop-sum{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.kpi-pop-sum span{padding:5px 9px;border-radius:999px;border:1px solid var(--line2);background:#FAF7F1;font-size:10.5px;color:#5B5248;font-weight:600}
+.kpi-pop-sec{margin-top:14px;font-family:var(--f-disp);font-size:10px;letter-spacing:.18em;color:var(--dim)}
+.kpi-pop-empty{margin-top:10px;padding:16px 12px;border-radius:14px;border:1px dashed var(--line2);background:#FCF9F3;text-align:center;font-size:12px;color:#8C8377}
+.kpi-pop .row-del{width:34px}
 
 .sbar{display:flex;height:9px;border-radius:999px;overflow:hidden;margin-top:13px;background:#101a24;gap:2px}
 .sbar i{display:block;height:100%}
@@ -1161,10 +1171,11 @@ body.locked{overflow:hidden}
 .run-date .mini-btn{margin-left:auto;height:30px;font-size:10.5px}
 
 /* ── RUN: 모임 카드 종류 컬러 ── */
-.mt-card.cat-regular{border-color:rgba(63,93,73,.28);background:linear-gradient(180deg,rgba(63,93,73,.05),#FBF8F2 62%)}
-.mt-card.cat-event{border-color:rgba(122,92,72,.34);background:linear-gradient(180deg,rgba(122,92,72,.08),#FBF8F2 62%)}
-.mt-card.cat-trail{border-color:rgba(63,240,192,.34);background:linear-gradient(180deg,rgba(63,240,192,.08),#FBF8F2 62%)}
-.mt-card.cat-race{border-color:rgba(255,176,61,.34);background:linear-gradient(180deg,rgba(255,176,61,.09),#FBF8F2 62%)}
+/* v2.6 — 일정 종류 4색(정기런 숲녹 · 이벤트 코랄 · 트레일런 인디고 · 대회 플럼) */
+.mt-card.cat-regular{border-color:rgba(45,106,79,.34);background:linear-gradient(180deg,rgba(45,106,79,.07),#FBF8F2 62%)}
+.mt-card.cat-event{border-color:rgba(217,93,57,.34);background:linear-gradient(180deg,rgba(217,93,57,.07),#FBF8F2 62%)}
+.mt-card.cat-trail{border-color:rgba(43,89,195,.32);background:linear-gradient(180deg,rgba(43,89,195,.06),#FBF8F2 62%)}
+.mt-card.cat-race{border-color:rgba(139,58,98,.32);background:linear-gradient(180deg,rgba(139,58,98,.06),#FBF8F2 62%)}
 /* v1.7: 종류 배지의 색은 점(--cat)만 갖고, 나머지 모양은 필터 칩과 같습니다. */
 .mt-names{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;font-style:normal}
 .mt-names .nm{display:inline-block;padding:2px 6px;border-radius:7px;border:1px solid var(--line);background:rgba(31,29,26,0.03);font-size:10px;color:#6A635A;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -2012,6 +2023,12 @@ body{
   <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-label="참가자 상세"></div>
 </div>
 
+<!-- 운영 콘솔 KPI 명단 팝업 (v2.6 · 카드 4종 클릭) -->
+<div id="kpiPop" class="sheet kpi-pop" hidden>
+  <div class="sheet-bg" data-act="kpi-close"></div>
+  <div class="sheet-card" id="kpiPopCard" role="dialog" aria-modal="true" aria-label="운영 콘솔 명단"></div>
+</div>
+
 <!-- 캘린더 날짜 옆 미니 팝오버 (v1.4 · 배경 흐림 없음 · 타이틀만) -->
 <div id="calpop" class="calpop" hidden>
   <div class="calpop-card" id="calpopCard" role="dialog" aria-label="선택한 날짜 일정">
@@ -2055,7 +2072,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.5";
+  var APP_VER = "v2.6";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -2069,12 +2086,15 @@ body{
   var HASH_SALT_BYTES = 16;                 // 사람마다 다른 salt
   var PW_MIN = 4;                           // 비밀번호 최소 길이
 
-  /* 이벤트 종류 — 캘린더 점 · 필터 칩 · 카드 배지가 같은 컬러를 씁니다. */
+  /* 이벤트 종류 — 캘린더 점 · 필터 칩 · 카드 배지가 같은 컬러를 씁니다.
+     v2.6 — 네 색이 한눈에 갈리도록 다시 골랐습니다(도자기 매트 톤 위에서도 대비 확보).
+       정기런 = 숲녹(#2D6A4F) · 이벤트 = 코랄/테라코타(#D95D39)
+       트레일런 = 인디고/딥블루(#2B59C3) · 대회 = 버건디/플럼(#8B3A62) */
   var CATS = {
-    regular: { key: "regular", label: "정기런",  short: "MON",  color: "#3F5D49" },
-    event:   { key: "event",   label: "이벤트",  short: "EVT",  color: "#6E5A73" },
-    trail:   { key: "trail",   label: "트레일런", short: "TRL",  color: "#7C7B3F" },
-    race:    { key: "race",    label: "대회",    short: "RACE", color: "#8B5E3C" }
+    regular: { key: "regular", label: "정기런",  short: "MON",  color: "#2D6A4F" },
+    event:   { key: "event",   label: "이벤트",  short: "EVT",  color: "#D95D39" },
+    trail:   { key: "trail",   label: "트레일런", short: "TRL",  color: "#2B59C3" },
+    race:    { key: "race",    label: "대회",    short: "RACE", color: "#8B3A62" }
   };
   var CAT_ORDER = ["regular", "event", "trail", "race"];
 
@@ -3004,12 +3024,14 @@ body{
     meetEdit: null,             // 편집 중인 모임 키
     meetNew: false,             // 새 일정 개설 폼 열림
     meetNewDate: null,          // 캘린더 팝업에서 [일정 추가]로 열 때 기본 날짜
+    meetDraft: null,            // v2.6 — 개설·수정 폼에 입력하던 값(다시 그려져도 살아남음)
     mdEdit: false,              // 모임 상세 안에서 내용 수정 폼 열림
     mtKey: null,                // 모임 상세 페이지로 보고 있는 모임 키
     checkFrom: null,            // 출석 체크로 들어온 자리 { from: "run"|"detail", key } — 뒤로가기용
     photoKey: null,             // 사진을 올리는 중인 모임 키 (v2.3)
     photoBusy: false,           // 사진 업로드 진행 중 표시
     sheetId: null,
+    kpiPop: null,               // v2.6 운영 콘솔 KPI 카드를 눌러 연 명단 팝업(att|member|pending|warn)
     pendingCelebrate: null,
     internalOpen: true,
     adminCheckOpen: false        // v2.4 운영 콘솔의 ⚡ 출석 체크 카드 — 기본은 접힘
@@ -3163,10 +3185,13 @@ body{
         api.online = false;
         api.error = (res && res.error) || "동기화 실패";
         if (opts.toast) toast("⚠ 동기화 실패 · " + api.error);
-        render();
+        if (!activeMeetFormKey()) render();
         return false;
       }
       applyServerState(res.state, res.you);
+      /* v2.6 — 일정 개설·수정 폼에 입력 중이면 백그라운드 동기화에서는 화면을 다시 그리지 않습니다.
+         (다시 그리면 입력값과 커서 위치가 날아가 등록까지 실패했습니다) */
+      if (activeMeetFormKey()) { save(); return true; }
       render();
       if (opts.toast) toast("☁ 동기화 완료 · " + apiClock(api.lastSync));
       return true;
@@ -3175,7 +3200,7 @@ body{
       api.online = false;
       api.error = "서버에 연결하지 못했습니다";
       if (opts.toast) toast("⚠ 서버 연결 실패 · 이 기기 저장본으로 표시합니다");
-      render();
+      if (!activeMeetFormKey()) render();
       return false;
     });
   }
@@ -4323,21 +4348,74 @@ body{
      · 운영자 : 전부(자격 반영·종류·날짜·대상) + 정기런 내용 수정
      · 임시 캡틴 : 정기런 내용(제목·시간·장소·특이사항)만
      정기런은 날짜·참여 대상이 고정입니다. */
+  /* ── 폼 입력값 보존 (v2.6) ────────────────────────────────────────────
+     증상: 막달러가 일정을 열면서 입력하던 제목·날짜가 갑자기 비고 등록이 안 됨.
+     원인: 백그라운드 동기화(화면으로 돌아올 때 syncNow)가 render()로 폼을 통째로
+           다시 그리면서 입력값을 기본값으로 되돌렸습니다.
+     대책: (1) 다시 그리기 직전에 칸 값을 draft로 잡아 두고 그 값으로 폼을 다시 그립니다.
+           (2) 폼이 열려 있는 동안의 백그라운드 동기화는 화면을 다시 그리지 않습니다.
+           (3) draft를 localStorage에도 12시간 보관해, 폰이 탭을 회수해도 이어 씁니다. */
+  var MEET_DRAFT_KEY = "MAKDAL_MEET_DRAFT_V1";
+  function activeMeetFormKey() {
+    if (ui.mdEdit && ui.mtKey) return ui.mtKey;    /* 상세 안 수정 폼 */
+    if (ui.meetNew) return "new";
+    if (ui.meetEdit) return ui.meetEdit;
+    return null;
+  }
+  function readMeetFormDom() {
+    var t = $("mfTitle");
+    if (!t) return null;
+    var val = function (id) { var el = $(id); return el ? String(el.value == null ? "" : el.value) : ""; };
+    return {
+      title: val("mfTitle"), date: val("mfDate"), time: val("mfTime"),
+      loc: val("mfLoc"), note: val("mfNote"), target: val("mfTarget"), cat: val("mfCat"),
+      at: Date.now()
+    };
+  }
+  function captureMeetDraft() {
+    var key = activeMeetFormKey();
+    if (!key) return;
+    var v = readMeetFormDom();
+    if (!v) return;
+    v.key = key;
+    ui.meetDraft = v;
+    try { localStorage.setItem(MEET_DRAFT_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+  function loadMeetDraft(key) {
+    try {
+      var raw = localStorage.getItem(MEET_DRAFT_KEY);
+      if (!raw) return null;
+      var v = JSON.parse(raw);
+      if (!v || v.key !== key) return null;
+      if (!v.at || (Date.now() - v.at) > 12 * 3600 * 1000) return null;
+      return v;
+    } catch (e) { return null; }
+  }
+  function clearMeetDraft() {
+    ui.meetDraft = null;
+    try { localStorage.removeItem(MEET_DRAFT_KEY); } catch (e) {}
+  }
+
   function meetFormHtml(mt, s, ctx) {
     s = s || session();
     var admin = !!(s && s.isAdmin);
     var creating = !mt;
     var isEvent = creating || mt.kind === "event";
-    var title = creating ? "" : mt.title;
-    var date = creating ? (ui.meetNewDate || addDays(latestMonday(), 6)) : mt.date;
-    var time = creating ? "19:00" : mt.time;
-    var loc = creating ? "" : (mt.location || "");
-    var note = creating ? "" : (mt.note || "");
-    var target = creating ? "all" : mt.target;
+    var dKey = creating ? "new" : mt.key;
+    var draft = (ui.meetDraft && ui.meetDraft.key === dKey) ? ui.meetDraft : null;
+    var title = draft ? String(draft.title || "") : (creating ? "" : mt.title);
+    var date = draft && /^\d{4}-\d{2}-\d{2}$/.test(draft.date || "")
+      ? draft.date
+      : (creating ? (ui.meetNewDate || addDays(latestMonday(), 6)) : mt.date);
+    var time = draft ? String(draft.time || "") : (creating ? "19:00" : mt.time);
+    var loc = draft ? String(draft.loc || "") : (creating ? "" : (mt.location || ""));
+    var note = draft ? String(draft.note || "") : (creating ? "" : (mt.note || ""));
+    var target = draft && draft.target === "member" ? "member" : (creating ? "all" : mt.target);
     var roCat = (creating || admin) ? "" : " disabled";
     var roDate = (creating || admin) ? "" : " disabled";
     var roTarget = (creating || admin) ? "" : " disabled";
-    var cat = creating ? "event" : catOf(mt);
+    var cat = draft && CATS[draft.cat] ? draft.cat : (creating ? "event" : catOf(mt));
+    if (cat === "regular") cat = "event";   /* 폼의 종류 선택에는 정기런이 없습니다 */
 
     var catField = isEvent
       ? '<div class="mf-field"><label for="mfCat">종류</label><select id="mfCat"' + roCat + '>' +
@@ -4387,7 +4465,7 @@ body{
     var R = memberRanking();
     var room = ui.rosterRoom === "guest" ? "guest" : "member";
     var rd = ROOMS[room];
-    /* 🗑 게스트 삭제는 운영자 로그인일 때만 — 막달러(자격 보유자) 행에는 달지 않습니다. */
+    /* v2.6 — 🗑 삭제는 운영자 로그인일 때만. 운영자 본인·다른 운영자 행에는 달지 않습니다. */
     var canDel = isAdminSession();
     var fKey = ui.rosterFilter || "all";
     var inRoom = roomRows[room];
@@ -4431,8 +4509,8 @@ body{
               '<span class="row-s">' + st.icon + ' ' + statusLine(r.m, r.d) + '</span>' +
             '</span>' +
           '</button>' +
-          (room === "guest" && canDel
-            ? '<button class="row-del" data-act="guest-del" data-id="' + r.m.id + '" aria-label="' + esc(displayName(r.m)) + ' 삭제" title="명단에서 삭제">🗑</button>'
+          (canDel && !r.m.isAdmin
+            ? '<button class="row-del" data-act="person-del" data-id="' + r.m.id + '" aria-label="' + esc(displayName(r.m)) + ' 명단에서 삭제" title="명단에서 삭제">🗑</button>'
             : '') +
           '<button class="row-more" data-act="open" data-id="' + r.m.id + '" aria-label="' + esc(displayName(r.m)) + ' 상세">›</button>' +
         '</li>';
@@ -4441,8 +4519,8 @@ body{
 
       body = roomTabs + chips + list +
         '<p class="hint">ID(이름) 또는 › 를 누르면 상세가 열립니다. 막달러 상세에서 <b>🎖️ 임시 캡틴 지정·해제</b>, 승격 대기 상세에서 운영진 <b>2인 스탬프</b>를 다룹니다.<br>' +
-        (room === "guest"
-          ? '게스트 오른쪽 <b>🗑</b> 로 명단에서 지울 수 있습니다(출석·신청 기록도 함께 삭제 · 운영자만).<br>'
+        (canDel
+          ? '오른쪽 <b>🗑</b> 로 명단에서 지울 수 있습니다(출석·신청 기록도 함께 삭제 · 확인 2단계 · 운영자만). 운영자 계정은 지울 수 없습니다.<br>'
           : '') +
         '비밀번호는 이 화면에서도 보이지 않습니다 — <b>SHA-256 해시</b>로만 저장됩니다.</p>';
     }
@@ -4468,10 +4546,10 @@ body{
 
     var kpi = '' +
       '<div class="kpi">' +
-        kpiCard(mtNow.kind === "regular" ? (mtNow.date === latestMonday() ? "이번 주 출석" : fmtShort(mtNow.date) + " 정기런") : fmtShort(mtNow.date) + " 이벤트", attended, " / " + rsvpRows.length + "명", "참석 신청자 중 출석", "highlight") +
-        kpiCard("막달러", members, "명", "유지 " + cnt.active + " · 미출석 " + cnt.warn + " (+만료 " + cnt.expired + ")", "") +
-        kpiCard("승격 대기", cnt.pending, "명", "게스트 명단 · 운영진 심사 대기", "cyan") +
-        kpiCard("이번 분기 미출석", nearExpire, "명", quarterOf(TODAY).name + " · " + fmt(quarterOf(TODAY).end) + " 마감", "amber") +
+        kpiCard(mtNow.kind === "regular" ? (mtNow.date === latestMonday() ? "이번 주 출석" : fmtShort(mtNow.date) + " 정기런") : fmtShort(mtNow.date) + " 이벤트", attended, " / " + rsvpRows.length + "명", "참석 신청자 중 출석", "highlight", "att") +
+        kpiCard("막달러", members, "명", "유지 " + cnt.active + " · 미출석 " + cnt.warn + " (+만료 " + cnt.expired + ")", "", "member") +
+        kpiCard("승격 대기", cnt.pending, "명", "게스트 명단 · 운영진 심사 대기", "cyan", "pending") +
+        kpiCard("이번 분기 미출석", nearExpire, "명", quarterOf(TODAY).name + " · " + fmt(quarterOf(TODAY).end) + " 마감", "amber", "warn") +
       '</div>' +
       '<div class="sbar">' +
         seg("a", cnt.active, total) + seg("w", cnt.warn, total) + seg("p", cnt.pending, total) +
@@ -4527,6 +4605,127 @@ body{
         apiFootLine() +
         '<div class="foot-ver">' + APP_VER + ' · 출석·심사·입장 승인·일정·코드는 ' + (api.url ? '구글 시트(서버)' : '이 브라우저') + '에 저장되고, 비밀번호는 SHA-256 해시로만 보관됩니다 · 자격은 달력 분기 기준.</div>' +
       '</div>';
+  }
+
+  /* ────────────────────────────  운영 콘솔 KPI 명단 팝업 (v2.6)  ────────────────────────────
+     상단 KPI 카드 4종을 누르면 그 숫자에 해당하는 사람 명단을 시트 팝업(#kpiPop)으로 보여 줍니다.
+       att     — 이번 주(선택한 모임) 참석 신청자 · 출석 완료 / 미체크
+       member  — 전체 막달러(유지 · 미출석 · 만료) + 🗑 삭제
+       pending — 게스트 3회를 채운 승격 대기자 · 두 분 스탬프 상태
+       warn    — 이번 분기 미출석(마감 임박) 막달러 + 🗑 삭제
+     ✕·배경을 누르면 닫히고, 사람을 누르면 상세 시트(#sheet)로 갑니다. */
+  function kpiBadge(st) {
+    return '<span class="badge ' + st.badge + '">' + st.icon + ' ' + st.ko + '</span>';
+  }
+  function kpiPersonRow(r, opt) {
+    opt = opt || {};
+    var st = ST[r.d.state] || ST.guest;
+    var rankNum = typeof opt.rank === "function" ? opt.rank(r) : opt.rank;
+    var rank = rankNum ? rankBadge(rankNum) : '';
+    var badge = typeof opt.badge === "function" ? opt.badge(r) : (opt.badge || '');
+    var sub = typeof opt.sub === "function" ? opt.sub(r) : (opt.sub || statusLine(r.m, r.d));
+    return '<li class="row">' +
+      '<span class="bar ' + st.cls + '"></span>' +
+      '<button class="row-main" data-act="kpi-person" data-id="' + esc(r.m.id) + '">' +
+        avatarHtml(r.m, st.cls) +
+        '<span class="row-m">' +
+          '<span class="row-n">' + esc(displayName(r.m)) + rank + badge + '</span>' +
+          '<span class="row-s">' + esc(sub) + '</span>' +
+        '</span>' +
+      '</button>' +
+      (opt.del ? '<button class="row-del" data-act="person-del" data-id="' + esc(r.m.id) + '" aria-label="' + esc(displayName(r.m)) + ' 명단에서 삭제" title="명단에서 삭제">🗑</button>' : '') +
+      '</li>';
+  }
+  function kpiSection(label, rows, opt, emptyMsg) {
+    return '<div class="kpi-pop-sec">' + esc(label) + ' <b>' + rows.length + '</b></div>' +
+      (rows.length
+        ? '<ul class="rows">' + rows.map(function (r) { return kpiPersonRow(r, opt); }).join("") + '</ul>'
+        : '<div class="kpi-pop-empty">' + emptyMsg + '</div>');
+  }
+  function kpiPopHtml(kind) {
+    var rows = allRows();
+    var head = '<div class="sheet-grip"></div><div class="sheet-h"><div><b>';
+    var close = '<button class="sheet-x" data-act="kpi-close" aria-label="닫기">✕</button></div>';
+    var R = memberRanking();
+    var memberRows = rows.filter(function (r) { return roomOf(r.d) === "member"; });
+
+    if (kind === "att") {
+      var mt = selectedMeeting();
+      var list = rsvpPeopleOf(mt);
+      var here = list.filter(function (r) { return isAttendedIn(mt, r.m); });
+      var miss = list.filter(function (r) { return !isAttendedIn(mt, r.m); });
+      var head0 = head + (catOf(mt) === "regular" ? "이번 주 출석" : "이번 출석") + '</b><span>' +
+        esc(mt.title + " · " + fmt(mt.date) + " (" + wd(mt.date) + ")") + '</span></div>' + close;
+      return '<div class="kpi-pop">' + head0 +
+        '<div class="kpi-pop-sum"><span>✅ 출석 ' + here.length + '</span><span>🙂 미체크 ' + miss.length +
+          '</span><span>✋ 신청 ' + list.length + '명</span>' + (mt.closed ? '<span>🔒 마감된 모임</span>' : '') + '</div>' +
+        (mt.note ? '<p class="hint" style="margin-top:10px">' + esc(mt.note) + '</p>' : '') +
+        kpiSection("출석 완료", here, { sub: function () { return "✅ 출석 체크 완료"; } }, "아직 출석 체크된 사람이 없습니다.") +
+        kpiSection("아직 미체크", miss, { sub: function () { return "참석 신청 · 출석 미체크"; } }, "모두 출석 체크가 끝났습니다.") +
+        '<p class="hint" style="margin-top:12px">이름을 누르면 그 사람 상세가 열립니다. 출석 체크는 모임의 <b>⚡ 출석 체크</b>에서 합니다.</p>' +
+        '</div>';
+    }
+
+    if (kind === "pending") {
+      var pend = rows.filter(function (r) { return r.d.state === "pending"; });
+      pend.sort(function (a, b) { return (b.d.count - a.d.count) || a.m.name.localeCompare(b.m.name, "ko"); });
+      return '<div class="kpi-pop">' + head + '승격 대기</b><span>게스트 ' + QUEST_NEED + '회 완료 · 히맨 · 안상현 두 분 승인 대기</span></div>' + close +
+        '<div class="kpi-pop-sum"><span>🔵 승격 대기 ' + pend.length + '명</span></div>' +
+        (pend.length ? '<ul class="rows" style="margin-top:11px">' + pend.map(function (r) {
+          var stamps = (r.d.heman ? "히맨 ✓" : "히맨 –") + " · " + (r.d.ahn ? "안상현 ✓" : "안상현 –");
+          return kpiPersonRow(r, {
+            sub: "게스트 " + QUEST_NEED + "/" + QUEST_NEED + " · " + stamps + " · 최근 " + (r.d.last ? fmt(r.d.last) : "-"),
+            badge: ' ' + kpiBadge(ST.pending)
+          });
+        }).join("") + '</ul>' : '<div class="kpi-pop-empty">심사 대기 중인 사람이 없습니다.<br>게스트가 ' + QUEST_NEED + '회를 채우면 여기에 올라옵니다.</div>') +
+        '<p class="hint" style="margin-top:12px">이름을 누르면 상세에서 <b>히맨 · 안상현 두 분의 스탬프</b>를 찍을 수 있습니다.</p>' +
+        '</div>';
+    }
+
+    if (kind === "warn") {
+      var warn = rows.filter(function (r) { return r.d.state === "warn"; });
+      var Q = quarterOf(TODAY);
+      warn.sort(function (a, b) { return (a.d.dday - b.d.dday) || a.m.name.localeCompare(b.m.name, "ko"); });
+      return '<div class="kpi-pop">' + head + '이번 분기 미출석</b><span>' + esc(Q.full) + ' · ' + fmt(Q.end) + ' 마감 · 한 번도 참석하지 않은 막달러</span></div>' + close +
+        '<div class="kpi-pop-sum"><span>🟡 미출석 ' + warn.length + '명</span><span>🟢 유지 ' + rows.filter(function (r) { return r.d.state === "active"; }).length + '명</span></div>' +
+        kpiSection("미출석 막달러", warn, { del: true }, "이번 분기에 출석하지 않은 막달러가 없습니다.") +
+        '<p class="hint" style="margin-top:12px">이번 분기 안에 한 번 참석하면 다음 분기 자격이 유지됩니다. <b>🗑</b>는 확인을 두 번 거친 뒤 명단에서 지웁니다.</p>' +
+        '</div>';
+    }
+
+    /* member — 전체 막달러 */
+    var act = memberRows.filter(function (r) { return r.d.state === "active"; });
+    var wrn = memberRows.filter(function (r) { return r.d.state === "warn"; });
+    var exp = memberRows.filter(function (r) { return r.d.state === "expired"; });
+    var byRank = function (a, b) { return (R.rank[a.m.id] || 99) - (R.rank[b.m.id] || 99) || a.m.name.localeCompare(b.m.name, "ko"); };
+    act.sort(byRank); wrn.sort(byRank); exp.sort(byRank);
+    return '<div class="kpi-pop">' + head + '막달러</b><span>정식 멤버 전체 · 유지 ' + act.length + ' · 미출석 ' + wrn.length + ' · 만료 ' + exp.length + '</span></div>' + close +
+      '<div class="kpi-pop-sum"><span>🟢 유지 ' + act.length + '</span><span>🟡 미출석 ' + wrn.length + '</span><span>🔴 만료 ' + exp.length + '</span></div>' +
+      kpiSection("🟢 유지", act, { del: true, rank: function (r) { return R.rank[r.m.id]; } }, "자격을 유지 중인 막달러가 없습니다.") +
+      kpiSection("🟡 미출석", wrn, { del: true, rank: function (r) { return R.rank[r.m.id]; } }, "미출석 막달러가 없습니다.") +
+      kpiSection("🔴 만료", exp, { del: true, rank: function (r) { return R.rank[r.m.id]; } }, "만료된 막달러가 없습니다.") +
+      '<p class="hint" style="margin-top:12px">이름을 누르면 상세(임시 캡틴 지정·출석 기록)가 열립니다. <b>🗑</b>는 확인을 두 번 거친 뒤 명단에서 지우고, <b>출석·신청 기록도 함께 삭제</b>됩니다. 운영자 계정은 지울 수 없습니다.</p>' +
+      '</div>';
+  }
+  function renderKpiPop() {
+    var box = $("kpiPop"), card = $("kpiPopCard");
+    if (!box || !card) return;
+    var s = session();
+    if (!ui.kpiPop || !s || !s.isAdmin) { box.hidden = true; return; }
+    card.innerHTML = kpiPopHtml(ui.kpiPop);
+    box.hidden = false;
+  }
+  function openKpiPop(kind) {
+    if (!isAdminSession()) return;
+    ui.kpiPop = kind;
+    renderKpiPop();
+    var card = $("kpiPopCard");
+    if (card) { try { card.scrollTop = 0; } catch (e) {} }
+  }
+  function closeKpiPop() {
+    ui.kpiPop = null;
+    var box = $("kpiPop");
+    if (box) box.hidden = true;
   }
 
   /* ── 운영자 계정 설정 — 지금 로그인한 운영자 본인의 아이디(ID)·운영자 코드 변경 ── */
@@ -4612,10 +4811,16 @@ body{
       '</section>';
   }
 
-  function kpiCard(label, num, suffix, sub, kind) {
+  /* v2.6 — KPI 카드. pop 값을 주면 카드를 누를 때 그 명단이 시트 팝업(#kpiPop)으로 열립니다. */
+  function kpiCard(label, num, suffix, sub, kind, pop) {
     var cls = kind === "highlight" ? " hl" : "";
     var color = kind === "amber" ? "#A9772E" : kind === "cyan" ? "#6E5A73" : "#1F1D1A";
-    return '<div class="kpi-c' + cls + '"><span class="k">' + esc(label) + '</span>' +
+    var tap = !!pop;
+    var head = tap
+      ? '<div class="kpi-c' + cls + ' tap" role="button" tabindex="0" data-act="kpi-open" data-k="' + esc(pop) + '" aria-label="' + esc(label) + ' ' + num + suffix + ' · 명단 보기">' +
+        '<span class="kc-go">명단 ›</span>'
+      : '<div class="kpi-c' + cls + '">';
+    return head + '<span class="k">' + esc(label) + '</span>' +
       '<span class="v"><b style="color:' + color + '">' + num + '</b><i>' + suffix + '</i></span>' +
       '<span class="sub">' + esc(sub) + '</span></div>';
   }
@@ -4853,11 +5058,12 @@ body{
         '<p class="hint">지정하면 이 막달러가 본인 비번으로 로그인해 <b>출석 체크만</b> 대행합니다. 승인·코드·캡틴 지정 메뉴는 보이지 않습니다.</p>';
     }
 
-    /* 게스트 삭제 — 운영자만 (v2.5) */
-    if (isAdminSession() && roomOf(d) === "guest") {
-      html += '<div class="sheet-sub">운영진 도구 · GUEST DELETE</div>' +
-        '<div class="sheet-act"><button class="danger" data-act="guest-del" data-id="' + m.id + '">🗑 명단에서 삭제</button></div>' +
-        '<p class="hint">이 게스트를 명단에서 지웁니다. <b>출석·참석 신청 기록도 함께 삭제</b>되고 되돌릴 수 없습니다. 막달러·운영자는 지울 수 없습니다.</p>';
+    /* 명단에서 삭제 — 운영자만 (v2.6 · 게스트·막달러 모두 · 운영자 계정 제외) */
+    if (isAdminSession() && !m.isAdmin) {
+      var isMem = roomOf(d) === "member";
+      html += '<div class="sheet-sub">운영진 도구 · 명단에서 삭제</div>' +
+        '<div class="sheet-act"><button class="danger" data-act="person-del" data-id="' + m.id + '">🗑 명단에서 삭제</button></div>' +
+        '<p class="hint">이 ' + (isMem ? "막달러" : "게스트") + '를 명단에서 지웁니다. <b>출석·참석 신청 기록도 함께 삭제</b>되고 되돌릴 수 없습니다(확인 2단계). 운영자 계정은 지울 수 없습니다.</p>';
     }
 
     html += '<div class="sheet-sub">출석 기록 · ' + visits.length + '회 · 막달러 ' + split.member + ' · 게스트 ' + split.guest + '</div>' +
@@ -4898,6 +5104,9 @@ body{
 
   /* ────────────────────────────  렌더  ──────────────────────────── */
   function render() {
+    /* v2.6 — 일정 개설·수정 폼이 열려 있으면, 다시 그리기 직전에 입력값을 draft로 잡아 둡니다.
+       (백그라운드 동기화·토스트 등 어떤 이유로 다시 그려져도 칸이 비지 않게) */
+    if (activeMeetFormKey()) captureMeetDraft();
     var s = session();
     if (!s) {
       $("gate").hidden = false;
@@ -4935,6 +5144,7 @@ body{
     }
     renderTabbar();
     renderSheet();
+    renderKpiPop();
     renderDetail();
     renderCalPop();
     renderMenu();
@@ -5811,6 +6021,8 @@ body{
         done();
         if (res && res.code === "auth") { authLost(res.error || "세션이 만료되었습니다."); return; }
         if (res && res.code === "action") { toast("🛠 단체사진 기능은 Apps Script 새 버전 배포가 필요해요"); return; }
+        /* v2.6 — DriveApp 권한 미승인(403) — 운영자가 Apps Script에서 권한을 승인해야 합니다. */
+        if (res && res.code === "driveperm") { toast("📸 구글 드라이브 저장 권한 승인이 필요해요 · 운영자에게 알려 주세요"); return; }
         toast("⚠ 사진 등록 실패 · " + ((res && res.error) || "서버에 연결하지 못했습니다"));
         return;
       }
@@ -6293,9 +6505,33 @@ body{
       ui.mdEdit = false;
       ui.meetingKey = "ev:" + e.id;
       ui.date = e.date;
-      render();
       var newMsg = "🎉 " + CATS[e.cat].label + " 개설 · " + e.title;
-      if (api.url && state.token) { syncPush("saveEvent", { event: e }, newMsg); return; }
+      if (api.url && state.token) {
+        /* v2.6 — 방금 입력한 값을 일단 붙들어 두고, 서버 저장이 실패하면 그대로 되살려
+           다시 저장할 수 있게 합니다(입력한 내용이 사라지지 않도록). */
+        var savedDraft = ui.meetDraft;
+        if (!savedDraft) {
+          savedDraft = { key: "new", title: e.title, date: e.date, time: e.time, loc: e.location, note: e.note, target: e.target, cat: e.cat, at: Date.now() };
+        }
+        clearMeetDraft();
+        render();
+        syncPush("saveEvent", { event: e }, newMsg).then(function (res) {
+          if (res && res.ok) return;
+          /* 서버 저장 실패 — 로컬에만 남은 일정을 지우고, 입력값을 폼에 되살려 재시도하게 합니다. */
+          state.events = state.events.filter(function (x) { return x.id !== e.id; });
+          delete state.rsvps["ev:" + e.id];
+          save();
+          ui.meetingKey = null;
+          ui.date = e.date;
+          ui.meetNew = true;
+          ui.meetDraft = savedDraft;
+          render();
+          toast("⚠ 서버에 저장되지 않았어요 · 입력한 내용은 그대로 남겨 뒀어요");
+        });
+        return;
+      }
+      clearMeetDraft();
+      render();
       toast(newMsg);
       return;
     }
@@ -6328,6 +6564,7 @@ body{
     save();
     ui.meetEdit = null;
     ui.mdEdit = false;
+    clearMeetDraft();
     render();
     var savedMsg = "✓ 모임 내용 저장 · " + (mt.kind === "regular" ? fmt(mt.date) + " 정기런" : (title || mt.title));
     if (api.url && state.token) {
@@ -6433,26 +6670,38 @@ body{
     });
   }
 
-  /* ── 게스트 삭제 (운영자만 · v2.5) ──
-     운영 콘솔 🗂 막달러 명단 → 게스트 탭의 🗑, 또는 게스트 상세 시트의 '명단에서 삭제'.
-     막달러·운영자는 화면에서도 막고, 서버(actDeleteGuest_)에서도 다시 막습니다. */
-  function deleteGuest(id) {
+  /* ── 명단에서 삭제 (운영자만 · v2.6) ──
+     · 게스트 → deleteGuest, 막달러(정식 멤버) → deleteMember (서버 액션을 나누어 부릅니다)
+     · 실수 방지를 위해 확인을 두 번 거칩니다(두 번째 확인에서 이름을 다시 보여 줌).
+     · 운영자(isAdmin) 계정은 서버·화면 모두에서 지울 수 없습니다(본인·다른 운영자 보호).
+     · 지우면 그 사람의 출석·참석 신청·좋아요·승격 스탬프도 함께 정리됩니다. */
+  function deletePerson(id) {
     var s = session();
-    if (!s || !s.isAdmin) { toast("게스트 삭제는 운영자만 할 수 있어요"); return; }
+    if (!s || !s.isAdmin) { toast("명단 삭제는 운영자만 할 수 있어요"); return; }
     var m = byId(id);
     if (!m) return;
-    if (roomOf(derive(m)) !== "guest") { toast("막달러는 명단에서 지울 수 없어요 · 자격은 승인 절차로 바꿉니다"); return; }
-    if (!window.confirm("이 게스트 " + displayName(m) + "를 명단에서 삭제할까요?\n출석·신청 기록도 함께 지워집니다.")) return;
+    if (m.isAdmin) { toast("운영자 계정은 명단에서 지울 수 없어요"); return; }
+    var d = derive(m);
+    var isMember = roomOf(d) === "member";
+    var label = isMember ? "막달러" : "게스트";
+    if (!window.confirm("이 " + label + " " + displayName(m) + "를 명단에서 삭제할까요?\n출석·참석 신청 기록도 함께 지워집니다.")) return;
+    if (!window.confirm("정말 삭제합니다 · " + displayName(m) + "\n\n되돌릴 수 없습니다. 계속할까요?")) return;
 
-    var delMsg = "🗑 게스트 삭제 · " + displayName(m);
-    var after = function () { if (ui.sheetId === m.id) ui.sheetId = null; };
+    var delMsg = "🗑 " + label + " 삭제 · " + displayName(m);
+    var after = function () {
+      if (ui.sheetId === m.id) { ui.sheetId = null; $("sheet").hidden = true; }
+    };
 
-    /* 서버 모드 — 새 버전(API 2.5)이 배포되어야 deleteGuest 가 있습니다. */
+    /* 서버 모드 — 막달러는 API 2.6(deleteMember) 배포가 필요합니다. */
     if (api.url && state.token) {
-      apiPost("deleteGuest", { memberId: m.id }).then(function (res) {
+      var act = isMember ? "deleteMember" : "deleteGuest";
+      apiPost(act, { memberId: m.id }).then(function (res) {
         if (!res || !res.ok) {
           if (res && res.code === "auth") { authLost(res.error || "세션이 만료되었습니다."); return; }
-          if (res && res.code === "action") { toast("🛠 게스트 삭제는 Apps Script 새 버전 배포가 필요해요"); return; }
+          if (res && res.code === "action") {
+            toast(isMember ? "🛠 막달러 삭제는 Apps Script 새 버전 배포가 필요해요" : "🛠 게스트 삭제는 Apps Script 새 버전 배포가 필요해요");
+            return;
+          }
           api.online = false;
           api.error = (res && res.error) || "삭제에 실패했습니다";
           toast("⚠ 서버 삭제 실패 · " + api.error);
@@ -6475,7 +6724,7 @@ body{
       return;
     }
 
-    /* 로컬 모드 — 이 기기 저장본에서 바로 삭제(출석·신청 기록도 함께) */
+    /* 로컬 모드 — 이 기기 저장본에서 바로 삭제 */
     state.members = state.members.filter(function (x) { return x.id !== m.id; });
     [state.rsvps, state.attended].forEach(function (map) {
       if (!map) return;
@@ -6484,7 +6733,6 @@ body{
         if (next.length) map[k] = next; else delete map[k];
       });
     });
-    /* 이 사람이 누른 좋아요도 정리 */
     if (state.likes) {
       ["comment", "event"].forEach(function (t) {
         var map2 = state.likes[t] || {};
@@ -6494,11 +6742,13 @@ body{
         });
       });
     }
+    state.requests = (state.requests || []).filter(function (r) { return r.id !== m.id && r.memberId !== m.id; });
     after();
     save();
     render();
     toast(delMsg);
   }
+  function deleteGuest(id) { deletePerson(id); }
 
   /* 새 게스트 즉석 추가 → 선택한 모임 출석으로 처리 (게스트 명단 · 개인 코드 없음) */
   function addGuest() {
@@ -6750,13 +7000,24 @@ body{
       ui.meetNew = false;
       ui.mdEdit = false;
       ui.meetEdit = ui.meetEdit === mk ? null : mk;
+      clearMeetDraft();
       render();
     }
     else if (act === "meet-new") {
       if (!isMakerSession(session())) { toast("일정 개설은 막달러(정식 멤버)와 운영자만 할 수 있어요"); return; }
-      ui.meetNew = !ui.meetNew; ui.meetNewDate = null; ui.meetEdit = null; ui.mdEdit = false; render();
+      var wasNew = ui.meetNew;
+      ui.meetNew = !ui.meetNew; ui.meetNewDate = null; ui.meetEdit = null; ui.mdEdit = false;
+      /* v2.6 — 개설 폼을 처음 열 때는 지난번에 쓰다 만 내용(12시간 이내)을 되살립니다. */
+      if (!wasNew) {
+        var keep = loadMeetDraft("new");
+        ui.meetDraft = keep;
+        if (keep && (keep.title || keep.loc || keep.note)) setTimeout(function () { toast("✍️ 쓰던 내용을 불러왔어요 · 이어서 작성하세요"); }, 120);
+      } else {
+        clearMeetDraft();
+      }
+      render();
     }
-    else if (act === "meet-cancel") { ui.meetNew = false; ui.meetNewDate = null; ui.meetEdit = null; ui.mdEdit = false; render(); }
+    else if (act === "meet-cancel") { clearMeetDraft(); ui.meetNew = false; ui.meetNewDate = null; ui.meetEdit = null; ui.mdEdit = false; render(); }
     /* 모임 상세 안의 개설자·운영자 도구 */
     else if (act === "md-edit") {
       var emt = meetingByKey(ui.mtKey);
@@ -6764,6 +7025,7 @@ body{
       ui.meetNew = false;
       if (ui.mdEdit) { ui.mdEdit = false; ui.meetEdit = null; }
       else { ui.meetEdit = emt.key; ui.mdEdit = true; }
+      clearMeetDraft();
       render();
       if (ui.mdEdit) {
         var dbox = $("mdetail");
@@ -6799,6 +7061,11 @@ body{
     else if (act === "stamp") { toggleStamp(id, el.getAttribute("data-who")); }
     else if (act === "open") { ui.sheetId = id; renderSheet(); }
     else if (act === "sheet-close") { ui.sheetId = null; $("sheet").hidden = true; }
+    /* v2.6 — 운영 콘솔 KPI 카드 → 명단 팝업 */
+    else if (act === "kpi-open") { e.stopPropagation(); openKpiPop(el.getAttribute("data-k")); }
+    else if (act === "kpi-close") { closeKpiPop(); }
+    else if (act === "kpi-person") { e.stopPropagation(); closeKpiPop(); ui.sheetId = id; renderSheet(); }
+    else if (act === "person-del") { e.stopPropagation(); deletePerson(id); }
     else if (act === "filter") { ui.checkFilter = el.getAttribute("data-f"); render(); }
     else if (act === "copy-code") { copyText(state.guest.code, "✓ 게스트 코드 복사 · " + state.guest.code); }
     else if (act === "gen-code") {
@@ -6850,10 +7117,14 @@ body{
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "meetSel") selectMeeting(e.target.value);
+    /* v2.6 — 종류·날짜·참여 대상 선택도 draft에 남깁니다 */
+    if (e.target && e.target.closest && e.target.closest(".meet-form")) captureMeetDraft();
   });
 
   document.addEventListener("input", function (e) {
     if (e.target && e.target.id === "guestCodeIn") ui.codeDraft = e.target.value;
+    /* v2.6 — 일정 개설·수정 폼에 입력하는 동안 값을 임시 보관 */
+    if (e.target && e.target.closest && e.target.closest(".meet-form")) captureMeetDraft();
   });
 
   /* v1.4 — 날짜 미니 팝오버: 바깥(빈 곳)을 살짝 누르면 닫히고, 스크롤·창 크기 변경에 위치를 다시 잡습니다. */
@@ -6935,9 +7206,16 @@ body{
       if (ui.calPop) { closeCalPop(); return; }
       if (ui.menu) { ui.menu = false; renderMenu(); return; }
       if (ui.ovl) { closeOvl(); return; }
+      if (ui.kpiPop) { closeKpiPop(); return; }
       if (!$("mdetail").hidden) { closeMeetingDetail(); return; }
       if (!$("cel").hidden) { $("cel").hidden = true; return; }
       if (!$("sheet").hidden) { ui.sheetId = null; $("sheet").hidden = true; }
+    }
+    /* v2.6 — KPI 카드는 키보드로도 열 수 있습니다(Enter·Space). */
+    if ((e.key === "Enter" || e.key === " " || e.key === "Spacebar") &&
+        e.target && e.target.getAttribute && e.target.getAttribute("data-act") === "kpi-open") {
+      e.preventDefault();
+      openKpiPop(e.target.getAttribute("data-k"));
     }
   });
 

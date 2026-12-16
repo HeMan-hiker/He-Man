@@ -25,6 +25,10 @@
  *           행을 함께 지웁니다. 운영자·막달러는 서버에서도 삭제를 막습니다.)
  *   (v2.5 — 좋아요: likes 탭 · toggleLike. 모임(eventKey)·댓글(commentId)에 사람마다 1개씩,
  *           다시 누르면 취소. 지워진 모임·댓글·게스트의 좋아요 행도 함께 정리합니다.)
+ *   (v2.6 — 막달러 삭제: deleteMember. 운영자만, 운영자 계정·본인은 막습니다. members 행과
+ *           rsvps/attendance/likes/pending/approval 스탬프를 함께 정리합니다.)
+ *   (v2.6 — 단체사진 권한: DriveApp 승인이 안 되어 있으면 403 오류가 나므로 code:"driveperm" 으로
+ *           돌려주고, 편집기에서 setupDrivePermission() 을 한 번 실행하면 승인 창이 뜽니다.)
  *
  *  [v2.3 배포 시]  DriveApp 권한(내 드라이브의 파일 만들기·공유) 승인이 새로 필요합니다.
  *   배포 → 새 버전 → 승인 화면에서 '고급 → 안전하지 않음으로 이동 → 허용'을 한 번 눌러 주세요.
@@ -37,7 +41,7 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.5";   // 2.5 — 게스트 삭제(deleteGuest) · 좋아요(toggleLike) · 게스트→막달러 승인 시 role 승격
+var API_VERSION = "2.6";   // 2.6 — 막달러 삭제(deleteMember) · 단체사진 드라이브 권한 안내(driveperm/setupDrivePermission)
 var PHOTO_FOLDER_NAME = "막달리기 단체사진";   // 구글 드라이브 루트의 사진 폴더
 var PHOTO_MAX_BASE64 = 4000000;               // 이미지 base64 최대 길이(약 3MB 원본) — 화면은 1200px·JPEG 0.82로 줄여 보냅니다
 var TOKEN_DAYS = 30;
@@ -90,6 +94,20 @@ function doGet(e) {
         likes: likesRows_().length
       } });
     }
+    /* v2.6 — 진단: 시트·드라이브 권한이 지금 어떤 상태인지(민감정보 없이) */
+    if (action === "diag") {
+      var rep = { ok: true, version: API_VERSION, spreadsheet: null, drive: null, photoFolder: null };
+      try { rep.spreadsheet = "ok:" + SpreadsheetApp.openById(SPREADSHEET_ID).getName(); }
+      catch (e1) { rep.spreadsheet = "err:" + String((e1 && e1.message) || e1); }
+      try {
+        var df = photoFolder_();
+        rep.drive = "ok";
+        rep.photoFolder = df.getName() + " (" + df.getId() + ")";
+      } catch (e2) {
+        rep.drive = isDrivePermError_(e2) ? "perm" : ("err:" + String((e2 && e2.message) || e2));
+      }
+      return json_(rep);
+    }
     return json_({ ok: false, error: "unknown action: " + action, code: "action" });
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err), code: "exception" });
@@ -137,6 +155,7 @@ function routePost_(action, b) {
     case "toggleCloseEvent": return actToggleCloseEvent_(b);
     case "deleteEvent":      return actDeleteEvent_(b);
     case "deleteGuest":      return actDeleteGuest_(b);
+    case "deleteMember":     return actDeleteMember_(b);
     case "saveRegNote":      return actSaveRegNote_(b);
     case "updateProfile":    return actUpdateProfile_(b);
     case "updateAdminConfig":return actUpdateAdminConfig_(b);
@@ -428,6 +447,27 @@ function photoFolder_() {
   return folder;
 }
 
+/* 드라이브 권한 오류인지 판별 — 403/권한 없음이면 화면에 '권한 승인 필요'로 알려 줍니다. */
+function isDrivePermError_(err) {
+  var msg = String((err && err.message) || err || "");
+  return /DriveApp|drive\.readonly|auth\/drive|권한|permission|not authorized|Access denied|403/i.test(msg);
+}
+
+/* 편집기에서 한 번 실행하면 Drive 권한 승인 창이 뜸니다 — 배포 전에 이것만 돌리면 됩니다. */
+function setupDrivePermission() {
+  var sh = SpreadsheetApp.openById(SPREADSHEET_ID);   // 시트 권한 확인
+  var folder = photoFolder_();                        // Drive 권한 확인(여기서 승인 창)
+  var out = {
+    ok: true,
+    spreadsheet: sh.getName(),
+    folderName: folder.getName(),
+    folderId: folder.getId(),
+    folderUrl: folder.getUrl()
+  };
+  Logger.log(JSON.stringify(out));
+  return out;
+}
+
 function actUploadEventPhoto_(b) {
   var who = actorRow_(b);
   if (!who.ok) return { ok: false, error: who.error, code: who.code };
@@ -443,10 +483,26 @@ function actUploadEventPhoto_(b) {
   try { bytes = Utilities.base64Decode(data); } catch (e) { return { ok: false, error: "사진 데이터를 읽지 못했습니다.", code: "photo" }; }
   if (!bytes || !bytes.length) return { ok: false, error: "사진 데이터를 읽지 못했습니다.", code: "photo" };
 
-  var folder = photoFolder_();
+  var folder;
+  try {
+    folder = photoFolder_();
+  } catch (fe) {
+    if (isDrivePermError_(fe)) {
+      return { ok: false, code: "driveperm", error: "구글 드라이브 권한 승인이 필요합니다. 운영자가 Apps Script 편집기에서 setupDrivePermission 을 한 번 실행한 뒤 새 버전으로 배포해 주세요." };
+    }
+    return { ok: false, code: "drive", error: "드라이브 폴더를 준비하지 못했습니다: " + String((fe && fe.message) || fe) };
+  }
   var safeKey = key.replace(/[^0-9A-Za-z]+/g, "_");
   var fileName = "makdal_" + safeKey + "_" + Utilities.formatDate(new Date(), TZ, "yyyyMMdd_HHmmss") + ".jpg";
-  var file = folder.createFile(Utilities.newBlob(bytes, "image/jpeg", fileName));
+  var file;
+  try {
+    file = folder.createFile(Utilities.newBlob(bytes, "image/jpeg", fileName));
+  } catch (ce) {
+    if (isDrivePermError_(ce)) {
+      return { ok: false, code: "driveperm", error: "구글 드라이브 저장 권한이 없습니다. 운영자가 setupDrivePermission 을 실행해 주세요." };
+    }
+    return { ok: false, code: "drive", error: "사진을 저장하지 못했습니다: " + String((ce && ce.message) || ce) };
+  }
   var fileId = file.getId();
   /* 링크를 아는 사람이면 보기 가능 — 실패해도 등록은 계속합니다(그림이 안 보일 뿐). */
   try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (se) {}
@@ -1131,6 +1187,49 @@ function actDeleteGuest_(b) {
   } catch (e) {}
 
   return { ok: true, memberId: targetId, removed: { rsvps: nRsvp, attendance: nAtt }, you: who.id, state: fullState_() };
+}
+
+/* ─────────────────────────────  막달러(정식 멤버) 삭제 (v2.6)  ─────────────────────────────
+   운영 콘솔 KPI '막달러' 팝업·🗂 막달러 명단·상세 시트의 🗑.
+   실수 방지: 운영자만 · 운영자(isAdmin) 계정과 본인 계정은 서버에서 한 번 더 막습니다.
+   그 사람의 rsvps·attendance·likes·pending(승격 신청)·approval 스탬프를 함께 지워
+   고아 데이터를 남기지 않습니다(댓글은 모임 기록이라 그대로 둡니다). */
+function actDeleteMember_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  if (!isAdminRow_(who.row)) return { ok: false, error: "명단 삭제는 운영자만 할 수 있습니다.", code: "deny" };
+
+  var mid = str_(b.memberId);
+  if (!mid) return { ok: false, error: "삭제할 사람을 찾을 수 없습니다.", code: "notfound" };
+  var target = findMemberByNick_(mid);
+  if (!target) return { ok: false, error: "삭제할 사람을 찾을 수 없습니다.", code: "notfound" };
+  if (isAdminRow_(target)) return { ok: false, error: "운영자 계정은 삭제할 수 없습니다.", code: "deny" };
+  if (normId_(str_(target.id)) === normId_(who.id)) {
+    return { ok: false, error: "본인 계정은 삭제할 수 없습니다.", code: "deny" };
+  }
+
+  var targetId = str_(target.id);
+  var want = normId_(targetId);
+  var nRsvp = deleteRows_("rsvps", function (r) { return normId_(str_(r.memberId)) === want; });
+  var nAtt = deleteRows_("attendance", function (r) { return normId_(str_(r.memberId)) === want; });
+  var nLike = 0, nPend = 0;
+  try { nLike = deleteRows_("likes", function (l) { return normId_(str_(l.memberId)) === want; }); } catch (e) {}
+  deleteRow_("members", target.__row);
+
+  /* 같은 아이디로 다시 들어와 스탬프가 겹쳐 보이지 않도록 승격 신청·스탬프도 지웁니다. */
+  try {
+    var preq = findRow_("pending", "id", targetId);
+    if (preq) { deleteRow_("pending", preq.__row); nPend = 1; }
+  } catch (e2) {}
+  try {
+    var cfgKey = findRow_("config", "key", "approval:" + want);
+    if (cfgKey) deleteRow_("config", cfgKey.__row);
+  } catch (e3) {}
+
+  return {
+    ok: true, memberId: targetId, removed: { rsvps: nRsvp, attendance: nAtt, likes: nLike, pending: nPend },
+    you: who.id, state: fullState_()
+  };
 }
 
 /* ─────────────────────────────  좋아요 (v2.5)  ─────────────────────────────
