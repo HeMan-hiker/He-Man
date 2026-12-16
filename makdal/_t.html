@@ -1786,6 +1786,7 @@ body{
 .cp-item:active{background:#F1EADD}
 .cp-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;display:block}
 .cp-t{flex:1 1 auto;min-width:0;font-family:var(--f-head);font-size:11.5px;font-weight:800;color:#1F1D1A;letter-spacing:-.01em;line-height:1.32;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.cp-time{flex:0 0 auto;font-family:var(--f-disp);font-size:10px;font-weight:700;color:#5C564E;white-space:nowrap;letter-spacing:.01em}
 .cp-empty{margin:2px 5px;font-size:11px;color:var(--muted);line-height:1.4;white-space:nowrap}
 .cp-add{margin-top:5px;align-self:flex-start;height:24px;padding:0 9px;border-radius:7px;border:1px dashed rgba(63,93,73,.45);background:rgba(255,255,255,.72);font-family:var(--f-disp);font-size:10px;font-weight:700;letter-spacing:.02em;color:#3F5D49;cursor:pointer;white-space:nowrap}
 .cp-add:active{background:#EAF0E8}
@@ -3748,12 +3749,12 @@ body{
 
   /* ── 캘린더 날짜 옆 미니 팝오버 (v1.4) ──────────────────────
      날짜를 탭하면 그 셀 바로 옆에 작은 말풍선이 뜹니다. 배경 흐림·딤 없이 달력이 그대로 보입니다.
-     · 일정이 있으면: 그날 일정 타이틀만(종류 점 색) — 타이틀을 누르면 모임 상세(#mdetail)로
+     · 일정이 있으면: 그날 일정 타이틀과 시간(24시간제 HH:MM, 종류 점 색) — 타이틀을 누르면 모임 상세(#mdetail)로
      · 일정이 없으면: 정식 막달러·운영자는 [+ 일정 추가]만, 게스트는 '일정 없음' 한 줄
      · [+ 일정 추가]는 그 날짜가 채워진 새 일정 개설 폼을 엽니다. */
   function meetingsOnDate(iso) {
     var out = [];
-    if (isRegularDay(iso, 1)) out.push(regularMeeting(iso));
+    if (isRegularDay(iso, dt(iso).getDay())) out.push(regularMeeting(iso));
     eventsOn(iso).forEach(function (mt) { out.push(mt); });
     return out.sort(sortMeetings);
   }
@@ -3816,6 +3817,7 @@ body{
         return '<button class="cp-item" data-act="calpop-open" data-key="' + esc(mt.key) + '" aria-label="' + esc(mt.title) + ' 상세 보기">' +
             '<i class="cp-dot" style="background:' + C.color + '"></i>' +
             '<span class="cp-t">' + esc(mt.title) + '</span>' +
+            '<span class="cp-time">' + esc(formatTime24(mt.time)) + '</span>' +
           '</button>';
       }).join("") + '</div>';
     } else if (!maker) {
