@@ -29,6 +29,9 @@
  *           rsvps/attendance/likes/pending/approval 스탬프를 함께 정리합니다.)
  *   (v2.6 — 단체사진 권한: DriveApp 승인이 안 되어 있으면 403 오류가 나므로 code:"driveperm" 으로
  *           돌려주고, 편집기에서 setupDrivePermission() 을 한 번 실행하면 승인 창이 뜽니다.)
+ *   (v2.6 — 시간 표기: events.time 문자열이 시트에서 1899-12-30 Date 로 바뀌어
+ *           "Sat Dec 30 1899 18:27:52 GMT+0827" 처럼 내려오던 문제. 읽기는 timeStr_ 로 "HH:mm" 보정,
+ *           쓰기는 time / regularTime 칸을 텍스트 서식(@)으로 바꾼 뒤 "HH:mm" 문자열로 저장합니다.)
  *
  *  [v2.3 배포 시]  DriveApp 권한(내 드라이브의 파일 만들기·공유) 승인이 새로 필요합니다.
  *   배포 → 새 버전 → 승인 화면에서 '고급 → 안전하지 않음으로 이동 → 허용'을 한 번 눌러 주세요.
@@ -194,13 +197,17 @@ function headers_(name) {
   return out;
 }
 
-function readTable_(name) {
+function readTable_(name, dispCols) {
   var sh = sheet_(name);
   var lastRow = sh.getLastRow();
   var hs = headers_(name);
   var width = hs.length;
   if (lastRow < 2) return [];
-  var values = sh.getRange(2, 1, lastRow - 1, Math.max(width, sh.getLastColumn())).getValues();
+  var ncol = Math.max(width, sh.getLastColumn());
+  var values = sh.getRange(2, 1, lastRow - 1, ncol).getValues();
+  /* dispCols 를 주면 그 열의 시트 표시 문자열(getDisplayValues)도 함께 읽습니다.
+     (시간 칸이 1899-12-30 기준 Date 로 읽힐 때 원래 시트에 보이는 시:분을 우선 쓰기 위함) */
+  var disps = dispCols && dispCols.length ? sh.getRange(2, 1, lastRow - 1, ncol).getDisplayValues() : null;
   var out = [];
   for (var r = 0; r < values.length; r++) {
     var row = values[r];
@@ -210,6 +217,12 @@ function readTable_(name) {
       if (!hs[c]) continue;
       obj[hs[c]] = row[c];
       if (row[c] !== "" && row[c] !== null) empty = false;
+    }
+    if (disps) {
+      obj.__disp = {};
+      for (var d = 0; d < hs.length; d++) {
+        if (hs[d] && dispCols.indexOf(hs[d]) >= 0) obj.__disp[hs[d]] = disps[r][d];
+      }
     }
     if (!empty) out.push(obj);
   }
@@ -224,8 +237,20 @@ function writeRow_(name, obj, rowNo) {
     var v = obj[hs[i]];
     vals.push(v === undefined || v === null ? "" : v);
   }
+  /* 시간 칸(events.time · config.regularTime)은 시트가 "19:00" 을 시간 값(1899-12-30 Date)으로
+     바꿔 저장하지 않도록, 쓰기 전에 텍스트 서식(@)으로 바꾸고 "HH:mm" 문자열로 넣습니다. */
+  var textCols = [];
+  if (name === "events") textCols.push("time");
+  else if (name === "config" && str_(obj.key) === "regularTime") textCols.push("value");
+  var rowN = rowNo || (sh.getLastRow() + 1);
+  for (var t = 0; t < textCols.length; t++) {
+    var ci = hs.indexOf(textCols[t]);
+    if (ci < 0) continue;
+    vals[ci] = hm24_(vals[ci]) || str_(vals[ci]) || (textCols[t] === "time" ? "19:00" : "");
+    sh.getRange(rowN, ci + 1).setNumberFormat("@");
+  }
   if (rowNo) sh.getRange(rowNo, 1, 1, hs.length).setValues([vals]);
-  else sh.appendRow(vals);
+  else sh.getRange(rowN, 1, 1, hs.length).setValues([vals]);
 }
 
 function findRow_(name, col, val) {
@@ -268,6 +293,83 @@ function dateStr_(v) {
   var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
   if (m) return m[1] + "-" + m[2] + "-" + m[3];
   return s;
+}
+
+function pad2_(n) { return (n < 10 ? "0" : "") + n; }
+
+/* 시간 표기를 "HH:mm" 24시간제 문자열로 맞춥니다. 읽지 못하면 "".
+   · JS Date 문자열: "Sat Dec 30 1899 18:27:52 GMT+0827 (한국 표준시)"
+     — 구글 시트가 "19:00" 을 시간 값(1899-12-30 기준 Date)으로 저장하고 GAS 가 읽으면 이렇게 나옵니다.
+       1899년 서울 지방시는 LMT(+08:27:52)라서 +09:00(KST) 기준 시각보다 32분 8초가 모자랍니다 → 보정.
+   · ISO 문자열: "2026-12-16T19:00:00+09:00" · "2026-12-16T10:00:00Z" · "1899-12-30T10:00:00.000Z"
+   · 사람 입력: "19:00" · "1900" · "오후 7시" · "7시 반" · "7:00 PM" */
+function hm24_(v) {
+  if (v === null || v === undefined) return "";
+  var s = str_(v).replace(/[\u00a0\u200b]/g, " ").trim();
+  if (!s) return "";
+  var m;
+  m = /^([01]?\d|2[0-3])\s*[:：.]\s*([0-5]\d)(?:\s*[:：.]\s*[0-5]\d)?$/.exec(s);
+  if (m) return pad2_(+m[1]) + ":" + m[2];
+  m = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\s+[A-Za-z]{3}\s+\d{1,2}\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(s);
+  if (m) {
+    var sec = (+m[2]) * 3600 + (+m[3]) * 60 + (+(m[4] || 0));
+    if (+m[1] === 1899) sec += 32 * 60 + 8;
+    sec = ((sec % 86400) + 86400) % 86400;
+    return pad2_(Math.floor(sec / 3600)) + ":" + pad2_(Math.floor((sec % 3600) / 60));
+  }
+  m = /^(\d{4})-(\d{2})-(\d{2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?$/i.exec(s);
+  if (m) {
+    if (!m[7]) {
+      if (+m[4] <= 23 && +m[5] <= 59) return pad2_(+m[4]) + ":" + m[5];
+    } else {
+      var iso = s.replace(" ", "T").replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
+      var ms = Date.parse(iso);
+      if (!isNaN(ms)) {
+        var k = new Date(ms + 9 * 3600 * 1000);
+        return pad2_(k.getUTCHours()) + ":" + pad2_(k.getUTCMinutes());
+      }
+    }
+  }
+  var t = s.toLowerCase().replace(/\s+/g, " ").trim();
+  var ap = "";
+  if (/오전|새벽|아침/.test(t)) ap = "am";
+  if (/오후|저녁|밤|낮/.test(t)) ap = "pm";
+  t = t.replace(/오전|오후|새벽|아침|저녁|밤|낮/g, " ")
+       .replace(/(^|[^a-z])a\.?\s?m\.?(?![a-z])/g, "$1 am ")
+       .replace(/(^|[^a-z])p\.?\s?m\.?(?![a-z])/g, "$1 pm ")
+       .replace(/반/g, " 30분 ")
+       .replace(/[시분]/g, " ")
+       .replace(/[()]/g, " ")
+       .replace(/\s+/g, " ").trim();
+  if (/(^| )am( |$)/.test(t)) ap = ap || "am";
+  if (/(^| )pm( |$)/.test(t)) ap = ap || "pm";
+  t = t.replace(/\b(am|pm)\b/g, " ").replace(/\s+/g, " ").trim();
+  var h = -1, mi = 0;
+  m = /^(\d{1,2})\s*[:：.]\s*(\d{2})$/.exec(t) || /^(\d{1,2})\s+(\d{1,2})$/.exec(t);
+  if (m) { h = +m[1]; mi = +m[2]; }
+  else if ((m = /^(\d{2})(\d{2})$/.exec(t))) { h = +m[1]; mi = +m[2]; }
+  else if ((m = /^(\d{1,2})$/.exec(t))) { h = +m[1]; mi = 0; }
+  else return "";
+  if (ap && (h < 1 || h > 12)) return "";
+  if (ap === "pm" && h < 12) h += 12;
+  if (ap === "am" && h === 12) h = 0;
+  if (h < 0 || h > 23 || mi < 0 || mi > 59) return "";
+  return pad2_(h) + ":" + pad2_(mi);
+}
+
+/* 시트의 시간 칸 값 → "HH:mm".
+   Date(1899-12-30 기준)면 시트 표시 문자열(disp)을 우선 쓰고, 없으면 UTC+9(KST)로 환산합니다.
+   문자열이면 hm24_ 로 맞추고, 읽지 못하면 원래 문자열 그대로 돌려줍니다. */
+function timeStr_(v, disp) {
+  if (Object.prototype.toString.call(v) === "[object Date]") {
+    var d = hm24_(disp);
+    if (d) return d;
+    var k = new Date(v.getTime() + 9 * 3600 * 1000);
+    return pad2_(k.getUTCHours()) + ":" + pad2_(k.getUTCMinutes());
+  }
+  var s = str_(v);
+  if (!s) return "";
+  return hm24_(s) || s;
 }
 
 function now_() { return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm"); }
@@ -385,7 +487,7 @@ function eventOut_(r) {
     cat: type,
     title: str_(r.title) || "새 일정",
     date: dateStr_(r.date),
-    time: str_(r.time) || "19:00",
+    time: timeStr_(r.time, r.__disp && r.__disp.time) || "19:00",
     location: str_(r.place),
     note: str_(r.note),
     target: str_(r.target) === "member" ? "member" : "all",
@@ -592,7 +694,7 @@ function fullState_() {
     });
   }
 
-  var erows = readTable_("events");
+  var erows = readTable_("events", ["time"]);
   var events = [];
   for (var e = 0; e < erows.length; e++) {
     var ev = eventOut_(erows[e]);
@@ -656,7 +758,7 @@ function fullState_() {
     guestCodePeriod: cfg.guestCodePeriod || "monthly",
     guestCodeChangedAt: cfg.guestCodeChangedAt || today_(),
     regularTitle: cfg.regularTitle || "막달리기 정기런",
-    regularTime: cfg.regularTime || "19:00",
+    regularTime: hm24_(cfg.regularTime) || cfg.regularTime || "19:00",
     regularPlace: cfg.regularPlace || "안씨막걸리",
     regularTarget: cfg.regularTarget === "member" ? "member" : "all",
     regularCountForQual: cfg.regularCountForQual === "false" ? "false" : "true"
@@ -1322,7 +1424,7 @@ function actSaveRegNote_(b) {
 
   var cfg = [];
   if (b.title !== undefined) cfg.push(["regularTitle", str_(b.title) || "막달리기 정기런"]);
-  if (b.time !== undefined) cfg.push(["regularTime", str_(b.time) || "19:00"]);
+  if (b.time !== undefined) cfg.push(["regularTime", hm24_(b.time) || str_(b.time) || "19:00"]);
   if (b.place !== undefined) cfg.push(["regularPlace", str_(b.place)]);
   if (b.target !== undefined) cfg.push(["regularTarget", str_(b.target) === "member" ? "member" : "all"]);
   if (b.countForQual !== undefined) cfg.push(["regularCountForQual", truthy_(b.countForQual) ? "true" : "false"]);

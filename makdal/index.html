@@ -2172,6 +2172,77 @@ body{
      직전 분기에 자격 인정 모임(countForQual)에 1회 이상 출석하면 이번 분기 유지,
      0회면 이번 분기가 시작될 때 자격 상실(게스트 3회를 채우면 재입장). */
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+  /* ────────────────────────────  모임 시간 표기 (24시간제 HH:MM)  ────────────────────────────
+     구글 시트는 '19:00' 같은 시간 문자열을 시간 값(1899-12-30 기준 Date)으로 바꿔 저장하고,
+     Apps Script 가 그 값을 'Sat Dec 30 1899 18:27:52 GMT+0827 (한국 표준시)'처럼 돌려줍니다.
+     1899년 서울 지방시는 LMT(+08:27:52)라 +09:00(KST) 기준 시각보다 32분 8초가 모자랍니다.
+     parseTime24 는 이런 Date·ISO 문자열과 '1900'·'오후 7시' 같은 입력도 'HH:MM' 24시간제로
+     맞춰 줍니다. (읽지 못하면 빈 문자열) */
+  function parseTime24(raw) {
+    var s = String(raw == null ? "" : raw).replace(/[\u00a0\u200b]/g, " ").trim();
+    if (!s) return "";
+    var m;
+
+    /* 1) 이미 24시간제 HH:MM (초가 붙어 있으면 분까지만) */
+    m = /^([01]?\d|2[0-3])\s*[:：.]\s*([0-5]\d)(?:\s*[:：.]\s*[0-5]\d)?$/.exec(s);
+    if (m) return pad2(+m[1]) + ":" + m[2];
+
+    /* 2) JS Date 문자열 — "Sat Dec 30 1899 18:27:52 GMT+0827 (한국 표준시)" 처럼 */
+    m = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\s+[A-Za-z]{3}\s+\d{1,2}\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(s);
+    if (m) {
+      var sec = (+m[2]) * 3600 + (+m[3]) * 60 + (+(m[4] || 0));
+      if (+m[1] === 1899) sec += 32 * 60 + 8;      /* 서울 1899년 LMT(+08:27:52) → KST(+09:00) */
+      sec = ((sec % 86400) + 86400) % 86400;
+      return pad2(Math.floor(sec / 3600)) + ":" + pad2(Math.floor((sec % 3600) / 60));
+    }
+
+    /* 3) ISO/날짜 문자열 — 오프셋(Z·+09:00)이 있으면 한국 시간(+09:00)으로 환산, 없으면 적힌 시각 그대로 */
+    m = /^(\d{4})-(\d{2})-(\d{2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?$/i.exec(s);
+    if (m) {
+      if (!m[7]) {
+        if (+m[4] <= 23 && +m[5] <= 59) return pad2(+m[4]) + ":" + m[5];
+      } else {
+        var iso = s.replace(" ", "T").replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
+        var ms = Date.parse(iso);
+        if (!isNaN(ms)) {
+          var k = new Date(ms + 9 * 3600 * 1000);
+          return pad2(k.getUTCHours()) + ":" + pad2(k.getUTCMinutes());
+        }
+      }
+    }
+
+    /* 4) 사람이 쓴 느슨한 입력 — "오후 7시" · "저녁 7시 30분" · "7시 반" · "7:00 PM" · "1900" */
+    var t = s.toLowerCase().replace(/\s+/g, " ").trim();
+    var ap = "";
+    if (/오전|새벽|아침/.test(t)) ap = "am";
+    if (/오후|저녁|밤|낮/.test(t)) ap = "pm";
+    t = t.replace(/오전|오후|새벽|아침|저녁|밤|낮/g, " ")
+         .replace(/(^|[^a-z])a\.?\s?m\.?(?![a-z])/g, "$1 am ")
+         .replace(/(^|[^a-z])p\.?\s?m\.?(?![a-z])/g, "$1 pm ")
+         .replace(/반/g, " 30분 ")
+         .replace(/[시분]/g, " ")
+         .replace(/[()]/g, " ")
+         .replace(/\s+/g, " ").trim();
+    if (/(^| )am( |$)/.test(t)) ap = ap || "am";
+    if (/(^| )pm( |$)/.test(t)) ap = ap || "pm";
+    t = t.replace(/\b(am|pm)\b/g, " ").replace(/\s+/g, " ").trim();
+    var h = -1, mi = 0;
+    m = /^(\d{1,2})\s*[:：.]\s*(\d{2})$/.exec(t) || /^(\d{1,2})\s+(\d{1,2})$/.exec(t);
+    if (m) { h = +m[1]; mi = +m[2]; }
+    else if ((m = /^(\d{2})(\d{2})$/.exec(t))) { h = +m[1]; mi = +m[2]; }
+    else if ((m = /^(\d{1,2})$/.exec(t))) { h = +m[1]; mi = 0; }
+    else return "";
+    if (ap && (h < 1 || h > 12)) return "";
+    if (ap === "pm" && h < 12) h += 12;
+    if (ap === "am" && h === 12) h = 0;
+    if (h < 0 || h > 23 || mi < 0 || mi > 59) return "";
+    return pad2(h) + ":" + pad2(mi);
+  }
+  /* 화면 표시용 — 읽지 못한 값은 적힌 그대로 둡니다. */
+  function formatTime24(raw) {
+    return parseTime24(raw) || String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+  }
   function quarterAt(y, q) {
     var m1 = (q - 1) * 3 + 1, m3 = m1 + 2;
     return {
@@ -2734,7 +2805,7 @@ body{
     r = r || {};
     return {
       title: (function (t) { return t === OLD_REGULAR_TITLE ? REGULAR_DEFAULT.title : t; })(String(r.title || REGULAR_DEFAULT.title)),
-      time: String(r.time || REGULAR_DEFAULT.time),
+      time: formatTime24(r.time || REGULAR_DEFAULT.time),
       location: (function (v) {
         var s = String(v === undefined ? REGULAR_DEFAULT.location : v);
         return s.replace(/\s+/g, " ").trim() === OLD_REGULAR_PLACE ? REGULAR_DEFAULT.location : s;
@@ -2751,7 +2822,7 @@ body{
       cat: cat,
       title: String(e.title || "새 일정"),
       date: /^\d{4}-\d{2}-\d{2}$/.test(String(e.date || "")) ? e.date : latestMonday(),
-      time: String(e.time || "19:00"),
+      time: formatTime24(e.time || "19:00"),
       location: String(e.location || ""),
       note: String(e.note || ""),
       target: e.target === "member" ? "member" : "all",
@@ -3847,7 +3918,7 @@ body{
           '<span class="mt-date">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span>' +
         '</div>' +
         '<div class="mt-meta">' +
-          '<span>🕖 ' + esc(mt.time) + '</span>' +
+          '<span>🕖 ' + esc(formatTime24(mt.time)) + '</span>' +
           placeLinkHtml(mt.location) +
           (mt.target === "member" ? '<span>🎖️ 막달러 전용</span>' : '') +
           (creator ? '<span>👤 개설 ' + esc(creator) + '</span>' : '') +
@@ -4227,7 +4298,7 @@ body{
         '<div class="mt-top">' + badge + (mt.closed ? '<span class="mt-badge done">마감</span>' : '') +
           '<b class="mt-title">' + esc(mt.title) + '</b>' +
           '<span class="mt-date">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span></div>' +
-        '<div class="mt-meta"><span>🕖 ' + esc(mt.time) + '</span>' +
+        '<div class="mt-meta"><span>🕖 ' + esc(formatTime24(mt.time)) + '</span>' +
           placeLinkHtml(mt.location) +
           '<span>' + (mt.target === "member" ? "막달러 전용" : "전체 참여") + '</span></div>' +
         (mt.note
@@ -4407,7 +4478,7 @@ body{
     var date = draft && /^\d{4}-\d{2}-\d{2}$/.test(draft.date || "")
       ? draft.date
       : (creating ? (ui.meetNewDate || addDays(latestMonday(), 6)) : mt.date);
-    var time = draft ? String(draft.time || "") : (creating ? "19:00" : mt.time);
+    var time = draft ? String(draft.time || "") : (creating ? "19:00" : formatTime24(mt.time));
     var loc = draft ? String(draft.loc || "") : (creating ? "" : (mt.location || ""));
     var note = draft ? String(draft.note || "") : (creating ? "" : (mt.note || ""));
     var target = draft && draft.target === "member" ? "member" : (creating ? "all" : mt.target);
@@ -4446,7 +4517,7 @@ body{
           '<div class="mf-field full"><label for="mfTitle">일정 제목</label><input id="mfTitle" type="text" value="' + esc(title) + '" placeholder="예: 🍺 연말 송년 번개런 & 회식" maxlength="60"></div>' +
           catField +
           dateField +
-          '<div class="mf-field"><label for="mfTime">시간</label><input id="mfTime" type="text" value="' + esc(time) + '" placeholder="19:00" maxlength="20"></div>' +
+          '<div class="mf-field"><label for="mfTime">시간</label><input id="mfTime" type="text" value="' + esc(time) + '" placeholder="19:00" maxlength="20" title="24시간제로 19:00 · 1900 · 오후 7시 모두 됩니다"></div>' +
           '<div class="mf-field full"><label for="mfLoc">장소</label><input id="mfLoc" type="text" value="' + esc(loc) + '" placeholder="예: 안씨막걸리 / 백범광장" maxlength="60"></div>' +
           targetField +
           '<div class="mf-field full"><label for="mfNote">진행 내용 · 특이사항</label><textarea id="mfNote" placeholder="예: 이번 주는 우천으로 코스 단축 · 19:00 백범광장 집합 · 뒤풀이 안씨막걸리">' + esc(note) + '</textarea></div>' +
@@ -4963,7 +5034,7 @@ body{
 
     var kvHtml = '<div class="md-kv">' +
           '<div><span>날짜</span><b>' + fmt(mt.date) + ' (' + wd(mt.date) + ')</b></div>' +
-          '<div><span>시간</span><b>' + esc(mt.time) + '</b></div>' +
+          '<div><span>시간</span><b>' + esc(formatTime24(mt.time)) + '</b></div>' +
           '<div class="wide"><span>장소</span><b>' + (mt.location ? placeLinkHtml(mt.location) : "미정") + '</b></div>' +
           '<div><span>참여 대상</span><b>' + (mt.target === "member" ? "막달러 전용" : "전체 (게스트 포함)") + '</b></div>' +
           '<div><span>참석 신청</span><b>' + people.length + '명</b></div>' +
@@ -4985,7 +5056,7 @@ body{
           '<span class="mt-date">' + fmt(mt.date) + ' (' + wd(mt.date) + ')</span>' +
         '</div>' +
         '<h2 class="md-title">' + esc(mt.title) + '</h2>' +
-        '<div class="md-sub"><span>🕖 ' + esc(mt.time) + '</span>' +
+        '<div class="md-sub"><span>🕖 ' + esc(formatTime24(mt.time)) + '</span>' +
           placeLinkHtml(mt.location) +
           (creator ? '<span>👤 개설 ' + esc(creator) + '</span>' : '') + '</div>' +
         '<div class="md-like-row">' + likeBtnHtml("event", mt.key, "md-like") + '</div>' +
@@ -6471,7 +6542,14 @@ body{
     var titleEl = $("mfTitle"), timeEl = $("mfTime"), locEl = $("mfLoc"), noteEl = $("mfNote");
     if (!titleEl || !timeEl || !locEl || !noteEl) return;
     var title = titleEl.value.replace(/\s+/g, " ").trim();
-    var time = timeEl.value.replace(/\s+/g, " ").trim();
+    var timeRaw = timeEl.value.replace(/\s+/g, " ").trim();
+    /* 시간은 24시간제 HH:MM 으로 맞춰 저장합니다 — 19:00 · 1900 · 오후 7시 모두 19:00 */
+    var time = timeRaw ? parseTime24(timeRaw) : "";
+    if (timeRaw && !time) {
+      toast("🕖 시간은 19:00 · 1900 · 오후 7시처럼 적어 주세요");
+      try { timeEl.focus(); } catch (e0) {}
+      return;
+    }
     var loc = locEl.value.replace(/\s+/g, " ").trim();
     var note = noteEl.value.replace(/\s+$/g, "").replace(/^\s+/g, "");
 
@@ -7117,6 +7195,11 @@ body{
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "meetSel") selectMeeting(e.target.value);
+    /* v2.6 — 시간 칸은 입력을 마치면 24시간제 HH:MM 표기로 다듬어 보여 줍니다 (예: 오후 7시 → 19:00) */
+    if (e.target && e.target.id === "mfTime") {
+      var t24 = parseTime24(e.target.value);
+      if (t24) e.target.value = t24;
+    }
     /* v2.6 — 종류·날짜·참여 대상 선택도 draft에 남깁니다 */
     if (e.target && e.target.closest && e.target.closest(".meet-form")) captureMeetDraft();
   });
