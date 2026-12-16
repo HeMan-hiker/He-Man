@@ -4633,7 +4633,7 @@ body{
           '<span class="row-s">' + esc(sub) + '</span>' +
         '</span>' +
       '</button>' +
-      (opt.del ? '<button class="row-del" data-act="person-del" data-id="' + esc(r.m.id) + '" aria-label="' + esc(displayName(r.m)) + ' 명단에서 삭제" title="명단에서 삭제">🗑</button>' : '') +
+      (opt.del && !r.m.isAdmin ? '<button class="row-del" data-act="person-del" data-id="' + esc(r.m.id) + '" aria-label="' + esc(displayName(r.m)) + ' 명단에서 삭제" title="명단에서 삭제">🗑</button>' : '') +
       '</li>';
   }
   function kpiSection(label, rows, opt, emptyMsg) {
