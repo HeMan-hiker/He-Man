@@ -48,7 +48,7 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.8";   // 2.8 — 일정 코스(courses · saveEventCourse/deleteEventCourse) · 2.7 정기런 19:30 · 2.6 막달러 삭제
+var API_VERSION = "2.9";   // 2.9 — 코스 수정 권한(정기런=히맨 · 그 밖=개설자·운영자) · 2.8 일정 코스 · 2.7 정기런 19:30
 var PHOTO_FOLDER_NAME = "막달리기 단체사진";   // 구글 드라이브 루트의 사진 폴더
 var PHOTO_MAX_BASE64 = 4000000;               // 이미지 base64 최대 길이(약 3MB 원본) — 화면은 1200px·JPEG 0.82로 줄여 보냅니다
 var TOKEN_DAYS = 30;
@@ -682,10 +682,30 @@ function actDeleteEventPhoto_(b) {
    일정 상세의 [GPX 업로드]. 앱이 GPX 를 읽어 거리·상승고도를 계산하고 그리기용 좌표
    (최대 220점)로 줄여 보냅니다. 서버는 courses 탭에 일정마다 한 벌만 유지합니다.
 
-   · 등록: 로그인한 막달러·운영자 누구나 (일정을 연 사람이 코스를 올리는 흐름)
-   · 삭제: 올린 사람 본인 또는 운영자
+   · 등록·삭제 권한 (v2.9, 화면과 같은 규칙을 서버에서도 확인합니다)
+       - 정기런 코스 : 히맨 한 사람만 (다른 운영진·막달러·게스트는 내려받기만)
+       - 그 밖의 일정 : 그 일정 개설자(events.creatorId) 또는 운영자(isAdmin)
    · 정기런 기본 코스(남산 막달리기)는 앱에 들어 있어 저장하지 않습니다.
      정기런 날짜에 다른 코스를 올리면 그 날짜만 업로드한 코스를 씁니다. */
+
+/* v2.9 — 코스 수정 권한 (화면과 같은 규칙)
+   · 히맨 판별은 운영자(isAdmin) 가운데 아이디가 'heman'/'히맨' 이거나 이름이 '김희남'.
+     (히맨 님이 아이디를 '히맨'으로 바꿔도 members 시트의 name 은 '김희남' 으로 남아 있습니다.)
+   · 정기런은 히맨만, 그 밖의 일정은 개설자(creatorId) 또는 운영자. */
+function isHemanRow_(who) {
+  if (!who || !who.ok || !isAdminRow_(who.row)) return false;
+  var hemanId = normId_("히맨");
+  var a = normId_(str_(who.id)), b = normId_(str_(who.row.id));
+  if (a === "heman" || a === hemanId) return true;
+  if (b === "heman" || b === hemanId) return true;
+  return normName_(str_(who.row.name)) === normName_("김희남");
+}
+function canEditCourse_(who, mt) {
+  if (!who || !who.ok || !mt) return false;
+  if (mt.kind === "regular") return isHemanRow_(who);
+  if (isAdminRow_(who.row)) return true;
+  return !!mt.creatorId && normId_(str_(mt.creatorId)) === normId_(str_(who.id));
+}
 
 function courseOut_(r) {
   if (!r) return null;
@@ -720,9 +740,12 @@ function actSaveEventCourse_(b) {
   if (!who.ok) return { ok: false, error: who.error, code: who.code };
 
   var key = str_(b.eventKey);
-  if (!meetingByKey_(key)) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
-  if (!isAdminRow_(who.row) && str_(who.row.role) !== "member") {
-    return { ok: false, error: "코스 업로드는 막달러와 운영자만 할 수 있습니다.", code: "deny" };
+  var mt = meetingByKey_(key);
+  if (!mt) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  if (!canEditCourse_(who, mt)) {
+    return { ok: false, error: mt.kind === "regular"
+      ? "정기런 코스는 히맨만 바꿀 수 있습니다."
+      : "이 일정의 코스는 개설자와 운영진만 바꿀 수 있습니다.", code: "deny" };
   }
 
   var c = b.course || {};
@@ -772,9 +795,11 @@ function actDeleteEventCourse_(b) {
   var key = str_(b.eventKey);
   var row = findRow_("courses", "eventKey", key);
   if (!row) return { ok: false, error: "등록된 코스가 없습니다.", code: "notfound" };
-  var mine = normId_(str_(row.uploaderId)) === normId_(who.id);
-  if (!mine && !isAdminRow_(who.row)) {
-    return { ok: false, error: "올린 사람과 운영자만 삭제할 수 있습니다.", code: "deny" };
+  var mtc = meetingByKey_(key);
+  if (!canEditCourse_(who, mtc)) {
+    return { ok: false, error: mtc && mtc.kind === "regular"
+      ? "정기런 코스는 히맨만 지울 수 있습니다."
+      : "이 일정의 코스는 개설자와 운영진만 지울 수 있습니다.", code: "deny" };
   }
   deleteRow_("courses", row.__row);
   return { ok: true, eventKey: key, you: who.id, state: fullState_() };

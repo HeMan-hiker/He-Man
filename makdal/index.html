@@ -1294,7 +1294,8 @@ body.md-open{overflow:hidden}
 body.cfs-open{overflow:hidden}
 
 /* ══════════════════════════════════════════════════════════════════
-   v2.8 · 일정 상세 코스 (거리·상승 배지 + 줌 지도 + 전체화면 + GPX 업로드)
+   v2.9 · 일정 상세 코스 (거리·상승 배지 + 줌 지도 + 전체화면 + GPX 업로드/다운로드)
+   수정(업로드·삭제)은 정기런=히맨, 그 밖의 일정=개설자·운영자 · 다운로드는 누구나
    유백 크림 바탕 · 1px 먹선 · 남산 능선 라인 색(--lime)만 씁니다.
    ══════════════════════════════════════════════════════════════════ */
 .cr-sec{margin-top:14px;padding:13px;border-radius:16px;background:#FBF8F2;border:1px solid var(--line)}
@@ -1313,7 +1314,9 @@ body.cfs-open{overflow:hidden}
 .cr-fs svg{width:16px;height:16px;display:block}
 .cr-fs:active{transform:scale(.95)}
 .cr-foot{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
-.cr-foot .cr-hint{flex:1 1 120px;min-width:0;font-size:10.5px;line-height:1.5;color:var(--dim)}
+.cr-foot .cr-hint{flex:1 1 100%;min-width:0;font-size:10.5px;line-height:1.5;color:var(--dim)}
+.cr-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;width:100%}
+.cr-acts .cr-btn{height:32px;padding:0 10px;font-size:11px}
 .cr-foot .cr-hint b{color:#4C6B55;font-weight:700}
 .cr-btn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:11px;
   background:#FAF7F1;border:1px solid var(--line2);font-family:var(--f-head);font-size:11.5px;font-weight:800;color:#3B372F;flex:0 0 auto}
@@ -2177,7 +2180,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.8";
+  var APP_VER = "v2.9";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -2686,11 +2689,33 @@ body{
     return null;
   }
   function isBuiltInCourse(mt, c) { return !!(c && mt && mt.kind === "regular" && c === NAMSAN_COURSE); }
-  function canUploadCourse(s) { return !!s && (s.isAdmin === true || s.role === "member"); }
+  /* ── 코스 수정 권한 (v2.9) ──
+     · 정기런 코스 : 히맨 한 사람만 (다른 운영진·막달러·게스트는 다운로드만)
+     · 그 밖의 일정 : 그 일정 개설자(events.creatorId) 또는 운영자(isAdmin)
+     히맨 판별 — 아이디가 'heman'/'히맨' 이거나 이름이 '김희남' 인 운영자 계정.
+     (히맨 님이 아이디를 '히맨'으로 바꿔도 who·name 이 남아 있어 셋을 함께 봅니다.) */
+  var HEMAN_IDS = ["heman", "히맨"];
+  function isHemanSession(s) {
+    s = s || session();
+    if (!s || s.isAdmin !== true) return false;
+    var cands = [s.id, s.who, s.nickname].concat(s.aliases || []);
+    for (var i = 0; i < cands.length; i++) {
+      var v = normId(cands[i]);
+      if (v && HEMAN_IDS.indexOf(v) >= 0) return true;
+    }
+    return normName(s.name) === normName("김희남");
+  }
+  function canEditCourse(mt, s) {
+    s = s || session();
+    if (!s || !mt) return false;
+    if (mt.kind === "regular") return isHemanSession(s);
+    if (s.isAdmin === true) return true;
+    return !!mt.creatorId && normId(mt.creatorId) === normId(s.id);
+  }
+  function canUploadCourse(mt, s) { return canEditCourse(mt, s); }
   function canDeleteCourse(mt, s) {
     var c = (state.courses || {})[mt.key];
-    if (!c || !s) return false;
-    return s.isAdmin === true || String(c.uploaderId) === String(s.id);
+    return !!c && canEditCourse(mt, s);
   }
   function kmText(km) {
     var v = Math.round(numOr(km) * 100) / 100, s = v.toFixed(2);
@@ -2955,7 +2980,7 @@ body{
   function courseSectionHtml(mt, s) {
     var c = courseOf(mt);
     var busy = !!ui.courseBusy && ui.courseKey === mt.key;
-    var canUp = canUploadCourse(s);
+    var canUp = canUploadCourse(mt, s);
     var canDel = canDeleteCourse(mt, s);
     var builtIn = isBuiltInCourse(mt, c);
     /* 기본 코스는 가민이 붙인 파일명 대신 사람이 읽는 이름을 보여 줍니다. */
@@ -2993,15 +3018,22 @@ body{
     } else if (c) {
       hint = '“' + esc(shortName(c.fileName)) + '” · ' + esc(c.uploaderName || "멤버") + ' 올림 · <b>●</b> 출발 <b>●</b> 도착';
     } else {
-      hint = '아직 이 일정의 코스가 없어요. GPX 파일을 올리면 거리·상승고도와 지도가 함께 보입니다.';
+      hint = canUp
+        ? '아직 이 일정의 코스가 없어요. GPX 파일을 올리면 거리·상승고도와 지도가 함께 보입니다.'
+        : '아직 이 일정의 코스가 없어요.';
     }
+
+    /* 버튼 배치 (v2.9) — 코스가 있으면 누구나 📥 다운로드, 수정 권한이 있으면 📤 업로드·삭제를 함께.
+       정기런은 히맨만, 그 밖의 일정은 개설자·운영자만 수정합니다. */
+    var acts = '';
+    if (c) acts += '<button type="button" class="cr-btn" data-act="course-dl" data-key="' + esc(mt.key) + '" title="GPX 파일로 내려받기">📥 GPX 다운로드</button>';
+    if (canUp) acts += '<button type="button" class="cr-btn' + (c ? "" : " primary") + '" data-act="course-pick" data-key="' + esc(mt.key) + '">📤 GPX 업로드</button>';
+    if (canDel) acts += '<button type="button" class="cr-btn danger" data-act="course-del" data-key="' + esc(mt.key) + '">코스 삭제</button>';
 
     var foot = '<div class="cr-foot">' +
         '<span class="cr-hint">' + hint + '</span>' +
-        (canUp ? '<button type="button" class="cr-btn' + (c ? "" : " primary") + '" data-act="course-pick" data-key="' + esc(mt.key) + '">📤 GPX 업로드</button>' : '') +
-        (canDel ? '<button type="button" class="cr-btn danger" data-act="course-del" data-key="' + esc(mt.key) + '">코스 삭제</button>' : '') +
-      '</div>' +
-      (c && !canUp ? '<p class="hint" style="margin-top:6px">코스 업로드는 막달러·운영자가 할 수 있어요.</p>' : '');
+        (acts ? '<div class="cr-acts">' + acts + '</div>' : '') +
+      '</div>';
 
     return '<section class="cr-sec" id="crSec">' + head + body + foot + '</section>';
   }
@@ -3128,9 +3160,13 @@ body{
   /* ── GPX 업로드 ── */
   function pickCourseFile(key) {
     var s = session();
+    var mt = meetingByKey(key);
+    if (!mt) return;
     if (!s) { toast("로그인하면 코스를 올릴 수 있어요"); return; }
-    if (!canUploadCourse(s)) { toast("코스 업로드는 막달러·운영자가 할 수 있어요"); return; }
-    if (!meetingByKey(key)) return;
+    if (!canUploadCourse(mt, s)) {
+      toast(mt.kind === "regular" ? "정기런 코스는 히맨만 바꿀 수 있어요" : "이 일정의 코스는 개설자와 운영진만 바꿀 수 있어요");
+      return;
+    }
     var el = $("gpxFile");
     if (!el) { toast("파일 선택을 열 수 없어요"); return; }
     ui.courseKey = key;
@@ -3140,6 +3176,12 @@ body{
   function uploadCourseFile(file, key) {
     var s = session();
     if (!s || !file || !key) { ui.courseBusy = false; ui.courseKey = null; return; }
+    if (!canUploadCourse(meetingByKey(key), s)) {
+      ui.courseBusy = false; ui.courseKey = null;
+      toast("코스를 바꿀 권한이 없어요");
+      render();
+      return;
+    }
     var name = String(file.name || "course.gpx");
     if (!/\.gpx$/i.test(name) && !/gpx/i.test(file.type || "")) { toast("GPX 파일(.gpx)만 올릴 수 있어요"); return; }
     if (file.size > COURSE_MAX_BYTES) { toast("파일이 너무 커요 (15MB 이하 GPX)"); return; }
@@ -3186,6 +3228,10 @@ body{
     var mt = meetingByKey(key);
     var c = (state.courses || {})[key];
     if (!mt || !c) return;
+    if (!canDeleteCourse(mt, session())) {
+      toast(mt.kind === "regular" ? "정기런 코스는 히맨만 지울 수 있어요" : "이 일정의 코스는 개설자와 운영진만 지울 수 있어요");
+      return;
+    }
     if (!window.confirm("이 일정의 코스를 삭제할까요?\n\n" + (c.fileName || "") + " · " + courseMeta(c) + "\n삭제하면 정기런은 기본 남산 코스로 돌아갑니다.")) return;
     var removed = c;
     delete state.courses[key];
@@ -3206,6 +3252,88 @@ body{
       state.courses[key] = removed; setLocalCourse(key, removed); save(); render();
       toast("⚠ 서버에 연결하지 못했어요 · 코스는 그대로 둡니다");
     });
+  }
+
+  /* ────────────────────────────  GPX 다운로드 (v2.9)  ────────────────────────────
+     지금 화면에 보이는 코스(정기런 기본 코스 포함)를 표준 GPX 1.1 XML 로 만들어 내려받습니다.
+     좌표는 앱이 그리고 있는 단순화된 트랙(최대 220점)이라 원본 GPX 보다 점이 적고,
+     시각·심박 같은 개인 기록은 넣지 않습니다. */
+  function xmlEsc(t) {
+    return String(t == null ? "" : t)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+  /* 일정 날짜·시작 시간 → GPX 메타데이터용 시각 (KST) */
+  function courseGpxTime(mt) {
+    var d = String((mt && mt.date) || TODAY);
+    var t = formatTime24((mt && mt.time) || "19:30");
+    if (!/^\d{2}:\d{2}$/.test(t)) t = "19:30";
+    return d + "T" + t + ":00+09:00";
+  }
+  function courseGpxName(mt, c) {
+    if (isBuiltInCourse(mt, c)) return NAMSAN_COURSE.label || "남산 막달리기";
+    return String((c && c.fileName) || "코스").replace(/\.gpx$/i, "");
+  }
+  function courseGpxXml(mt, c) {
+    var title = String((mt && mt.title) || "막달리기 코스").trim();
+    var name = courseGpxName(mt, c);
+    var desc = title + " · " + String(mt.date || "") + " · " + kmText(c.distKm) + " · " + gainText(c.gainM) +
+               " · 막달리기 코스" + (isBuiltInCourse(mt, c) ? " (기본)" : " (" + name + ")");
+    var L = [];
+    L.push('<?xml version="1.0" encoding="UTF-8"?>');
+    L.push('<gpx version="1.1" creator="막달리기 Makdal" xmlns="http://www.topografix.com/GPX/1/1" ' +
+           'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ' +
+           'xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">');
+    L.push('  <metadata>');
+    L.push('    <name>' + xmlEsc(title) + '</name>');
+    L.push('    <desc>' + xmlEsc(desc) + '</desc>');
+    L.push('    <time>' + xmlEsc(courseGpxTime(mt)) + '</time>');
+    L.push('  </metadata>');
+    L.push('  <trk>');
+    L.push('    <name>' + xmlEsc(title) + '</name>');
+    L.push('    <type>running</type>');
+    L.push('    <trkseg>');
+    for (var i = 0; i < c.pts.length; i++) {
+      var p = c.pts[i];
+      var la = numOr(p[0]), lo = numOr(p[1]);
+      var el = (p.length > 2 && p[2] !== null && p[2] !== "" && isFinite(parseFloat(p[2]))) ? Math.round(parseFloat(p[2])) : null;
+      L.push('      <trkpt lat="' + la.toFixed(6) + '" lon="' + lo.toFixed(6) + '">' +
+             (el === null ? '' : '<ele>' + el + '</ele>') + '</trkpt>');
+    }
+    L.push('    </trkseg>');
+    L.push('  </trk>');
+    L.push('</gpx>');
+    return L.join("\n") + "\n";
+  }
+  function courseGpxFileName(mt) {
+    var base = String((mt && mt.date) || TODAY) + " " + String((mt && mt.title) || "막달리기 코스");
+    base = base.replace(/[\\/:*?"<>|\n\r\t]/g, " ").replace(/\s+/g, " ").trim().slice(0, 48);
+    return (base || "막달리기 코스") + ".gpx";
+  }
+  function downloadCourseGpx(key) {
+    var mt = meetingByKey(key);
+    var c = mt ? courseOf(mt) : null;
+    if (!mt || !c) { toast("내려받을 코스가 없어요"); return; }
+    var xml = courseGpxXml(mt, c);
+    var fileName = courseGpxFileName(mt);
+    try {
+      var blob = new Blob([xml], { type: "application/gpx+xml;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { document.body.removeChild(a); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e2) {}
+      }, 2000);
+      toast("📥 " + fileName);
+    } catch (e3) {
+      toast("GPX 파일을 만들지 못했어요");
+    }
   }
 
   /* ────────────────────────────  출석 기록 (날짜 + 그날의 등급)  ────────────────────────────
@@ -7600,6 +7728,7 @@ body{
     else if (act === "comment-del") { deleteComment(el.getAttribute("data-id")); }
     else if (act === "photo-pick") { pickEventPhoto(el.getAttribute("data-key")); }
     else if (act === "course-pick") { pickCourseFile(el.getAttribute("data-key")); }
+    else if (act === "course-dl") { downloadCourseGpx(el.getAttribute("data-key")); }
     else if (act === "course-del") { removeCourse(el.getAttribute("data-key")); }
     else if (act === "course-fs") { openCourseFs(); }
     else if (act === "course-fs-close") { closeCourseFs(false); }
