@@ -2699,6 +2699,11 @@ body{
   }
   function gainText(m) { return numOr(m) > 0 ? "+" + Math.round(numOr(m)) + " m" : "-"; }
   function courseMeta(c) { return kmText(c.distKm) + " · " + gainText(c.gainM); }
+  function shortName(n, max) {
+    var t = String(n || "");
+    max = max || 22;
+    return t.length > max ? t.slice(0, max - 1) + "…" : t;
+  }
 
   /* ── GPX 파싱 · 거리/상승 계산 · 단순화 (업로드와 같은 규칙) ──
      거리 = 인접 트랙포인트 하버사인 합, 상승 = 고도 5점 이동평균에서 1m 이상 오른 구간만 누적.
@@ -2984,9 +2989,9 @@ body{
     if (c && builtIn) {
       hint = '정기런 기본 코스 · <b>●</b> 출발 <b>●</b> 도착 · 지도를 움직여 볼 수 있어요.';
     } else if (c && c.local) {
-      hint = '“' + esc(c.fileName) + '” · ' + esc(c.uploaderName || "") + ' 올림 · <b>이 기기에만</b> 저장됨 (서버 배포 후 모든 막달러에게 보입니다)';
+      hint = '“' + esc(shortName(c.fileName)) + '” · ' + esc(c.uploaderName || "") + ' 올림 · <b>이 기기에만</b> 저장됨 (서버 배포 후 모든 막달러에게 보입니다)';
     } else if (c) {
-      hint = '“' + esc(c.fileName) + '” · ' + esc(c.uploaderName || "멤버") + ' 올림 · <b>●</b> 출발 / <b>●</b> 도착';
+      hint = '“' + esc(shortName(c.fileName)) + '” · ' + esc(c.uploaderName || "멤버") + ' 올림 · <b>●</b> 출발 <b>●</b> 도착';
     } else {
       hint = '아직 이 일정의 코스가 없어요. GPX 파일을 올리면 거리·상승고도와 지도가 함께 보입니다.';
     }
