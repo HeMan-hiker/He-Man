@@ -2953,6 +2953,8 @@ body{
     var canUp = canUploadCourse(s);
     var canDel = canDeleteCourse(mt, s);
     var builtIn = isBuiltInCourse(mt, c);
+    /* 기본 코스는 가민이 붙인 파일명 대신 사람이 읽는 이름을 보여 줍니다. */
+    var fileText = builtIn ? (NAMSAN_COURSE.label || "남산 막달리기") : (c ? c.fileName : "");
 
     var head = '<div class="md-sec-h"><b>' + COURSE_ICON + '코스</b><span>' + (c ? esc(courseMeta(c)) : "미등록") + '</span></div>';
 
@@ -2966,7 +2968,7 @@ body{
         '<div class="cr-badges">' +
           '<span class="cr-badge"><i>거리 · DISTANCE</i><b>' + esc(kmText(c.distKm)) + '</b></span>' +
           '<span class="cr-badge"><i>상승 · GAIN</i><b>' + esc(gainText(c.gainM)) + '</b></span>' +
-          '<span class="cr-badge file"><i>파일 · GPX</i><b title="' + esc(c.fileName) + '">' + esc(c.fileName) + '</b></span>' +
+          '<span class="cr-badge file"><i>' + (builtIn ? "기본 코스 · DEFAULT" : "파일 · GPX") + '</i><b title="' + esc(fileText) + '">' + esc(fileText) + '</b></span>' +
         '</div>' +
         '<div class="cr-mapbox">' +
           '<div id="mdCourseMap" class="cr-map" aria-label="' + esc(mt.title) + ' 코스 지도 · ' + esc(courseMeta(c)) + '"></div>' +
