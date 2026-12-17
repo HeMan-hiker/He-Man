@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- *  남산 막달리기 · 출결 DB API  v2.5
+ *  남산 막달리기 · 출결 DB API  v2.8
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
@@ -32,6 +32,10 @@
  *   (v2.6 — 시간 표기: events.time 문자열이 시트에서 1899-12-30 Date 로 바뀌어
  *           "Sat Dec 30 1899 18:27:52 GMT+0827" 처럼 내려오던 문제. 읽기는 timeStr_ 로 "HH:mm" 보정,
  *           쓰기는 time / regularTime 칸을 텍스트 서식(@)으로 바꾼 뒤 "HH:mm" 문자열로 저장합니다.)
+ *   (v2.8 — 일정 코스: courses 탭 · saveEventCourse / deleteEventCourse.
+ *           일정마다 코스 한 벌(파일명 · 거리 · 상승고도 · 단순화한 좌표 JSON)을 저장합니다.
+ *           courses 탭이 없으면 처음 저장할 때 이 파일이 자동으로 만들고, 글자 수는 셀 한도
+ *           (50,000자) 안으로 제한합니다. 정기런 기본 코스는 앱(index.html)에 들어 있어 저장하지 않습니다.)
  *
  *  [v2.3 배포 시]  DriveApp 권한(내 드라이브의 파일 만들기·공유) 승인이 새로 필요합니다.
  *   배포 → 새 버전 → 승인 화면에서 '고급 → 안전하지 않음으로 이동 → 허용'을 한 번 눌러 주세요.
@@ -44,7 +48,7 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.7";   // 2.7 — 정기런 기본 시작 시간 19:30 (config.regularTime · setupMakdal 기본값) · 2.6 막달러 삭제 · 단체사진 드라이브 권한
+var API_VERSION = "2.8";   // 2.8 — 일정 코스(courses · saveEventCourse/deleteEventCourse) · 2.7 정기런 19:30 · 2.6 막달러 삭제
 var PHOTO_FOLDER_NAME = "막달리기 단체사진";   // 구글 드라이브 루트의 사진 폴더
 var PHOTO_MAX_BASE64 = 4000000;               // 이미지 base64 최대 길이(약 3MB 원본) — 화면은 1200px·JPEG 0.82로 줄여 보냅니다
 var TOKEN_DAYS = 30;
@@ -62,7 +66,8 @@ var SHEETS = {
   config:     ["key", "value", "updatedAt"],
   comments:   ["id", "eventKey", "authorId", "authorName", "authorRole", "body", "createdAt"],
   photos:     ["eventKey", "fileId", "imageUrl", "uploaderId", "uploaderName", "updatedAt"],
-  likes:      ["targetType", "targetId", "memberId", "createdAt"]
+  likes:      ["targetType", "targetId", "memberId", "createdAt"],
+  courses:    ["eventKey", "fileName", "distKm", "gainM", "ptsJson", "uploaderId", "uploaderName", "updatedAt"]
 };
 
 var COMMENT_MAX = 500;   // 댓글 1건 최대 글자 수
@@ -94,7 +99,8 @@ function doGet(e) {
         config: readTable_("config").length,
         comments: commentsRows_().length,
         photos: photosRows_().length,
-        likes: likesRows_().length
+        likes: likesRows_().length,
+        courses: coursesRows_().length
       } });
     }
     /* v2.6 — 진단: 시트·드라이브 권한이 지금 어떤 상태인지(민감정보 없이) */
@@ -168,6 +174,8 @@ function routePost_(action, b) {
     case "deleteComment":    return actDeleteComment_(b);
     case "uploadEventPhoto": return actUploadEventPhoto_(b);
     case "deleteEventPhoto": return actDeleteEventPhoto_(b);
+    case "saveEventCourse":  return actSaveEventCourse_(b);
+    case "deleteEventCourse": return actDeleteEventCourse_(b);
     case "toggleLike":       return actToggleLike_(b);
     default:
       return { ok: false, error: "unknown action: " + action, code: "action" };
@@ -180,7 +188,23 @@ function ss_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
 
 function sheet_(name) {
   var sh = ss_().getSheetByName(name);
-  if (!sh) throw new Error("시트를 찾을 수 없습니다: " + name + " (탭 이름을 확인하세요)");
+  if (sh) return sh;
+  /* v2.8 — courses(일정 코스) 탭은 아직 없을 수 있어, 처음 쓸 때 자동으로 만들어 둡니다. */
+  if (name === "courses") return ensureSheet_(name);
+  throw new Error("시트를 찾을 수 없습니다: " + name + " (탭 이름을 확인하세요)");
+}
+
+/* 탭이 없으면 헤더(1행)까지 만들어 줍니다 — 사용자가 시트를 직접 만들 필요가 없습니다. */
+function ensureSheet_(name) {
+  var ss = ss_(), sh = ss.getSheetByName(name);
+  if (sh) return sh;
+  sh = ss.insertSheet(name);
+  var hs = (SHEETS[name] || []).slice();
+  if (hs.length) {
+    sh.getRange(1, 1, 1, hs.length).setValues([hs]);
+    sh.getRange(1, 1, 1, hs.length).setFontWeight("bold");
+    sh.setFrozenRows(1);
+  }
   return sh;
 }
 
@@ -654,6 +678,108 @@ function actDeleteEventPhoto_(b) {
   return { ok: true, eventKey: key, you: who.id, state: fullState_() };
 }
 
+/* ─────────────────────────────  일정 코스 (v2.8)  ─────────────────────────────
+   일정 상세의 [GPX 업로드]. 앱이 GPX 를 읽어 거리·상승고도를 계산하고 그리기용 좌표
+   (최대 220점)로 줄여 보냅니다. 서버는 courses 탭에 일정마다 한 벌만 유지합니다.
+
+   · 등록: 로그인한 막달러·운영자 누구나 (일정을 연 사람이 코스를 올리는 흐름)
+   · 삭제: 올린 사람 본인 또는 운영자
+   · 정기런 기본 코스(남산 막달리기)는 앱에 들어 있어 저장하지 않습니다.
+     정기런 날짜에 다른 코스를 올리면 그 날짜만 업로드한 코스를 씁니다. */
+
+function courseOut_(r) {
+  if (!r) return null;
+  var key = str_(r.eventKey);
+  if (!key) return null;
+  var pts = [];
+  try { pts = JSON.parse(String(r.ptsJson || "[]")) || []; } catch (e) { pts = []; }
+  if (!pts.length) return null;
+  return {
+    eventKey: key,
+    fileName: str_(r.fileName) || "course.gpx",
+    distKm: Math.round(numOr_(r.distKm, 0) * 100) / 100,
+    gainM: Math.round(numOr_(r.gainM, 0)),
+    pts: pts,
+    uploaderId: str_(r.uploaderId),
+    uploaderName: str_(r.uploaderName),
+    updatedAt: str_(r.updatedAt)
+  };
+}
+
+function numOr_(v, dflt) {
+  var n = parseFloat(v);
+  return isFinite(n) ? n : (dflt === undefined ? 0 : dflt);
+}
+
+function coursesRows_() {
+  try { return readTable_("courses"); } catch (e) { return []; }
+}
+
+function actSaveEventCourse_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+
+  var key = str_(b.eventKey);
+  if (!meetingByKey_(key)) return { ok: false, error: "일정을 찾을 수 없습니다.", code: "notfound" };
+  if (!isAdminRow_(who.row) && str_(who.row.role) !== "member") {
+    return { ok: false, error: "코스 업로드는 막달러와 운영자만 할 수 있습니다.", code: "deny" };
+  }
+
+  var c = b.course || {};
+  var raw = c.pts || [];
+  if (Object.prototype.toString.call(raw) !== "[object Array]" || raw.length < 2) {
+    return { ok: false, error: "코스 좌표가 없습니다.", code: "pts" };
+  }
+  if (raw.length > 600) return { ok: false, error: "코스 좌표가 너무 많습니다.", code: "pts" };
+
+  var pts = [];
+  for (var i = 0; i < raw.length; i++) {
+    var p = raw[i];
+    if (!p || p.length < 2) continue;
+    var la = numOr_(p[0], 999), lo = numOr_(p[1], 999);
+    if (Math.abs(la) > 90 || Math.abs(lo) > 180) continue;
+    var el = (p.length > 2 && p[2] !== null && p[2] !== "" && isFinite(parseFloat(p[2]))) ? Math.round(parseFloat(p[2])) : null;
+    pts.push(el === null ? [Math.round(la * 1e6) / 1e6, Math.round(lo * 1e6) / 1e6]
+                         : [Math.round(la * 1e6) / 1e6, Math.round(lo * 1e6) / 1e6, el]);
+  }
+  if (pts.length < 2) return { ok: false, error: "코스 좌표가 없습니다.", code: "pts" };
+
+  var json = JSON.stringify(pts);
+  if (json.length > AVATAR_MAX_CHARS) {
+    return { ok: false, error: "코스 좌표가 너무 깁니다. 더 짧은 구간으로 나눠 올려 주세요.", code: "size" };
+  }
+
+  var rec = {
+    eventKey: key,
+    fileName: str_(c.fileName) || "course.gpx",
+    distKm: Math.round(numOr_(c.distKm, 0) * 100) / 100,
+    gainM: Math.round(numOr_(c.gainM, 0)),
+    ptsJson: json,
+    uploaderId: who.id,
+    uploaderName: str_(who.row.name) || who.id,
+    updatedAt: now_()
+  };
+  var prev = findRow_("courses", "eventKey", key);
+  if (prev) writeRow_("courses", rec, prev.__row);
+  else writeRow_("courses", rec);
+
+  return { ok: true, eventKey: key, course: courseOut_(findRow_("courses", "eventKey", key)), you: who.id, state: fullState_() };
+}
+
+function actDeleteEventCourse_(b) {
+  var who = actorRow_(b);
+  if (!who.ok) return { ok: false, error: who.error, code: who.code };
+  var key = str_(b.eventKey);
+  var row = findRow_("courses", "eventKey", key);
+  if (!row) return { ok: false, error: "등록된 코스가 없습니다.", code: "notfound" };
+  var mine = normId_(str_(row.uploaderId)) === normId_(who.id);
+  if (!mine && !isAdminRow_(who.row)) {
+    return { ok: false, error: "올린 사람과 운영자만 삭제할 수 있습니다.", code: "deny" };
+  }
+  deleteRow_("courses", row.__row);
+  return { ok: true, eventKey: key, you: who.id, state: fullState_() };
+}
+
 function commentOut_(r) {
   var id = str_(r.id);
   if (!id) return null;
@@ -753,6 +879,14 @@ function fullState_() {
     if (pf) photos[pf.eventKey] = pf;
   }
 
+  /* 코스 — eventKey → 코스 한 벌. courses 탭이 없거나 비어 있어도 sync 는 그대로 동작합니다. */
+  var courses = {};
+  var corows = coursesRows_();
+  for (var co = 0; co < corows.length; co++) {
+    var cs = courseOut_(corows[co]);
+    if (cs) courses[cs.eventKey] = cs;
+  }
+
   var config = {
     guestCode: cfg.guestCode || "RUN2027",
     guestCodePeriod: cfg.guestCodePeriod || "monthly",
@@ -778,7 +912,8 @@ function fullState_() {
     config: config,
     comments: comments,
     photos: photos,
-    likes: likes
+    likes: likes,
+    courses: courses
   };
 }
 
@@ -1243,6 +1378,7 @@ function actDeleteEvent_(b) {
   deleteRows_("attendance", function (r) { return str_(r.eventKey) === key; });
   try { deleteRows_("comments", function (c) { return str_(c.eventKey) === key; }); } catch (e) {}
   try { deleteRows_("likes", function (l) { return str_(l.targetType) === "event" && str_(l.targetId) === key; }); } catch (eL) {}
+  try { deleteRows_("courses", function (c) { return str_(c.eventKey) === key; }); } catch (eC) {}
   try {
     deleteRows_("photos", function (p) {
       if (str_(p.eventKey) !== key) return false;

@@ -18,6 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Gothic+A1:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- 코스 지도 (Leaflet · OpenStreetMap/CARTO 타일) — v2.8 -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
 :root{
   --bg:#F4EFE6;
@@ -1288,6 +1291,61 @@ body.locked{overflow:hidden}
 .md-done{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;border-radius:13px;background:rgba(63,93,73,.14);border:1px solid rgba(63,93,73,.45);color:#2E4636;font-family:var(--f-head);font-size:14px;font-weight:800}
 .hp-qline{margin-top:8px;font-size:12.5px;font-weight:700;color:#1F1D1A;line-height:1.5}
 body.md-open{overflow:hidden}
+body.cfs-open{overflow:hidden}
+
+/* ══════════════════════════════════════════════════════════════════
+   v2.8 · 일정 상세 코스 (거리·상승 배지 + 줌 지도 + 전체화면 + GPX 업로드)
+   유백 크림 바탕 · 1px 먹선 · 남산 능선 라인 색(--lime)만 씁니다.
+   ══════════════════════════════════════════════════════════════════ */
+.cr-sec{margin-top:14px;padding:13px;border-radius:16px;background:#FBF8F2;border:1px solid var(--line)}
+.cr-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.cr-badge{flex:1 1 0;min-width:88px;padding:8px 10px;border-radius:12px;background:#FAF7F1;border:1px solid var(--line)}
+.cr-badge i{display:block;font-family:var(--f-disp);font-style:normal;font-size:8.5px;letter-spacing:.14em;color:var(--dim)}
+.cr-badge b{display:block;margin-top:3px;font-family:var(--f-head);font-size:14px;font-weight:800;color:#2E4636;letter-spacing:-.01em}
+.cr-h-ico{width:15px;height:15px;vertical-align:-3px;margin-right:5px;color:#4C6B55}
+.cr-badge.file b{font-size:11px;font-weight:700;color:#5B5248;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+.cr-mapbox{position:relative;height:236px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#EDE7DC}
+.cr-map{position:absolute;inset:0}
+.cr-map.plain{display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.6}
+.cr-fs{position:absolute;right:8px;bottom:8px;z-index:500;display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:11px;background:rgba(251,248,243,.94);border:1px solid var(--line2);
+  box-shadow:0 2px 8px rgba(31,29,26,.12);color:#3B372F}
+.cr-fs svg{width:16px;height:16px;display:block}
+.cr-fs:active{transform:scale(.95)}
+.cr-foot{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.cr-foot .cr-hint{flex:1 1 120px;min-width:0;font-size:10.5px;line-height:1.5;color:var(--dim)}
+.cr-foot .cr-hint b{color:#4C6B55;font-weight:700}
+.cr-btn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:11px;
+  background:#FAF7F1;border:1px solid var(--line2);font-family:var(--f-head);font-size:11.5px;font-weight:800;color:#3B372F;flex:0 0 auto}
+.cr-btn:active{transform:scale(.97)}
+.cr-btn.primary{background:rgba(63,93,73,.12);border-color:rgba(63,93,73,.42);color:#2E4636}
+.cr-btn.danger{background:rgba(156,59,50,.10);border-color:rgba(156,59,50,.38);color:#8E2F2A}
+.cr-tag{margin-left:4px;font-family:var(--f-disp);font-size:8.5px;letter-spacing:.1em;color:#8A6420;background:rgba(169,119,46,.13);border:1px solid rgba(169,119,46,.3);padding:2px 5px;border-radius:6px}
+.cr-busy{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;background:#FAF7F1;border:1px dashed var(--line2);font-size:12px;color:var(--muted)}
+
+/* ── 전체화면 코스 지도 ── */
+.cfs{position:fixed;inset:0;z-index:9998;width:100vw;height:100vh;height:100dvh;background:var(--paper);display:flex;flex-direction:column}
+.cfs-bar{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;gap:10px;height:56px;padding:0 12px;
+  padding-top:env(safe-area-inset-top,0);box-sizing:content-box;
+  background:rgba(251,248,243,.97);border-bottom:1px solid var(--line2)}
+.cfs-bar .cfs-t{flex:1;min-width:0}
+.cfs-bar .cfs-t b{display:block;font-family:var(--f-head);font-size:14px;font-weight:900;color:#1F1D1A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfs-bar .cfs-t span{display:block;font-family:var(--f-disp);font-size:9.5px;letter-spacing:.1em;color:var(--dim);margin-top:2px}
+.cfs-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;
+  background:#FAF7F1;border:1px solid var(--line2);font-size:15px;color:#3B372F}
+.cfs-x:active{transform:scale(.95)}
+.cfs-map{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top,0px));bottom:0;z-index:1;background:#EDE7DC}
+
+/* ── 지도 타일 위 컨트롤을 먹선 톤으로 ── */
+.leaflet-container{background:#EDE7DC;font-family:var(--f-body)}
+/* 지도 타일을 도자기 톤에 맞춰 살짝 눌러 줍니다 (색은 지도 읽기에 필요한 만큼만 남김) */
+.leaflet-tile-pane{filter:grayscale(.28) sepia(.10) saturate(.88) contrast(.97)}
+.leaflet-control-zoom{border:1px solid var(--line2) !important;border-radius:11px !important;overflow:hidden;box-shadow:0 2px 8px rgba(31,29,26,.12) !important}
+.leaflet-control-zoom a{width:32px !important;height:32px !important;line-height:30px !important;background:#FBF8F3 !important;color:#3B372F !important;border-color:var(--line) !important;font-size:16px !important}
+.leaflet-control-zoom a:hover{background:#F1EAE0 !important}
+.leaflet-control-attribution{background:rgba(251,248,243,.86) !important;color:#6A635A !important;font-size:9px !important}
+.leaflet-control-attribution a{color:#4C6B55 !important}
+.leaflet-bar a.leaflet-disabled{opacity:.4}
 
 @media (min-width:720px){
   .wrap{padding-top:22px}
@@ -2045,6 +2103,17 @@ body{
 <input id="avatarFile" type="file" accept="image/*" hidden aria-hidden="true">
 <!-- 모임 단체사진 선택 (숨김) · v2.3 -->
 <input id="photoFile" type="file" accept="image/*" hidden aria-hidden="true">
+<!-- 코스 GPX 파일 선택 (숨김) · v2.8 -->
+<input id="gpxFile" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden aria-hidden="true">
+
+<!-- 코스 지도 전체화면 · v2.8 -->
+<div id="courseFs" class="cfs" hidden aria-label="코스 지도 전체화면">
+  <div class="cfs-bar">
+    <div class="cfs-t" id="cfsTitle"><b>코스</b><span></span></div>
+    <button type="button" class="cfs-x" data-act="course-fs-close" aria-label="전체화면 닫기">✕</button>
+  </div>
+  <div id="courseFsMap" class="cfs-map"></div>
+</div>
 
 <!-- 단체사진 크게 보기 (라이트박스) · v2.3 -->
 <div id="lbx" class="lbx" data-act="photo-zoom-close" hidden aria-label="단체사진 크게 보기">
@@ -2068,12 +2137,47 @@ body{
   var GRACE_UNTIL = "2026-12-31";          // 올해 말까지 기존 멤버 전원 자격 유지(유예)
   var QUEST_NEED = 3;                      // 게스트 승격 퀘스트
   var WEEKLY_RUNS = 6;                     // 향후 6주 · 매주 월요일 정기런 자동 생성
+  /* ────────────────────────────  기본 코스 · 남산 막달리기  ────────────────────────────
+     Garmin Connect 활동 25391562012 (2026-12-14 19:41, 남산 막달리기) GPX 에서
+     거리·상승고도를 계산하고, 그리기용으로 200포인트로 단순화(Douglas-Peucker)한 트랙입니다.
+     정기런 일정 상세는 이 코스를 기본으로 보여 주고, 일정별로 올린 GPX 가 있으면 그것을 씁니다.
+     값: 거리 9.75km · 상승 235m (Garmin 표기 9.75km / 233m) · 원본 GPX namsan-makdal.gpx */
+  var NAMSAN_COURSE = {
+    key: "namsan-2026-12-14",
+    fileName: "activity_25391562012-2.gpx",
+    label: "남산 막달리기 · 2026-12-14",
+    distKm: 9.75,
+    gainM: 235,
+    pts: [
+      [37.538473,126.987328,36],[37.538817,126.988478,40],[37.539072,126.988792,42],[37.539223,126.989136,44],[37.539459,126.98942,44],[37.539477,126.989683,46],[37.539729,126.990624,52],[37.539692,126.991319,58],[37.539953,126.991983,64],[37.540132,126.992628,70],
+      [37.540267,126.994098,82],[37.540449,126.994612,86],[37.540735,126.995217,91],[37.540893,126.995857,99],[37.540943,126.996589,109],[37.541368,126.996601,111],[37.542143,126.995382,110],[37.542162,126.99503,108],[37.54228,126.99444,104],[37.542666,126.993402,102],
+      [37.542693,126.991987,104],[37.542744,126.991722,104],[37.542848,126.991528,105],[37.543044,126.991342,105],[37.543377,126.991222,103],[37.544033,126.991208,101],[37.544278,126.991151,101],[37.545298,126.990543,103],[37.545569,126.990253,104],[37.546133,126.989342,106],
+      [37.546256,126.989018,107],[37.546269,126.988855,108],[37.546239,126.988529,108],[37.546057,126.987732,109],[37.546043,126.987495,109],[37.546083,126.987219,109],[37.546451,126.985641,111],[37.547018,126.984612,107],[37.547255,126.984496,106],[37.548318,126.984404,102],
+      [37.549207,126.983853,104],[37.550497,126.983523,107],[37.550793,126.983381,108],[37.551579,126.982757,108],[37.552291,126.982077,111],[37.552313,126.981848,111],[37.552245,126.980529,106],[37.552365,126.980257,105],[37.552785,126.979638,105],[37.55309,126.979445,106],
+      [37.553442,126.979423,108],[37.553673,126.979501,110],[37.554141,126.979779,112],[37.554381,126.979989,112],[37.554622,126.980317,110],[37.554761,126.980953,108],[37.554778,126.981585,109],[37.554369,126.982654,111],[37.554484,126.983175,108],[37.554522,126.983562,107],
+      [37.55458,126.98365,108],[37.554871,126.983837,110],[37.555157,126.984158,110],[37.55544,126.984288,110],[37.555557,126.984394,110],[37.555613,126.984587,109],[37.555535,126.985066,106],[37.555806,126.985282,107],[37.555899,126.985457,107],[37.555872,126.985626,108],
+      [37.555756,126.985819,109],[37.555604,126.986018,112],[37.555315,126.986211,115],[37.555243,126.986311,116],[37.555224,126.986429,117],[37.555282,126.986544,118],[37.555638,126.986592,120],[37.555821,126.986732,122],[37.555914,126.987071,124],[37.555889,126.9874,126],
+      [37.555824,126.987567,126],[37.555723,126.987687,126],[37.555226,126.987905,126],[37.555175,126.988102,125],[37.555272,126.988247,125],[37.556302,126.988777,119],[37.556497,126.988977,117],[37.556616,126.989621,112],[37.556841,126.98996,109],[37.556906,126.990146,108],
+      [37.556905,126.99035,107],[37.556779,126.990855,102],[37.557019,126.991283,103],[37.557044,126.991509,104],[37.556886,126.99184,104],[37.556753,126.991942,103],[37.556567,126.991987,104],[37.556362,126.991946,103],[37.555546,126.991521,101],[37.555319,126.991534,101],
+      [37.555008,126.992095,102],[37.554652,126.992987,101],[37.554501,126.993678,100],[37.5544,126.993912,101],[37.554173,126.994079,100],[37.553825,126.994057,98],[37.553674,126.994111,97],[37.553588,126.994213,96],[37.553454,126.994581,97],[37.553188,126.994718,99],
+      [37.552961,126.994713,102],[37.552509,126.994556,108],[37.552378,126.994594,111],[37.552264,126.994818,112],[37.552264,126.995234,116],[37.551862,126.995862,116],[37.551802,126.996233,113],[37.551912,126.996517,110],[37.552303,126.997116,107],[37.552463,126.997282,106],
+      [37.552646,126.997383,104],[37.553052,126.997504,100],[37.553621,126.997411,95],[37.554721,126.997388,98],[37.55497,126.997495,100],[37.555565,126.998231,105],[37.555784,126.9987,108],[37.555814,126.998982,108],[37.555785,126.999371,108],[37.555706,126.999874,109],
+      [37.555608,127.00018,109],[37.555489,127.000323,110],[37.555327,127.000364,110],[37.555178,127.000295,110],[37.554942,127.000083,111],[37.554702,126.999772,112],[37.554495,126.999319,113],[37.5543,126.998734,116],[37.554179,126.99859,117],[37.553083,126.998345,123],
+      [37.552342,126.997902,123],[37.551213,126.997485,122],[37.551039,126.997568,122],[37.550899,126.997752,121],[37.550841,126.998146,118],[37.550856,126.998739,113],[37.550803,126.998715,112],[37.550899,126.998918,111],[37.551522,126.999621,101],[37.551689,126.999914,97],
+      [37.551693,127.000135,95],[37.55135,127.000388,89],[37.551237,127.000432,88],[37.55115,127.000386,88],[37.550673,126.99983,94],[37.55036,126.99961,96],[37.550085,126.999547,95],[37.549789,126.999631,94],[37.549508,126.999864,91],[37.547817,127.001995,70],
+      [37.547386,127.002341,65],[37.546988,127.002517,61],[37.54676,127.002525,60],[37.544603,127.00209,59],[37.544134,127.001914,60],[37.543742,127.001696,63],[37.543319,127.001303,68],[37.542718,127.000459,76],[37.542332,127.000085,80],[37.54158,126.99921,88],
+      [37.541266,126.998746,91],[37.541097,126.998366,94],[37.541009,126.997918,98],[37.541092,126.997366,100],[37.541064,126.997228,100],[37.541202,126.996899,102],[37.541198,126.996794,102],[37.541123,126.996643,101],[37.540958,126.99666,101],[37.54092,126.996617,101],
+      [37.540907,126.996142,95],[37.540935,126.996114,94],[37.540794,126.995548,87],[37.540702,126.995212,83],[37.540315,126.994323,75],[37.540214,126.993752,70],[37.540193,126.993185,65],[37.540087,126.992508,60],[37.539936,126.992039,56],[37.539829,126.991869,54],
+      [37.539699,126.991289,50],[37.53974,126.990601,44],[37.539693,126.990294,42],[37.539457,126.989746,37],[37.539408,126.989518,36],[37.53921,126.989288,35],[37.538972,126.988775,33],[37.538656,126.988246,31],[37.538543,126.987832,30],[37.538511,126.987524,29]
+    ]
+  };
+
   var FIRST_MEETING = mondayOf(TODAY);     // 이번 주 월요일부터
   var LAST_MEETING = addDays(FIRST_MEETING, 7 * (WEEKLY_RUNS - 1));
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.7";
+  var APP_VER = "v2.8";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -2505,6 +2609,215 @@ body{
   }
   function photoOf(key) { return (state.photos || {})[key] || null; }
   function canUploadPhoto(s) { return !!s && (s.isAdmin === true || s.role === "member"); }
+
+  /* ────────────────────────────  코스 데이터 (v2.8)  ────────────────────────────
+     일정 상세에 보이는 코스 한 벌 { eventKey, fileName, distKm, gainM, pts, updatedAt, uploaderId }
+     · 정기런 기본 코스 = NAMSAN_COURSE (2026-12-14 가민 GPX)
+     · 서버 courses 탭에서 오는 값과, 서버 저장 전(앱버전 미배포) 이 기기에만 둔 값을 합쳐 씁니다. */
+  var COURSE_LOCAL_KEY = "makdal_courses_v1";
+  var COURSE_MAX_PTS = 220;        // 그리기용 포인트 상한 (업로드 GPX 를 이 수로 단순화)
+  var COURSE_MAX_KM = 400;         // 실수로 대륙 횡단 파일을 올리는 것을 막습니다
+  var COURSE_MAX_BYTES = 15 * 1024 * 1024;
+  var COURSE_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";   // 키 없이 쓰는 OSM 타일 (출처 표기)
+
+  function numOr(v, dflt) { var n = parseFloat(v); return isFinite(n) ? n : (dflt === undefined ? 0 : dflt); }
+  function normalizeCourse(c, key) {
+    if (!c) return null;
+    var pts = [], raw = c.pts || [];
+    for (var i = 0; i < raw.length; i++) {
+      var p = raw[i];
+      if (!p || p.length < 2) continue;
+      var la = numOr(p[0], 999), lo = numOr(p[1], 999);
+      if (Math.abs(la) > 90 || Math.abs(lo) > 180) continue;
+      var el = (p.length > 2 && p[2] !== null && p[2] !== "" && isFinite(parseFloat(p[2]))) ? Math.round(parseFloat(p[2])) : null;
+      pts.push([la, lo, el]);
+    }
+    if (pts.length < 2) return null;
+    var name = String(c.fileName || "");
+    return {
+      eventKey: String(c.eventKey || key || ""),
+      fileName: name || "course.gpx",
+      distKm: numOr(c.distKm, 0),
+      gainM: numOr(c.gainM, 0),
+      pts: pts,
+      updatedAt: String(c.updatedAt || ""),
+      uploaderId: String(c.uploaderId || ""),
+      uploaderName: String(c.uploaderName || ""),
+      local: !!c.local
+    };
+  }
+  function normalizeCourses(raw) {
+    var out = {};
+    if (!raw) return out;
+    if (Object.prototype.toString.call(raw) === "[object Array]") {
+      (raw || []).forEach(function (c) { var n = normalizeCourse(c); if (n && n.eventKey) out[n.eventKey] = n; });
+    } else {
+      for (var k in raw) if (raw.hasOwnProperty(k)) {
+        var n2 = normalizeCourse(raw[k], k);
+        if (n2) { if (!n2.eventKey) n2.eventKey = k; out[n2.eventKey] = n2; }
+      }
+    }
+    return out;
+  }
+  function localCourses() {
+    try { return JSON.parse(localStorage.getItem(COURSE_LOCAL_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function setLocalCourse(key, c) {
+    var m = localCourses();
+    if (c) m[key] = c; else delete m[key];
+    try { localStorage.setItem(COURSE_LOCAL_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function mergeLocalCourses(map) {
+    map = map || {};
+    var loc = localCourses();
+    for (var k in loc) if (loc.hasOwnProperty(k)) {
+      if (map[k]) continue;
+      var c = normalizeCourse(loc[k], k);
+      if (c) { c.local = true; map[k] = c; }
+    }
+    return map;
+  }
+  /* 그 일정의 코스 — 올린 코스가 있으면 그것, 정기런은 기본 남산 코스 */
+  function courseOf(mt) {
+    if (!mt) return null;
+    var c = (state.courses || {})[mt.key];
+    if (c) return c;
+    if (mt.kind === "regular") return NAMSAN_COURSE;
+    return null;
+  }
+  function isBuiltInCourse(mt, c) { return !!(c && mt && mt.kind === "regular" && c === NAMSAN_COURSE); }
+  function canUploadCourse(s) { return !!s && (s.isAdmin === true || s.role === "member"); }
+  function canDeleteCourse(mt, s) {
+    var c = (state.courses || {})[mt.key];
+    if (!c || !s) return false;
+    return s.isAdmin === true || String(c.uploaderId) === String(s.id);
+  }
+  function kmText(km) {
+    var v = Math.round(numOr(km) * 100) / 100, s = v.toFixed(2);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s + " km";
+  }
+  function gainText(m) { return numOr(m) > 0 ? "+" + Math.round(numOr(m)) + " m" : "-"; }
+  function courseMeta(c) { return kmText(c.distKm) + " · " + gainText(c.gainM); }
+
+  /* ── GPX 파싱 · 거리/상승 계산 · 단순화 (업로드와 같은 규칙) ──
+     거리 = 인접 트랙포인트 하버사인 합, 상승 = 고도 5점 이동평균에서 1m 이상 오른 구간만 누적.
+     (2026-12-14 남산 GPX 로 검증: 9.75km / 235m · 가민 표기 233m) */
+  function havM(a, b) {
+    var R = 6371008.8, R2 = Math.PI / 180;
+    var la1 = a[0] * R2, la2 = b[0] * R2;
+    var dLa = la2 - la1, dLo = (b[1] - a[1]) * R2;
+    var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function courseDistKm(pts) {
+    var d = 0;
+    for (var i = 1; i < pts.length; i++) d += havM(pts[i - 1], pts[i]);
+    return d / 1000;
+  }
+  function courseGainM(pts) {
+    var n = pts.length, ele = [], i, j, a, b, sum, sm = [];
+    for (i = 0; i < n; i++) ele.push(numOr(pts[i][2], 0));
+    for (i = 0; i < n; i++) {
+      a = Math.max(0, i - 2); b = Math.min(n, i + 3); sum = 0;
+      for (j = a; j < b; j++) sum += ele[j];
+      sm.push(sum / (b - a));
+    }
+    var gain = 0, prev = sm[0];
+    for (i = 1; i < n; i++) {
+      var d = sm[i] - prev;
+      if (Math.abs(d) >= 1) { if (d > 0) gain += d; prev = sm[i]; }
+    }
+    return gain;
+  }
+  function simplifyCourse(pts, goal) {
+    goal = goal || COURSE_MAX_PTS;
+    if (pts.length <= goal || pts.length < 3) return pts.slice();
+    var kx = Math.cos(Math.PI / 180 * ((pts[0][0] + pts[pts.length - 1][0]) / 2));
+    function perp(p, a, b) {
+      var ax = a[1] * kx, ay = a[0], bx = b[1] * kx, by = b[0], px = p[1] * kx, py = p[0];
+      var dx = bx - ax, dy = by - ay;
+      if (dx === 0 && dy === 0) return havM(p, a);
+      var t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
+      t = Math.max(0, Math.min(1, t));
+      return havM(p, [ay + t * dy, (ax + t * dx) / kx]);
+    }
+    function run(eps) {
+      var keep = new Array(pts.length);
+      keep[0] = keep[pts.length - 1] = true;
+      var stack = [[0, pts.length - 1]];
+      while (stack.length) {
+        var seg = stack.pop(), i0 = seg[0], j0 = seg[1];
+        if (j0 <= i0 + 1) continue;
+        var dmax = -1, idx = -1;
+        for (var k = i0 + 1; k < j0; k++) {
+          var d = perp(pts[k], pts[i0], pts[j0]);
+          if (d > dmax) { dmax = d; idx = k; }
+        }
+        if (idx > 0 && dmax > eps) { keep[idx] = true; stack.push([i0, idx]); stack.push([idx, j0]); }
+      }
+      var out = [];
+      for (var m = 0; m < pts.length; m++) if (keep[m]) out.push(pts[m]);
+      return out;
+    }
+    var lo = 0.4, hi = 400, best = pts.slice(0, goal);
+    for (var step = 0; step < 32; step++) {
+      var mid = (lo + hi) / 2, s = run(mid);
+      if (s.length > goal) lo = mid; else { hi = mid; best = s; }
+    }
+    return best.length >= 2 ? best : pts.slice(0, goal);
+  }
+  function parseGpxCourse(text, fileName) {
+    var pts = [];
+    function push(lat, lon, ele) {
+      var la = numOr(lat, 999), lo = numOr(lon, 999);
+      if (Math.abs(la) > 90 || Math.abs(lo) > 180) return;
+      pts.push([la, lo, isFinite(parseFloat(ele)) ? parseFloat(ele) : null]);
+    }
+    var doc = null;
+    try { doc = new DOMParser().parseFromString(text, "application/xml"); } catch (e) { doc = null; }
+    if (doc && doc.getElementsByTagName("parsererror").length) doc = null;
+    if (doc) {
+      var trk = doc.getElementsByTagName("trkpt"), i, ee;
+      for (i = 0; i < trk.length; i++) {
+        ee = trk[i].getElementsByTagName("ele")[0];
+        push(trk[i].getAttribute("lat"), trk[i].getAttribute("lon"), ee ? ee.textContent : "");
+      }
+      if (pts.length < 2) {
+        var rte = doc.getElementsByTagName("rtept");
+        for (i = 0; i < rte.length; i++) {
+          ee = rte[i].getElementsByTagName("ele")[0];
+          push(rte[i].getAttribute("lat"), rte[i].getAttribute("lon"), ee ? ee.textContent : "");
+        }
+      }
+    }
+    if (pts.length < 2) {
+      var re = /<trkpt[^>]*lat="([-\d.]+)"[^>]*lon="([-\d.]+)"[^>]*>([\s\S]*?)<\/trkpt>/g, m;
+      while ((m = re.exec(String(text || "")))) {
+        var em = /<ele>([-\d.]+)<\/ele>/.exec(m[3]);
+        push(m[1], m[2], em ? em[1] : "");
+      }
+    }
+    if (pts.length < 2) return { error: "이 파일에서 트랙 좌표를 찾지 못했어요 · GPX 파일인지 확인해 주세요" };
+    var fullKm = courseDistKm(pts);
+    if (!(fullKm > 0.05)) return { error: "코스 거리가 너무 짧아요 · 좌표를 확인해 주세요" };
+    if (fullKm > COURSE_MAX_KM) return { error: "코스가 너무 길어요 (" + Math.round(fullKm) + "km) · " + COURSE_MAX_KM + "km 이하만 올릴 수 있어요" };
+    var gain = courseGainM(pts);
+    var thin = simplifyCourse(pts, COURSE_MAX_PTS);
+    var out = [];
+    for (var q = 0; q < thin.length; q++) {
+      out.push([Math.round(thin[q][0] * 1e6) / 1e6, Math.round(thin[q][1] * 1e6) / 1e6,
+                thin[q][2] === null ? null : Math.round(thin[q][2])]);
+    }
+    return {
+      fileName: String(fileName || "course.gpx"),
+      distKm: Math.round(fullKm * 100) / 100,
+      gainM: Math.round(gain),
+      pts: out,
+      rawCount: pts.length
+    };
+  }
+
   function commentById(id) {
     var list = state.comments || [];
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
@@ -2626,6 +2939,266 @@ body{
         '<div class="md-sec-h"><b>📸 단체사진</b><span>' + (ph ? "1장" : "0장") + '</span></div>' +
         body +
       '</section>';
+  }
+
+  /* ────────────────────────────  일정 상세 · 코스 (v2.8)  ────────────────────────────
+     거리·상승고도 배지 + 줌/팬 되는 코스 지도 + 오른쪽 아래 전체화면 버튼.
+     코스가 없는 일정에는 [📤 GPX 업로드]만 두고(막달러·운영자), 올리면 같은 모양으로 바로 그립니다. */
+  var COURSE_ICON = '<svg class="cr-h-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7 15.2l3.1-4.2 3 3.1 3.9-5.4"/></svg> ';
+  function courseSectionHtml(mt, s) {
+    var c = courseOf(mt);
+    var busy = !!ui.courseBusy && ui.courseKey === mt.key;
+    var canUp = canUploadCourse(s);
+    var canDel = canDeleteCourse(mt, s);
+    var builtIn = isBuiltInCourse(mt, c);
+
+    var head = '<div class="md-sec-h"><b>' + COURSE_ICON + '코스</b><span>' + (c ? esc(courseMeta(c)) : "미등록") + '</span></div>';
+
+    var body = "";
+    if (busy) {
+      body = '<div class="cr-busy"><span class="ph-spin" aria-hidden="true"></span>' +
+        '<span>GPX를 읽고 코스로 그리는 중…</span></div>';
+    }
+    if (c) {
+      body +=
+        '<div class="cr-badges">' +
+          '<span class="cr-badge"><i>거리 · DISTANCE</i><b>' + esc(kmText(c.distKm)) + '</b></span>' +
+          '<span class="cr-badge"><i>상승 · GAIN</i><b>' + esc(gainText(c.gainM)) + '</b></span>' +
+          '<span class="cr-badge file"><i>파일 · GPX</i><b title="' + esc(c.fileName) + '">' + esc(c.fileName) + '</b></span>' +
+        '</div>' +
+        '<div class="cr-mapbox">' +
+          '<div id="mdCourseMap" class="cr-map" aria-label="' + esc(mt.title) + ' 코스 지도 · ' + esc(courseMeta(c)) + '"></div>' +
+          '<button type="button" class="cr-fs" data-act="course-fs" aria-label="코스 지도 전체화면으로 보기" title="전체화면">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>' +
+            '</svg>' +
+          '</button>' +
+        '</div>';
+    }
+
+    var hint;
+    if (c && builtIn) {
+      hint = '정기런 기본 코스 · <b>●</b> 출발 <b>●</b> 도착 · 지도를 움직여 볼 수 있어요.';
+    } else if (c && c.local) {
+      hint = '“' + esc(c.fileName) + '” · ' + esc(c.uploaderName || "") + ' 올림 · <b>이 기기에만</b> 저장됨 (서버 배포 후 모든 막달러에게 보입니다)';
+    } else if (c) {
+      hint = '“' + esc(c.fileName) + '” · ' + esc(c.uploaderName || "멤버") + ' 올림 · <b>●</b> 출발 / <b>●</b> 도착';
+    } else {
+      hint = '아직 이 일정의 코스가 없어요. GPX 파일을 올리면 거리·상승고도와 지도가 함께 보입니다.';
+    }
+
+    var foot = '<div class="cr-foot">' +
+        '<span class="cr-hint">' + hint + '</span>' +
+        (canUp ? '<button type="button" class="cr-btn' + (c ? "" : " primary") + '" data-act="course-pick" data-key="' + esc(mt.key) + '">📤 GPX 업로드</button>' : '') +
+        (canDel ? '<button type="button" class="cr-btn danger" data-act="course-del" data-key="' + esc(mt.key) + '">코스 삭제</button>' : '') +
+      '</div>' +
+      (c && !canUp ? '<p class="hint" style="margin-top:6px">코스 업로드는 막달러·운영자가 할 수 있어요.</p>' : '');
+
+    return '<section class="cr-sec" id="crSec">' + head + body + foot + '</section>';
+  }
+
+  /* ── 코스 지도 (Leaflet) ── */
+  var courseMaps = { inline: null, fs: null };
+  var courseView = { sig: "", center: null, zoom: null };
+  function courseSig(c) {
+    if (!c) return "";
+    var a = c.pts[0], z = c.pts[c.pts.length - 1];
+    return [c.fileName, c.pts.length, c.distKm, a && a[0], a && a[1], z && z[0], z && z[1]].join("|");
+  }
+  function leafletReady() { return typeof window.L !== "undefined" && window.L && typeof window.L.map === "function"; }
+  function drawCourseMap(el, c, isFs) {
+    var map = L.map(el, {
+      zoomControl: false,
+      attributionControl: true,
+      scrollWheelZoom: true,
+      dragging: true,
+      touchZoom: true,
+      doubleClickZoom: true,
+      boxZoom: false,
+      keyboard: true
+    });
+    L.tileLayer(COURSE_TILES, {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+      maxNativeZoom: 19,
+      crossOrigin: true
+    }).addTo(map);
+    L.control.zoom({ position: "topright" }).addTo(map);
+
+    var ll = [];
+    for (var i = 0; i < c.pts.length; i++) ll.push([c.pts[i][0], c.pts[i][1]]);
+    L.polyline(ll, { color: "#FBF8F3", weight: 7, opacity: 0.95, lineCap: "round", lineJoin: "round" }).addTo(map);
+    var line = L.polyline(ll, { color: "#3F5D49", weight: 4, opacity: 0.95, lineCap: "round", lineJoin: "round" }).addTo(map);
+    L.circleMarker(ll[0], { radius: 6.5, color: "#FBF8F3", weight: 2.5, fillColor: "#3F5D49", fillOpacity: 1 }).addTo(map);
+    L.circleMarker(ll[ll.length - 1], { radius: 6.5, color: "#FBF8F3", weight: 2.5, fillColor: "#A9772E", fillOpacity: 1 }).addTo(map);
+
+    var sig = courseSig(c);
+    if (!isFs && courseView.sig === sig && courseView.center) {
+      map.setView(courseView.center, courseView.zoom || 15);
+    } else {
+      map.fitBounds(line.getBounds(), { padding: [22, 22] });
+    }
+    map.on("moveend zoomend", function () {
+      if (isFs) return;
+      try {
+        var ctr = map.getCenter();
+        courseView = { sig: sig, center: [ctr.lat, ctr.lng], zoom: map.getZoom() };
+      } catch (e) {}
+    });
+    return map;
+  }
+  function plainMapMsg(txt) {
+    return '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;font-size:11.5px;line-height:1.65;color:#6A635A">' + txt + '</div>';
+  }
+  /* renderDetail 이후에 호출 — 매번 새로 그려지는 상세 안에 지도를 한 번만 살립니다. */
+  function mountCourseMap(mt) {
+    var host = $("mdCourseMap");
+    if (!host || !mt) return;
+    if (courseMaps.inline) { try { courseMaps.inline.remove(); } catch (e) {} courseMaps.inline = null; }
+    var c = courseOf(mt);
+    if (!c) return;
+    if (!leafletReady()) {
+      host.className = "cr-map plain";
+      host.innerHTML = "지도를 불러오지 못했어요 (지도 라이브러리 연결 실패).<br>거리·상승고도는 위 배지에서 볼 수 있어요.";
+      return;
+    }
+    host.className = "cr-map";
+    host.innerHTML = "";
+    try { courseMaps.inline = drawCourseMap(host, c, false); } catch (e) { courseMaps.inline = null; }
+    if (!courseMaps.inline) { host.className = "cr-map plain"; host.innerHTML = "지도를 그리지 못했어요."; }
+  }
+
+  /* ── 전체화면 코스 지도 ── */
+  function openCourseFs() {
+    var mt = meetingByKey(ui.mtKey);
+    var c = courseOf(mt);
+    if (!mt || !c) { toast("먼저 코스를 등록해 주세요"); return; }
+    var box = $("courseFs");
+    if (!box) return;
+    ui.courseFs = true;
+    var t = $("cfsTitle");
+    if (t) t.innerHTML = '<b>' + esc(mt.title) + '</b><span>' + esc(courseMeta(c)) + ' · ' + esc(fmt(mt.date)) + '</span>';
+    box.hidden = false;
+    document.body.classList.add("cfs-open");
+    try { history.pushState({ cfs: 1 }, ""); } catch (e) {}
+    window.requestAnimationFrame(function () {
+      var host = $("courseFsMap");
+      if (!host) return;
+      if (!leafletReady()) {
+        host.innerHTML = plainMapMsg("지도를 불러오지 못했어요 (지도 라이브러리 연결 실패).<br>거리 " + esc(kmText(c.distKm)) + " · 상승 " + esc(gainText(c.gainM)));
+        return;
+      }
+      host.innerHTML = "";
+      if (courseMaps.fs) { try { courseMaps.fs.remove(); } catch (e2) {} courseMaps.fs = null; }
+      try {
+        courseMaps.fs = drawCourseMap(host, c, true);
+        /* 전체화면으로 자리를 옮긴 뒤에는 크기를 다시 알려 줘야 타일과 줌이 정상입니다. */
+        window.setTimeout(function () {
+          try {
+            courseMaps.fs.invalidateSize();
+            var b = null;
+            courseMaps.fs.eachLayer(function (ly) { if (ly instanceof L.Polyline && !b) b = ly.getBounds(); });
+            if (b && b.isValid()) courseMaps.fs.fitBounds(b, { padding: [24, 24] });
+          } catch (e3) {}
+        }, 90);
+      } catch (e4) { courseMaps.fs = null; }
+    });
+  }
+  function closeCourseFs(pop) {
+    if (!ui.courseFs) return;
+    ui.courseFs = false;
+    var box = $("courseFs");
+    if (box) box.hidden = true;
+    document.body.classList.remove("cfs-open");
+    if (courseMaps.fs) { try { courseMaps.fs.remove(); } catch (e) {} courseMaps.fs = null; }
+    var host = $("courseFsMap");
+    if (host) host.innerHTML = "";
+    if (!pop) { try { history.back(); } catch (e2) {} }
+  }
+
+  /* ── GPX 업로드 ── */
+  function pickCourseFile(key) {
+    var s = session();
+    if (!s) { toast("로그인하면 코스를 올릴 수 있어요"); return; }
+    if (!canUploadCourse(s)) { toast("코스 업로드는 막달러·운영자가 할 수 있어요"); return; }
+    if (!meetingByKey(key)) return;
+    var el = $("gpxFile");
+    if (!el) { toast("파일 선택을 열 수 없어요"); return; }
+    ui.courseKey = key;
+    el.value = "";
+    try { el.click(); } catch (e) { toast("파일 선택을 열 수 없어요"); }
+  }
+  function uploadCourseFile(file, key) {
+    var s = session();
+    if (!s || !file || !key) { ui.courseBusy = false; ui.courseKey = null; return; }
+    var name = String(file.name || "course.gpx");
+    if (!/\.gpx$/i.test(name) && !/gpx/i.test(file.type || "")) { toast("GPX 파일(.gpx)만 올릴 수 있어요"); return; }
+    if (file.size > COURSE_MAX_BYTES) { toast("파일이 너무 커요 (15MB 이하 GPX)"); return; }
+    ui.courseKey = key;
+    ui.courseBusy = true;
+    render();
+    var reader = new FileReader();
+    reader.onload = function () {
+      var res = parseGpxCourse(String(reader.result || ""), name);
+      ui.courseBusy = false;
+      if (res.error) { ui.courseKey = null; render(); toast(res.error); return; }
+      res.eventKey = key;
+      res.uploaderId = s.id;
+      res.uploaderName = displayName(s);
+      res.updatedAt = seoulStamp();
+      res.local = true;
+      courseView = { sig: "", center: null, zoom: null };
+      state.courses = state.courses || {};
+      state.courses[key] = res;
+      setLocalCourse(key, res);
+      save();
+      render();
+      toast("코스를 그렸어요 · " + kmText(res.distKm) + " · " + gainText(res.gainM));
+      if (!api.url || !state.token) return;
+      var p = syncPush("saveEventCourse", {
+        eventKey: key,
+        course: { fileName: res.fileName, distKm: res.distKm, gainM: res.gainM, pts: res.pts }
+      });
+      if (p && p.then) p.then(function (r) {
+        if (r) { setLocalCourse(key, null); toast("✓ 코스를 저장했어요 · 모든 막달러에게 보입니다"); }
+        else { toast("서버 저장은 아직이에요 · 이 기기에서만 보입니다 (Apps Script 새 버전 필요)"); }
+      });
+    };
+    reader.onerror = function () {
+      ui.courseBusy = false; ui.courseKey = null; render();
+      toast("파일을 읽지 못했어요 · 다시 시도해 주세요");
+    };
+    try { reader.readAsText(file); } catch (e) {
+      ui.courseBusy = false; ui.courseKey = null; render();
+      toast("파일을 읽지 못했어요 · 다시 시도해 주세요");
+    }
+  }
+  function removeCourse(key) {
+    var mt = meetingByKey(key);
+    var c = (state.courses || {})[key];
+    if (!mt || !c) return;
+    if (!window.confirm("이 일정의 코스를 삭제할까요?\n\n" + (c.fileName || "") + " · " + courseMeta(c) + "\n삭제하면 정기런은 기본 남산 코스로 돌아갑니다.")) return;
+    var removed = c;
+    delete state.courses[key];
+    setLocalCourse(key, null);
+    save(); render();
+    if (!api.url || !state.token) { toast("🗑 코스를 삭제했어요"); return; }
+    apiPost("deleteEventCourse", { eventKey: key }).then(function (res) {
+      if (!res || !res.ok) {
+        if (res && res.code === "auth") { authLost(res.error || "세션이 만료되었습니다."); return; }
+        state.courses[key] = removed; setLocalCourse(key, removed); save(); render();
+        toast("⚠ 삭제를 저장하지 못했어요 · " + ((res && res.error) || "서버 오류"));
+        return;
+      }
+      if (res.state) applyServerState(res.state, res.you);
+      render();
+      toast("🗑 코스를 삭제했어요");
+    }, function () {
+      state.courses[key] = removed; setLocalCourse(key, removed); save(); render();
+      toast("⚠ 서버에 연결하지 못했어요 · 코스는 그대로 둡니다");
+    });
   }
 
   /* ────────────────────────────  출석 기록 (날짜 + 그날의 등급)  ────────────────────────────
@@ -2798,6 +3371,7 @@ body{
     comments: [],         // v2.1 모임 댓글 [{ id, eventKey, authorId, authorName, authorRole, body, createdAt }]
     photos: {},           // v2.3 단체사진 { "ev:e1": { eventKey, fileId, imageUrl, uploaderId, uploaderName, updatedAt } }
     likes: { comment: {}, event: {} },   // v2.5 좋아요 { comment: { 댓글ID: [회원ID…] }, event: { eventKey: [회원ID…] } }
+    courses: {},          // v2.8 코스 { "ev:e1" 또는 "reg:날짜": { eventKey, fileName, distKm, gainM, pts:[[lat,lon,ele]…], updatedAt, uploaderId } }
     remember: true        // v2.2 로그인 '자동 로그인' 체크 — true면 localStorage, false면 sessionStorage에만 저장
   };
   state.regular = normalizeRegular(REGULAR_DEFAULT);
@@ -2899,6 +3473,8 @@ body{
       state.comments = normalizeComments(p.comments);
       state.photos = normalizePhotos(p.photos);
       state.likes = normalizeLikes(p.likes);
+      /* v2.8 — 코스: 이 기기에 저장해 둔 것과 합칩니다(서버 저장 전 미리보기 포함). */
+      state.courses = mergeLocalCourses(normalizeCourses(p.courses));
       /* v0.8 이전에는 사람마다 rsvps(날짜 배열)로 신청을 들고 있었습니다.
          그 신청을 그날 정기런 방의 신청으로 옮깁니다. */
       if (!p.rsvps) {
@@ -2923,6 +3499,7 @@ body{
         comments: (state.comments || []).slice(-400),
         photos: state.photos || {},
         likes: state.likes || { comment: {}, event: {} },
+        courses: state.courses || {},
         remember: state.remember !== false
       });
       /* v2.2 — '자동 로그인' 체크: 켜져 있으면 localStorage(창을 닫아도 유지),
@@ -3102,6 +3679,9 @@ body{
     checkFrom: null,            // 출석 체크로 들어온 자리 { from: "run"|"detail", key } — 뒤로가기용
     photoKey: null,             // 사진을 올리는 중인 모임 키 (v2.3)
     photoBusy: false,           // 사진 업로드 진행 중 표시
+    courseKey: null,            // v2.8 GPX 코스를 올리는 중인 모임 키
+    courseBusy: false,          // 코스 파일 분석 중 표시
+    courseFs: false,            // 코스 지도 전체화면 열린 상태
     sheetId: null,
     kpiPop: null,               // v2.6 운영 콘솔 KPI 카드를 눌러 연 명단 팝업(att|member|pending|warn)
     pendingCelebrate: null,
@@ -3232,6 +3812,7 @@ body{
     state.comments = normalizeComments(st.comments);
     state.photos = normalizePhotos(st.photos);
     state.likes = normalizeLikes(st.likes);
+    state.courses = mergeLocalCourses(normalizeCourses(st.courses));
     var cfg = st.config || {};
     state.guest = normalizeGuest({ code: cfg.guestCode, cycle: cfg.guestCodePeriod, changedAt: cfg.guestCodeChangedAt });
     state.regular = normalizeRegular({
@@ -4940,6 +5521,8 @@ body{
     body.innerHTML = meetingDetailHtml(mt, s);
     box.hidden = false;
     document.body.classList.add("md-open");
+    /* v2.8 — 상세 안 코스 지도는 innerHTML 로 다시 그린 뒤에 따로 살립니다(Leaflet). */
+    mountCourseMap(mt);
   }
   function openMeetingDetail(key) {
     if (!meetingByKey(key)) return;
@@ -4951,6 +5534,7 @@ body{
     if (box) { try { box.scrollTop = 0; } catch (e) {} }
   }
   function closeMeetingDetail() {
+    if (ui.courseFs) closeCourseFs(true);
     ui.mtKey = null;
     ui.mdEdit = false;
     ui.meetEdit = null;
@@ -5050,6 +5634,9 @@ body{
         '</div>' +
         manageBlock;
 
+    /* v2.8 — 코스는 막달러·운영자와 '전체' 대상 일정에서 봅니다(막달러 전용 일정은 명단 공개자만). */
+    var courseBlock = (can || mt.target !== "member") ? courseSectionHtml(mt, s) : '';
+
     return '<article class="md-hero ' + cat + '">' +
         '<div class="mt-top">' +
           '<span class="mt-badge b-' + cat + '" style="--cat:' + C.color + '"><i class="cd"></i>' + C.label + '</span>' +
@@ -5065,6 +5652,7 @@ body{
         '<div class="md-mark" aria-hidden="true">' + namsanSvg() + '</div>' +
         (ui.mdEdit ? meetFormHtml(mt, s, "detail") : kvHtml) +
       '</article>' +
+      courseBlock +
       photosSectionHtml(mt, s) +
       '<section class="md-sec">' +
         '<div class="md-sec-h"><b>' + (can ? "참석자 명단" : "참석 인원") + '</b><span>' + people.length + '명</span></div>' +
@@ -7004,6 +7592,10 @@ body{
     else if (act === "comment-add") { addComment(el.getAttribute("data-key")); }
     else if (act === "comment-del") { deleteComment(el.getAttribute("data-id")); }
     else if (act === "photo-pick") { pickEventPhoto(el.getAttribute("data-key")); }
+    else if (act === "course-pick") { pickCourseFile(el.getAttribute("data-key")); }
+    else if (act === "course-del") { removeCourse(el.getAttribute("data-key")); }
+    else if (act === "course-fs") { openCourseFs(); }
+    else if (act === "course-fs-close") { closeCourseFs(false); }
     else if (act === "photo-del") { removeEventPhoto(el.getAttribute("data-key")); }
     else if (act === "photo-zoom") { openPhotoZoom(el.getAttribute("data-key")); }
     else if (act === "photo-zoom-close") { closePhotoZoom(); }
@@ -7287,6 +7879,7 @@ body{
       return;
     }
     if (e.key === "Escape") {
+      if (ui.courseFs) { closeCourseFs(false); return; }
       if (!$("lbx").hidden) { closePhotoZoom(); return; }
       if (ui.calPop) { closeCalPop(); return; }
       if (ui.menu) { ui.menu = false; renderMenu(); return; }
@@ -7346,6 +7939,13 @@ body{
     if (f) uploadEventPhotoFile(f, ui.photoKey || ui.mtKey);
   });
 
+  var gpxFileEl = $("gpxFile");
+  if (gpxFileEl) gpxFileEl.addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (f) uploadCourseFile(f, ui.courseKey || ui.mtKey);
+  });
+
   $("reqForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var f = e.target, btn = f.querySelector("button[type=submit]");
@@ -7383,6 +7983,8 @@ body{
   });
 
   window.addEventListener("popstate", function () {
+    /* v2.8 — 코스 전체화면은 뒤로가기(폰 백버튼)로 먼저 닫습니다. */
+    if (ui.courseFs) { closeCourseFs(true); return; }
     var t = roomFromUrl();
     if (t !== ui.gateTab && !session()) { ui.gateTab = t; ui.reqDone = null; renderGate(); }
   });

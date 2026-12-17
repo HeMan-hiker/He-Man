@@ -1,4 +1,4 @@
-# 남산 막달리기 · 출결 대시보드 v2.7 (실서비스)
+# 남산 막달리기 · 출결 대시보드 v2.8 (실서비스)
 
 - 화면: https://heman-hiker.github.io/He-Man/makdal/
 - DB(구글 시트): **막달리기 출결 DB** — https://docs.google.com/spreadsheets/d/1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4/edit
@@ -12,7 +12,7 @@
 | `index.html` | 화면(단일 파일). 상단 `API_URL` 이 비어 있으면 로컬 모드, 채우면 서버 모드 |
 | `apps-script.js` | Apps Script 웹앱 코드 (`doGet` / `doPost`) |
 
-시트 탭: `members` · `pending` · `events` · `rsvps` · `attendance` · `regNotes` · `config` · `comments` · `photos` · `likes`
+시트 탭: `members` · `pending` · `events` · `rsvps` · `attendance` · `regNotes` · `config` · `comments` · `photos` · `likes` · `courses`
 (1행 헤더는 바꾸지 마세요. 2행부터 데이터입니다.)
 
 ## 배포 순서 (처음 한 번)
@@ -27,6 +27,36 @@
 5. 운영자 콘솔 → **☁ 서버 연결** 카드에서 `연결 테스트`로 확인
 
 코드를 고칠 때마다 **배포 → 배포 관리 → 수정 → 새 버전**으로 올려야 반영됩니다.
+
+## v2.8 — 일정 상세 코스 (거리·상승 배지 · 줌 지도 · 전체화면 · GPX 업로드)
+
+**`apps-script.js`(API 2.8)를 새 버전으로 다시 배포해야 올린 코스가 모든 막달러에게 저장·공유됩니다.**
+재배포 전에도 화면은 정상 동작합니다 — 정기런 기본 코스는 항상 보이고, 올린 GPX는 올린 사람 기기에서만 보입니다(로컬 미리보기).
+
+### ① 정기런 기본 코스 = 2026-12-14 남산 막달리기
+- 가민 활동 `25391562012`(2026-12-14 19:41, 9.75km / 가민 표기 상승 233m)의 GPX를 `내보내기 → GPX로 내보내기`로 받았습니다.
+  원본은 **`work/makdal-gpx/namsan-makdal-2026-12-14.gpx`** 에 보관합니다(공개 저장소에는 올리지 않음 — 초 단위 시각·심박·케이던스가 들어 있습니다).
+  그리기용 200포인트 + 거리·상승은 `index.html`의 `NAMSAN_COURSE` 상수에 내장했습니다.
+- 화면 값: **거리 9.75 km · 상승 +235 m** — 앱이 GPX에서 직접 계산한 값(고도 5점 이동평균 + 1m 이상 오른 구간 누적).
+  가민 표기(233m)와 2m 차이입니다.
+- `build-namsan-course.py`가 GPX → 거리·상승 계산 → Douglas-Peucker(200점) → `namsan-makdal.json/js` 를 다시 만듭니다.
+
+### ② 일정 상세 화면
+- `hero` 아래 **🗺 코스** 카드: `거리 · DISTANCE` / `상승 · GAIN` / `파일 · GPX` 배지 3개 + 지도(높이 236px).
+- 지도는 Leaflet 1.9.4(CDN) + OpenStreetMap 타일(키 불필요, 출처 표기). 핀치 줌·드래그 팬·`+`/`-` 버튼 모두 동작하고
+  출발(남산 초록) · 도착(막걸리 앰버) 점을 찍습니다. 타일은 도자기 톤에 맞춰 CSS로 살짝 눌렀습니다(`.leaflet-tile-pane` filter).
+- 지도 오른쪽 아래 **전체화면 버튼**(핀치/확장 SVG) → `#courseFs` 오버레이가 `100vw × 100dvh`로 열립니다.
+  전환 뒤 `invalidateSize()` + `fitBounds()`로 타일이 깨지지 않고, ✕ · Escape · 폰 뒤로가기로 닫힙니다.
+- 백그라운드 동기화로 상세가 다시 그려져도 보던 위치·줌을 기억합니다(`courseView`).
+
+### ③ GPX 업로드
+- `📤 GPX 업로드`(코스 없는 일정은 `primary` 버튼) — 로그인한 **막달러·운영자**가 누구나. `.gpx` 15MB 이하.
+- 클라이언트가 `trkpt`/`rtept` + `ele`를 읽어 거리·상승고도를 계산하고(정기런과 같은 규칙), 220포인트로 단순화해
+  정기런과 **같은 카드·지도·전체화면 버튼**으로 즉시 그립니다(400km 초과 파일은 거절).
+- 서버 저장: `saveEventCourse` → `courses` 탭(일정마다 한 벌) · 삭제 `deleteEventCourse`(올린 사람·운영자).
+  `courses` 탭이 없으면 서버가 처음 저장할 때 헤더까지 자동으로 만듭니다.
+- 서버 저장이 실패하면(재배포 전·오프라인) 그 코스는 `localStorage`(`makdal_courses_v1`)에 남아 **이 기기에서만** 보이고,
+  카드 아래에 "이 기기에만 저장됨" 안내가 뜹니다. 재배포 뒤 다시 올리면 모든 막달러에게 보입니다.
 
 ## v2.7 — 정기런 기본 시작 시간 19:30
 
