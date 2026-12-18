@@ -205,6 +205,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
 .sheet-kw i{font-style:normal;color:var(--gold);font-weight:400;margin:0 1px}
 .guess-input{text-align:center;font-size:19px !important;font-weight:800;height:56px !important}
 .guess-error{margin-top:10px;text-align:center;font-size:13px;font-weight:800;color:var(--red);background:#FBEAE6;border-radius:11px;padding:9px 10px;line-height:1.45}
+.demo-hint{margin:-8px 0 14px;text-align:center;font-size:12.5px;font-weight:700;color:#7A5A14;background:var(--gold-soft);border:1px solid rgba(198,154,59,.32);border-radius:12px;padding:9px 11px;line-height:1.45}
 .shake{animation:shake .34s}
 .sheet-actions{display:flex;gap:9px;margin-top:16px}
 .sheet-actions .btn{height:52px;font-size:16px}
@@ -390,7 +391,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
       </div>
       <div class="board" id="board"></div>
       <p class="board-tip">칸을 누르고 그 키워드의 주인 이름을 맞혀 보세요.<br>가로 · 세로 · 대각선 한 줄부터 빙고!</p>
-      <p class="view-foot"><button type="button" class="linkbtn" id="btnEditMe2">내 이름·키워드 수정</button> · <button type="button" class="linkbtn" id="linkAdmin3">진행자</button></p>
+      <p class="view-foot"><button type="button" class="linkbtn" id="btnEditMe2">내 이름·키워드 수정</button><span id="demoResetWrap" hidden> · <button type="button" class="linkbtn" id="btnDemoReset">초기화(다시 체험)</button></span> · <button type="button" class="linkbtn" id="linkAdmin3">진행자</button></p>
     </section>
 
     <!-- ══════════════ 진행자 보드 ══════════════ -->
@@ -521,6 +522,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
       <p class="sheet-kicker">WHO ARE YOU?</p>
       <p class="sheet-q" id="matchQ">이 키워드의 주인은 누구일까요?</p>
       <div class="sheet-kw"><i>“</i><span id="matchKw">키워드</span><i>”</i></div>
+      <div class="demo-hint" id="matchDemoHint" hidden></div>
       <input id="inGuess" class="guess-input" type="text" maxlength="20" placeholder="이름을 입력하세요" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="done">
       <div class="guess-error" id="guessError" hidden></div>
       <div class="sheet-actions">
@@ -567,7 +569,18 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
   var LS_ME = 'santa_bingo_me_v1';
   var LS_BOARD = 'santa_bingo_board_v1';
   var LS_DEMO = 'santa_bingo_demo_v1';
+  /* ?demo=1 채워진 데모 체험 전용 키 — 실서버/일반 데모 저장값과 완전히 분리 */
+  var LS_DEMO_ME = 'santa_bingo_demo_me_v1';
+  var LS_DEMO_BOARD = 'santa_bingo_demo_board_v1';
+  var LS_DEMO_FILLED_DB = 'santa_bingo_demo_filled_db_v1';
   var SS_ADMIN = 'santa_bingo_admin_ok_v1';
+
+  /* ?demo=1 채워진 데모: 가상 참가자와 시작 빙고판(1줄 완성 + 세로 1칸) */
+  var DEMO_USER = { name: '히맨', keyword: '주말마다 산에서 뛰는 트레일러너' };
+  var DEMO_FILL = {
+    order: ['demo_1', 'demo_2', 'demo_3', 'demo_4', 'demo_5', 'demo_6', 'demo_7', 'demo_8', 'demo_9'],
+    matched: ['demo_1', 'demo_2', 'demo_3', 'demo_4']
+  };
 
   var DEFAULT_CFG = {
     title: '산타 프로젝트 빙고',
@@ -602,7 +615,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
 
   /* ────────────────  상태  ──────────────── */
   var state = {
-    mode: 'demo', apiUrl: '',
+    mode: 'demo', apiUrl: '', demoFilled: false,
     epoch: '', status: 'collecting', count: 0, goalLines: 2,
     title: DEFAULT_CFG.title, subtitle: DEFAULT_CFG.subtitle, hints: DEFAULT_HINTS,
     me: null, board: null,
@@ -720,9 +733,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
       bingos: []
     };
   }
+  function demoDbKey() { return state.demoFilled ? LS_DEMO_FILLED_DB : LS_DEMO; }
+  function meKey() { return state.demoFilled ? LS_DEMO_ME : LS_ME; }
+  function boardKey() { return state.demoFilled ? LS_DEMO_BOARD : LS_BOARD; }
   function demoLoad() {
-    var db = lsGet(LS_DEMO);
-    if (!db || !db.participants || !db.config) { db = demoSeed(); lsSet(LS_DEMO, db); return db; }
+    var key = demoDbKey();
+    var db = lsGet(key);
+    if (!db || !db.participants || !db.config) { db = demoSeed(); lsSet(key, db); return db; }
     if (!db.config.title) db.config.title = DEFAULT_CFG.title;
     if (db.config.subtitle === undefined) db.config.subtitle = DEFAULT_CFG.subtitle;
     if (!db.config.hintsText) db.config.hintsText = DEFAULT_CFG.hintsText;
@@ -732,7 +749,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     if (!db.bingos) db.bingos = [];
     return db;
   }
-  function demoSave(db) { lsSet(LS_DEMO, db); }
+  function demoSave(db) { lsSet(demoDbKey(), db); }
 
   function demoCall(action, payload) {
     payload = payload || {};
@@ -951,6 +968,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
   }
   function apiCall(action, payload, method) {
     payload = payload || {};
+    if (state.demoFilled) return demoCall(action, payload);
     if (state.mode === 'live') return liveCall(action, payload, method || 'POST');
     return demoCall(action, payload);
   }
@@ -1073,7 +1091,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
         return;
       }
       state.me = { id: res.id, name: res.name, keyword: res.keyword, epoch: res.epoch || state.epoch };
-      lsSet(LS_ME, state.me);
+      lsSet(meKey(), state.me);
       if (res.count !== undefined && res.count !== null) state.count = Number(res.count) || 0;
       if (res.epoch) state.epoch = String(res.epoch);
       updatePill();
@@ -1153,7 +1171,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
         meId: state.me.id, epoch: String(d.epoch || state.epoch || '1'), salt: d.salt || '',
         items: picked, matched: {}, goalAt: '', rank: 0, maxLines: 0, celebrated: false, createdAt: kstNowStr()
       };
-      lsSet(LS_BOARD, state.board);
+      lsSet(boardKey(), state.board);
       showBoard();
       return true;
     }).catch(function () {
@@ -1179,6 +1197,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     if (!boardKeyOk()) { showWait(); return; }
     showView('board');
     $('boardName').textContent = state.me.name + '님';
+    $('demoResetWrap').hidden = !state.demoFilled;
     renderBoard();
     updatePill();
   }
@@ -1246,6 +1265,14 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     $('matchKw').textContent = item.keyword;
     $('inGuess').value = '';
     $('guessError').hidden = true;
+    var dh = $('matchDemoHint');
+    if (state.demoFilled && state.mode === 'demo') {
+      var owner = demoOwnerName(item.id);
+      if (owner) {
+        dh.textContent = '💡 데모 체험 힌트: 이 칸의 주인은 ‘' + owner + '’이에요';
+        dh.hidden = false;
+      } else { dh.hidden = true; dh.textContent = ''; }
+    } else { dh.hidden = true; dh.textContent = ''; }
     $('matchBody').hidden = false;
     $('matchSuccess').hidden = true;
     $('matchModal').hidden = false;
@@ -1331,18 +1358,18 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     var b = state.board;
     if (!b || b.matched[item.id]) return;
     b.matched[item.id] = { name: ownerName, at: kstNowStr() };
-    lsSet(LS_BOARD, b);
+    lsSet(boardKey(), b);
 
     var flags = b.items.map(function (it) { return !!b.matched[it.id]; });
     var res = computeLines(flags);
     var goal = state.goalLines || 2;
     var newLine = res.count > (b.maxLines || 0);
-    if (newLine) { b.maxLines = res.count; lsSet(LS_BOARD, b); }
+    if (newLine) { b.maxLines = res.count; lsSet(boardKey(), b); }
     var justGoal = (res.count >= goal && !b.goalAt);
     if (justGoal) {
       b.goalAt = kstNowStr();
-      lsSet(LS_BOARD, b);
-      if (!b.celebrated) { b.celebrated = true; lsSet(LS_BOARD, b); confettiBurst(); }
+      lsSet(boardKey(), b);
+      if (!b.celebrated) { b.celebrated = true; lsSet(boardKey(), b); confettiBurst(); }
     }
     renderBoard();
     var cell = $('board').querySelector('.cell[data-idx="' + state.board.items.findIndex(function (it) { return it.id === item.id; }) + '"]');
@@ -1364,7 +1391,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
       var changed = false;
       if (r.completedAt && b.goalAt !== r.completedAt) { b.goalAt = r.completedAt; changed = true; }
       if (r.rank && b.rank !== r.rank) { b.rank = r.rank; changed = true; }
-      if (changed) { lsSet(LS_BOARD, b); renderBoard(); }
+      if (changed) { lsSet(boardKey(), b); renderBoard(); }
     }).catch(function () {});
   }
 
@@ -1389,9 +1416,71 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 4200);
   }
 
+  /* ────────────────  ?demo=1 채워진 데모 체험  ──────────────── */
+  function demoOwnerName(id) {
+    var db = demoLoad();
+    var found = '';
+    db.participants.forEach(function (p) { if (p.id === String(id)) found = p.name; });
+    return found;
+  }
+  function makeDemoFilledBoard() {
+    var db = demoLoad();
+    var byId = {};
+    db.participants.forEach(function (p) { byId[p.id] = p; });
+    var ids = DEMO_FILL.order.filter(function (id) { return !!byId[id]; });
+    db.participants.forEach(function (p) {
+      if (ids.length < 9 && p.id !== state.me.id && ids.indexOf(p.id) < 0) ids.push(p.id);
+    });
+    ids = ids.slice(0, 9);
+    var now = kstNowStr();
+    var items = ids.map(function (id) { return { id: id, keyword: byId[id].keyword, h: null }; });
+    var matched = {};
+    DEMO_FILL.matched.forEach(function (id) {
+      if (byId[id] && ids.indexOf(id) >= 0) matched[id] = { name: byId[id].name, at: now };
+    });
+    return {
+      meId: state.me.id, epoch: String(db.epoch || state.epoch || '1'), salt: '',
+      items: items, matched: matched, goalAt: '', rank: 0, maxLines: 1, celebrated: false, createdAt: now
+    };
+  }
+  function bootDemoFilled(isAdmin) {
+    var db = demoLoad();
+    if (db.status !== 'playing') { db.status = 'playing'; demoSave(db); }
+    return demoCall('board', { id: '' }).then(function (res) {
+      applyMeta(res);
+      var me = lsGet(LS_DEMO_ME);
+      var cur = null;
+      if (me && me.id) {
+        demoLoad().participants.forEach(function (p) { if (p.id === me.id) cur = p; });
+      }
+      if (cur) {
+        state.me = { id: cur.id, name: cur.name, keyword: cur.keyword, epoch: me.epoch || state.epoch };
+        return null;
+      }
+      return demoCall('register', { name: DEMO_USER.name, keyword: DEMO_USER.keyword }).then(function (r) {
+        state.me = { id: r.id, name: r.name, keyword: r.keyword, epoch: r.epoch || state.epoch };
+        lsSet(LS_DEMO_ME, state.me);
+        return null;
+      });
+    }).then(function () {
+      var bd = lsGet(LS_DEMO_BOARD);
+      if (bd && bd.meId === state.me.id && bd.items && bd.items.length === 9 && (!bd.epoch || !state.epoch || String(bd.epoch) === state.epoch)) {
+        state.board = bd;
+      } else {
+        state.board = makeDemoFilledBoard();
+        lsSet(LS_DEMO_BOARD, state.board);
+      }
+      state.count = demoLoad().participants.length;
+      updatePill();
+      if (isAdmin) openAdmin(); else showBoard();
+      startTicker();
+      return true;
+    });
+  }
+
   /* ────────────────  라우팅 · 폴링  ──────────────── */
   function clearParticipation() {
-    lsDel(LS_ME); lsDel(LS_BOARD);
+    lsDel(meKey()); lsDel(boardKey());
     state.me = null; state.board = null;
   }
   function handleEpochChange(newEpoch) {
@@ -1410,7 +1499,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     if (boardKeyOk() && (!state.board.epoch || !state.epoch || state.board.epoch === state.epoch)) {
       showBoard();
     } else {
-      if (state.board && !boardKeyOk()) { lsDel(LS_BOARD); state.board = null; }
+      if (state.board && !boardKeyOk()) { lsDel(boardKey()); state.board = null; }
       showWait();
       if (state.status === 'playing' && (state.count - 1) >= 9) enterBoard();
     }
@@ -1659,6 +1748,14 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     $('btnMakeBoard').addEventListener('click', function () { enterBoard(true); });
     $('btnEditMe1').addEventListener('click', function () { showEntry(); });
     $('btnEditMe2').addEventListener('click', function () { showEntry(); });
+    $('btnDemoReset').addEventListener('click', function () {
+      if (!state.demoFilled) return;
+      lsDel(LS_DEMO_FILLED_DB); lsDel(LS_DEMO_ME); lsDel(LS_DEMO_BOARD);
+      state.me = null; state.board = null; state.status = 'collecting'; state.epoch = '';
+      closeMatch();
+      showToast('데모를 처음 상태로 되돌렸어요');
+      bootDemoFilled(false);
+    });
 
     $('board').addEventListener('click', function (e) {
       var cell = e.target.closest ? e.target.closest('.cell') : null;
@@ -1777,6 +1874,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     });
 
     $('btnSaveApi').addEventListener('click', function () {
+      if (state.demoFilled) { showToast('데모 체험 모드(?demo=1)에서는 서버에 연결하지 않아요', 'warn'); return; }
       var u = $('cfgApi').value.trim();
       if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.test(u)) {
         showToast('웹 앱 URL(…/exec)을 정확히 넣어 주세요', 'error'); return;
@@ -1804,6 +1902,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     });
 
     $('btnClearApi').addEventListener('click', function () {
+      if (state.demoFilled) { showToast('이미 데모 체험 모드예요', 'warn'); return; }
       lsDel(LS_API);
       state.apiUrl = ''; state.mode = 'demo'; state.epoch = ''; state.salt = ''; state.status = 'collecting';
       clearParticipation();
@@ -1826,7 +1925,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
 
   function exitAdmin() {
     try {
-      if (location.search.indexOf('admin=1') >= 0) history.replaceState(null, '', location.pathname);
+      if (location.search.indexOf('admin=1') >= 0) {
+        var p = new URLSearchParams(location.search);
+        p.delete('admin');
+        var qs = p.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + (location.hash === '#admin' ? '' : location.hash));
+      }
     } catch (e) {}
     state.adminUnlocked = false;
     if (!state.me) showEntry(); else routeParticipant();
@@ -1837,6 +1941,17 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     bind();
 
     var params = new URLSearchParams(location.search);
+    var isAdmin = (params.get('admin') === '1' || location.hash === '#admin');
+
+    /* ?demo=1 — 채워진 빙고판 체험 모드. 실서버(API_URL)와 완전히 분리 */
+    if (params.get('demo') === '1') {
+      state.demoFilled = true;
+      state.mode = 'demo';
+      state.apiUrl = '';
+      bootDemoFilled(isAdmin);
+      return;
+    }
+
     var qApi = params.get('api');
     if (qApi) { try { localStorage.setItem(LS_API, qApi.trim()); } catch (e) {} }
 
@@ -1854,8 +1969,6 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     if (state.me && state.me.epoch && state.board && state.board.epoch && String(state.me.epoch) !== String(state.board.epoch)) {
       state.board = null; lsDel(LS_BOARD);
     }
-
-    var isAdmin = (params.get('admin') === '1' || location.hash === '#admin');
 
     var load = function () {
       if (state.mode === 'demo') {
@@ -1885,7 +1998,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
         clearParticipation();
         showToast('진행자가 초기화했어요. 다시 등록해 주세요', 'warn');
       } else if (state.me && !state.me.epoch && state.epoch) {
-        state.me.epoch = state.epoch; lsSet(LS_ME, state.me);
+        state.me.epoch = state.epoch; lsSet(meKey(), state.me);
       }
       if (isAdmin) {
         openAdmin();
