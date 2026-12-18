@@ -1458,7 +1458,11 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     if (saved) {
       state.adminPin = saved;
       tryAdminPin(saved, true).then(function (ok) {
-        if (!ok) showAdminGate('');
+        if (!ok) {
+          state.adminPin = '';
+          try { sessionStorage.removeItem(SS_ADMIN); } catch (e) {}
+          showAdminGate('');
+        }
       });
     } else {
       showAdminGate('');
