@@ -1,0 +1,574 @@
+/**
+ * ============================================================================
+ *  🎅 산타 프로젝트 빙고 DB API  v1.0
+ *  Google Apps Script 웹앱 (doGet / doPost)
+ * ----------------------------------------------------------------------------
+ *  [설치 방법]
+ *   1. https://script.google.com → 새 프로젝트
+ *   2. 이 파일 내용 전체를 Code.gs 에 붙여넣기 (기존 내용 지우고)
+ *   3. 저장 → 배포 → 새 배포 → 유형 "웹 앱"
+ *        · 설명: santa-bingo v1.0
+ *        · 다음 사용자로 실행: 나 (whi2hn@gmail.com)
+ *        · 액세스 권한: 모든 사용자  ← 현장에서 QR로 들어온 참가자가 쓸 수 있어야 함
+ *   4. 배포 후 나오는 웹 앱 URL(…/exec)을 복사
+ *   5. https://heman-hiker.github.io/He-Man/santa-bingo/?admin=1 진행자 보드의
+ *      "Apps Script URL 연결" 칸에 붙여넣거나, index.html 상단 API_URL 상수에 넣고 푸시
+ *   6. 코드를 고칠 때마다 배포 → 배포 관리 → 수정(새 버전)으로 버전을 올려야 반영됩니다.
+ *
+ *  [시트]  SPREADSHEET_ID 스프레드시트의 participants / bingos / config 탭을 그대로 씁니다.
+ *    · participants : id | name | keyword | createdAt
+ *    · bingos       : name | lines | completedAt
+ *    · config       : key | value | updatedAt
+ *        - status    : collecting(키워드 수집 중) | playing(빙고 진행 중)
+ *        - goalLines : 목표 빙고 줄 수 (기본 2)
+ *        - title / subtitle : 화면 제목 · 안내 문구
+ *        - hints     : 힌트 칩 목록 — 한 줄에 "제목 | 예시" (최대 6줄)
+ *        - adminPin  : 진행자 PIN (기본 1225)
+ *        - nameSalt  : 이름 해시용 솔트 (자동 생성 · 바꾸지 마세요)
+ *        - epoch     : 초기화 세대 번호 (resetAll 때마다 +1)
+ *    탭·헤더·기본값이 없으면 첫 요청 때 자동으로 만듭니다. 헤더(1행)는 바꾸지 마세요.
+ *
+ *  [API]  (GET 은 읽기 전용 action 만 허용)
+ *    GET/POST  action=ping          버전 · 상태 · 참여자 수 · epoch
+ *    GET/POST  action=board&id=…    다른 참가자 키워드 목록 {id, keyword, h} — 이름은 안 내려감
+ *    GET/POST  action=verifyMatch&id=…&guess=…  정답이면 이름 반환
+ *    GET/POST  action=adminData&pin=…            전체 이름+키워드 · 빙고 달성 순위표
+ *    POST register    {id?, name, keyword}       등록/수정 (같은 이름이면 그 사람 행을 갱신)
+ *    POST reportBingo {id?, name, lines}         빙고 줄 수 기록 · 목표 첫 달성 시각 저장
+ *    POST setStatus   {pin, status}              collecting ↔ playing
+ *    POST resetAll    {pin}                      참가자·빙고 기록 전체 삭제 (설정은 유지)
+ *    POST saveConfig  {pin, title?, subtitle?, hintsText?, goalLines?, adminPin?}
+ *
+ *  [정답 확인 방식]
+ *    board 는 이름 대신 해시(h = SHA-256(nameSalt + "|" + 정규화한 이름))만 내려줍니다.
+ *    참가자 앱은 입력한 이름을 같은 방식으로 해시해 즉시 비교(지연 0)하고,
+ *    정답일 때만 verifyMatch 로 실제 표시 이름을 받아 옵니다.
+ *    정규화 = 공백 제거 · 대소문자 무시 · 유니코드 NFC.
+ * ============================================================================
+ */
+
+var SPREADSHEET_ID = "1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc";
+var API_VERSION = "1.0";
+var TZ = "Asia/Seoul";
+
+var SHEETS = {
+  participants: ["id", "name", "keyword", "createdAt"],
+  bingos: ["name", "lines", "completedAt"],
+  config: ["key", "value", "updatedAt"]
+};
+
+var DEFAULT_HINTS = [
+  "올해 제일 잘한 소비나 경험 | 예: 첫 등산화, 제주 여행, 안마의자",
+  "나의 소소한 TMI · 특기 | 예: 커피 하루 3잔, 식물 20개 키우기, 노래방 100점",
+  "내년 꼭 해보고 싶은 것 | 예: 해외여행, 10km 완주, 요리 배우기",
+  "오늘 내가 착용한 포인트 | 예: 빨간 비니, 새 운동화, 산타 양말"
+].join("\n");
+
+var DEFAULT_CONFIG = {
+  status: "collecting",
+  goalLines: "2",
+  title: "산타 프로젝트 빙고",
+  subtitle: "이름과 나를 소개하는 키워드 하나만 적어 주세요",
+  hints: DEFAULT_HINTS,
+  adminPin: "1225",
+  nameSalt: "",
+  epoch: "1"
+};
+
+var NAME_MAX = 20;      // 이름 최대 글자 수(코드 포인트 기준)
+var KEYWORD_MAX = 30;   // 키워드 최대 글자 수
+var HINTS_MAX_LINES = 6;
+
+/* ─────────────────────────────  진입점  ───────────────────────────── */
+
+function doGet(e) {
+  try {
+    var p = (e && e.parameter) || {};
+    var action = String(p.action || "");
+    if (action !== "ping" && action !== "board" && action !== "verifyMatch" && action !== "adminData") {
+      return json_({ ok: false, error: "GET 은 읽기 전용 action(ping · board · verifyMatch · adminData)만 됩니다", code: "get_only" });
+    }
+    return json_(route_(action, p));
+  } catch (err) {
+    return json_({ ok: false, error: String((err && err.message) || err), code: "exception" });
+  }
+}
+
+function doPost(e) {
+  try {
+    var body = {};
+    if (e && e.postData && e.postData.contents) {
+      try { body = JSON.parse(e.postData.contents); } catch (pe) { body = {}; }
+    }
+    var p = (e && e.parameter) || {};
+    if (!body.action && p.action) body.action = p.action;
+    var action = String(body.action || "");
+
+    var lock = LockService.getScriptLock();
+    var locked = false;
+    try {
+      locked = lock.tryLock(20000);
+      if (!locked) lock.waitLock(10000);
+    } catch (le) { locked = false; }
+
+    var res;
+    try {
+      res = route_(action, body);
+    } finally {
+      if (locked) { try { lock.releaseLock(); } catch (re) {} }
+    }
+    return json_(res);
+  } catch (err) {
+    return json_({ ok: false, error: String((err && err.message) || err), code: "exception" });
+  }
+}
+
+function route_(action, b) {
+  switch (action) {
+    case "ping":         return actPing_();
+    case "board":        return actBoard_(b.id);
+    case "verifyMatch":  return actVerifyMatch_(b.id, b.guess);
+    case "adminData":    return actAdminData_(b.pin);
+    case "register":     return actRegister_(b);
+    case "reportBingo":  return actReportBingo_(b);
+    case "setStatus":    return actSetStatus_(b);
+    case "resetAll":     return actResetAll_(b);
+    case "saveConfig":   return actSaveConfig_(b);
+    default:
+      return { ok: false, error: "unknown action: " + action, code: "action" };
+  }
+}
+
+/* ─────────────────────────────  동작  ───────────────────────────── */
+
+function actPing_() {
+  var cfg = readConfig_();
+  var n = readParticipants_().length;
+  return {
+    ok: true, version: API_VERSION, status: cfg.status, count: n, goalLines: cfg.goalLines,
+    title: cfg.title, epoch: cfg.epoch, serverTime: nowStr_()
+  };
+}
+
+function actBoard_(id) {
+  var cfg = readConfig_();
+  var list = readParticipants_();
+  var sid = String(id == null ? "" : id);
+  var items = [];
+  for (var i = 0; i < list.length; i++) {
+    var p = list[i];
+    if (sid && p.id === sid) continue;
+    items.push({ id: p.id, keyword: p.keyword, h: hashName_(p.name, cfg.nameSalt) });
+  }
+  return {
+    ok: true, version: API_VERSION, status: cfg.status, count: list.length, goalLines: cfg.goalLines,
+    title: cfg.title, subtitle: cfg.subtitle, hints: hintsParse_(cfg.hints), epoch: cfg.epoch,
+    salt: cfg.nameSalt, items: items, serverTime: nowStr_()
+  };
+}
+
+function actVerifyMatch_(id, guess) {
+  var sid = String(id == null ? "" : id);
+  if (!sid) return { ok: false, code: "noid", error: "칸 정보가 없어요" };
+  var list = readParticipants_();
+  var p = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === sid) { p = list[i]; break; }
+  if (!p) return { ok: false, code: "noid", error: "이미 초기화된 참가자예요" };
+  var ok = normName_(guess) === normName_(p.name) && normName_(guess) !== "";
+  return ok ? { ok: true, correct: true, name: p.name } : { ok: true, correct: false };
+}
+
+function actRegister_(b) {
+  var name = cleanName_(b.name);
+  var keyword = cleanKeyword_(b.keyword);
+  if (!name) return { ok: false, code: "name", error: "이름을 입력해 주세요" };
+  if (charLen_(name) > NAME_MAX) return { ok: false, code: "name_long", error: "이름은 " + NAME_MAX + "자 이하로 적어 주세요" };
+  if (!keyword) return { ok: false, code: "keyword", error: "키워드를 입력해 주세요" };
+  if (charLen_(keyword) > KEYWORD_MAX) return { ok: false, code: "keyword_long", error: "키워드는 " + KEYWORD_MAX + "자 이하로 적어 주세요" };
+
+  var cfg = readConfig_();
+  var list = readParticipants_();
+  var sh = sheet_("participants");
+  var now = nowStr_();
+  var wantId = String(b.id == null ? "" : b.id);
+  var nN = normName_(name);
+
+  var byId = null, byName = null;
+  for (var i = 0; i < list.length; i++) {
+    if (wantId && list[i].id === wantId) byId = list[i];
+    if (normName_(list[i].name) === nN) byName = list[i];
+  }
+
+  var target = byId || byName;
+  /* 내 id 로 들어왔는데 이름을 이미 있는 다른 사람 이름으로 바꾼 경우 → 그 이름의 행을 쓴다(중복 방지) */
+  if (byId && byName && byName.id !== byId.id) target = byName;
+
+  if (target) {
+    sh.getRange(target.row, 2, 1, 2).setValues([[name, keyword]]);
+    return {
+      ok: true, id: target.id, name: name, keyword: keyword, updated: true,
+      createdAt: target.createdAt, count: list.length, epoch: cfg.epoch
+    };
+  }
+
+  var id = "p" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+  sh.appendRow([id, name, keyword, now]);
+  return { ok: true, id: id, name: name, keyword: keyword, updated: false, createdAt: now, count: list.length + 1, epoch: cfg.epoch };
+}
+
+function actReportBingo_(b) {
+  var cfg = readConfig_();
+  var goal = cfg.goalLines;
+  var list = readParticipants_();
+  var who = null;
+  var wantId = String(b.id == null ? "" : b.id);
+  var nN = normName_(b.name);
+  for (var i = 0; i < list.length; i++) {
+    if (wantId && list[i].id === wantId) { who = list[i]; break; }
+  }
+  if (!who && nN) {
+    for (var j = 0; j < list.length; j++) if (normName_(list[j].name) === nN) { who = list[j]; break; }
+  }
+  if (!who) return { ok: false, code: "noid", error: "등록된 참가자를 찾을 수 없어요" };
+
+  var lines = Math.max(0, Math.min(8, parseInt(b.lines, 10) || 0));
+  var sh = sheet_("bingos");
+  var last = sh.getLastRow();
+  var rows = last >= 2 ? sh.getRange(2, 1, last - 1, 3).getValues() : [];
+  var targetRow = 0, curLines = 0, curDone = "";
+  var whoNorm = normName_(who.name);
+  for (var r = 0; r < rows.length; r++) {
+    if (normName_(rows[r][0]) === whoNorm) {
+      targetRow = r + 2;
+      curLines = parseInt(rows[r][1], 10) || 0;
+      curDone = fmtTime_(rows[r][2]);
+      break;
+    }
+  }
+
+  var now = nowStr_();
+  var newLines = Math.max(lines, curLines);
+  var done = curDone;
+  if (!done && newLines >= goal) done = now;
+  if (targetRow) sh.getRange(targetRow, 1, 1, 3).setValues([[who.name, newLines, done]]);
+  else sh.appendRow([who.name, newLines, done]);
+
+  /* 달성 순위(선착순) — completedAt 오름차순, 같으면 시트 행 순서 */
+  var last2 = sh.getLastRow();
+  var rows2 = last2 >= 2 ? sh.getRange(2, 1, last2 - 1, 3).getValues() : [];
+  var achievers = [];
+  for (var k = 0; k < rows2.length; k++) {
+    var dn = fmtTime_(rows2[k][2]);
+    if (!dn) continue;
+    achievers.push({ name: String(rows2[k][0] || ""), done: dn, _i: k });
+  }
+  achievers.sort(function (a, c) { return a.done < c.done ? -1 : a.done > c.done ? 1 : a._i - c._i; });
+  var rank = 0;
+  for (var q = 0; q < achievers.length; q++) if (normName_(achievers[q].name) === whoNorm) { rank = q + 1; break; }
+
+  return {
+    ok: true, name: who.name, lines: newLines, goalLines: goal,
+    completedAt: done, rank: rank, achievers: achievers.length
+  };
+}
+
+function actAdminData_(pin) {
+  var cfg = readConfig_();
+  if (String(pin == null ? "" : pin).trim() !== String(cfg.adminPin)) {
+    return { ok: false, code: "pin", error: "PIN이 맞지 않아요" };
+  }
+  var list = readParticipants_();
+  var participants = [];
+  for (var i = 0; i < list.length; i++) {
+    participants.push({ id: list[i].id, name: list[i].name, keyword: list[i].keyword, createdAt: list[i].createdAt });
+  }
+  var bsh = sheet_("bingos");
+  var last = bsh.getLastRow();
+  var rows = last >= 2 ? bsh.getRange(2, 1, last - 1, 3).getValues() : [];
+  var achievers = [], progress = [];
+  for (var r = 0; r < rows.length; r++) {
+    var nm = String(rows[r][0] == null ? "" : rows[r][0]).trim();
+    if (!nm) continue;
+    var ln = parseInt(rows[r][1], 10) || 0;
+    var dn = fmtTime_(rows[r][2]);
+    if (dn) achievers.push({ name: nm, lines: ln, completedAt: dn, _i: r });
+    else progress.push({ name: nm, lines: ln });
+  }
+  achievers.sort(function (a, b) { return a.completedAt < b.completedAt ? -1 : a.completedAt > b.completedAt ? 1 : a._i - b._i; });
+  for (var k = 0; k < achievers.length; k++) { achievers[k].rank = k + 1; delete achievers[k]._i; }
+  progress.sort(function (a, b) { return b.lines - a.lines; });
+
+  return {
+    ok: true, version: API_VERSION, status: cfg.status, count: list.length, goalLines: cfg.goalLines,
+    title: cfg.title, subtitle: cfg.subtitle, hints: hintsParse_(cfg.hints), hintsText: cfg.hints,
+    epoch: cfg.epoch, participants: participants, achievers: achievers, progress: progress,
+    serverTime: nowStr_()
+  };
+}
+
+function actSetStatus_(b) {
+  var cfg = readConfig_();
+  if (String(b.pin == null ? "" : b.pin).trim() !== String(cfg.adminPin)) {
+    return { ok: false, code: "pin", error: "PIN이 맞지 않아요" };
+  }
+  var st = String(b.status || "").trim();
+  if (st !== "collecting" && st !== "playing") return { ok: false, code: "status", error: "status 는 collecting 또는 playing" };
+  var now = nowStr_();
+  setConfigValue_("status", st, now);
+  return { ok: true, status: st, updatedAt: now };
+}
+
+function actResetAll_(b) {
+  var cfg = readConfig_();
+  if (String(b.pin == null ? "" : b.pin).trim() !== String(cfg.adminPin)) {
+    return { ok: false, code: "pin", error: "PIN이 맞지 않아요" };
+  }
+  var psh = sheet_("participants");
+  var pLast = psh.getLastRow();
+  var nP = readParticipants_().length;
+  if (pLast >= 2) psh.getRange(2, 1, pLast - 1, SHEETS.participants.length).clearContent();
+  var bsh = sheet_("bingos");
+  var bLast = bsh.getLastRow();
+  var nB = 0;
+  if (bLast >= 2) {
+    var bvals = bsh.getRange(2, 1, bLast - 1, 1).getValues();
+    for (var bi = 0; bi < bvals.length; bi++) if (String(bvals[bi][0] || "").trim()) nB++;
+    bsh.getRange(2, 1, bLast - 1, SHEETS.bingos.length).clearContent();
+  }
+
+  var epoch = String((parseInt(cfg.epoch, 10) || 1) + 1);
+  var now = nowStr_();
+  setConfigValue_("epoch", epoch, now);
+  setConfigValue_("status", "collecting", now);
+  return { ok: true, clearedParticipants: nP, clearedBingos: nB, epoch: epoch, status: "collecting" };
+}
+
+function actSaveConfig_(b) {
+  var cfg = readConfig_();
+  if (String(b.pin == null ? "" : b.pin).trim() !== String(cfg.adminPin)) {
+    return { ok: false, code: "pin", error: "PIN이 맞지 않아요" };
+  }
+  var now = nowStr_();
+  var out = {};
+
+  if (b.title !== undefined) {
+    var t = cleanKeyword_(b.title);
+    if (!t) return { ok: false, code: "title", error: "제목을 비울 수 없어요" };
+    if (charLen_(t) > 40) return { ok: false, code: "title_long", error: "제목은 40자 이하로 적어 주세요" };
+    setConfigValue_("title", t, now); out.title = t;
+  }
+  if (b.subtitle !== undefined) {
+    var st = cleanKeyword_(b.subtitle);
+    if (charLen_(st) > 80) return { ok: false, code: "subtitle_long", error: "안내 문구는 80자 이하로 적어 주세요" };
+    setConfigValue_("subtitle", st, now); out.subtitle = st;
+  }
+  if (b.hintsText !== undefined) {
+    var lines = String(b.hintsText == null ? "" : b.hintsText).replace(/\r/g, "").split("\n");
+    var clean = [];
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i].trim();
+      if (!ln) continue;
+      if (charLen_(ln) > 90) return { ok: false, code: "hints_long", error: "힌트 한 줄은 90자 이하로 적어 주세요" };
+      clean.push(ln);
+    }
+    if (clean.length > HINTS_MAX_LINES) clean = clean.slice(0, HINTS_MAX_LINES);
+    var ht = clean.join("\n") || DEFAULT_HINTS;
+    setConfigValue_("hints", ht, now); out.hintsText = ht; out.hints = hintsParse_(ht);
+  }
+  if (b.goalLines !== undefined) {
+    var g = parseInt(b.goalLines, 10);
+    if (!(g >= 1 && g <= 8)) return { ok: false, code: "goal", error: "목표 줄 수는 1~8 사이로 정해 주세요" };
+    setConfigValue_("goalLines", String(g), now); out.goalLines = g;
+  }
+  if (b.adminPin !== undefined) {
+    var pn = String(b.adminPin == null ? "" : b.adminPin).trim();
+    if (!/^\d{4}$/.test(pn)) return { ok: false, code: "pin_format", error: "PIN은 숫자 4자리로 정해 주세요" };
+    setConfigValue_("adminPin", pn, now); out.adminPin = pn;
+  }
+  return { ok: true, config: out };
+}
+
+/* ─────────────────────────────  시트 유틸  ───────────────────────────── */
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function nowStr_() {
+  return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm:ss");
+}
+
+function fmtTime_(v) {
+  if (v === null || v === undefined || v === "") return "";
+  if (Object.prototype.toString.call(v) === "[object Date]") {
+    return Utilities.formatDate(v, TZ, "yyyy-MM-dd HH:mm:ss");
+  }
+  return String(v).trim();
+}
+
+function charLen_(s) {
+  return Array.from(String(s == null ? "" : s)).length;
+}
+
+function cleanName_(s) {
+  return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+}
+
+function cleanKeyword_(s) {
+  return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+}
+
+function normName_(s) {
+  return String(s == null ? "" : s).normalize("NFC").toLowerCase().replace(/\s+/g, "");
+}
+
+function hashName_(name, salt) {
+  var raw = String(salt) + "|" + normName_(name);
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8);
+  var hex = "";
+  for (var i = 0; i < bytes.length; i++) {
+    var b = bytes[i] & 0xff;
+    hex += (b < 16 ? "0" : "") + b.toString(16);
+  }
+  return hex;
+}
+
+function randomSalt_() {
+  var chars = "0123456789abcdef";
+  var s = "";
+  for (var i = 0; i < 32; i++) s += chars.charAt(Math.floor(Math.random() * 16));
+  return s;
+}
+
+function ss_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
+
+function sheet_(name) {
+  var ss = ss_();
+  var sh = ss.getSheetByName(name);
+  if (sh) return sh;
+  sh = ss.insertSheet(name);
+  var hs = (SHEETS[name] || []).slice();
+  if (hs.length) {
+    sh.getRange(1, 1, 1, hs.length).setValues([hs]);
+    sh.getRange(1, 1, 1, hs.length).setFontWeight("bold");
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function configRows_() {
+  var sh = sheet_("config");
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, 3).getValues();
+}
+
+function ensureAllSheets_() {
+  sheet_("participants");
+  sheet_("bingos");
+  sheet_("config");
+}
+
+/* config 탭을 key → value 맵으로 읽고, 빠진 기본값은 채워 넣는다. */
+function readConfig_() {
+  ensureAllSheets_();
+  var sh = sheet_("config");
+  var rows = configRows_();
+  var map = {}, rowOf = {};
+  for (var i = 0; i < rows.length; i++) {
+    var k = String(rows[i][0] == null ? "" : rows[i][0]).trim();
+    if (!k) continue;
+    map[k] = String(rows[i][1] == null ? "" : rows[i][1]);
+    rowOf[k] = i + 2;
+  }
+  var now = nowStr_();
+  var needWrite = [];
+  for (var dk in DEFAULT_CONFIG) {
+    if (!DEFAULT_CONFIG.hasOwnProperty(dk)) continue;
+    var missing = (map[dk] === undefined);
+    if (dk === "nameSalt" && !map[dk]) missing = true;
+    if (dk === "hints" && !map[dk]) missing = true;
+    if (dk === "status" && map[dk] !== "collecting" && map[dk] !== "playing") missing = true;
+    if (missing) {
+      var v = DEFAULT_CONFIG[dk];
+      if (dk === "nameSalt") v = map[dk] || randomSalt_();
+      map[dk] = v;
+      needWrite.push([dk, v]);
+    }
+  }
+  for (var w = 0; w < needWrite.length; w++) {
+    var key = needWrite[w][0], val = needWrite[w][1];
+    if (rowOf[key]) sh.getRange(rowOf[key], 2, 1, 2).setValues([[val, now]]);
+    else sh.appendRow([key, val, now]);
+  }
+
+  var goal = parseInt(map.goalLines, 10);
+  if (!(goal >= 1 && goal <= 8)) goal = 2;
+  return {
+    status: map.status === "playing" ? "playing" : "collecting",
+    goalLines: goal,
+    title: map.title || DEFAULT_CONFIG.title,
+    subtitle: map.subtitle === undefined ? DEFAULT_CONFIG.subtitle : map.subtitle,
+    hints: map.hints || DEFAULT_HINTS,
+    adminPin: String(map.adminPin || DEFAULT_CONFIG.adminPin),
+    nameSalt: String(map.nameSalt || ""),
+    epoch: String(map.epoch || "1")
+  };
+}
+
+function setConfigValue_(key, value, now) {
+  var sh = sheet_("config");
+  var rows = configRows_();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0] == null ? "" : rows[i][0]).trim() === key) {
+      sh.getRange(i + 2, 2, 1, 2).setValues([[value, now || nowStr_()]]);
+      return;
+    }
+  }
+  sh.appendRow([key, value, now || nowStr_()]);
+}
+
+function readParticipants_() {
+  var sh = sheet_("participants");
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var vals = sh.getRange(2, 1, last - 1, SHEETS.participants.length).getValues();
+  var out = [];
+  for (var i = 0; i < vals.length; i++) {
+    var id = String(vals[i][0] == null ? "" : vals[i][0]).trim();
+    var name = String(vals[i][1] == null ? "" : vals[i][1]).trim();
+    var keyword = String(vals[i][2] == null ? "" : vals[i][2]).trim();
+    if (!id && !name && !keyword) continue;
+    out.push({ row: i + 2, id: id, name: name, keyword: keyword, createdAt: fmtTime_(vals[i][3]) });
+  }
+  return out;
+}
+
+function hintsParse_(text) {
+  var lines = String(text == null ? "" : text).replace(/\r/g, "").split("\n");
+  var out = [];
+  for (var i = 0; i < lines.length && out.length < HINTS_MAX_LINES; i++) {
+    var ln = lines[i].trim();
+    if (!ln) continue;
+    var cut = ln.search(/[|｜]/);
+    var title = cut >= 0 ? ln.slice(0, cut).trim() : ln;
+    var example = cut >= 0 ? ln.slice(cut + 1).trim() : "";
+    if (!title) continue;
+    out.push({ title: title, example: example });
+  }
+  if (!out.length) return hintsParse_(DEFAULT_HINTS);
+  return out;
+}
+
+/* ─────────────────────────────  최초 1회 점검용  ───────────────────────────── */
+/**
+ * Apps Script 편집기에서 이 함수를 한 번 실행하면 participants / bingos / config 탭과
+ * 헤더, config 기본값을 채워 넣습니다. (이미 값이 있는 칸은 건드리지 않습니다.)
+ */
+function setupSantaBingo() {
+  var names = Object.keys(SHEETS);
+  for (var i = 0; i < names.length; i++) sheet_(names[i]);
+  var cfg = readConfig_();
+  Logger.log("산타 프로젝트 빙고 준비 완료 · status=" + cfg.status + " · goalLines=" + cfg.goalLines + " · epoch=" + cfg.epoch);
+  return cfg;
+}

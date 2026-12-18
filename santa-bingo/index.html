@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B8332A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>산타 프로젝트 빙고</title>
+<style>
+/* ─────────────────────────────  토큰  ───────────────────────────── */
+:root{
+  --cream:#FAF3E6;
+  --paper:#FFFDF8;
+  --paper-2:#FBF4E6;
+  --ink:#2A2420;
+  --ink-soft:#6B5F55;
+  --ink-mute:#9A8B7A;
+  --line:#E8DCC8;
+  --line-soft:#EFE5D3;
+  --red:#B8332A;
+  --red-deep:#A92B23;
+  --red-bright:#C64137;
+  --green:#234E3C;
+  --green-deep:#1E4535;
+  --green-bright:#2F6652;
+  --gold:#C69A3B;
+  --gold-soft:#FBF1DC;
+  --shadow-card:0 14px 34px -18px rgba(90,40,20,.35), 0 2px 0 rgba(255,255,255,.7) inset;
+  --serif:"Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR","AppleMyungjo","Batang",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","SamsungOne",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.5;
+  min-height:100vh;
+  background:
+    radial-gradient(900px 420px at 50% -120px, rgba(184,51,42,.13), transparent 70%),
+    radial-gradient(640px 360px at 108% 16%, rgba(35,78,60,.09), transparent 70%),
+    radial-gradient(520px 340px at -8% 42%, rgba(198,154,59,.10), transparent 70%),
+    var(--cream);
+  background-attachment:fixed;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+body.is-admin{background:radial-gradient(900px 420px at 50% -120px, rgba(35,78,60,.12), transparent 70%), var(--cream)}
+button{font-family:inherit;color:inherit}
+input,textarea{font-family:inherit;color:var(--ink)}
+[hidden]{display:none !important}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 18px calc(30px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+.app::before{content:"";position:fixed;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--red) 0%,var(--red) 32%,var(--gold) 50%,var(--green) 68%,var(--green) 100%);z-index:30}
+
+/* ─────────────────────────────  상단바  ───────────────────────────── */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(16px + env(safe-area-inset-top)) 0 6px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{width:30px;height:30px;border-radius:10px;background:linear-gradient(160deg,var(--red-bright),var(--red-deep));color:#FFF4DC;display:grid;place-items:center;font-size:14px;box-shadow:0 6px 14px -6px rgba(184,51,42,.6);flex:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.05}
+.brand-kicker{font-size:9px;letter-spacing:.22em;color:var(--gold);font-weight:800}
+.brand-name{font-size:14px;font-weight:900;letter-spacing:.18em;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--ink-soft);white-space:nowrap;flex:none}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:#2F8F5B;box-shadow:0 0 0 0 rgba(47,143,91,.5);animation:dotPulse 2.2s infinite;flex:none}
+.pill.playing .dot{background:var(--red);animation-name:dotPulseRed}
+@keyframes dotPulse{0%{box-shadow:0 0 0 0 rgba(47,143,91,.45)}70%{box-shadow:0 0 0 7px rgba(47,143,91,0)}100%{box-shadow:0 0 0 0 rgba(47,143,91,0)}}
+@keyframes dotPulseRed{0%{box-shadow:0 0 0 0 rgba(184,51,42,.45)}70%{box-shadow:0 0 0 7px rgba(184,51,42,0)}100%{box-shadow:0 0 0 0 rgba(184,51,42,0)}}
+body.is-admin .topbar{display:none}
+
+/* ─────────────────────────────  공통  ───────────────────────────── */
+.view{animation:viewIn .28s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:14px 0 18px}
+.hero-ornament{display:flex;align-items:center;justify-content:center;gap:10px;font-size:10.5px;font-weight:800;letter-spacing:.24em;color:var(--gold)}
+.hero-ornament::before,.hero-ornament::after{content:"";height:1px;width:30px;background:linear-gradient(90deg,transparent,var(--gold));opacity:.7}
+.hero-ornament::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.hero-title{font-family:var(--serif);font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.18;margin:12px 0 8px;color:var(--ink)}
+.hero-sub{font-size:14.5px;line-height:1.6;color:var(--ink-soft);margin:0 auto;max-width:330px;text-wrap:balance}
+.card{background:var(--paper);border:1px solid rgba(184,51,42,.12);border-radius:22px;box-shadow:var(--shadow-card);padding:20px 18px}
+.field{margin-bottom:15px}
+.field-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;gap:8px}
+.field-head label{font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:.01em}
+.counter{font-size:11.5px;color:var(--ink-mute);font-variant-numeric:tabular-nums;font-weight:600}
+input[type="text"],input[type="password"],input[type="number"],textarea{
+  width:100%;border:1.5px solid #E4D8C4;background:#FFFEFA;border-radius:14px;
+  font-size:17px;padding:0 15px;height:54px;color:var(--ink);outline:none;
+  transition:border-color .18s, box-shadow .18s, background .18s;
+}
+textarea{padding:12px 14px;height:auto;font-size:14px;line-height:1.6;resize:vertical;min-height:124px}
+input::placeholder,textarea::placeholder{color:#BFB2A0}
+input:focus,textarea:focus{border-color:var(--green-bright);box-shadow:0 0 0 3.5px rgba(47,102,82,.14);background:#fff}
+input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12);animation:shake .32s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.form-error{margin:2px 0 12px;text-align:center;font-size:13px;font-weight:700;color:var(--red);background:#FBEAE6;border-radius:11px;padding:9px 10px;line-height:1.45}
+.btn{width:100%;height:56px;border:none;border-radius:16px;font-size:17px;font-weight:800;letter-spacing:-.01em;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:transform .12s, box-shadow .2s, opacity .2s, background .2s;user-select:none;padding:0 16px}
+.btn:active{transform:scale(.975)}
+.btn:disabled{opacity:.55;transform:none;cursor:default}
+.btn span{font-weight:700}
+.btn-primary{background:linear-gradient(180deg,var(--red-bright),var(--red-deep));color:#FFF8EC;box-shadow:0 13px 24px -11px rgba(184,51,42,.7), inset 0 1px 0 rgba(255,255,255,.28)}
+.btn-green{background:linear-gradient(180deg,var(--green-bright),var(--green));color:#FFF8EC;box-shadow:0 13px 24px -11px rgba(35,78,60,.65), inset 0 1px 0 rgba(255,255,255,.22)}
+.btn-ghost{background:var(--paper);border:1.5px solid #E0D3BE;color:var(--ink-soft);box-shadow:0 4px 10px -8px rgba(90,40,20,.3)}
+.btn-red{background:linear-gradient(180deg,var(--red-bright),var(--red-deep));color:#FFF8EC;box-shadow:0 13px 24px -11px rgba(184,51,42,.7)}
+.btn-danger-ghost{background:transparent;border:1.5px solid rgba(184,51,42,.35);color:var(--red);box-shadow:none;font-size:14px;height:46px;font-weight:700}
+.btn-ghost.sm{font-size:14px;height:46px;font-weight:700}
+.fine{font-size:12px;line-height:1.6;color:var(--ink-mute);text-align:center;margin:13px 2px 0}
+.fine b{color:var(--ink-soft);font-weight:700}
+.linkbtn{background:none;border:none;padding:6px 4px;color:var(--ink-mute);font-size:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.view-foot{text-align:center;margin:18px 0 6px;font-size:12px;color:var(--ink-mute)}
+.section-title{font-size:15px;font-weight:800;letter-spacing:-.01em;margin:0}
+
+/* ─────────────────────────────  Step 1 · 입장  ───────────────────────────── */
+.hints{margin:2px 0 18px}
+.hints-label{font-size:12px;font-weight:700;color:var(--ink-mute);margin-bottom:8px}
+.hint-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid #E4D8C4;background:#FFFEFA;border-radius:999px;padding:9px 13px;font-size:13px;font-weight:700;color:var(--ink-soft);cursor:pointer;transition:all .16s;line-height:1.2}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--red);border-color:var(--red);color:#FFF7EA;box-shadow:0 8px 16px -8px rgba(184,51,42,.55)}
+.hint-example{margin-top:10px;background:var(--gold-soft);border:1px solid rgba(198,154,59,.32);border-radius:13px;padding:11px 13px;display:flex;flex-direction:column;gap:2px;animation:viewIn .2s ease}
+.hint-example b{font-size:12.5px;color:#7A5A14;font-weight:800}
+.hint-example span{font-size:13.5px;color:#5A4420;line-height:1.5}
+.entry-foot{text-align:center;margin-top:6px}
+.entry-foot .linkbtn{color:var(--green);font-weight:700;font-size:13px}
+
+/* ─────────────────────────────  Step 2 · 대기  ───────────────────────────── */
+.hello{text-align:center;padding:10px 0 14px}
+.hello-kicker{font-size:10.5px;font-weight:800;letter-spacing:.24em;color:var(--gold);margin:0}
+.hello-name{font-family:var(--serif);font-size:26px;font-weight:800;margin:6px 0 10px;letter-spacing:-.01em}
+.mykw{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--paper);border:1px solid var(--line-soft);border-radius:999px;padding:7px 8px 7px 14px;font-size:13px;box-shadow:0 4px 12px -10px rgba(90,40,20,.35)}
+.mykw-label{color:var(--ink-mute);font-weight:700;font-size:11.5px;white-space:nowrap}
+.mykw-text{font-weight:800;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.mykw .linkbtn{color:var(--red);font-size:12px;font-weight:700;padding:4px 6px;text-decoration:none;background:#FBEAE6;border-radius:999px;white-space:nowrap}
+.wait-card{text-align:center;padding:26px 18px 22px;margin-bottom:16px}
+.live-row{display:inline-flex;align-items:baseline;gap:6px;font-size:14px;color:var(--ink-soft);font-weight:700}
+.live-row strong{font-family:var(--serif);font-size:38px;font-weight:800;color:var(--red);line-height:1;display:inline-block;margin:0 1px;font-variant-numeric:tabular-nums}
+.live-row .pulse{width:9px;height:9px;border-radius:50%;background:#2F8F5B;margin-right:2px;align-self:center;animation:dotPulse 1.8s infinite;flex:none}
+.progress{height:10px;border-radius:999px;background:#EFE4D2;overflow:hidden;margin:18px 0 14px}
+.progress-bar{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.wait-msg{font-size:14.5px;line-height:1.6;font-weight:700;margin:0 0 16px;color:var(--ink);text-wrap:balance}
+.steps{margin-top:2px}
+.steps .section-title{margin-bottom:10px}
+.howto{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.howto li{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border:1px solid var(--line-soft);border-radius:16px;padding:12px 14px}
+.howto li b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green);color:#FFF7E8;font-size:12.5px;display:grid;place-items:center;margin-top:1px}
+.howto li strong{display:block;font-size:14px;font-weight:800}
+.howto li span{display:block;font-size:12.5px;color:var(--ink-soft);line-height:1.55;margin-top:1px}
+
+/* ─────────────────────────────  Step 3 · 빙고판  ───────────────────────────── */
+.board-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:8px 0 10px}
+.board-kicker{display:block;font-size:10px;font-weight:800;letter-spacing:.22em;color:var(--gold)}
+.board-name{display:block;font-family:var(--serif);font-size:19px;font-weight:800;margin-top:2px}
+.bingo-counter{display:inline-flex;align-items:baseline;gap:4px;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:8px 14px 9px;box-shadow:0 6px 16px -12px rgba(90,40,20,.4);flex:none;transition:all .25s}
+.bingo-counter-num{font-family:var(--serif);font-size:27px;font-weight:800;color:var(--red);line-height:1;font-variant-numeric:tabular-nums}
+.bingo-counter-label{font-size:12.5px;font-weight:800;color:var(--ink-soft)}
+.bingo-counter.achieved{background:linear-gradient(180deg,#FFF9EA,#FBEFD2);border-color:var(--gold)}
+.bingo-counter.achieved .bingo-counter-num{color:var(--green)}
+.goal-dots{display:flex;align-items:center;gap:6px;margin:0 2px 12px}
+.dot-goal{width:10px;height:10px;border-radius:50%;border:1.6px solid var(--gold);background:transparent;transition:all .25s}
+.dot-goal.on{background:var(--gold);box-shadow:0 0 0 3px rgba(198,154,59,.2)}
+.goal-label{font-size:11.5px;color:var(--ink-mute);font-weight:700;margin-left:4px}
+.goal-label.on{color:#7A5A14}
+.celebrate{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;border-radius:18px;padding:13px 15px;margin-bottom:12px;color:#FFF8EA;background:linear-gradient(110deg,var(--red) 0%,#CF4E3B 46%,var(--gold) 100%);box-shadow:0 16px 28px -14px rgba(184,51,42,.65);animation:celebrateIn .5s cubic-bezier(.2,1.3,.3,1)}
+.celebrate::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.32),transparent);animation:shine 2.6s infinite}
+@keyframes shine{0%{left:-60%}55%,100%{left:130%}}
+@keyframes celebrateIn{0%{opacity:0;transform:scale(.9) translateY(6px)}100%{opacity:1;transform:none}}
+.celebrate-icon{font-size:26px;line-height:1;flex:none}
+.celebrate strong{display:block;font-size:16px;font-weight:900;letter-spacing:-.01em}
+.celebrate span{display:block;font-size:12.5px;font-weight:700;opacity:.95;margin-top:2px;font-variant-numeric:tabular-nums}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cell{position:relative;aspect-ratio:1/1;border-radius:18px;border:1.5px solid var(--line);background:linear-gradient(180deg,#FFFDF8,#FBF4E6);box-shadow:0 8px 16px -12px rgba(90,40,20,.45), inset 0 1px 0 #fff;padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;text-align:center;transition:transform .12s, border-color .2s, box-shadow .2s, background .2s;overflow:hidden}
+.cell:active{transform:scale(.965)}
+.cell-mark{font-size:11px;line-height:1;color:#D9C08A}
+.cell-kw{font-size:14px;font-weight:800;line-height:1.3;letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.cell.long .cell-kw{font-size:12.5px}
+.cell.xlong .cell-kw{font-size:11.5px;line-height:1.28}
+.cell-foot{font-size:10.5px;font-weight:600;color:#B3A592;letter-spacing:-.01em;white-space:nowrap}
+.cell-check{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--green);color:#FFF7E8;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 3px 7px rgba(35,78,60,.45);z-index:2}
+.cell-owner{font-size:11.5px;font-weight:800;color:#FFF7E8;background:var(--green);border-radius:999px;padding:3px 10px;max-width:96%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.cell.matched{background:linear-gradient(180deg,#F4FAF5,#E4F0E8);border-color:var(--green);box-shadow:0 8px 18px -12px rgba(35,78,60,.55), inset 0 1px 0 #fff}
+.cell.matched .cell-kw{font-size:12.5px;color:var(--green-deep);-webkit-line-clamp:3;line-height:1.28}
+.cell.matched.long .cell-kw{font-size:11.5px}
+.cell.matched.xlong .cell-kw{font-size:11px}
+.cell.in-line{border-color:var(--gold);box-shadow:0 0 0 2.5px rgba(198,154,59,.45), 0 10px 20px -12px rgba(198,154,59,.7);background:linear-gradient(180deg,#FFFBEE,#FBF0D2)}
+.cell.matched.in-line{background:linear-gradient(180deg,#F9F9EA,#E6EFD6);border-color:var(--gold);box-shadow:0 0 0 2.5px rgba(198,154,59,.5), 0 10px 20px -12px rgba(198,154,59,.6)}
+.cell.matched.in-line .cell-check{background:var(--gold)}
+.cell.matched.in-line .cell-owner{background:var(--green)}
+.cell.pop{animation:cellPop .5s cubic-bezier(.2,1.5,.3,1)}
+@keyframes cellPop{0%{transform:scale(.86)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+.board-tip{text-align:center;font-size:12px;line-height:1.55;color:var(--ink-mute);margin:13px 2px 0}
+
+/* ─────────────────────────────  모달  ───────────────────────────── */
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(32,22,16,.56);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:480px;max-height:90vh;overflow:auto;background:#FFFBF2;border-radius:26px 26px 0 0;padding:8px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(0,0,0,.28);animation:sheetUp .3s cubic-bezier(.2,.85,.25,1)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-handle{width:40px;height:5px;border-radius:999px;background:#E3D6C0;margin:6px auto 16px}
+.sheet-kicker{text-align:center;font-size:10.5px;font-weight:800;letter-spacing:.22em;color:var(--gold);margin:0}
+.sheet-q{text-align:center;font-size:15px;font-weight:800;color:var(--ink-soft);margin:7px 0 12px}
+.sheet-kw{text-align:center;font-family:var(--serif);font-size:23px;font-weight:800;line-height:1.42;margin:0 0 18px;padding:0 2px}
+.sheet-kw i{font-style:normal;color:var(--gold);font-weight:400;margin:0 1px}
+.guess-input{text-align:center;font-size:19px !important;font-weight:800;height:56px !important}
+.guess-error{margin-top:10px;text-align:center;font-size:13px;font-weight:800;color:var(--red);background:#FBEAE6;border-radius:11px;padding:9px 10px;line-height:1.45}
+.shake{animation:shake .34s}
+.sheet-actions{display:flex;gap:9px;margin-top:16px}
+.sheet-actions .btn{height:52px;font-size:16px}
+.sheet-actions .btn-ghost{flex:1}
+.sheet-actions .btn-green{flex:1.7}
+.sheet-success{text-align:center;padding:14px 0 22px}
+.success-check{width:70px;height:70px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(180deg,var(--green-bright),var(--green-deep));color:#FFF7E8;font-size:34px;font-weight:900;display:grid;place-items:center;box-shadow:0 14px 28px -10px rgba(35,78,60,.65);animation:pop .45s cubic-bezier(.2,1.6,.3,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.sheet-success strong{display:block;font-size:20px;font-weight:900;color:var(--green)}
+.sheet-success span{display:block;margin-top:4px;font-size:14px;color:var(--ink-soft);font-weight:600}
+.dialog{width:calc(100% - 40px);max-width:360px;background:#FFFBF2;border-radius:22px;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:pop .26s cubic-bezier(.2,1.3,.3,1);margin:auto}
+.modal-backdrop.center{align-items:center}
+.dialog h3{font-size:17px;font-weight:900;margin:0 0 8px;letter-spacing:-.01em}
+.dialog p{font-size:13.5px;line-height:1.6;color:var(--ink-soft);margin:0 0 18px}
+.dialog-actions{display:flex;gap:9px}
+.dialog-actions .btn{height:48px;font-size:15px;flex:1}
+
+/* ─────────────────────────────  토스트 · 축포  ───────────────────────────── */
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:300;background:#2A2420;color:#FFF8EC;padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;line-height:1.4;box-shadow:0 12px 26px -8px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.warn{background:#7A5A14}
+.toast.error{background:#8F2620}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:250}
+.confetti span{position:absolute;top:-24px;display:block;animation:confettiFall linear both}
+@keyframes confettiFall{0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:1}100%{transform:translate3d(var(--dx,0),112vh,0) rotate(700deg);opacity:.85}}
+
+/* ─────────────────────────────  진행자 보드  ───────────────────────────── */
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 0 12px}
+.admin-kicker{display:block;font-size:10px;font-weight:800;letter-spacing:.22em;color:var(--gold)}
+.admin-h1{font-family:var(--serif);font-size:27px;font-weight:800;margin:2px 0 0;letter-spacing:-.01em}
+.pill-ghost{cursor:pointer}
+.admin-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+.stat-card{background:var(--paper);border:1px solid var(--line-soft);border-radius:18px;padding:13px 14px 12px;box-shadow:0 8px 18px -16px rgba(90,40,20,.5)}
+.stat-label{display:block;font-size:11.5px;font-weight:800;color:var(--ink-mute);letter-spacing:.02em}
+.stat-num{margin-top:4px;display:flex;align-items:baseline;gap:3px}
+.stat-num strong{font-family:var(--serif);font-size:31px;font-weight:800;color:var(--red);line-height:1.05;font-variant-numeric:tabular-nums}
+.stat-num span{font-size:13px;font-weight:700;color:var(--ink-soft)}
+.stat-state{margin-top:7px;font-size:16.5px;font-weight:900;color:var(--green);letter-spacing:-.01em}
+.stat-state.playing{color:var(--red)}
+.mode-banner{font-size:12px;line-height:1.55;background:var(--gold-soft);color:#6B4E12;border:1px solid rgba(198,154,59,.28);border-radius:14px;padding:10px 13px;margin-bottom:12px}
+.mode-banner.live{background:#E7F2EA;color:#1E4535;border-color:rgba(35,78,60,.2)}
+.mode-banner b{font-weight:800}
+.mode-banner .linkbtn{color:inherit;font-weight:700;text-decoration:underline;padding:0 2px;font-size:12px}
+.admin-actions{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.admin-actions .btn{height:52px;font-size:16px}
+.admin-actions-row{display:flex;gap:8px}
+.admin-actions-row .btn{flex:1;height:46px;font-size:13.5px;border-radius:14px}
+.admin-sec{margin-bottom:22px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.sec-count{font-size:12px;font-weight:800;color:var(--ink-mute)}
+.sec-sub{font-size:12.5px;color:var(--ink-mute);line-height:1.5;margin:2px 0 10px}
+.wall{display:flex;flex-direction:column;gap:8px}
+.wall-item{display:flex;gap:11px;align-items:flex-start;background:var(--paper);border:1px solid var(--line-soft);border-radius:16px;padding:11px 13px;box-shadow:0 6px 14px -14px rgba(90,40,20,.5)}
+.wall-no{font-family:var(--serif);font-size:13px;font-weight:800;color:var(--gold);min-width:21px;padding-top:4px;font-variant-numeric:tabular-nums}
+.wall-body{flex:1;min-width:0;line-height:1.5}
+.wall-name{display:inline-block;font-size:12.5px;font-weight:800;color:var(--green);background:#E7F2EA;border-radius:8px;padding:2px 8px;margin-right:6px;vertical-align:2px}
+.wall-kw{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.ranking{display:flex;flex-direction:column;gap:8px}
+.rank-item{display:flex;align-items:center;gap:9px;background:var(--paper);border:1px solid var(--line-soft);border-radius:16px;padding:12px 13px}
+.rank-item.top{background:linear-gradient(180deg,#FFF9EA,#FBEFD2);border-color:#E3C984}
+.rank-medal{width:28px;text-align:center;font-size:18px;flex:none;line-height:1}
+.rank-medal.num{font-family:var(--serif);font-size:15px;font-weight:800;color:var(--ink-mute)}
+.rank-name{flex:1;font-size:15px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-lines{font-size:11.5px;font-weight:800;color:var(--green);background:#E7F2EA;border-radius:999px;padding:3px 9px;flex:none}
+.rank-time{font-size:12.5px;font-weight:700;color:var(--ink-mute);font-variant-numeric:tabular-nums;flex:none}
+.progress-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.progress-chip{font-size:12px;font-weight:700;background:#F4ECDD;color:#6B5B45;border-radius:999px;padding:5px 11px}
+.empty{text-align:center;font-size:13px;line-height:1.6;color:var(--ink-mute);padding:18px 14px;background:var(--paper);border:1px dashed #E2D5BF;border-radius:16px}
+.acc{background:var(--paper);border:1px solid var(--line-soft);border-radius:16px;padding:0 14px;margin-bottom:10px}
+.acc summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-size:14px;font-weight:800;cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"＋";color:var(--gold);font-weight:800;font-size:16px}
+.acc[open] summary::after{content:"－"}
+.acc-body{padding:2px 0 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acc-body .field{margin-bottom:12px}
+.acc-body .field-head label{font-size:12px}
+.acc-body input[type="text"],.acc-body input[type="number"],.acc-body input[type="password"]{height:48px;font-size:15px}
+.acc-body .btn{height:48px;font-size:15px}
+.acc-body .fine{text-align:left;margin-top:10px}
+.pin-input{text-align:center;letter-spacing:14px;font-size:24px !important;font-weight:800;text-indent:14px;height:58px !important}
+.gate-card{text-align:center}
+.gate-card .field{text-align:left}
+
+@media (min-width:560px){
+  .modal-backdrop{align-items:center;padding:20px}
+  .sheet{border-radius:26px}
+  .app{padding-left:22px;padding-right:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <div class="brand-text">
+        <span class="brand-kicker">SANTA PROJECT</span>
+        <span class="brand-name">BINGO</span>
+      </div>
+    </div>
+    <div class="pill" id="livePill"><i class="dot"></i><span id="livePillText">불러오는 중…</span></div>
+  </header>
+
+  <main id="main">
+    <!-- ══════════════ Step 1 · 입장 & 키워드 입력 ══════════════ -->
+    <section class="view" id="view-entry">
+      <div class="hero">
+        <div class="hero-ornament">2026 SANTA PROJECT</div>
+        <h1 class="hero-title" id="entryTitle">산타 프로젝트 빙고</h1>
+        <p class="hero-sub" id="entrySub">이름과 나를 소개하는 키워드 하나만 적어 주세요</p>
+      </div>
+      <div class="card">
+        <div class="field">
+          <div class="field-head"><label for="inName">이름</label><span class="counter" id="nameCount">0 / 20</span></div>
+          <input id="inName" type="text" maxlength="20" placeholder="예: 지은" autocomplete="name" enterkeyhint="next">
+        </div>
+        <div class="field">
+          <div class="field-head"><label for="inKeyword">나를 소개하는 키워드</label><span class="counter" id="kwCount">0 / 30</span></div>
+          <input id="inKeyword" type="text" maxlength="30" placeholder="예: 커피 하루 3잔" autocomplete="off" enterkeyhint="done">
+        </div>
+        <div class="hints">
+          <div class="hints-label">💡 뭐라고 적을지 막막하면 눌러 보세요</div>
+          <div class="hint-chips" id="hintChips"></div>
+          <div class="hint-example" id="hintExample" hidden></div>
+        </div>
+        <div class="form-error" id="entryError" hidden></div>
+        <button type="button" class="btn btn-primary" id="btnRegister">등록하고 시작하기 <span>→</span></button>
+        <p class="fine">등록한 키워드는 다른 참가자들의 빙고판에 무작위로 보여요.<br>이름은 다른 사람이 내 키워드의 주인을 맞혔을 때만 공개돼요.</p>
+        <div class="entry-foot"><button type="button" class="linkbtn" id="btnResume" hidden>이어서 하기 →</button></div>
+      </div>
+      <p class="view-foot"><span id="entryMode">데모 모드</span> · <button type="button" class="linkbtn" id="linkAdmin1">진행자</button></p>
+    </section>
+
+    <!-- ══════════════ Step 2 · 대기 ══════════════ -->
+    <section class="view" id="view-wait" hidden>
+      <div class="hello">
+        <p class="hello-kicker">WELCOME</p>
+        <h2 class="hello-name"><span id="waitName">지은</span>님, 반가워요!</h2>
+        <div class="mykw">
+          <span class="mykw-label">내가 낸 키워드</span>
+          <span class="mykw-text" id="waitMyKw">“…”</span>
+          <button type="button" class="linkbtn" id="btnEditMe1">수정</button>
+        </div>
+      </div>
+      <div class="card wait-card">
+        <div class="live-row"><i class="pulse"></i><span>지금</span><strong id="waitCount">0</strong><span>명 참여 중!</span></div>
+        <div class="progress"><div class="progress-bar" id="waitBar"></div></div>
+        <p class="wait-msg" id="waitMsg">참여 현황을 불러오는 중…</p>
+        <button type="button" class="btn btn-primary" id="btnMakeBoard" hidden>내 빙고판 바로 만들기 <span>→</span></button>
+        <p class="fine" id="waitFine"></p>
+      </div>
+      <div class="steps">
+        <h3 class="section-title">이렇게 진행돼요</h3>
+        <ol class="howto">
+          <li><b>1</b><div><strong>키워드 모으기</strong><span>모두가 이름과 나를 소개하는 키워드 하나씩 입력해요.</span></div></li>
+          <li><b>2</b><div><strong>빙고판 열림</strong><span>진행자가 시작하면 내 폰에 3×3 빙고판이 짜잔!</span></div></li>
+          <li><b>3</b><div><strong>주인 찾기</strong><span>돌아다니며 “혹시 이 키워드 적으신 분?” 하고 물어보고, 칸을 눌러 이름을 맞혀요.</span></div></li>
+          <li><b>4</b><div><strong>빙고!</strong><span>가로·세로·대각선 한 줄부터 빙고. 먼저 <span id="howtoGoal">2</span>줄 채운 분께 선물!</span></div></li>
+        </ol>
+      </div>
+      <p class="view-foot"><button type="button" class="linkbtn" id="linkAdmin2">진행자</button></p>
+    </section>
+
+    <!-- ══════════════ Step 3 · 빙고판 ══════════════ -->
+    <section class="view" id="view-board" hidden>
+      <div class="board-head">
+        <div class="board-hello">
+          <span class="board-kicker">MY BINGO</span>
+          <span class="board-name" id="boardName">지은님</span>
+        </div>
+        <div class="bingo-counter" id="bingoCounter">
+          <span class="bingo-counter-num" id="lineCount">0</span><span class="bingo-counter-label">줄 빙고</span>
+        </div>
+      </div>
+      <div class="goal-dots" id="goalDots"></div>
+      <div class="celebrate" id="celebrate" hidden>
+        <div class="celebrate-icon">🎉</div>
+        <div><strong id="celebrateTitle">2줄 빙고 달성!</strong><span id="celebrateTime">달성 시각 00:00:00</span></div>
+      </div>
+      <div class="board" id="board"></div>
+      <p class="board-tip">칸을 누르고 그 키워드의 주인 이름을 맞혀 보세요.<br>가로 · 세로 · 대각선 한 줄부터 빙고!</p>
+      <p class="view-foot"><button type="button" class="linkbtn" id="btnEditMe2">내 이름·키워드 수정</button> · <button type="button" class="linkbtn" id="linkAdmin3">진행자</button></p>
+    </section>
+
+    <!-- ══════════════ 진행자 보드 ══════════════ -->
+    <section class="view" id="view-admin" hidden>
+      <div id="adminGate">
+        <div class="hero">
+          <div class="hero-ornament">HOST BOARD</div>
+          <h1 class="hero-title" id="adminGateTitle">진행자 보드</h1>
+          <p class="hero-sub">PIN을 입력하면 키워드 월과 빙고 순위표가 열려요.</p>
+        </div>
+        <div class="card gate-card">
+          <div class="field">
+            <div class="field-head"><label for="inPin">진행자 PIN</label></div>
+            <input id="inPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" class="pin-input" autocomplete="off">
+          </div>
+          <div class="form-error" id="pinError" hidden></div>
+          <button type="button" class="btn btn-primary" id="btnPin">입장</button>
+          <p class="fine">기본 PIN은 <b>1225</b> · 시트 config 탭의 adminPin에서 바꿀 수 있어요.</p>
+        </div>
+        <p class="view-foot"><button type="button" class="linkbtn" id="btnExitAdmin0">← 참가자 화면으로</button></p>
+      </div>
+
+      <div id="adminMain" hidden>
+        <div class="admin-top">
+          <div>
+            <span class="admin-kicker">HOST BOARD</span>
+            <h1 class="admin-h1">진행자 보드</h1>
+          </div>
+          <button type="button" class="pill pill-ghost" id="btnExitAdmin">참가자 화면 →</button>
+        </div>
+
+        <div class="admin-stats">
+          <div class="stat-card">
+            <span class="stat-label">참여자</span>
+            <div class="stat-num"><strong id="admCount">0</strong><span>명</span></div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">지금 상태</span>
+            <div class="stat-state" id="admStatus">키워드 수집 중</div>
+          </div>
+        </div>
+
+        <div class="mode-banner" id="modeBanner"></div>
+
+        <div class="admin-actions">
+          <button type="button" class="btn btn-primary" id="btnToggleStatus">빙고 시작하기 →</button>
+          <div class="admin-actions-row">
+            <button type="button" class="btn btn-ghost" id="btnAdminRefresh">↻ 새로고침</button>
+            <button type="button" class="btn btn-ghost" id="btnCopyLink">참가 링크 복사</button>
+          </div>
+          <div class="admin-actions-row">
+            <button type="button" class="btn btn-danger-ghost" id="btnResetAll">테스트 데이터 전체 초기화</button>
+          </div>
+        </div>
+
+        <section class="admin-sec">
+          <div class="sec-head"><h2 class="section-title">키워드 월</h2><span class="sec-count" id="wallCount">0개</span></div>
+          <p class="sec-sub">이 화면 보면서 키워드 하나씩 읽어 주면 토크 진행하기 좋아요.</p>
+          <div class="wall" id="wall"></div>
+        </section>
+
+        <section class="admin-sec">
+          <div class="sec-head"><h2 class="section-title">빙고 달성 순위</h2><span class="sec-count" id="rankCount">0명</span></div>
+          <p class="sec-sub" id="rankSub">목표 2줄을 먼저 채운 순서예요. 상위 3명에게 선물!</p>
+          <div class="ranking" id="ranking"></div>
+          <div class="progress-list" id="progressList"></div>
+        </section>
+
+        <section class="admin-sec">
+          <details class="acc">
+            <summary>안내 문구 · 설정 편집</summary>
+            <div class="acc-body">
+              <div class="field">
+                <div class="field-head"><label for="cfgTitle">제목</label></div>
+                <input id="cfgTitle" type="text" maxlength="40">
+              </div>
+              <div class="field">
+                <div class="field-head"><label for="cfgSub">안내 문구 (입장 화면 부제)</label></div>
+                <input id="cfgSub" type="text" maxlength="80">
+              </div>
+              <div class="field">
+                <div class="field-head"><label for="cfgHints">힌트 칩 — 한 줄에 “제목 | 예시” (최대 6줄)</label></div>
+                <textarea id="cfgHints" rows="6"></textarea>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <div class="field-head"><label for="cfgGoal">목표 빙고 줄 수</label></div>
+                  <input id="cfgGoal" type="number" min="1" max="8" value="2">
+                </div>
+                <div class="field">
+                  <div class="field-head"><label for="cfgPin">PIN 변경 (4자리)</label></div>
+                  <input id="cfgPin" type="password" inputmode="numeric" maxlength="4" placeholder="바꿀 때만 입력" autocomplete="off">
+                </div>
+              </div>
+              <button type="button" class="btn btn-green" id="btnSaveCfg">안내 문구 저장</button>
+              <p class="fine">구글 시트의 <b>config</b> 탭에서도 같은 값을 직접 고칠 수 있어요.</p>
+            </div>
+          </details>
+
+          <details class="acc" id="apiAcc">
+            <summary>Apps Script 연결 설정</summary>
+            <div class="acc-body">
+              <div class="field">
+                <div class="field-head"><label for="cfgApi">웹 앱 URL (…/exec)</label></div>
+                <input id="cfgApi" type="text" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url" autocapitalize="off" autocomplete="off">
+              </div>
+              <div class="admin-actions-row">
+                <button type="button" class="btn btn-green" id="btnSaveApi">연결 &amp; 저장</button>
+                <button type="button" class="btn btn-ghost sm" id="btnClearApi">데모로 되돌리기</button>
+              </div>
+              <p class="fine">1) 시트 → 확장 프로그램 → Apps Script에 <b>santa-bingo/apps-script.js</b> 전체를 붙여넣기<br>
+              2) 배포 → 새 배포 → 웹 앱 · 액세스 권한 “모든 사용자” → 나온 <b>…/exec</b> 주소를 위에 붙여넣기<br>
+              3) 이 주소를 <b>index.html 상단 API_URL</b>에 넣어 배포하면 참가자 폰도 자동 연결돼요.</p>
+            </div>
+          </details>
+        </section>
+        <p class="view-foot">santa-bingo v1.0 · <span id="admMode">데모 모드</span></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ══════════════ 이름 맞히기 모달 ══════════════ -->
+<div class="modal-backdrop" id="matchModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="matchQ">
+    <div class="sheet-handle"></div>
+    <div id="matchBody">
+      <p class="sheet-kicker">WHO ARE YOU?</p>
+      <p class="sheet-q" id="matchQ">이 키워드의 주인은 누구일까요?</p>
+      <div class="sheet-kw"><i>“</i><span id="matchKw">키워드</span><i>”</i></div>
+      <input id="inGuess" class="guess-input" type="text" maxlength="20" placeholder="이름을 입력하세요" autocomplete="off" autocorrect="off" autocapitalize="off" enterkeyhint="done">
+      <div class="guess-error" id="guessError" hidden></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="btnMatchCancel">취소</button>
+        <button type="button" class="btn btn-green" id="btnMatchOk">확인</button>
+      </div>
+    </div>
+    <div class="sheet-success" id="matchSuccess" hidden>
+      <div class="success-check">✓</div>
+      <strong id="successText">정답!</strong>
+      <span id="successSub">지은님이에요</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 확인 대화상자 ══════════════ -->
+<div class="modal-backdrop center" id="confirmModal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true">
+    <h3 id="confirmTitle">확인</h3>
+    <p id="confirmText"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="btnConfirmNo">취소</button>
+      <button type="button" class="btn btn-red" id="btnConfirmYes">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ────────────────────────────────────────────────────────────────
+   *  Apps Script 배포 후 웹 앱 URL(…/exec)을 아래 문자열에 붙여넣고 푸시하면
+   *  모든 참가자 폰이 자동으로 실서버(구글 시트)에 연결됩니다.
+   *  (비워 두면 로컬 데모 모드 — 샘플 12명으로 혼자서도 전체 흐름을 볼 수 있어요.)
+   *  진행자 보드(?admin=1)의 “Apps Script 연결 설정”에서도 이 브라우저에 저장 가능.
+   * ──────────────────────────────────────────────────────────────── */
+  var API_URL = "";
+
+  /* ────────────────  키 · 기본값  ──────────────── */
+  var LS_API = 'santa_bingo_api_v1';
+  var LS_ME = 'santa_bingo_me_v1';
+  var LS_BOARD = 'santa_bingo_board_v1';
+  var LS_DEMO = 'santa_bingo_demo_v1';
+  var SS_ADMIN = 'santa_bingo_admin_ok_v1';
+
+  var DEFAULT_CFG = {
+    title: '산타 프로젝트 빙고',
+    subtitle: '이름과 나를 소개하는 키워드 하나만 적어 주세요',
+    hintsText: '올해 제일 잘한 소비나 경험 | 예: 첫 등산화, 제주 여행, 안마의자\n' +
+               '나의 소소한 TMI · 특기 | 예: 커피 하루 3잔, 식물 20개 키우기, 노래방 100점\n' +
+               '내년 꼭 해보고 싶은 것 | 예: 해외여행, 10km 완주, 요리 배우기\n' +
+               '오늘 내가 착용한 포인트 | 예: 빨간 비니, 새 운동화, 산타 양말',
+    goalLines: 2,
+    adminPin: '1225'
+  };
+  var DEFAULT_HINTS = parseHints(DEFAULT_CFG.hintsText);
+
+  /* 로컬 데모 모드 기본 참가자 12명 (일반인 친화 키워드) */
+  var SAMPLE_PEOPLE = [
+    ['지은', '올해 제일 잘한 소비: 첫 캠핑 텐트'],
+    ['민수', '주말마다 집 근처 산 오르는 중'],
+    ['서연', '커피 하루 3잔은 기본'],
+    ['도윤', '내년 목표는 제주 한 달 살기'],
+    ['하은', '오늘의 포인트는 빨간 비니'],
+    ['준서', '고등학교 때 합창부였어요'],
+    ['수아', '집에서 식물 20개 키우는 중'],
+    ['지호', '올해 제일 잘한 소비: 헬스장 등록'],
+    ['예린', '산타 프로젝트 첫 참여!'],
+    ['태윤', '비 오는 날 산책 좋아해요'],
+    ['유나', '베이킹 취미로 시작했어요'],
+    ['시우', '올해 첫 10km 마라톤 완주']
+  ];
+
+  var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  var NEED_PEOPLE = 10; // 참여 10명부터 모두 9칸 빙고판 완성 (자기 제외 9명)
+
+  /* ────────────────  상태  ──────────────── */
+  var state = {
+    mode: 'demo', apiUrl: '',
+    epoch: '', status: 'collecting', count: 0, goalLines: 2,
+    title: DEFAULT_CFG.title, subtitle: DEFAULT_CFG.subtitle, hints: DEFAULT_HINTS,
+    me: null, board: null,
+    view: 'entry', hintSel: null,
+    adminPin: '', adminUnlocked: false,
+    tickBusy: false, entering: false, registerBusy: false,
+    match: null
+  };
+  var ticker = null;
+  var toastTimer = null;
+
+  /* ────────────────  작은 도구들  ──────────────── */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function cplen(s) { return Array.from(String(s == null ? '' : s)).length; }
+  function cleanName(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function cleanKeyword(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function normName(s) { return String(s == null ? '' : s).normalize('NFC').toLowerCase().replace(/\s+/g, ''); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function kstNowStr() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + ' ' +
+           pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds());
+  }
+  function hhmmss(s) { return (s && s.length >= 19) ? String(s).substring(11, 19) : String(s || ''); }
+  function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+  function lsGet(key) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+  }
+  function lsSet(key, obj) { try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {} }
+  function lsDel(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  function parseHints(text) {
+    var lines = String(text == null ? '' : text).replace(/\r/g, '').split('\n');
+    var out = [];
+    for (var i = 0; i < lines.length && out.length < 6; i++) {
+      var ln = lines[i].trim();
+      if (!ln) continue;
+      var cut = ln.search(/[|｜]/);
+      var title = cut >= 0 ? ln.slice(0, cut).trim() : ln;
+      var example = cut >= 0 ? ln.slice(cut + 1).trim() : '';
+      if (!title) continue;
+      out.push({ title: title, example: example });
+    }
+    if (!out.length) {
+      return [
+        { title: '올해 제일 잘한 소비나 경험', example: '예: 첫 등산화, 제주 여행, 안마의자' },
+        { title: '나의 소소한 TMI · 특기', example: '예: 커피 하루 3잔, 식물 20개 키우기, 노래방 100점' },
+        { title: '내년 꼭 해보고 싶은 것', example: '예: 해외여행, 10km 완주, 요리 배우기' },
+        { title: '오늘 내가 착용한 포인트', example: '예: 빨간 비니, 새 운동화, 산타 양말' }
+      ];
+    }
+    return out;
+  }
+  function hintsToText(hints) {
+    return (hints || []).map(function (h) { return h.title + (h.example ? ' | ' + h.example : ''); }).join('\n');
+  }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function showToast(msg, type) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (type ? ' ' + type : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = 'toast' + (type ? ' ' + type : ''); }, 2300);
+  }
+  function setBusy(btn, busy, busyText) {
+    if (!btn) return;
+    if (busy) {
+      if (!btn.dataset.orig) btn.dataset.orig = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = busyText || '잠시만요…';
+    } else {
+      btn.disabled = false;
+      if (btn.dataset.orig) { btn.innerHTML = btn.dataset.orig; delete btn.dataset.orig; }
+    }
+  }
+  function sha256hex(str) {
+    var buf = new TextEncoder().encode(str);
+    return crypto.subtle.digest('SHA-256', buf).then(function (d) {
+      var a = new Uint8Array(d), hex = '';
+      for (var i = 0; i < a.length; i++) hex += (a[i] < 16 ? '0' : '') + a[i].toString(16);
+      return hex;
+    });
+  }
+
+  /* ────────────────────────────────────────────────────────────────
+   *  로컬 데모 DB (localStorage) — 실서버와 똑같은 응답 모양을 흉내 냄
+   * ──────────────────────────────────────────────────────────────── */
+  function demoSeed() {
+    var now = kstNowStr();
+    return {
+      epoch: '1',
+      status: 'collecting',
+      config: {
+        title: DEFAULT_CFG.title,
+        subtitle: DEFAULT_CFG.subtitle,
+        hintsText: DEFAULT_CFG.hintsText,
+        goalLines: 2,
+        adminPin: DEFAULT_CFG.adminPin
+      },
+      participants: SAMPLE_PEOPLE.map(function (p, i) {
+        return { id: 'demo_' + (i + 1), name: p[0], keyword: p[1], createdAt: now };
+      }),
+      bingos: []
+    };
+  }
+  function demoLoad() {
+    var db = lsGet(LS_DEMO);
+    if (!db || !db.participants || !db.config) { db = demoSeed(); lsSet(LS_DEMO, db); return db; }
+    if (!db.config.title) db.config.title = DEFAULT_CFG.title;
+    if (db.config.subtitle === undefined) db.config.subtitle = DEFAULT_CFG.subtitle;
+    if (!db.config.hintsText) db.config.hintsText = DEFAULT_CFG.hintsText;
+    if (!db.config.goalLines) db.config.goalLines = 2;
+    if (!db.config.adminPin) db.config.adminPin = DEFAULT_CFG.adminPin;
+    if (!db.epoch) db.epoch = '1';
+    if (!db.bingos) db.bingos = [];
+    return db;
+  }
+  function demoSave(db) { lsSet(LS_DEMO, db); }
+
+  function demoCall(action, payload) {
+    payload = payload || {};
+    var db = demoLoad();
+    var res;
+    var goal = Number(db.config.goalLines) || 2;
+
+    switch (action) {
+      case 'ping':
+        res = { ok: true, version: 'demo', status: db.status, count: db.participants.length, goalLines: goal, title: db.config.title, epoch: db.epoch };
+        break;
+
+      case 'board': {
+        var items = db.participants
+          .filter(function (p) { return !(payload.id && p.id === payload.id); })
+          .map(function (p) { return { id: p.id, keyword: p.keyword, h: null }; });
+        res = {
+          ok: true, version: 'demo', status: db.status, count: db.participants.length, goalLines: goal,
+          title: db.config.title, subtitle: db.config.subtitle, hints: parseHints(db.config.hintsText),
+          epoch: db.epoch, salt: '', items: items, serverTime: kstNowStr()
+        };
+        break;
+      }
+
+      case 'register': {
+        var name = cleanName(payload.name), keyword = cleanKeyword(payload.keyword);
+        if (!name) { res = { ok: false, code: 'name', error: '이름을 입력해 주세요' }; break; }
+        if (cplen(name) > 20) { res = { ok: false, code: 'name_long', error: '이름은 20자 이하로 적어 주세요' }; break; }
+        if (!keyword) { res = { ok: false, code: 'keyword', error: '키워드를 입력해 주세요' }; break; }
+        if (cplen(keyword) > 30) { res = { ok: false, code: 'keyword_long', error: '키워드는 30자 이하로 적어 주세요' }; break; }
+        var wantId = String(payload.id || '');
+        var byId = null, byName = null;
+        db.participants.forEach(function (p) {
+          if (wantId && p.id === wantId) byId = p;
+          if (normName(p.name) === normName(name)) byName = p;
+        });
+        var target = byId || byName;
+        if (byId && byName && byId.id !== byName.id) target = byName;
+        if (target) {
+          target.name = name; target.keyword = keyword; demoSave(db);
+          res = { ok: true, id: target.id, name: name, keyword: keyword, updated: true, createdAt: target.createdAt, count: db.participants.length, epoch: db.epoch };
+          break;
+        }
+        var id = 'demo_u' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
+        var nowS = kstNowStr();
+        db.participants.push({ id: id, name: name, keyword: keyword, createdAt: nowS }); demoSave(db);
+        res = { ok: true, id: id, name: name, keyword: keyword, updated: false, createdAt: nowS, count: db.participants.length, epoch: db.epoch };
+        break;
+      }
+
+      case 'verifyMatch': {
+        var pid = String(payload.id == null ? '' : payload.id);
+        if (!pid) { res = { ok: false, code: 'noid', error: '칸 정보가 없어요' }; break; }
+        var p = null;
+        db.participants.forEach(function (x) { if (x.id === pid) p = x; });
+        if (!p) { res = { ok: false, code: 'noid', error: '이미 초기화된 참가자예요' }; break; }
+        var ok = normName(payload.guess) === normName(p.name) && normName(payload.guess) !== '';
+        res = ok ? { ok: true, correct: true, name: p.name } : { ok: true, correct: false };
+        break;
+      }
+
+      case 'reportBingo': {
+        var who = null;
+        db.participants.forEach(function (x) {
+          if (!who && payload.id && x.id === String(payload.id)) who = x;
+        });
+        if (!who && payload.name) {
+          db.participants.forEach(function (x) { if (!who && normName(x.name) === normName(payload.name)) who = x; });
+        }
+        if (!who) { res = { ok: false, code: 'noid', error: '등록된 참가자를 찾을 수 없어요' }; break; }
+        var lines = Math.max(0, Math.min(8, parseInt(payload.lines, 10) || 0));
+        var row = null;
+        db.bingos.forEach(function (b) { if (!row && normName(b.name) === normName(who.name)) row = b; });
+        if (!row) { row = { name: who.name, lines: 0, completedAt: '' }; db.bingos.push(row); }
+        row.name = who.name;
+        row.lines = Math.max(lines, row.lines || 0);
+        if (!row.completedAt && row.lines >= goal) row.completedAt = kstNowStr();
+        demoSave(db);
+        var ach = db.bingos.filter(function (b) { return !!b.completedAt; });
+        ach.sort(function (a, b) { return a.completedAt < b.completedAt ? -1 : a.completedAt > b.completedAt ? 1 : 0; });
+        var rank = 0;
+        ach.forEach(function (b, i) { if (!rank && normName(b.name) === normName(who.name)) rank = i + 1; });
+        res = { ok: true, name: who.name, lines: row.lines, goalLines: goal, completedAt: row.completedAt, rank: rank, achievers: ach.length };
+        break;
+      }
+
+      case 'adminData': {
+        if (String(payload.pin == null ? '' : payload.pin).trim() !== String(db.config.adminPin || '1225')) {
+          res = { ok: false, code: 'pin', error: 'PIN이 맞지 않아요' }; break;
+        }
+        var ach2 = db.bingos.filter(function (b) { return !!b.completedAt; }).map(function (b, i) {
+          return { _i: i, name: b.name, lines: b.lines, completedAt: b.completedAt };
+        });
+        ach2.sort(function (a, b) { return a.completedAt < b.completedAt ? -1 : a.completedAt > b.completedAt ? 1 : a._i - b._i; });
+        ach2 = ach2.map(function (x, i) { return { rank: i + 1, name: x.name, lines: x.lines, completedAt: x.completedAt }; });
+        var prog = db.bingos.filter(function (b) { return !b.completedAt && (b.lines || 0) > 0; })
+          .map(function (b) { return { name: b.name, lines: b.lines }; })
+          .sort(function (a, b) { return b.lines - a.lines; });
+        res = {
+          ok: true, version: 'demo', status: db.status, count: db.participants.length, goalLines: goal,
+          title: db.config.title, subtitle: db.config.subtitle, hints: parseHints(db.config.hintsText),
+          hintsText: db.config.hintsText, epoch: db.epoch,
+          participants: db.participants.map(function (p) { return { id: p.id, name: p.name, keyword: p.keyword, createdAt: p.createdAt }; }),
+          achievers: ach2, progress: prog, serverTime: kstNowStr()
+        };
+        break;
+      }
+
+      case 'setStatus': {
+        if (String(payload.pin == null ? '' : payload.pin).trim() !== String(db.config.adminPin || '1225')) {
+          res = { ok: false, code: 'pin', error: 'PIN이 맞지 않아요' }; break;
+        }
+        var st = String(payload.status || '').trim();
+        if (st !== 'collecting' && st !== 'playing') { res = { ok: false, code: 'status', error: 'status 는 collecting 또는 playing' }; break; }
+        db.status = st; demoSave(db);
+        res = { ok: true, status: st, updatedAt: kstNowStr() };
+        break;
+      }
+
+      case 'resetAll': {
+        if (String(payload.pin == null ? '' : payload.pin).trim() !== String(db.config.adminPin || '1225')) {
+          res = { ok: false, code: 'pin', error: 'PIN이 맞지 않아요' }; break;
+        }
+        var nP = db.participants.length, nB = db.bingos.length;
+        var ep = String((parseInt(db.epoch, 10) || 1) + 1);
+        db.epoch = ep; db.status = 'collecting'; db.bingos = [];
+        db.participants = SAMPLE_PEOPLE.map(function (p, i) {
+          return { id: 'demo_' + (i + 1), name: p[0], keyword: p[1], createdAt: kstNowStr() };
+        });
+        demoSave(db);
+        res = { ok: true, clearedParticipants: nP, clearedBingos: nB, epoch: ep, status: 'collecting' };
+        break;
+      }
+
+      case 'saveConfig': {
+        if (String(payload.pin == null ? '' : payload.pin).trim() !== String(db.config.adminPin || '1225')) {
+          res = { ok: false, code: 'pin', error: 'PIN이 맞지 않아요' }; break;
+        }
+        var out = {};
+        if (payload.title !== undefined) {
+          var t = cleanKeyword(payload.title);
+          if (!t) { res = { ok: false, code: 'title', error: '제목을 비울 수 없어요' }; break; }
+          if (cplen(t) > 40) { res = { ok: false, code: 'title_long', error: '제목은 40자 이하로 적어 주세요' }; break; }
+          db.config.title = t; out.title = t;
+        }
+        if (payload.subtitle !== undefined) {
+          var stt = cleanKeyword(payload.subtitle);
+          if (cplen(stt) > 80) { res = { ok: false, code: 'subtitle_long', error: '안내 문구는 80자 이하로 적어 주세요' }; break; }
+          db.config.subtitle = stt; out.subtitle = stt;
+        }
+        if (payload.hintsText !== undefined) {
+          var hl = String(payload.hintsText == null ? '' : payload.hintsText).replace(/\r/g, '').split('\n');
+          var clean = [];
+          var bad = false;
+          hl.forEach(function (l) {
+            var ln = l.trim(); if (!ln) return;
+            if (cplen(ln) > 90) bad = true;
+            clean.push(ln);
+          });
+          if (bad) { res = { ok: false, code: 'hints_long', error: '힌트 한 줄은 90자 이하로 적어 주세요' }; break; }
+          if (clean.length > 6) clean = clean.slice(0, 6);
+          var ht = clean.join('\n') || DEFAULT_CFG.hintsText;
+          db.config.hintsText = ht; out.hintsText = ht; out.hints = parseHints(ht);
+        }
+        if (payload.goalLines !== undefined) {
+          var g = parseInt(payload.goalLines, 10);
+          if (!(g >= 1 && g <= 8)) { res = { ok: false, code: 'goal', error: '목표 줄 수는 1~8 사이로 정해 주세요' }; break; }
+          db.config.goalLines = g; out.goalLines = g;
+        }
+        if (payload.adminPin !== undefined) {
+          var pn = String(payload.adminPin == null ? '' : payload.adminPin).trim();
+          if (!/^\d{4}$/.test(pn)) { res = { ok: false, code: 'pin_format', error: 'PIN은 숫자 4자리로 정해 주세요' }; break; }
+          db.config.adminPin = pn; out.adminPin = pn;
+        }
+        demoSave(db);
+        res = { ok: true, config: out };
+        break;
+      }
+
+      default:
+        res = { ok: false, error: 'unknown action: ' + action, code: 'action' };
+    }
+    return Promise.resolve(res);
+  }
+
+  /* ────────────────────────────────────────────────────────────────
+   *  서버 요청 (실서버: Apps Script / 데모: localStorage)
+   * ──────────────────────────────────────────────────────────────── */
+  function fetchJSON(url, opt, timeoutMs) {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    if (ctrl) opt.signal = ctrl.signal;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 12000);
+    return fetch(url, opt).then(function (r) { return r.text(); }).then(function (t) {
+      clearTimeout(timer);
+      try { return JSON.parse(t); } catch (e) { throw new Error('bad json'); }
+    }, function (err) { clearTimeout(timer); throw err; });
+  }
+  function liveCall(action, payload, method) {
+    var url = state.apiUrl;
+    if (method === 'GET') {
+      var qs = 'action=' + encodeURIComponent(action) + '&_=' + Date.now();
+      for (var k in payload) {
+        if (!payload.hasOwnProperty(k)) continue;
+        if (payload[k] !== undefined && payload[k] !== null) qs += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(payload[k]);
+      }
+      return fetchJSON(url + (url.indexOf('?') >= 0 ? '&' : '?') + qs, { method: 'GET', redirect: 'follow' }, 12000);
+    }
+    var body = {};
+    for (var k2 in payload) if (payload.hasOwnProperty(k2)) body[k2] = payload[k2];
+    body.action = action;
+    return fetchJSON(url, {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    }, 12000);
+  }
+  function apiCall(action, payload, method) {
+    payload = payload || {};
+    if (state.mode === 'live') return liveCall(action, payload, method || 'POST');
+    return demoCall(action, payload);
+  }
+
+  /* ────────────────────────────────────────────────────────────────
+   *  화면 전환 · 공용 렌더
+   * ──────────────────────────────────────────────────────────────── */
+  function showView(name) {
+    state.view = name;
+    ['entry', 'wait', 'board', 'admin'].forEach(function (v) {
+      var el = $('view-' + v);
+      if (el) el.hidden = (v !== name);
+    });
+    document.body.classList.toggle('is-admin', name === 'admin');
+    window.scrollTo(0, 0);
+  }
+
+  function applyTexts() {
+    document.title = state.title || DEFAULT_CFG.title;
+    $('entryTitle').textContent = state.title || DEFAULT_CFG.title;
+    $('entrySub').textContent = state.subtitle || DEFAULT_CFG.subtitle;
+    $('howtoGoal').textContent = state.goalLines;
+    $('entryMode').textContent = state.mode === 'live' ? '실서버 연결됨' : '데모 모드 (이 기기에만 저장)';
+  }
+
+  function updatePill() {
+    var pill = $('livePill'), txt = $('livePillText');
+    pill.classList.toggle('playing', state.status === 'playing');
+    if (state.mode === 'demo') {
+      txt.textContent = '데모 · ' + state.count + '명';
+    } else {
+      txt.textContent = (state.status === 'playing' ? '빙고 진행 중 · ' : '') + state.count + '명 참여 중';
+    }
+  }
+
+  function applyMeta(d) {
+    if (!d) return;
+    if (d.title) state.title = d.title;
+    if (d.subtitle !== undefined && d.subtitle !== null) state.subtitle = d.subtitle;
+    if (d.hints && d.hints.length) state.hints = d.hints;
+    if (d.goalLines) state.goalLines = Number(d.goalLines) || state.goalLines || 2;
+    if (d.status) state.status = d.status;
+    if (d.count !== undefined && d.count !== null) state.count = Number(d.count) || 0;
+    if (d.salt !== undefined) state.salt = d.salt || '';
+    if (d.epoch) state.epoch = String(d.epoch);
+    applyTexts();
+    renderHintChips();
+    updatePill();
+  }
+
+  /* ────────────────  Step 1 : 입장  ──────────────── */
+  function renderHintChips() {
+    var html = '';
+    state.hints.forEach(function (h, i) {
+      html += '<button type="button" class="chip' + (state.hintSel === i ? ' on' : '') + '" data-i="' + i + '">' + esc(h.title) + '</button>';
+    });
+    $('hintChips').innerHTML = html;
+    renderHintExample();
+  }
+  function renderHintExample() {
+    var box = $('hintExample');
+    if (state.hintSel == null || !state.hints[state.hintSel]) {
+      box.hidden = true; box.innerHTML = ''; return;
+    }
+    var h = state.hints[state.hintSel];
+    box.hidden = false;
+    box.innerHTML = '<b>' + esc(h.title) + '</b><span>' + esc(h.example || '떠오르는 대로 편하게 적어 주세요!') + '</span>';
+  }
+  function updateCounters() {
+    $('nameCount').textContent = cplen($('inName').value) + ' / 20';
+    $('kwCount').textContent = cplen($('inKeyword').value) + ' / 30';
+  }
+  function entryErr(msg, input) {
+    var err = $('entryError');
+    if (msg) { err.textContent = msg; err.hidden = false; } else { err.hidden = true; }
+    if (input) {
+      input.classList.remove('invalid');
+      void input.offsetWidth;
+      input.classList.add('invalid');
+      input.focus();
+    }
+  }
+  function showEntry() {
+    showView('entry');
+    if (state.me) {
+      $('inName').value = state.me.name || '';
+      $('inKeyword').value = state.me.keyword || '';
+    } else {
+      $('inName').value = ''; $('inKeyword').value = '';
+    }
+    state.hintSel = null;
+    renderHintChips();
+    updateCounters();
+    entryErr(null);
+    $('btnResume').hidden = !state.me;
+    applyTexts();
+    updatePill();
+  }
+
+  function submitRegister() {
+    if (state.registerBusy) return;
+    var nameEl = $('inName'), kwEl = $('inKeyword');
+    var name = cleanName(nameEl.value), kw = cleanKeyword(kwEl.value);
+    entryErr(null);
+    nameEl.classList.remove('invalid'); kwEl.classList.remove('invalid');
+    if (!name) { entryErr('이름을 입력해 주세요', nameEl); return; }
+    if (cplen(name) > 20) { entryErr('이름은 20자 이하로 적어 주세요', nameEl); return; }
+    if (!kw) { entryErr('나를 소개하는 키워드를 하나 적어 주세요', kwEl); return; }
+    if (cplen(kw) > 30) { entryErr('키워드는 30자 이하로 적어 주세요', kwEl); return; }
+
+    state.registerBusy = true;
+    var btn = $('btnRegister');
+    setBusy(btn, true, '등록 중…');
+    var payload = { name: name, keyword: kw };
+    if (state.me && state.me.id) payload.id = state.me.id;
+
+    apiCall('register', payload, 'POST').then(function (res) {
+      if (!res || !res.ok) {
+        entryErr((res && res.error) || '등록에 실패했어요. 다시 시도해 주세요');
+        return;
+      }
+      state.me = { id: res.id, name: res.name, keyword: res.keyword, epoch: res.epoch || state.epoch };
+      lsSet(LS_ME, state.me);
+      if (res.count !== undefined && res.count !== null) state.count = Number(res.count) || 0;
+      if (res.epoch) state.epoch = String(res.epoch);
+      updatePill();
+      showToast(res.updated ? '정보를 저장했어요 ✎' : '등록 완료! 반가워요, ' + res.name + '님 🎅');
+      routeParticipant();
+    }).catch(function () {
+      entryErr('연결에 실패했어요. 잠시 후 다시 눌러 주세요');
+    }).then(function () {
+      state.registerBusy = false;
+      setBusy(btn, false);
+    });
+  }
+
+  /* ────────────────  Step 2 : 대기  ──────────────── */
+  function showWait() {
+    if (!state.me) { showEntry(); return; }
+    showView('wait');
+    $('waitName').textContent = state.me.name;
+    $('waitMyKw').textContent = '“' + state.me.keyword + '”';
+    renderWaitView();
+    updatePill();
+  }
+  function renderWaitView() {
+    var count = state.count || 0;
+    var others = Math.max(0, count - 1);
+    $('waitCount').textContent = count;
+    var pct = Math.min(100, Math.round(count / NEED_PEOPLE * 100));
+    $('waitBar').style.width = pct + '%';
+    var msg = $('waitMsg'), btn = $('btnMakeBoard'), fine = $('waitFine');
+    if (others >= 9) {
+      if (state.status === 'playing') {
+        msg.textContent = '빙고판을 준비하고 있어요…';
+        btn.hidden = true;
+        fine.textContent = '';
+      } else {
+        msg.textContent = '빙고판을 만들 준비가 됐어요! 진행자가 시작하면 모두의 폰에 빙고판이 열려요.';
+        btn.hidden = false;
+        fine.textContent = '기다리기 싫으면 먼저 만들어도 돼요. 나만 먼저 시작해도 모두 열리면 그대로 이어서 해요.';
+      }
+    } else {
+      var need = NEED_PEOPLE - count;
+      if (state.status === 'playing') {
+        msg.textContent = '진행자가 빙고를 시작했어요! 참여자가 ' + need + '명 더 모이면 내 빙고판이 열려요.';
+      } else {
+        msg.textContent = '지금 ' + count + '명 참여 중! ' + need + '명 더 모이면 빙고판이 열려요.';
+      }
+      btn.hidden = true;
+      fine.textContent = '9개의 다른 키워드가 모여야 3×3 빙고판이 완성돼요. (참여 ' + NEED_PEOPLE + '명부터)';
+    }
+  }
+
+  /* ────────────────  Step 3 : 빙고판  ──────────────── */
+  function boardKeyOk() {
+    return !!(state.board && state.me && state.board.meId === state.me.id && state.board.items && state.board.items.length === 9);
+  }
+  function enterBoard(forcePreview) {
+    if (state.entering) return Promise.resolve(false);
+    if (!state.me) { showEntry(); return Promise.resolve(false); }
+    if (boardKeyOk() && (!state.board.epoch || !state.epoch || state.board.epoch === state.epoch)) {
+      showBoard(); return Promise.resolve(true);
+    }
+    state.entering = true;
+    return apiCall('board', { id: state.me.id }, 'GET').then(function (d) {
+      state.entering = false;
+      if (!d || !d.ok) { showToast('빙고판을 불러오지 못했어요. 잠시 후 다시 시도해 주세요', 'error'); return false; }
+      if (d.epoch && state.epoch && String(d.epoch) !== state.epoch) { handleEpochChange(String(d.epoch)); return false; }
+      applyMeta(d);
+      if (!d.items || d.items.length < 9) {
+        showWait();
+        if (forcePreview) showToast('참여자가 ' + NEED_PEOPLE + '명 이상 모여야 9칸 빙고판이 만들어져요', 'warn');
+        return false;
+      }
+      var picked = shuffle(d.items.slice()).slice(0, 9).map(function (it) {
+        return { id: it.id, keyword: it.keyword, h: it.h || null };
+      });
+      state.board = {
+        meId: state.me.id, epoch: String(d.epoch || state.epoch || '1'), salt: d.salt || '',
+        items: picked, matched: {}, goalAt: '', rank: 0, maxLines: 0, celebrated: false, createdAt: kstNowStr()
+      };
+      lsSet(LS_BOARD, state.board);
+      showBoard();
+      return true;
+    }).catch(function () {
+      state.entering = false;
+      showToast('빙고판을 불러오지 못했어요. 잠시 후 다시 시도해 주세요', 'error');
+      return false;
+    });
+  }
+
+  function computeLines(matchFlags) {
+    var count = 0, inLine = {};
+    for (var i = 0; i < LINES.length; i++) {
+      var l = LINES[i];
+      if (matchFlags[l[0]] && matchFlags[l[1]] && matchFlags[l[2]]) {
+        count++;
+        inLine[l[0]] = true; inLine[l[1]] = true; inLine[l[2]] = true;
+      }
+    }
+    return { count: count, inLine: inLine };
+  }
+
+  function showBoard() {
+    if (!boardKeyOk()) { showWait(); return; }
+    showView('board');
+    $('boardName').textContent = state.me.name + '님';
+    renderBoard();
+    updatePill();
+  }
+
+  function renderBoard() {
+    var b = state.board;
+    if (!b) return;
+    var matched = b.matched || {};
+    var flags = b.items.map(function (it) { return !!matched[it.id]; });
+    var res = computeLines(flags);
+    var goal = state.goalLines || 2;
+
+    $('lineCount').textContent = res.count;
+    $('bingoCounter').classList.toggle('achieved', res.count >= goal);
+
+    var dots = '';
+    for (var i = 0; i < goal; i++) dots += '<span class="dot-goal' + (i < Math.min(res.count, goal) ? ' on' : '') + '"></span>';
+    dots += '<span class="goal-label' + (res.count >= goal ? ' on' : '') + '">' +
+            (res.count >= goal ? '목표 ' + goal + '줄 달성!' : '목표 ' + goal + '줄 · ' + (goal - res.count) + '줄 남았어요') + '</span>';
+    $('goalDots').innerHTML = dots;
+
+    var html = '';
+    b.items.forEach(function (it, idx) {
+      var m = matched[it.id];
+      var len = cplen(it.keyword);
+      var cls = 'cell' + (m ? ' matched' : '') + (res.inLine[idx] ? ' in-line' : '') + (len > 18 ? ' long' : '') + (len > 25 ? ' xlong' : '');
+      if (m) {
+        html += '<button type="button" class="' + cls + '" data-idx="' + idx + '">' +
+          '<span class="cell-check">✓</span>' +
+          '<span class="cell-kw">' + esc(it.keyword) + '</span>' +
+          '<span class="cell-owner">' + esc(m.name) + '</span>' +
+          '</button>';
+      } else {
+        html += '<button type="button" class="' + cls + '" data-idx="' + idx + '">' +
+          '<span class="cell-mark">✦</span>' +
+          '<span class="cell-kw">' + esc(it.keyword) + '</span>' +
+          '<span class="cell-foot">탭해서 주인 찾기</span>' +
+          '</button>';
+      }
+    });
+    $('board').innerHTML = html;
+
+    var cel = $('celebrate');
+    if (b.goalAt) {
+      cel.hidden = false;
+      $('celebrateTitle').textContent = goal + '줄 빙고 달성!';
+      var sub = '달성 시각 ' + hhmmss(b.goalAt);
+      if (b.rank) sub += ' · 선착순 ' + b.rank + '번째' + (b.rank <= 3 ? ' 🎁' : '');
+      $('celebrateTime').textContent = sub;
+    } else {
+      cel.hidden = true;
+    }
+  }
+
+  function openMatch(idx) {
+    var b = state.board;
+    if (!b) return;
+    var item = b.items[idx];
+    if (!item) return;
+    if (b.matched[item.id]) {
+      showToast('이미 찾은 칸이에요 · ' + b.matched[item.id].name + '님');
+      return;
+    }
+    state.match = { idx: idx, item: item };
+    $('matchKw').textContent = item.keyword;
+    $('inGuess').value = '';
+    $('guessError').hidden = true;
+    $('matchBody').hidden = false;
+    $('matchSuccess').hidden = true;
+    $('matchModal').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    setTimeout(function () { try { $('inGuess').focus(); } catch (e) {} }, 120);
+  }
+  function closeMatch() {
+    $('matchModal').hidden = true;
+    document.documentElement.style.overflow = '';
+    state.match = null;
+  }
+  function guessErr(msg) {
+    var el = $('guessError');
+    el.textContent = msg;
+    el.hidden = false;
+    var kw = $('matchKw').parentNode;
+    kw.classList.remove('shake'); void kw.offsetWidth; kw.classList.add('shake');
+  }
+
+  function tryMatch(item, guess) {
+    var norm = normName(guess);
+    if (!norm) return Promise.resolve({ correct: false, empty: true });
+    var canHash = state.mode === 'live' && item.h && state.board && state.board.salt && window.crypto && crypto.subtle && window.TextEncoder;
+    if (canHash) {
+      return sha256hex(state.board.salt + '|' + norm).then(function (hh) {
+        if (hh !== item.h) return { correct: false };
+        return apiCall('verifyMatch', { id: item.id, guess: guess }, 'POST').then(function (r) {
+          if (r && r.ok && r.correct) return { correct: true, name: r.name };
+          if (r && r.ok) return { correct: false };
+          return { correct: false, error: (r && r.error) || '확인하지 못했어요. 다시 시도해 주세요' };
+        });
+      }).catch(function () {
+        return apiCall('verifyMatch', { id: item.id, guess: guess }, 'POST').then(function (r) {
+          if (r && r.ok && r.correct) return { correct: true, name: r.name };
+          if (r && r.ok) return { correct: false };
+          return { correct: false, error: (r && r.error) || '확인하지 못했어요. 다시 시도해 주세요' };
+        }).catch(function () { return { correct: false, error: '연결에 실패했어요. 다시 시도해 주세요' }; });
+      });
+    }
+    return apiCall('verifyMatch', { id: item.id, guess: guess }, 'POST').then(function (r) {
+      if (r && r.ok && r.correct) return { correct: true, name: r.name };
+      if (r && r.ok) return { correct: false };
+      return { correct: false, error: (r && r.error) || '확인하지 못했어요. 다시 시도해 주세요' };
+    }).catch(function () {
+      return { correct: false, error: '연결에 실패했어요. 다시 시도해 주세요' };
+    });
+  }
+
+  var matchBusy = false;
+  function submitGuess() {
+    if (matchBusy || !state.match) return;
+    var guess = $('inGuess').value.trim();
+    if (!guess) { guessErr('이름을 입력해 주세요'); $('inGuess').focus(); return; }
+    var cur = state.match;
+    matchBusy = true;
+    setBusy($('btnMatchOk'), true, '확인 중…');
+    tryMatch(cur.item, guess).then(function (r) {
+      matchBusy = false;
+      setBusy($('btnMatchOk'), false);
+      if (r.empty) return;
+      if (r.correct) {
+        $('matchBody').hidden = true;
+        $('matchSuccess').hidden = false;
+        $('successText').textContent = '정답! ' + r.name + '님';
+        $('successSub').textContent = '“' + cur.item.keyword + '”의 주인이에요';
+        setTimeout(function () {
+          if (!state.match || state.match.item.id !== cur.item.id) return;
+          closeMatch();
+          applyMatch(cur.item, r.name);
+        }, 760);
+      } else if (r.error) {
+        guessErr(r.error);
+      } else {
+        guessErr('다른 분인 것 같아요! 다시 한번 물어보세요 😊');
+        var inp = $('inGuess');
+        inp.focus();
+        try { inp.select(); } catch (e) {}
+      }
+    });
+  }
+
+  function applyMatch(item, ownerName) {
+    var b = state.board;
+    if (!b || b.matched[item.id]) return;
+    b.matched[item.id] = { name: ownerName, at: kstNowStr() };
+    lsSet(LS_BOARD, b);
+
+    var flags = b.items.map(function (it) { return !!b.matched[it.id]; });
+    var res = computeLines(flags);
+    var goal = state.goalLines || 2;
+    var newLine = res.count > (b.maxLines || 0);
+    if (newLine) { b.maxLines = res.count; lsSet(LS_BOARD, b); }
+    var justGoal = (res.count >= goal && !b.goalAt);
+    if (justGoal) {
+      b.goalAt = kstNowStr();
+      lsSet(LS_BOARD, b);
+      if (!b.celebrated) { b.celebrated = true; lsSet(LS_BOARD, b); confettiBurst(); }
+    }
+    renderBoard();
+    var cell = $('board').querySelector('.cell[data-idx="' + state.board.items.findIndex(function (it) { return it.id === item.id; }) + '"]');
+    if (cell) cell.classList.add('pop');
+
+    if (justGoal) showToast('🎉 ' + goal + '줄 빙고 달성! 축하해요', '');
+    else if (newLine) showToast('정답! ' + ownerName + '님 ✨ · ' + res.count + '줄 빙고!');
+    else showToast('정답! ' + ownerName + '님이에요 ✨');
+
+    reportLines(res.count);
+  }
+
+  function reportLines(lines) {
+    if (!state.me) return;
+    apiCall('reportBingo', { id: state.me.id, name: state.me.name, lines: lines }, 'POST').then(function (r) {
+      if (!r || !r.ok) return;
+      var b = state.board;
+      if (!b) return;
+      var changed = false;
+      if (r.completedAt && b.goalAt !== r.completedAt) { b.goalAt = r.completedAt; changed = true; }
+      if (r.rank && b.rank !== r.rank) { b.rank = r.rank; changed = true; }
+      if (changed) { lsSet(LS_BOARD, b); renderBoard(); }
+    }).catch(function () {});
+  }
+
+  function confettiBurst() {
+    var colors = ['#B8332A', '#C69A3B', '#234E3C', '#E7B84B', '#F2E2C4', '#D5543D'];
+    var wrap = document.createElement('div');
+    wrap.className = 'confetti';
+    for (var i = 0; i < 46; i++) {
+      var s = document.createElement('span');
+      var size = 6 + Math.random() * 7;
+      s.style.left = (Math.random() * 100) + 'vw';
+      s.style.width = size + 'px';
+      s.style.height = (size * (Math.random() > .5 ? 1 : 1.6)) + 'px';
+      s.style.background = colors[i % colors.length];
+      s.style.borderRadius = Math.random() > .6 ? '50%' : '2px';
+      s.style.animationDelay = (Math.random() * .5) + 's';
+      s.style.animationDuration = (2.2 + Math.random() * 1.4) + 's';
+      s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+      wrap.appendChild(s);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }, 4200);
+  }
+
+  /* ────────────────  라우팅 · 폴링  ──────────────── */
+  function clearParticipation() {
+    lsDel(LS_ME); lsDel(LS_BOARD);
+    state.me = null; state.board = null;
+  }
+  function handleEpochChange(newEpoch) {
+    state.epoch = String(newEpoch);
+    if (state.view === 'admin') return;
+    clearParticipation();
+    showEntry();
+    showToast('진행자가 초기화했어요. 다시 등록해 주세요', 'warn');
+  }
+  function routeParticipant() {
+    if (!state.me) { showEntry(); return; }
+    if (state.me.epoch && state.epoch && String(state.me.epoch) !== state.epoch) {
+      handleEpochChange(state.epoch);
+      return;
+    }
+    if (boardKeyOk() && (!state.board.epoch || !state.epoch || state.board.epoch === state.epoch)) {
+      showBoard();
+    } else {
+      if (state.board && !boardKeyOk()) { lsDel(LS_BOARD); state.board = null; }
+      showWait();
+      if (state.status === 'playing' && (state.count - 1) >= 9) enterBoard();
+    }
+  }
+
+  function startTicker() {
+    if (ticker) clearInterval(ticker);
+    ticker = setInterval(tick, 4000);
+  }
+  function tick() {
+    if (state.tickBusy || document.hidden) return;
+    state.tickBusy = true;
+    var done = function () { state.tickBusy = false; };
+    if (state.view === 'admin') {
+      if (state.adminUnlocked && state.adminPin) {
+        refreshAdmin(true).then(done, done);
+      } else done();
+      return;
+    }
+    apiCall('ping', {}, 'GET').then(function (d) {
+      if (!d || !d.ok) { done(); return; }
+      state.count = Number(d.count) || 0;
+      state.status = d.status || state.status;
+      if (d.goalLines) state.goalLines = Number(d.goalLines) || state.goalLines;
+      if (d.epoch && state.epoch && String(d.epoch) !== state.epoch) {
+        handleEpochChange(d.epoch);
+        done(); return;
+      }
+      if (d.epoch) state.epoch = String(d.epoch);
+      updatePill();
+      if (state.view === 'wait') {
+        renderWaitView();
+        if (state.status === 'playing' && (state.count - 1) >= 9) enterBoard();
+      }
+      done();
+    }, done);
+  }
+
+  /* ────────────────  진행자 보드  ──────────────── */
+  function openAdmin() {
+    showView('admin');
+    state.adminUnlocked = false;
+    var saved = '';
+    try { saved = sessionStorage.getItem(SS_ADMIN) || ''; } catch (e) {}
+    if (saved) {
+      state.adminPin = saved;
+      tryAdminPin(saved, true).then(function (ok) {
+        if (!ok) showAdminGate('');
+      });
+    } else {
+      showAdminGate('');
+    }
+    updateAdminModeUi();
+  }
+  function showAdminGate(msg) {
+    state.adminUnlocked = false;
+    $('adminGate').hidden = false;
+    $('adminMain').hidden = true;
+    $('inPin').value = '';
+    var pe = $('pinError');
+    if (msg) { pe.textContent = msg; pe.hidden = false; } else { pe.hidden = true; }
+    setTimeout(function () { try { $('inPin').focus(); } catch (e) {} }, 150);
+  }
+  function showAdminMain() {
+    state.adminUnlocked = true;
+    $('adminGate').hidden = true;
+    $('adminMain').hidden = false;
+  }
+  function updateAdminModeUi() {
+    var live = state.mode === 'live';
+    var mb = $('modeBanner');
+    mb.className = 'mode-banner' + (live ? ' live' : '');
+    if (live) {
+      mb.innerHTML = '🟢 <b>실서버 연결됨</b> — 구글 시트에 저장 중 · 참가자 모두와 실시간으로 공유돼요.';
+    } else {
+      mb.innerHTML = '🟡 <b>로컬 데모 모드</b> — 이 브라우저에만 저장돼요. 참가자 폰과 함께 쓰려면 아래 <b>Apps Script 연결 설정</b>에서 웹 앱 URL을 넣어 주세요.';
+    }
+    $('admMode').textContent = live ? '실서버 연결 · ' + state.apiUrl.replace(/^https:\/\//, '').substring(0, 42) + '…' : '데모 모드';
+    $('cfgApi').value = state.apiUrl || '';
+  }
+  function pinErr(msg) {
+    var pe = $('pinError');
+    if (msg) { pe.textContent = msg; pe.hidden = false; } else { pe.hidden = true; }
+    var el = $('inPin');
+    el.classList.remove('invalid'); void el.offsetWidth; el.classList.add('invalid');
+  }
+  function tryAdminPin(pin, silent) {
+    return apiCall('adminData', { pin: pin }, 'POST').then(function (d) {
+      if (d && d.ok) {
+        state.adminPin = pin;
+        state.adminUnlocked = true;
+        try { sessionStorage.setItem(SS_ADMIN, pin); } catch (e) {}
+        state.status = d.status; state.count = d.count; state.goalLines = d.goalLines || state.goalLines;
+        if (d.epoch) state.epoch = String(d.epoch);
+        renderAdmin(d);
+        fillAdminForms(d);
+        showAdminMain();
+        updateAdminModeUi();
+        updatePill();
+        return true;
+      }
+      if (!silent) pinErr((d && d.error) || 'PIN이 맞지 않아요');
+      state.adminPinWrong = true;
+      return false;
+    }, function () {
+      if (!silent) pinErr('연결에 실패했어요. 잠시 후 다시 시도해 주세요');
+      return false;
+    });
+  }
+  function refreshAdmin(passive) {
+    if (!state.adminPin) return Promise.resolve(null);
+    return apiCall('adminData', { pin: state.adminPin }, 'POST').then(function (d) {
+      if (d && d.ok) {
+        state.status = d.status; state.count = d.count; state.goalLines = d.goalLines || state.goalLines;
+        if (d.epoch) state.epoch = String(d.epoch);
+        renderAdmin(d);
+        if (!passive) fillAdminForms(d);
+        if (!state.adminUnlocked) showAdminMain();
+        return d;
+      }
+      if (d && d.code === 'pin') {
+        try { sessionStorage.removeItem(SS_ADMIN); } catch (e) {}
+        state.adminPin = ''; state.adminUnlocked = false;
+        showAdminGate('PIN이 바뀌었어요. 다시 입력해 주세요.');
+      } else if (!passive) {
+        showToast((d && d.error) || '불러오지 못했어요', 'error');
+      }
+      return null;
+    }, function () {
+      if (!passive) showToast('진행자 데이터를 불러오지 못했어요', 'error');
+      return null;
+    });
+  }
+
+  function renderAdmin(d) {
+    $('admCount').textContent = d.count;
+    var playing = d.status === 'playing';
+    var stEl = $('admStatus');
+    stEl.textContent = playing ? '빙고 진행 중' : '키워드 수집 중';
+    stEl.classList.toggle('playing', playing);
+    $('btnToggleStatus').textContent = playing ? '← 키워드 수집으로 되돌리기' : '빙고 시작하기 →';
+    $('btnToggleStatus').className = 'btn ' + (playing ? 'btn-ghost' : 'btn-primary');
+    $('rankSub').textContent = '목표 ' + d.goalLines + '줄을 먼저 채운 순서예요. 상위 3명에게 선물!';
+
+    /* 키워드 월 */
+    var ps = d.participants || [];
+    $('wallCount').textContent = ps.length + '개';
+    if (!ps.length) {
+      $('wall').innerHTML = '<div class="empty">아직 참여자가 없어요.<br>참가자들이 이름과 키워드를 등록하면 여기에 차곡차곡 쌓여요.</div>';
+    } else {
+      var wh = '';
+      ps.forEach(function (p, i) {
+        wh += '<div class="wall-item">' +
+          '<span class="wall-no">' + pad2(i + 1) + '</span>' +
+          '<div class="wall-body"><span class="wall-name">' + esc(p.name) + '</span>' +
+          '<span class="wall-kw">“' + esc(p.keyword) + '”</span></div>' +
+          '</div>';
+      });
+      $('wall').innerHTML = wh;
+    }
+
+    /* 빙고 순위 */
+    var ach = d.achievers || [];
+    $('rankCount').textContent = ach.length + '명';
+    if (!ach.length) {
+      $('ranking').innerHTML = '<div class="empty">아직 목표 ' + d.goalLines + '줄을 채운 분이 없어요.<br>빙고 달성자가 나오면 여기에 선착순으로 기록돼요.</div>';
+    } else {
+      var medals = ['🥇', '🥈', '🥉'];
+      var rh = '';
+      ach.forEach(function (a, i) {
+        var medal = i < 3 ? '<span class="rank-medal">' + medals[i] + '</span>' : '<span class="rank-medal num">' + a.rank + '</span>';
+        rh += '<div class="rank-item' + (i < 3 ? ' top' : '') + '">' + medal +
+          '<span class="rank-name">' + esc(a.name) + '</span>' +
+          '<span class="rank-lines">' + a.lines + '줄</span>' +
+          '<span class="rank-time">' + esc(hhmmss(a.completedAt)) + '</span>' +
+          '</div>';
+      });
+      $('ranking').innerHTML = rh;
+    }
+    var prog = d.progress || [];
+    if (prog.length) {
+      var ph = '';
+      prog.forEach(function (p) { ph += '<span class="progress-chip">' + esc(p.name) + ' · ' + p.lines + '줄 진행 중</span>'; });
+      $('progressList').innerHTML = ph;
+    } else {
+      $('progressList').innerHTML = '';
+    }
+  }
+
+  function fillAdminForms(d) {
+    $('cfgTitle').value = d.title || '';
+    $('cfgSub').value = d.subtitle || '';
+    $('cfgHints').value = d.hintsText || hintsToText(d.hints || DEFAULT_HINTS);
+    $('cfgGoal').value = d.goalLines || 2;
+    $('cfgPin').value = '';
+  }
+
+  var confirmCb = null;
+  function askConfirm(opts) {
+    $('confirmTitle').textContent = opts.title || '확인';
+    $('confirmText').textContent = opts.text || '';
+    var yes = $('btnConfirmYes');
+    yes.textContent = opts.yes || '확인';
+    yes.className = 'btn ' + (opts.danger ? 'btn-red' : 'btn-green');
+    confirmCb = opts.onYes || null;
+    $('confirmModal').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function closeConfirm() {
+    $('confirmModal').hidden = true;
+    document.documentElement.style.overflow = '';
+    confirmCb = null;
+  }
+
+  function doToggleStatus() {
+    var next = state.status === 'playing' ? 'collecting' : 'playing';
+    apiCall('setStatus', { pin: state.adminPin, status: next }, 'POST').then(function (r) {
+      if (!r || !r.ok) { showToast((r && r.error) || '상태를 바꾸지 못했어요', 'error'); return; }
+      state.status = r.status;
+      showToast(next === 'playing' ? '빙고를 시작했어요! 참가자 폰에 빙고판이 열려요 🎉' : '키워드 수집 중으로 되돌렸어요');
+      refreshAdmin(true);
+    }, function () { showToast('연결에 실패했어요', 'error'); });
+  }
+
+  /* ────────────────  이벤트 연결  ──────────────── */
+  function bind() {
+    $('inName').addEventListener('input', updateCounters);
+    $('inKeyword').addEventListener('input', updateCounters);
+    $('inName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('inKeyword').focus(); } });
+    $('inKeyword').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitRegister(); } });
+    $('btnRegister').addEventListener('click', submitRegister);
+    $('btnResume').addEventListener('click', function () { routeParticipant(); });
+
+    $('hintChips').addEventListener('click', function (e) {
+      var chip = e.target.closest ? e.target.closest('.chip') : null;
+      if (!chip) return;
+      var i = Number(chip.getAttribute('data-i'));
+      state.hintSel = (state.hintSel === i) ? null : i;
+      renderHintChips();
+    });
+
+    $('btnMakeBoard').addEventListener('click', function () { enterBoard(true); });
+    $('btnEditMe1').addEventListener('click', function () { showEntry(); });
+    $('btnEditMe2').addEventListener('click', function () { showEntry(); });
+
+    $('board').addEventListener('click', function (e) {
+      var cell = e.target.closest ? e.target.closest('.cell') : null;
+      if (!cell) return;
+      openMatch(Number(cell.getAttribute('data-idx')));
+    });
+
+    $('btnMatchCancel').addEventListener('click', closeMatch);
+    $('btnMatchOk').addEventListener('click', submitGuess);
+    $('inGuess').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitGuess(); } });
+    $('matchModal').addEventListener('click', function (e) { if (e.target === $('matchModal')) closeMatch(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (!$('matchModal').hidden) closeMatch();
+        if (!$('confirmModal').hidden) closeConfirm();
+      }
+    });
+
+    /* 진행자 */
+    $('linkAdmin1').addEventListener('click', openAdmin);
+    $('linkAdmin2').addEventListener('click', openAdmin);
+    $('linkAdmin3').addEventListener('click', openAdmin);
+    $('btnExitAdmin0').addEventListener('click', exitAdmin);
+    $('btnExitAdmin').addEventListener('click', exitAdmin);
+    $('btnPin').addEventListener('click', function () {
+      var pin = $('inPin').value.trim();
+      if (!/^\d{4}$/.test(pin)) { pinErr('숫자 4자리 PIN을 입력해 주세요'); return; }
+      $('pinError').hidden = true;
+      state.adminPin = pin;
+      setBusy($('btnPin'), true, '확인 중…');
+      tryAdminPin(pin, false).then(function (ok) {
+        setBusy($('btnPin'), false);
+        if (!ok) state.adminPin = state.adminUnlocked ? state.adminPin : '';
+      });
+    });
+    $('inPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('btnPin').click(); } });
+
+    $('btnToggleStatus').addEventListener('click', function () {
+      if (state.status === 'playing') {
+        askConfirm({
+          title: '키워드 수집으로 되돌릴까요?',
+          text: '참가자 폰은 다시 대기 화면으로 돌아가고, 이미 만든 빙고판과 기록은 남아 있어요.',
+          yes: '되돌리기', onYes: doToggleStatus
+        });
+      } else if (state.count < NEED_PEOPLE) {
+        askConfirm({
+          title: '아직 참여자가 ' + state.count + '명이에요',
+          text: NEED_PEOPLE + '명 이상 모여야 모두에게 9칸 빙고판이 만들어져요. 그래도 지금 빙고를 시작할까요?',
+          yes: '그래도 시작', onYes: doToggleStatus
+        });
+      } else {
+        askConfirm({
+          title: '빙고를 시작할까요?',
+          text: '참가자 ' + state.count + '명의 폰에 각자 다른 3×3 빙고판이 열려요.',
+          yes: '빙고 시작!', onYes: doToggleStatus
+        });
+      }
+    });
+
+    $('btnAdminRefresh').addEventListener('click', function () {
+      refreshAdmin(false).then(function (d) { if (d) showToast('새로고침 완료 ✓'); });
+    });
+    $('btnCopyLink').addEventListener('click', function () {
+      var url = location.origin + location.pathname;
+      var done = function () { showToast('참가 링크를 복사했어요 · ' + url); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, function () { showToast(url); });
+      } else {
+        showToast(url);
+      }
+    });
+
+    $('btnResetAll').addEventListener('click', function () {
+      askConfirm({
+        title: '테스트 데이터를 모두 지울까요?',
+        text: '참가자 이름·키워드와 빙고 기록이 전부 삭제되고 ‘키워드 수집 중’ 상태로 돌아갑니다. 되돌릴 수 없어요.',
+        yes: '모두 지우기', danger: true,
+        onYes: function () {
+          apiCall('resetAll', { pin: state.adminPin }, 'POST').then(function (r) {
+            if (!r || !r.ok) { showToast((r && r.error) || '초기화하지 못했어요', 'error'); return; }
+            clearParticipation();
+            if (r.epoch) state.epoch = String(r.epoch);
+            state.status = 'collecting';
+            closeMatch();
+            showToast('초기화 완료 · 참가자 ' + r.clearedParticipants + '명 · 빙고 ' + r.clearedBingos + '건 삭제');
+            refreshAdmin(true);
+          }, function () { showToast('연결에 실패했어요', 'error'); });
+        }
+      });
+    });
+
+    $('btnSaveCfg').addEventListener('click', function () {
+      var body = {
+        pin: state.adminPin,
+        title: $('cfgTitle').value.trim(),
+        subtitle: $('cfgSub').value.trim(),
+        hintsText: $('cfgHints').value.replace(/\r/g, '').trim(),
+        goalLines: parseInt($('cfgGoal').value, 10) || 2
+      };
+      var newPin = $('cfgPin').value.trim();
+      if (newPin) {
+        if (!/^\d{4}$/.test(newPin)) { showToast('PIN은 숫자 4자리로 정해 주세요', 'error'); return; }
+        body.adminPin = newPin;
+      }
+      setBusy($('btnSaveCfg'), true, '저장 중…');
+      apiCall('saveConfig', body, 'POST').then(function (r) {
+        setBusy($('btnSaveCfg'), false);
+        if (!r || !r.ok) { showToast((r && r.error) || '저장하지 못했어요', 'error'); return; }
+        if (newPin) {
+          state.adminPin = newPin;
+          try { sessionStorage.setItem(SS_ADMIN, newPin); } catch (e) {}
+        }
+        showToast('안내 문구를 저장했어요 ✓');
+        refreshAdmin(false);
+      }, function () { setBusy($('btnSaveCfg'), false); showToast('연결에 실패했어요', 'error'); });
+    });
+
+    $('btnSaveApi').addEventListener('click', function () {
+      var u = $('cfgApi').value.trim();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.test(u)) {
+        showToast('웹 앱 URL(…/exec)을 정확히 넣어 주세요', 'error'); return;
+      }
+      setBusy($('btnSaveApi'), true, '연결 확인 중…');
+      fetchJSON(u + '?action=ping&_=' + Date.now(), { method: 'GET', redirect: 'follow' }, 12000).then(function (r) {
+        setBusy($('btnSaveApi'), false);
+        if (!r || !r.ok) throw new Error('bad');
+        localStorage.setItem(LS_API, u);
+        state.apiUrl = u; state.mode = 'live'; state.epoch = ''; state.salt = '';
+        clearParticipation();
+        showToast('실서버에 연결됐어요 ✓');
+        updateAdminModeUi();
+        if (state.adminPin) {
+          tryAdminPin(state.adminPin, false).then(function (ok) {
+            if (!ok) { try { sessionStorage.removeItem(SS_ADMIN); } catch (e) {} showAdminGate('실서버에 연결됐어요. 서버 PIN을 입력해 주세요.'); }
+          });
+        } else {
+          showAdminGate('실서버에 연결됐어요. PIN을 입력해 주세요.');
+        }
+      }, function () {
+        setBusy($('btnSaveApi'), false);
+        showToast('연결 실패 — URL과 배포 권한(모든 사용자)을 확인해 주세요', 'error');
+      });
+    });
+
+    $('btnClearApi').addEventListener('click', function () {
+      lsDel(LS_API);
+      state.apiUrl = ''; state.mode = 'demo'; state.epoch = ''; state.salt = ''; state.status = 'collecting';
+      clearParticipation();
+      demoLoad();
+      showToast('데모 모드로 되돌렸어요');
+      updateAdminModeUi();
+      if (state.adminPin) tryAdminPin(state.adminPin, true); else showAdminGate('');
+    });
+
+    $('btnConfirmNo').addEventListener('click', closeConfirm);
+    $('btnConfirmYes').addEventListener('click', function () {
+      var cb = confirmCb;
+      closeConfirm();
+      if (cb) cb();
+    });
+    $('confirmModal').addEventListener('click', function (e) { if (e.target === $('confirmModal')) closeConfirm(); });
+
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+  }
+
+  function exitAdmin() {
+    try {
+      if (location.search.indexOf('admin=1') >= 0) history.replaceState(null, '', location.pathname);
+    } catch (e) {}
+    state.adminUnlocked = false;
+    if (!state.me) showEntry(); else routeParticipant();
+  }
+
+  /* ────────────────  부팅  ──────────────── */
+  function boot() {
+    bind();
+
+    var params = new URLSearchParams(location.search);
+    var qApi = params.get('api');
+    if (qApi) { try { localStorage.setItem(LS_API, qApi.trim()); } catch (e) {} }
+
+    var savedApi = '';
+    try { savedApi = localStorage.getItem(LS_API) || ''; } catch (e) {}
+    state.apiUrl = String(savedApi || API_URL || '').trim();
+    state.mode = state.apiUrl ? 'live' : 'demo';
+
+    state.me = lsGet(LS_ME);
+    if (state.me && !state.me.id) state.me = null;
+
+    var bd = lsGet(LS_BOARD);
+    if (bd && bd.meId && bd.items && bd.items.length === 9) state.board = bd; else state.board = null;
+
+    if (state.me && state.me.epoch && state.board && state.board.epoch && String(state.me.epoch) !== String(state.board.epoch)) {
+      state.board = null; lsDel(LS_BOARD);
+    }
+
+    var isAdmin = (params.get('admin') === '1' || location.hash === '#admin');
+
+    var load = function () {
+      if (state.mode === 'demo') {
+        var d = demoCall('board', { id: state.me ? state.me.id : '' });
+        return d.then(function (res) { applyMeta(res); return true; });
+      }
+      return apiCall('board', { id: state.me ? state.me.id : '' }, 'GET').then(function (d) {
+        if (!d || !d.ok) return false;
+        applyMeta(d);
+        return true;
+      }, function () { return false; });
+    };
+
+    load().then(function (ok) {
+      if (!ok && state.mode === 'live') {
+        state.mode = 'demo';
+        state.liveFailed = true;
+        return demoCall('board', { id: '' }).then(function (res) {
+          applyMeta(res);
+          showToast('서버에 연결하지 못해 데모 모드로 열었어요', 'warn');
+          return true;
+        });
+      }
+      return ok;
+    }).then(function () {
+      if (state.me && state.me.epoch && state.epoch && String(state.me.epoch) !== state.epoch) {
+        clearParticipation();
+        showToast('진행자가 초기화했어요. 다시 등록해 주세요', 'warn');
+      } else if (state.me && !state.me.epoch && state.epoch) {
+        state.me.epoch = state.epoch; lsSet(LS_ME, state.me);
+      }
+      if (isAdmin) {
+        openAdmin();
+      } else {
+        routeParticipant();
+      }
+      startTicker();
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
