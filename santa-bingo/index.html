@@ -1580,6 +1580,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
       var used = 0, left = 0;
       b.items.forEach(function (it, idx) {
         if (b.matched[it.id] || !it.closed) return;
+        if (state.match && state.match.item && state.match.item.id === it.id) return;  /* 정답 확인 중인 칸은 나중에 처리 */
         var rep = cands.shift();
         if (rep) {
           b.items[idx] = { id: rep.id, keyword: rep.keyword, h: rep.h || null, closed: false, answers: (rep.answers && rep.answers.length === 3) ? rep.answers : [] };
@@ -1601,6 +1602,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     var changed = false;
     b.items.forEach(function (it) {
       if (b.matched[it.id]) return;
+      /* 지금 정답 확인 중인 칸은 폴링이 먼저 마감으로 보더라도 잠시 건드리지 않는다 (방금 맞힌 정답이 교체로 사라지지 않게) */
+      if (state.match && state.match.item && state.match.item.id === it.id) return;
       var should = closedIds.indexOf(it.id) >= 0;
       if (should && !it.closed) { it.closed = true; changed = true; }
       else if (!should && it.closed) { it.closed = false; changed = true; }
