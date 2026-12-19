@@ -1,13 +1,13 @@
 /**
  * ============================================================================
- *  🎅 산타 프로젝트 빙고 DB API  v1.0
+ *  🎅 산타 프로젝트 빙고 DB API  v1.1
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
  *   1. https://script.google.com → 새 프로젝트
  *   2. 이 파일 내용 전체를 Code.gs 에 붙여넣기 (기존 내용 지우고)
  *   3. 저장 → 배포 → 새 배포 → 유형 "웹 앱"
- *        · 설명: santa-bingo v1.0
+ *        · 설명: santa-bingo v1.1
  *        · 다음 사용자로 실행: 나 (whi2hn@gmail.com)
  *        · 액세스 권한: 모든 사용자  ← 현장에서 QR로 들어온 참가자가 쓸 수 있어야 함
  *   4. 배포 후 나오는 웹 앱 URL(…/exec)을 복사
@@ -15,9 +15,11 @@
  *      "Apps Script URL 연결" 칸에 붙여넣거나, index.html 상단 API_URL 상수에 넣고 푸시
  *   6. 코드를 고칠 때마다 배포 → 배포 관리 → 수정(새 버전)으로 버전을 올려야 반영됩니다.
  *
- *  [시트]  SPREADSHEET_ID 스프레드시트의 participants / bingos / config 탭을 그대로 씁니다.
- *    · participants : id | name | keyword | createdAt
+ *  [시트]  SPREADSHEET_ID 스프레드시트의 participants / bingos / config / claims 탭을 씁니다.
+ *    · participants : id | name | keyword | createdAt | hobby | goal2027 | greeting
+ *                     (keyword = “1. 취미\n2. 2027 목표\n3. 인사” 합본 · 기존 1칸 참가자는 keyword 하나만 있어도 그대로 읽힘)
  *    · bingos       : name | lines | completedAt
+ *    · claims       : targetId | targetName | claimantId | claimantName | claimedAt   (v1.1 · 정답 인정 기록)
  *    · config       : key | value | updatedAt
  *        - status    : collecting(키워드 수집 중) | playing(빙고 진행 중)
  *        - goalLines : 목표 빙고 줄 수 (기본 2)
@@ -26,18 +28,20 @@
  *        - adminPin  : 진행자 PIN (기본 1225)
  *        - nameSalt  : 이름 해시용 솔트 (자동 생성 · 바꾸지 마세요)
  *        - epoch     : 초기화 세대 번호 (resetAll 때마다 +1)
+ *        - maxClaims : 한 사람의 키워드가 정답으로 인정되는 최대 인원 (기본 2 · 0 = 제한 없음 · 1~50)
  *    탭·헤더·기본값이 없으면 첫 요청 때 자동으로 만듭니다. 헤더(1행)는 바꾸지 마세요.
  *
  *  [API]  (GET 은 읽기 전용 action 만 허용)
- *    GET/POST  action=ping          버전 · 상태 · 참여자 수 · epoch
- *    GET/POST  action=board&id=…    다른 참가자 키워드 목록 {id, keyword, h} — 이름은 안 내려감
- *    GET/POST  action=verifyMatch&id=…&guess=…  정답이면 이름 반환
- *    GET/POST  action=adminData&pin=…            전체 이름+키워드 · 빙고 달성 순위표
- *    POST register    {id?, name, keyword}       등록/수정 (같은 이름이면 그 사람 행을 갱신)
+ *    GET/POST  action=ping          버전 · 상태 · 참여자 수 · epoch · maxClaims · closed(마감된 id 목록)
+ *    GET/POST  action=board&id=…    다른 참가자 키워드 목록 {id, keyword, h, closed, answers:[취미, 목표, 인사]} — 이름은 안 내려감
+ *    GET/POST  action=verifyMatch&id=…&guess=…[&claimantId=…]  정답이면 이름 반환 + 정답 인정 1회 기록
+ *              (선착순 maxClaims명이 이미 맞혔으면 {ok:true, correct:false, closed:true} 반환 · GET 은 기록하지 않음)
+ *    GET/POST  action=adminData&pin=…            전체 이름+문답(3개)+정답 인정 횟수 · 빙고 달성 순위표
+ *    POST register    {id?, name, hobby, goal2027, greeting}  등록/수정 (기존 단일 keyword 도 계속 허용)
  *    POST reportBingo {id?, name, lines}         빙고 줄 수 기록 · 목표 첫 달성 시각 저장
  *    POST setStatus   {pin, status}              collecting ↔ playing
- *    POST resetAll    {pin}                      참가자·빙고 기록 전체 삭제 (설정은 유지)
- *    POST saveConfig  {pin, title?, subtitle?, hintsText?, goalLines?, adminPin?}
+ *    POST resetAll    {pin}                      참가자·빙고·정답 인정 기록 전체 삭제 (설정은 유지)
+ *    POST saveConfig  {pin, title?, subtitle?, hintsText?, goalLines?, maxClaims?, adminPin?}
  *
  *  [정답 확인 방식]
  *    board 는 이름 대신 해시(h = SHA-256(nameSalt + "|" + 정규화한 이름))만 내려줍니다.
@@ -48,12 +52,13 @@
  */
 
 var SPREADSHEET_ID = "1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc";
-var API_VERSION = "1.0";
+var API_VERSION = "1.1";
 var TZ = "Asia/Seoul";
 
 var SHEETS = {
-  participants: ["id", "name", "keyword", "createdAt"],
+  participants: ["id", "name", "keyword", "createdAt", "hobby", "goal2027", "greeting"],
   bingos: ["name", "lines", "completedAt"],
+  claims: ["targetId", "targetName", "claimantId", "claimantName", "claimedAt"],
   config: ["key", "value", "updatedAt"]
 };
 
@@ -67,8 +72,9 @@ var DEFAULT_HINTS = [
 var DEFAULT_CONFIG = {
   status: "collecting",
   goalLines: "2",
+  maxClaims: "2",
   title: "산타 프로젝트 빙고",
-  subtitle: "이름과 나를 소개하는 키워드 하나만 적어 주세요",
+  subtitle: "이름과 세 가지 질문에 짧게 답해 주세요 (취미 · 2027 목표 · 인사 한마디)",
   hints: DEFAULT_HINTS,
   adminPin: "1225",
   nameSalt: "",
@@ -76,8 +82,12 @@ var DEFAULT_CONFIG = {
 };
 
 var NAME_MAX = 20;      // 이름 최대 글자 수(코드 포인트 기준)
-var KEYWORD_MAX = 30;   // 키워드 최대 글자 수
+var KEYWORD_MAX = 30;   // 키워드 최대 글자 수 (예전 1칸 방식 호환)
+var HOBBY_MAX = 20;     // 1. 취미
+var GOAL_MAX = 24;      // 2. 2027 목표
+var GREETING_MAX = 24;  // 3. 인사 한마디
 var HINTS_MAX_LINES = 6;
+var MAX_CLAIMS_MAX = 50; // maxClaims 상한 (0 = 제한 없음)
 
 /* ─────────────────────────────  진입점  ───────────────────────────── */
 
@@ -88,7 +98,7 @@ function doGet(e) {
     if (action !== "ping" && action !== "board" && action !== "verifyMatch" && action !== "adminData") {
       return json_({ ok: false, error: "GET 은 읽기 전용 action(ping · board · verifyMatch · adminData)만 됩니다", code: "get_only" });
     }
-    return json_(route_(action, p));
+    return json_(route_(action, p, true));
   } catch (err) {
     return json_({ ok: false, error: String((err && err.message) || err), code: "exception" });
   }
@@ -113,7 +123,7 @@ function doPost(e) {
 
     var res;
     try {
-      res = route_(action, body);
+      res = route_(action, body, false);
     } finally {
       if (locked) { try { lock.releaseLock(); } catch (re) {} }
     }
@@ -123,11 +133,11 @@ function doPost(e) {
   }
 }
 
-function route_(action, b) {
+function route_(action, b, readOnly) {
   switch (action) {
     case "ping":         return actPing_();
     case "board":        return actBoard_(b.id);
-    case "verifyMatch":  return actVerifyMatch_(b.id, b.guess);
+    case "verifyMatch":  return actVerifyMatch_(b.id, b.guess, b.claimantId, readOnly);
     case "adminData":    return actAdminData_(b.pin);
     case "register":     return actRegister_(b);
     case "reportBingo":  return actReportBingo_(b);
@@ -144,47 +154,111 @@ function route_(action, b) {
 function actPing_() {
   var cfg = readConfig_();
   var n = readParticipants_().length;
+  var counts = claimCounts_();
   return {
     ok: true, version: API_VERSION, status: cfg.status, count: n, goalLines: cfg.goalLines,
-    title: cfg.title, epoch: cfg.epoch, serverTime: nowStr_()
+    title: cfg.title, epoch: cfg.epoch, maxClaims: cfg.maxClaims,
+    closed: closedIds_(counts, cfg.maxClaims), serverTime: nowStr_()
   };
 }
 
 function actBoard_(id) {
   var cfg = readConfig_();
   var list = readParticipants_();
+  var counts = claimCounts_();
   var sid = String(id == null ? "" : id);
   var items = [];
   for (var i = 0; i < list.length; i++) {
     var p = list[i];
     if (sid && p.id === sid) continue;
-    items.push({ id: p.id, keyword: p.keyword, h: hashName_(p.name, cfg.nameSalt) });
+    var c = counts[p.id] || 0;
+    items.push({ id: p.id, keyword: p.keyword, h: hashName_(p.name, cfg.nameSalt), closed: isClosed_(c, cfg.maxClaims), answers: p.answers });
   }
   return {
     ok: true, version: API_VERSION, status: cfg.status, count: list.length, goalLines: cfg.goalLines,
     title: cfg.title, subtitle: cfg.subtitle, hints: hintsParse_(cfg.hints), epoch: cfg.epoch,
+    maxClaims: cfg.maxClaims, closed: closedIds_(counts, cfg.maxClaims),
     salt: cfg.nameSalt, items: items, serverTime: nowStr_()
   };
 }
 
-function actVerifyMatch_(id, guess) {
+/*
+ * 정답 확인 + 선착순 정답 인정(v1.1)
+ *  - 한 사람(대상 id)의 키워드는 전체 통틀어 최대 maxClaims명까지만 정답 인정된다.
+ *  - 이미 정원이 찾은 칸은 correct:false + closed:true 로 응답한다(WRONG 과 구분).
+ *  - 같은 사람이 같은 대상을 다시 확인하면 중복 기록 없이 correct:true.
+ *  - GET(readOnly)은 정답 여부·마감 여부만 확인하고 기록하지 않는다.
+ */
+function actVerifyMatch_(id, guess, claimantId, readOnly) {
   var sid = String(id == null ? "" : id);
   if (!sid) return { ok: false, code: "noid", error: "칸 정보가 없어요" };
+  var cfg = readConfig_();
   var list = readParticipants_();
   var p = null;
   for (var i = 0; i < list.length; i++) if (list[i].id === sid) { p = list[i]; break; }
   if (!p) return { ok: false, code: "noid", error: "이미 초기화된 참가자예요" };
+
+  var max = cfg.maxClaims;
+  var cid = String(claimantId == null ? "" : claimantId).trim();
+  var claims = readClaims_();
+  var count = 0, already = false;
+  for (var j = 0; j < claims.length; j++) {
+    if (claims[j].targetId !== sid) continue;
+    count++;
+    if (cid && claims[j].claimantId === cid) already = true;
+  }
+
+  if (already) {
+    return { ok: true, correct: true, name: p.name, already: true, claims: count, maxClaims: max };
+  }
+  if (max > 0 && count >= max) {
+    return {
+      ok: true, correct: false, closed: true, code: "closed",
+      error: "이미 선착순 " + max + "명이 먼저 맞혀 마감된 칸이에요",
+      claims: count, maxClaims: max
+    };
+  }
+
   var ok = normName_(guess) === normName_(p.name) && normName_(guess) !== "";
-  return ok ? { ok: true, correct: true, name: p.name } : { ok: true, correct: false };
+  if (!ok) return { ok: true, correct: false, claims: count, maxClaims: max };
+
+  var remaining = max > 0 ? Math.max(0, max - (count + 1)) : null;
+  if (readOnly) {
+    return { ok: true, correct: true, name: p.name, claims: count, maxClaims: max, remaining: remaining, readonly: true };
+  }
+
+  var cname = "";
+  if (cid) {
+    for (var k = 0; k < list.length; k++) if (list[k].id === cid) { cname = list[k].name; break; }
+  }
+  sheet_("claims").appendRow([sid, p.name, cid, cname, nowStr_()]);
+  return { ok: true, correct: true, name: p.name, claims: count + 1, maxClaims: max, remaining: remaining };
 }
 
 function actRegister_(b) {
   var name = cleanName_(b.name);
-  var keyword = cleanKeyword_(b.keyword);
   if (!name) return { ok: false, code: "name", error: "이름을 입력해 주세요" };
   if (charLen_(name) > NAME_MAX) return { ok: false, code: "name_long", error: "이름은 " + NAME_MAX + "자 이하로 적어 주세요" };
-  if (!keyword) return { ok: false, code: "keyword", error: "키워드를 입력해 주세요" };
-  if (charLen_(keyword) > KEYWORD_MAX) return { ok: false, code: "keyword_long", error: "키워드는 " + KEYWORD_MAX + "자 이하로 적어 주세요" };
+
+  /* v1.1 문답 3개(취미 · 2027 목표 · 인사 한마디). 예전 1칸(client)의 keyword 만 보내는 요청도 계속 받아 준다. */
+  var isNew = (b.hobby !== undefined || b.goal2027 !== undefined || b.greeting !== undefined);
+  var hobby = "", goal = "", greet = "", keyword = "";
+  if (isNew) {
+    hobby = cleanKeyword_(b.hobby);
+    goal = cleanKeyword_(b.goal2027);
+    greet = cleanKeyword_(b.greeting);
+    if (!hobby) return { ok: false, code: "hobby", error: "1. 취미를 입력해 주세요" };
+    if (!goal) return { ok: false, code: "goal2027", error: "2. 2027 목표를 입력해 주세요" };
+    if (!greet) return { ok: false, code: "greeting", error: "3. 인사 한마디를 입력해 주세요" };
+    if (charLen_(hobby) > HOBBY_MAX) return { ok: false, code: "hobby_long", error: "취미는 " + HOBBY_MAX + "자 이하로 적어 주세요" };
+    if (charLen_(goal) > GOAL_MAX) return { ok: false, code: "goal_long", error: "2027 목표는 " + GOAL_MAX + "자 이하로 적어 주세요" };
+    if (charLen_(greet) > GREETING_MAX) return { ok: false, code: "greeting_long", error: "인사 한마디는 " + GREETING_MAX + "자 이하로 적어 주세요" };
+    keyword = composeKeyword_(hobby, goal, greet);
+  } else {
+    keyword = cleanKeyword_(b.keyword);
+    if (!keyword) return { ok: false, code: "keyword", error: "키워드를 입력해 주세요" };
+    if (charLen_(keyword) > KEYWORD_MAX) return { ok: false, code: "keyword_long", error: "키워드는 " + KEYWORD_MAX + "자 이하로 적어 주세요" };
+  }
 
   var cfg = readConfig_();
   var list = readParticipants_();
@@ -203,17 +277,19 @@ function actRegister_(b) {
   /* 내 id 로 들어왔는데 이름을 이미 있는 다른 사람 이름으로 바꾼 경우 → 그 이름의 행을 쓴다(중복 방지) */
   if (byId && byName && byName.id !== byId.id) target = byName;
 
+  var out = { ok: true, name: name, keyword: keyword, hobby: hobby, goal2027: goal, greeting: greet,
+              answers: (isNew ? [hobby, goal, greet] : []), epoch: cfg.epoch };
   if (target) {
     sh.getRange(target.row, 2, 1, 2).setValues([[name, keyword]]);
-    return {
-      ok: true, id: target.id, name: name, keyword: keyword, updated: true,
-      createdAt: target.createdAt, count: list.length, epoch: cfg.epoch
-    };
+    sh.getRange(target.row, 5, 1, 3).setValues([[hobby, goal, greet]]);
+    out.id = target.id; out.updated = true; out.createdAt = target.createdAt; out.count = list.length;
+    return out;
   }
 
   var id = "p" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
-  sh.appendRow([id, name, keyword, now]);
-  return { ok: true, id: id, name: name, keyword: keyword, updated: false, createdAt: now, count: list.length + 1, epoch: cfg.epoch };
+  sh.appendRow([id, name, keyword, now, hobby, goal, greet]);
+  out.id = id; out.updated = false; out.createdAt = now; out.count = list.length + 1;
+  return out;
 }
 
 function actReportBingo_(b) {
@@ -278,9 +354,16 @@ function actAdminData_(pin) {
     return { ok: false, code: "pin", error: "PIN이 맞지 않아요" };
   }
   var list = readParticipants_();
+  var counts = claimCounts_();
+  var claims = readClaims_();
   var participants = [];
   for (var i = 0; i < list.length; i++) {
-    participants.push({ id: list[i].id, name: list[i].name, keyword: list[i].keyword, createdAt: list[i].createdAt });
+    var c = counts[list[i].id] || 0;
+    participants.push({
+      id: list[i].id, name: list[i].name, keyword: list[i].keyword, createdAt: list[i].createdAt,
+      hobby: list[i].hobby, goal2027: list[i].goal2027, greeting: list[i].greeting, answers: list[i].answers,
+      claims: c, closed: isClosed_(c, cfg.maxClaims)
+    });
   }
   var bsh = sheet_("bingos");
   var last = bsh.getLastRow();
@@ -300,6 +383,7 @@ function actAdminData_(pin) {
 
   return {
     ok: true, version: API_VERSION, status: cfg.status, count: list.length, goalLines: cfg.goalLines,
+    maxClaims: cfg.maxClaims, claimCount: claims.length,
     title: cfg.title, subtitle: cfg.subtitle, hints: hintsParse_(cfg.hints), hintsText: cfg.hints,
     epoch: cfg.epoch, participants: participants, achievers: achievers, progress: progress,
     serverTime: nowStr_()
@@ -338,9 +422,14 @@ function actResetAll_(b) {
 
   var epoch = String((parseInt(cfg.epoch, 10) || 1) + 1);
   var now = nowStr_();
+  /* 정답 인정 기록도 함께 초기화 (epoch 상승으로 참가자 폰도 새 판으로 복귀) */
+  var csh = sheet_("claims");
+  var cLast = csh.getLastRow();
+  var nC = readClaims_().length;
+  if (cLast >= 2) csh.getRange(2, 1, cLast - 1, SHEETS.claims.length).clearContent();
   setConfigValue_("epoch", epoch, now);
   setConfigValue_("status", "collecting", now);
-  return { ok: true, clearedParticipants: nP, clearedBingos: nB, epoch: epoch, status: "collecting" };
+  return { ok: true, clearedParticipants: nP, clearedBingos: nB, clearedClaims: nC, epoch: epoch, status: "collecting" };
 }
 
 function actSaveConfig_(b) {
@@ -379,6 +468,11 @@ function actSaveConfig_(b) {
     var g = parseInt(b.goalLines, 10);
     if (!(g >= 1 && g <= 8)) return { ok: false, code: "goal", error: "목표 줄 수는 1~8 사이로 정해 주세요" };
     setConfigValue_("goalLines", String(g), now); out.goalLines = g;
+  }
+  if (b.maxClaims !== undefined) {
+    var mc = parseInt(b.maxClaims, 10);
+    if (isNaN(mc) || mc < 0 || mc > MAX_CLAIMS_MAX) return { ok: false, code: "maxClaims", error: "한 사람당 정답 인정 횟수는 0~" + MAX_CLAIMS_MAX + " 사이로 정해 주세요 (0 = 제한 없음)" };
+    setConfigValue_("maxClaims", String(mc), now); out.maxClaims = mc;
   }
   if (b.adminPin !== undefined) {
     var pn = String(b.adminPin == null ? "" : b.adminPin).trim();
@@ -467,6 +561,7 @@ function ensureAllSheets_() {
   sheet_("participants");
   sheet_("bingos");
   sheet_("config");
+  sheet_("claims");
 }
 
 /* config 탭을 key → value 맵으로 읽고, 빠진 기본값은 채워 넣는다. */
@@ -504,9 +599,12 @@ function readConfig_() {
 
   var goal = parseInt(map.goalLines, 10);
   if (!(goal >= 1 && goal <= 8)) goal = 2;
+  var maxClaims = parseInt(map.maxClaims, 10);
+  if (isNaN(maxClaims) || maxClaims < 0 || maxClaims > MAX_CLAIMS_MAX) maxClaims = 2;
   return {
     status: map.status === "playing" ? "playing" : "collecting",
     goalLines: goal,
+    maxClaims: maxClaims,
     title: map.title || DEFAULT_CONFIG.title,
     subtitle: map.subtitle === undefined ? DEFAULT_CONFIG.subtitle : map.subtitle,
     hints: map.hints || DEFAULT_HINTS,
@@ -529,6 +627,7 @@ function setConfigValue_(key, value, now) {
 }
 
 function readParticipants_() {
+  ensureParticipantHeader_();
   var sh = sheet_("participants");
   var last = sh.getLastRow();
   if (last < 2) return [];
@@ -539,7 +638,87 @@ function readParticipants_() {
     var name = String(vals[i][1] == null ? "" : vals[i][1]).trim();
     var keyword = String(vals[i][2] == null ? "" : vals[i][2]).trim();
     if (!id && !name && !keyword) continue;
-    out.push({ row: i + 2, id: id, name: name, keyword: keyword, createdAt: fmtTime_(vals[i][3]) });
+    /* v1.1 문답 3열 — 예전 1칸 행은 비어 있어서 answers=[] (keyword 로 표시) */
+    var hobby = String(vals[i][4] == null ? "" : vals[i][4]).trim();
+    var goal = String(vals[i][5] == null ? "" : vals[i][5]).trim();
+    var greet = String(vals[i][6] == null ? "" : vals[i][6]).trim();
+    var answers = (hobby || goal || greet) ? [hobby, goal, greet] : [];
+    out.push({
+      row: i + 2, id: id, name: name, keyword: keyword, createdAt: fmtTime_(vals[i][3]),
+      hobby: hobby, goal2027: goal, greeting: greet, answers: answers
+    });
+  }
+  return out;
+}
+
+/* v1.1 문답 합본 문자열 — keyword 열·예전 client 표시용 */
+function composeKeyword_(hobby, goal, greet) {
+  return "1. " + hobby + "\n2. " + goal + "\n3. " + greet;
+}
+
+/* 기존 시트(4열: id·name·keyword·createdAt)의 1행 헤더를 건드리지 않고 빈 새 열 이름만 채워 넣는다 */
+var __participantHeaderChecked = false;
+function ensureParticipantHeader_() {
+  if (__participantHeaderChecked) return;
+  __participantHeaderChecked = true;
+  var hs = SHEETS.participants;
+  var sh = sheet_("participants");
+  var cur = sh.getRange(1, 1, 1, hs.length).getValues()[0];
+  var need = false, write = [];
+  for (var i = 0; i < hs.length; i++) {
+    var v = String(cur[i] == null ? "" : cur[i]).trim();
+    if (!v) { write.push(hs[i]); need = true; }
+    else write.push(cur[i]);
+  }
+  if (!need) return;
+  sh.getRange(1, 1, 1, hs.length).setValues([write]);
+  sh.getRange(1, 1, 1, hs.length).setFontWeight("bold");
+}
+
+/* ─────────────────────────────  정답 인정 기록 (v1.1)  ───────────────────────────── */
+
+function readClaims_() {
+  var sh = sheet_("claims");
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var vals = sh.getRange(2, 1, last - 1, SHEETS.claims.length).getValues();
+  var out = [];
+  for (var i = 0; i < vals.length; i++) {
+    var tid = String(vals[i][0] == null ? "" : vals[i][0]).trim();
+    var cid = String(vals[i][2] == null ? "" : vals[i][2]).trim();
+    if (!tid && !cid) continue;
+    out.push({
+      targetId: tid, targetName: String(vals[i][1] == null ? "" : vals[i][1]).trim(),
+      claimantId: cid, claimantName: String(vals[i][3] == null ? "" : vals[i][3]).trim(),
+      claimedAt: fmtTime_(vals[i][4])
+    });
+  }
+  return out;
+}
+
+/* targetId → 정답 인정 횟수 맵 */
+function claimCounts_() {
+  var claims = readClaims_();
+  var m = {};
+  for (var i = 0; i < claims.length; i++) {
+    var t = claims[i].targetId;
+    if (!t) continue;
+    m[t] = (m[t] || 0) + 1;
+  }
+  return m;
+}
+
+function isClosed_(count, maxClaims) {
+  return maxClaims > 0 && count >= maxClaims;
+}
+
+/* 마감된 대상 id 목록 (maxClaims = 0 이면 항상 빈 배열) */
+function closedIds_(counts, maxClaims) {
+  var out = [];
+  if (!(maxClaims > 0)) return out;
+  for (var k in counts) {
+    if (!counts.hasOwnProperty(k)) continue;
+    if (counts[k] >= maxClaims) out.push(k);
   }
   return out;
 }
