@@ -1,13 +1,13 @@
 /**
  * ============================================================================
- *  🎅 산타 프로젝트 빙고 DB API  v1.1
+ *  🎅 산타 프로젝트 빙고 DB API  v1.2
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
  *   1. https://script.google.com → 새 프로젝트
  *   2. 이 파일 내용 전체를 Code.gs 에 붙여넣기 (기존 내용 지우고)
  *   3. 저장 → 배포 → 새 배포 → 유형 "웹 앱"
- *        · 설명: santa-bingo v1.1
+ *        · 설명: santa-bingo v1.2
  *        · 다음 사용자로 실행: 나 (whi2hn@gmail.com)
  *        · 액세스 권한: 모든 사용자  ← 현장에서 QR로 들어온 참가자가 쓸 수 있어야 함
  *   4. 배포 후 나오는 웹 앱 URL(…/exec)을 복사
@@ -16,8 +16,13 @@
  *   6. 코드를 고칠 때마다 배포 → 배포 관리 → 수정(새 버전)으로 버전을 올려야 반영됩니다.
  *
  *  [시트]  SPREADSHEET_ID 스프레드시트의 participants / bingos / config / claims 탭을 씁니다.
- *    · participants : id | name | keyword | createdAt | hobby | goal2027 | greeting
- *                     (keyword = “1. 취미\n2. 2027 목표\n3. 인사” 합본 · 기존 1칸 참가자는 keyword 하나만 있어도 그대로 읽힘)
+ *    · participants : id | name | keyword | createdAt | hobby | best2026 | goal2027
+ *                     · hobby    = 1. 취미
+ *                     · best2026 = 2. 2026년 가장 잘 한 일(기억에 남는 일)
+ *                     · goal2027 = 3. 2027 목표(하고 싶은 것)
+ *                     · keyword  = “1. 취미\n2. 2026년 가장 잘 한 일\n3. 2027 목표” 합본 · 기존 1칸 참가자는 keyword 하나만 있어도 그대로 읽힘
+ *                     · v1.1 시트 헤더(… , hobby, goal2027, greeting)는 첫 요청 때 헤더 이름만
+ *                       (… , hobby, best2026, goal2027)로 바뀝니다. 셀 데이터는 건드리지 않습니다.
  *    · bingos       : name | lines | completedAt
  *    · claims       : targetId | targetName | claimantId | claimantName | claimedAt   (v1.1 · 정답 인정 기록)
  *    · config       : key | value | updatedAt
@@ -28,16 +33,18 @@
  *        - adminPin  : 진행자 PIN (기본 1225)
  *        - nameSalt  : 이름 해시용 솔트 (자동 생성 · 바꾸지 마세요)
  *        - epoch     : 초기화 세대 번호 (resetAll 때마다 +1)
- *        - maxClaims : 한 사람의 키워드가 정답으로 인정되는 최대 인원 (기본 2 · 0 = 제한 없음 · 1~50)
+ *        - maxClaims : 한 사람의 키워드가 정답으로 인정되는 최대 인원 (기본 4 · 0 = 제한 없음 · 1~50)
  *    탭·헤더·기본값이 없으면 첫 요청 때 자동으로 만듭니다. 헤더(1행)는 바꾸지 마세요.
  *
  *  [API]  (GET 은 읽기 전용 action 만 허용)
  *    GET/POST  action=ping          버전 · 상태 · 참여자 수 · epoch · maxClaims · closed(마감된 id 목록)
- *    GET/POST  action=board&id=…    다른 참가자 키워드 목록 {id, keyword, h, closed, answers:[취미, 목표, 인사]} — 이름은 안 내려감
+ *    GET/POST  action=board&id=…    다른 참가자 문답 목록 {id, keyword, h, closed, answers:[취미, 2026년 가장 잘 한 일, 2027 목표]} — 이름은 안 내려감
  *    GET/POST  action=verifyMatch&id=…&guess=…[&claimantId=…]  정답이면 이름 반환 + 정답 인정 1회 기록
  *              (선착순 maxClaims명이 이미 맞혔으면 {ok:true, correct:false, closed:true} 반환 · GET 은 기록하지 않음)
  *    GET/POST  action=adminData&pin=…            전체 이름+문답(3개)+정답 인정 횟수 · 빙고 달성 순위표
- *    POST register    {id?, name, hobby, goal2027, greeting}  등록/수정 (기존 단일 keyword 도 계속 허용)
+ *    POST register    {id?, name, hobby, best2026, goal2027}  등록/수정
+ *                     (v1.1 클라이언트의 {hobby, goal2027, greeting} 은 예전 자리 순서 그대로 받아
+ *                      [취미, 2026년 가장 잘 한 일, 2027 목표] 로 저장 · 예전 단일 keyword 도 계속 허용)
  *    POST reportBingo {id?, name, lines}         빙고 줄 수 기록 · 목표 첫 달성 시각 저장
  *    POST setStatus   {pin, status}              collecting ↔ playing
  *    POST resetAll    {pin}                      참가자·빙고·정답 인정 기록 전체 삭제 (설정은 유지)
@@ -52,11 +59,11 @@
  */
 
 var SPREADSHEET_ID = "1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc";
-var API_VERSION = "1.1";
+var API_VERSION = "1.2";
 var TZ = "Asia/Seoul";
 
 var SHEETS = {
-  participants: ["id", "name", "keyword", "createdAt", "hobby", "goal2027", "greeting"],
+  participants: ["id", "name", "keyword", "createdAt", "hobby", "best2026", "goal2027"],
   bingos: ["name", "lines", "completedAt"],
   claims: ["targetId", "targetName", "claimantId", "claimantName", "claimedAt"],
   config: ["key", "value", "updatedAt"]
@@ -69,12 +76,22 @@ var DEFAULT_HINTS = [
   "오늘 내가 착용한 포인트 | 예: 빨간 비니, 새 운동화, 산타 양말"
 ].join("\n");
 
+var DEFAULT_SUBTITLE = "이름과 세 가지 질문에 짧게 답해 주세요 (취미 · 2026년 가장 잘 한 일 · 2027 목표)";
+
+/* 예전 기본 안내 문구(v1.0 · v1.1) — 시트에 이 값이 남아 있으면 새 문구로 바꿔 내려준다 */
+var LEGACY_SUBTITLES = {
+  "이름과 나를 소개하는 키워드 하나만 적어 주세요": true,
+  "이름과 세 가지 질문에 짧게 답해 주세요 (취미 · 2027 목표 · 인사 한마디)": true
+};
+
+var DEFAULT_MAX_CLAIMS = 4; // 한 사람당 정답 인정 제한 기본값 (히맨 님 결정 · 0 = 제한 없음)
+
 var DEFAULT_CONFIG = {
   status: "collecting",
   goalLines: "2",
-  maxClaims: "2",
+  maxClaims: String(DEFAULT_MAX_CLAIMS),
   title: "산타 프로젝트 빙고",
-  subtitle: "이름과 세 가지 질문에 짧게 답해 주세요 (취미 · 2027 목표 · 인사 한마디)",
+  subtitle: DEFAULT_SUBTITLE,
   hints: DEFAULT_HINTS,
   adminPin: "1225",
   nameSalt: "",
@@ -84,8 +101,9 @@ var DEFAULT_CONFIG = {
 var NAME_MAX = 20;      // 이름 최대 글자 수(코드 포인트 기준)
 var KEYWORD_MAX = 30;   // 키워드 최대 글자 수 (예전 1칸 방식 호환)
 var HOBBY_MAX = 20;     // 1. 취미
-var GOAL_MAX = 24;      // 2. 2027 목표
-var GREETING_MAX = 24;  // 3. 인사 한마디
+var BEST2026_MAX = 28;  // 2. 2026년 가장 잘 한 일(기억에 남는 일)
+var GOAL2027_MAX = 28;  // 3. 2027 목표(하고 싶은 것)
+var LEGACY_SLOT_MAX = 24; // v1.1 클라이언트가 보내는 예전 칸(goal2027 · greeting) 상한
 var HINTS_MAX_LINES = 6;
 var MAX_CLAIMS_MAX = 50; // maxClaims 상한 (0 = 제한 없음)
 
@@ -240,20 +258,35 @@ function actRegister_(b) {
   if (!name) return { ok: false, code: "name", error: "이름을 입력해 주세요" };
   if (charLen_(name) > NAME_MAX) return { ok: false, code: "name_long", error: "이름은 " + NAME_MAX + "자 이하로 적어 주세요" };
 
-  /* v1.1 문답 3개(취미 · 2027 목표 · 인사 한마디). 예전 1칸(client)의 keyword 만 보내는 요청도 계속 받아 준다. */
-  var isNew = (b.hobby !== undefined || b.goal2027 !== undefined || b.greeting !== undefined);
-  var hobby = "", goal = "", greet = "", keyword = "";
+  /* v1.2 문답 3개(1. 취미 · 2. 2026년 가장 잘 한 일 · 3. 2027 목표).
+     · 새 클라이언트: {hobby, best2026, goal2027}
+     · v1.1 클라이언트: {hobby, goal2027, greeting} — 예전 자리 순서 그대로 받아 [취미, 2026년 가장 잘 한 일, 2027 목표] 로 저장
+     · v1.0 클라이언트: {keyword} 하나만 보내는 요청도 계속 받아 준다. */
+  var legacyTuple = (b.best2026 === undefined && b.greeting !== undefined);
+  var isNew = !legacyTuple && (b.hobby !== undefined || b.best2026 !== undefined || b.goal2027 !== undefined);
+  var hobby = "", best = "", goal = "", keyword = "";
   if (isNew) {
     hobby = cleanKeyword_(b.hobby);
+    best = cleanKeyword_(b.best2026);
     goal = cleanKeyword_(b.goal2027);
-    greet = cleanKeyword_(b.greeting);
     if (!hobby) return { ok: false, code: "hobby", error: "1. 취미를 입력해 주세요" };
-    if (!goal) return { ok: false, code: "goal2027", error: "2. 2027 목표를 입력해 주세요" };
-    if (!greet) return { ok: false, code: "greeting", error: "3. 인사 한마디를 입력해 주세요" };
+    if (!best) return { ok: false, code: "best2026", error: "2. 2026년 가장 잘 한 일(기억에 남는 일)을 입력해 주세요" };
+    if (!goal) return { ok: false, code: "goal2027", error: "3. 2027 목표(하고 싶은 것)를 입력해 주세요" };
     if (charLen_(hobby) > HOBBY_MAX) return { ok: false, code: "hobby_long", error: "취미는 " + HOBBY_MAX + "자 이하로 적어 주세요" };
-    if (charLen_(goal) > GOAL_MAX) return { ok: false, code: "goal_long", error: "2027 목표는 " + GOAL_MAX + "자 이하로 적어 주세요" };
-    if (charLen_(greet) > GREETING_MAX) return { ok: false, code: "greeting_long", error: "인사 한마디는 " + GREETING_MAX + "자 이하로 적어 주세요" };
-    keyword = composeKeyword_(hobby, goal, greet);
+    if (charLen_(best) > BEST2026_MAX) return { ok: false, code: "best2026_long", error: "2026년 가장 잘 한 일은 " + BEST2026_MAX + "자 이하로 적어 주세요" };
+    if (charLen_(goal) > GOAL2027_MAX) return { ok: false, code: "goal2027_long", error: "2027 목표는 " + GOAL2027_MAX + "자 이하로 적어 주세요" };
+    keyword = composeKeyword_(hobby, best, goal);
+  } else if (legacyTuple) {
+    hobby = cleanKeyword_(b.hobby);
+    best = cleanKeyword_(b.goal2027);
+    goal = cleanKeyword_(b.greeting);
+    if (!hobby) return { ok: false, code: "hobby", error: "1. 취미를 입력해 주세요" };
+    if (!best) return { ok: false, code: "best2026", error: "2. 2026년 가장 잘 한 일(기억에 남는 일)을 입력해 주세요" };
+    if (!goal) return { ok: false, code: "goal2027", error: "3. 2027 목표(하고 싶은 것)를 입력해 주세요" };
+    if (charLen_(hobby) > HOBBY_MAX) return { ok: false, code: "hobby_long", error: "취미는 " + HOBBY_MAX + "자 이하로 적어 주세요" };
+    if (charLen_(best) > LEGACY_SLOT_MAX) return { ok: false, code: "best2026_long", error: "2026년 가장 잘 한 일은 " + LEGACY_SLOT_MAX + "자 이하로 적어 주세요" };
+    if (charLen_(goal) > LEGACY_SLOT_MAX) return { ok: false, code: "goal2027_long", error: "2027 목표는 " + LEGACY_SLOT_MAX + "자 이하로 적어 주세요" };
+    keyword = composeKeyword_(hobby, best, goal);
   } else {
     keyword = cleanKeyword_(b.keyword);
     if (!keyword) return { ok: false, code: "keyword", error: "키워드를 입력해 주세요" };
@@ -277,17 +310,17 @@ function actRegister_(b) {
   /* 내 id 로 들어왔는데 이름을 이미 있는 다른 사람 이름으로 바꾼 경우 → 그 이름의 행을 쓴다(중복 방지) */
   if (byId && byName && byName.id !== byId.id) target = byName;
 
-  var out = { ok: true, name: name, keyword: keyword, hobby: hobby, goal2027: goal, greeting: greet,
-              answers: (isNew ? [hobby, goal, greet] : []), epoch: cfg.epoch };
+  var out = { ok: true, name: name, keyword: keyword, hobby: hobby, best2026: best, goal2027: goal,
+              answers: ((isNew || legacyTuple) ? [hobby, best, goal] : []), epoch: cfg.epoch };
   if (target) {
     sh.getRange(target.row, 2, 1, 2).setValues([[name, keyword]]);
-    sh.getRange(target.row, 5, 1, 3).setValues([[hobby, goal, greet]]);
+    sh.getRange(target.row, 5, 1, 3).setValues([[hobby, best, goal]]);
     out.id = target.id; out.updated = true; out.createdAt = target.createdAt; out.count = list.length;
     return out;
   }
 
   var id = "p" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
-  sh.appendRow([id, name, keyword, now, hobby, goal, greet]);
+  sh.appendRow([id, name, keyword, now, hobby, best, goal]);
   out.id = id; out.updated = false; out.createdAt = now; out.count = list.length + 1;
   return out;
 }
@@ -361,7 +394,7 @@ function actAdminData_(pin) {
     var c = counts[list[i].id] || 0;
     participants.push({
       id: list[i].id, name: list[i].name, keyword: list[i].keyword, createdAt: list[i].createdAt,
-      hobby: list[i].hobby, goal2027: list[i].goal2027, greeting: list[i].greeting, answers: list[i].answers,
+      hobby: list[i].hobby, best2026: list[i].best2026, goal2027: list[i].goal2027, answers: list[i].answers,
       claims: c, closed: isClosed_(c, cfg.maxClaims)
     });
   }
@@ -600,13 +633,16 @@ function readConfig_() {
   var goal = parseInt(map.goalLines, 10);
   if (!(goal >= 1 && goal <= 8)) goal = 2;
   var maxClaims = parseInt(map.maxClaims, 10);
-  if (isNaN(maxClaims) || maxClaims < 0 || maxClaims > MAX_CLAIMS_MAX) maxClaims = 2;
+  if (isNaN(maxClaims) || maxClaims < 0 || maxClaims > MAX_CLAIMS_MAX) maxClaims = DEFAULT_MAX_CLAIMS;
+  var subtitle = map.subtitle === undefined ? DEFAULT_SUBTITLE : map.subtitle;
+  /* 예전 기본 안내 문구(v1.0 · v1.1)는 시트 값을 건드리지 않고 새 문구로 바꿔 내린다 */
+  if (LEGACY_SUBTITLES[String(subtitle).trim()]) subtitle = DEFAULT_SUBTITLE;
   return {
     status: map.status === "playing" ? "playing" : "collecting",
     goalLines: goal,
     maxClaims: maxClaims,
     title: map.title || DEFAULT_CONFIG.title,
-    subtitle: map.subtitle === undefined ? DEFAULT_CONFIG.subtitle : map.subtitle,
+    subtitle: subtitle,
     hints: map.hints || DEFAULT_HINTS,
     adminPin: String(map.adminPin || DEFAULT_CONFIG.adminPin),
     nameSalt: String(map.nameSalt || ""),
@@ -638,25 +674,27 @@ function readParticipants_() {
     var name = String(vals[i][1] == null ? "" : vals[i][1]).trim();
     var keyword = String(vals[i][2] == null ? "" : vals[i][2]).trim();
     if (!id && !name && !keyword) continue;
-    /* v1.1 문답 3열 — 예전 1칸 행은 비어 있어서 answers=[] (keyword 로 표시) */
+    /* v1.2 문답 3열(hobby · best2026 · goal2027) — 예전 1칸 행은 비어 있어서 answers=[] (keyword 로 표시) */
     var hobby = String(vals[i][4] == null ? "" : vals[i][4]).trim();
-    var goal = String(vals[i][5] == null ? "" : vals[i][5]).trim();
-    var greet = String(vals[i][6] == null ? "" : vals[i][6]).trim();
-    var answers = (hobby || goal || greet) ? [hobby, goal, greet] : [];
+    var best = String(vals[i][5] == null ? "" : vals[i][5]).trim();
+    var goal = String(vals[i][6] == null ? "" : vals[i][6]).trim();
+    var answers = (hobby || best || goal) ? [hobby, best, goal] : [];
     out.push({
       row: i + 2, id: id, name: name, keyword: keyword, createdAt: fmtTime_(vals[i][3]),
-      hobby: hobby, goal2027: goal, greeting: greet, answers: answers
+      hobby: hobby, best2026: best, goal2027: goal, answers: answers
     });
   }
   return out;
 }
 
-/* v1.1 문답 합본 문자열 — keyword 열·예전 client 표시용 */
-function composeKeyword_(hobby, goal, greet) {
-  return "1. " + hobby + "\n2. " + goal + "\n3. " + greet;
+/* v1.2 문답 합본 문자열 — keyword 열·예전 client 표시용 */
+function composeKeyword_(hobby, best, goal) {
+  return "1. " + hobby + "\n2. " + best + "\n3. " + goal;
 }
 
-/* 기존 시트(4열: id·name·keyword·createdAt)의 1행 헤더를 건드리지 않고 빈 새 열 이름만 채워 넣는다 */
+/* 1행 헤더를 v1.2 형식으로 맞춘다. 셀 데이터는 건드리지 않는다.
+   · 기존 4열 시트(v1.0: id·name·keyword·createdAt) → 빈 5~7열 헤더 추가
+   · v1.1 시트(… hobby · goal2027 · greeting) → 6열 goal2027→best2026, 7열 greeting→goal2027 로 이름만 교체 */
 var __participantHeaderChecked = false;
 function ensureParticipantHeader_() {
   if (__participantHeaderChecked) return;
@@ -667,8 +705,10 @@ function ensureParticipantHeader_() {
   var need = false, write = [];
   for (var i = 0; i < hs.length; i++) {
     var v = String(cur[i] == null ? "" : cur[i]).trim();
-    if (!v) { write.push(hs[i]); need = true; }
-    else write.push(cur[i]);
+    if (!v) { write.push(hs[i]); need = true; continue; }
+    if (i === 5 && v === "goal2027") { write.push("best2026"); need = true; continue; }
+    if (i === 6 && v === "greeting") { write.push("goal2027"); need = true; continue; }
+    write.push(cur[i]);
   }
   if (!need) return;
   sh.getRange(1, 1, 1, hs.length).setValues([write]);

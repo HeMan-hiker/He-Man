@@ -86,7 +86,8 @@ body.is-admin .topbar{display:none}
 .field{margin-bottom:15px}
 .field-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;gap:8px}
 .field-head label{font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:.01em}
-.counter{font-size:11.5px;color:var(--ink-mute);font-variant-numeric:tabular-nums;font-weight:600}
+.counter{font-size:11.5px;color:var(--ink-mute);font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;flex:none}
+@media (max-width:359px){.field-head label.q-long{font-size:11.5px;letter-spacing:0}}
 input[type="text"],input[type="password"],input[type="number"],textarea{
   width:100%;border:1.5px solid #E4D8C4;background:#FFFEFA;border-radius:14px;
   font-size:17px;padding:0 15px;height:54px;color:var(--ink);outline:none;
@@ -360,16 +361,16 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
           <input id="inHobby" type="text" maxlength="20" placeholder="예: 주말 캠핑, 카페 투어" autocomplete="off" enterkeyhint="next">
         </div>
         <div class="field">
-          <div class="field-head"><label for="inGoal"><span class="q-no">2</span>2027 목표 (하고 싶은 것)</label><span class="counter" id="goalCount">0 / 24</span></div>
-          <input id="inGoal" type="text" maxlength="24" placeholder="예: 제주 한 달 살기, 10km 완주" autocomplete="off" enterkeyhint="next">
+          <div class="field-head"><label for="inBest" class="q-long"><span class="q-no">2</span>2026년 가장 잘 한 일(기억에 남는 일)</label><span class="counter" id="bestCount">0 / 28</span></div>
+          <input id="inBest" type="text" maxlength="28" placeholder="예: 첫 마라톤 완주, 제주 여행" autocomplete="off" enterkeyhint="next">
         </div>
         <div class="field">
-          <div class="field-head"><label for="inGreet"><span class="q-no">3</span>인사 한마디</label><span class="counter" id="greetCount">0 / 24</span></div>
-          <input id="inGreet" type="text" maxlength="24" placeholder="예: 반가워요! 잘 부탁드려요" autocomplete="off" enterkeyhint="done">
+          <div class="field-head"><label for="inGoal"><span class="q-no">3</span>2027 목표(하고 싶은 것)</label><span class="counter" id="goalCount">0 / 28</span></div>
+          <input id="inGoal" type="text" maxlength="28" placeholder="예: 제주 한 달 살기, 10km 완주" autocomplete="off" enterkeyhint="done">
         </div>
         <div class="form-error" id="entryError" hidden></div>
         <button type="button" class="btn btn-primary" id="btnRegister">등록하고 시작하기 <span>→</span></button>
-        <p class="fine">등록한 세 문답은 다른 참가자들의 빙고판에 <b>1. 취미 · 2. 2027 목표 · 3. 인사 한마디</b> 순서로 보여요.<br>이름은 다른 사람이 내 문답의 주인을 맞혔을 때만 공개돼요.</p>
+        <p class="fine">등록한 세 문답은 다른 참가자들의 빙고판에 <b>1. 취미 · 2. 2026년 가장 잘 한 일 · 3. 2027 목표</b> 순서로 보여요.<br>이름은 다른 사람이 내 문답의 주인을 맞혔을 때만 공개돼요.</p>
         <div class="entry-foot"><button type="button" class="linkbtn" id="btnResume" hidden>이어서 하기 →</button></div>
       </div>
       <p class="view-foot"><span id="entryMode">데모 모드</span> · <button type="button" class="linkbtn" id="linkAdmin1">진행자</button></p>
@@ -395,7 +396,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
       <div class="steps">
         <h3 class="section-title">이렇게 진행돼요</h3>
         <ol class="howto">
-          <li><b>1</b><div><strong>세 문답 모으기</strong><span>모두가 이름과 세 가지 질문(취미 · 2027 목표 · 인사 한마디)에 짧게 답해요.</span></div></li>
+          <li><b>1</b><div><strong>세 문답 모으기</strong><span>모두가 이름과 세 가지 질문(취미 · 2026년 가장 잘 한 일 · 2027 목표)에 짧게 답해요.</span></div></li>
           <li><b>2</b><div><strong>빙고판 열림</strong><span>진행자가 시작하면 내 폰에 3×3 빙고판이 짜잔!</span></div></li>
           <li><b>3</b><div><strong>주인 찾기</strong><span>돌아다니며 “혹시 이 1·2·3 문답 적으신 분?” 하고 물어보고, 칸을 눌러 이름을 맞혀요.</span></div></li>
           <li><b>4</b><div><strong>빙고!</strong><span>가로·세로·대각선 한 줄부터 빙고. 먼저 <span id="howtoGoal">2</span>줄 채운 분께 선물!</span></div></li>
@@ -480,7 +481,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
 
         <section class="admin-sec">
           <div class="sec-head"><h2 class="section-title">참가자 문답 월</h2><span class="sec-count" id="wallCount">0개</span></div>
-          <p class="sec-sub">참가자별 1. 취미 · 2. 2027 목표 · 3. 인사 한마디와 정답 인정 횟수(0/2 · 1/2 · 2/2 마감)를 함께 보여줘요.</p>
+          <p class="sec-sub">참가자별 1. 취미 · 2. 2026년 가장 잘 한 일 · 3. 2027 목표와 정답 인정 횟수(0/4 · 1/4 · 4/4 마감)를 함께 보여줘요.</p>
           <p class="sec-sub" id="claimSummary" hidden></p>
           <div class="wall" id="wall"></div>
         </section>
@@ -511,7 +512,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
                 </div>
                 <div class="field">
                   <div class="field-head"><label for="cfgMaxClaims">한 사람당 정답 인정 수</label></div>
-                  <input id="cfgMaxClaims" type="number" min="0" max="50" value="2" inputmode="numeric">
+                  <input id="cfgMaxClaims" type="number" min="0" max="50" value="4" inputmode="numeric">
                 </div>
               </div>
               <p class="fine" id="cfgMaxNote"></p>
@@ -541,7 +542,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
             </div>
           </details>
         </section>
-        <p class="view-foot">santa-bingo v1.1 · <span id="admMode">데모 모드</span></p>
+        <p class="view-foot">santa-bingo v1.2 · <span id="admMode">데모 모드</span></p>
       </div>
     </section>
   </main>
@@ -609,14 +610,30 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
   var SS_ADMIN = 'santa_bingo_admin_ok_v1';
 
   /* ?demo=1 채워진 데모: 가상 참가자와 시작 빙고판(1줄 완성 + 세로 1칸) */
-  var DEMO_USER = { name: '히맨', hobby: '주말마다 산에서 뛰기', goal2027: '해외 트레일 레이스 완주', greeting: '다 같이 즐겁게 뛰어요!' };
+  var DEMO_USER = { name: '히맨', hobby: '주말마다 산에서 뛰기', best2026: '트레일 러닝 꾸준히 한 것', goal2027: '해외 트레일 레이스 완주' };
   var DEMO_FILL = {
     order: ['demo_1', 'demo_2', 'demo_3', 'demo_4', 'demo_5', 'demo_6', 'demo_7', 'demo_8', 'demo_9'],
     matched: ['demo_1', 'demo_2', 'demo_3', 'demo_4']
   };
 
+  /* 데모·로컬 저장 데이터의 판(버전) — 질문 구성이 바뀌면 올려서 기존 캐시를 자동 재시딩한다 */
+  var DEMO_DATA_VERSION = 3;
+
+  /* 질문별 글자 수 상한 — 1. 취미 20 · 2. 2026년 가장 잘 한 일 28 · 3. 2027 목표 28 */
+  var LIMIT_HOBBY = 20, LIMIT_BEST = 28, LIMIT_GOAL = 28;
+  /* 한 사람당 정답 인정 제한 기본값 — 히맨 님 결정으로 4명 */
+  var DEFAULT_MAX_CLAIMS = 4;
+  /* 재배포 전 v1.1 서버는 2·3번 답을 예전 칸(goal2027·greeting)에 24자 제한으로 받는다 */
+  var LIMIT_V11_SLOT = 24;
+
   var OLD_SUBTITLE = '이름과 나를 소개하는 키워드 하나만 적어 주세요';
-  var NEW_SUBTITLE = '이름과 세 가지 질문에 짧게 답해 주세요 (취미 · 2027 목표 · 인사 한마디)';
+  /* v1.1까지 기본이던 안내 문구 — 시트에 이 값이 남아 있으면 화면에서만 새 문구로 바꿔 보여 준다 */
+  var V11_SUBTITLE = '이름과 세 가지 질문에 짧게 답해 주세요 (취미 · 2027 목표 · 인사 한마디)';
+  var NEW_SUBTITLE = '이름과 세 가지 질문에 짧게 답해 주세요 (취미 · 2026년 가장 잘 한 일 · 2027 목표)';
+  function normalizeSubtitle(s) {
+    var t = String(s == null ? '' : s).trim();
+    return (t === OLD_SUBTITLE || t === V11_SUBTITLE) ? NEW_SUBTITLE : t;
+  }
 
   var DEFAULT_CFG = {
     title: '산타 프로젝트 빙고',
@@ -630,20 +647,20 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
   };
   var DEFAULT_HINTS = parseHints(DEFAULT_CFG.hintsText);
 
-  /* 로컬 데모 모드 기본 참가자 12명 (일반인 친화 3문답: [이름, 취미, 2027 목표, 인사 한마디]) */
+  /* 로컬 데모 모드 기본 참가자 12명 (일반인 친화 3문답: [이름, 취미, 2026년 가장 잘 한 일, 2027 목표]) */
   var SAMPLE_PEOPLE = [
-    ['지은', '주말 캠핑', '제주 한 달 살기', '반가워요!!'],
-    ['민수', '집 근처 산 걷기', '10km 마라톤 완주', '올해도 화이팅!'],
-    ['서연', '카페 투어', '바리스타 자격증 따기', '잘 부탁드려요'],
-    ['도윤', '요리 따라 하기', '해외여행 가기', '반갑습니다!'],
-    ['하은', '빨간 소품 모으기', '전시회 12번 가기', '안녕하세요!'],
-    ['준서', '노래방 가기', '헬스 6개월 다니기', '반가워요~'],
-    ['수아', '식물 키우기', '식물 30개 만들기', '새해 복 많이 받으세요'],
-    ['지호', '퇴근 후 러닝', '첫 하프 마라톤', '가자 2027!'],
-    ['예린', '홈 베이킹', '홈카페 열기', '반갑습니다!'],
-    ['태윤', '비 오는 날 산책', '캠핑 10회 가기', '안녕하세요!'],
-    ['유나', '한 달 두 권 독서', '영어 회화 공부', '잘 부탁해요!'],
-    ['시우', '주말 등산', '100km 트레일 완주', '반가워요!']
+    ['지은', '주말 캠핑', '제주도 한 달 살기', '캠핑카로 동해안 여행'],
+    ['민수', '집 근처 산 걷기', '첫 10km 마라톤 완주', '하프 마라톤 완주'],
+    ['서연', '카페 투어', '바리스타 자격증 취득', '작은 카페 창업 준비'],
+    ['도윤', '요리 따라 하기', '가족과 제주 여행', '해외여행 가기'],
+    ['하은', '빨간 소품 모으기', '전시회 열 번 방문', '나만의 전시회 열기'],
+    ['준서', '노래방 가기', '헬스 6개월 꾸준히', '친구들과 합창 대회'],
+    ['수아', '식물 키우기', '식물 30개 키운 것', '베란다 정원 만들기'],
+    ['지호', '퇴근 후 러닝', '첫 하프 마라톤 완주', '풀코스 마라톤 도전'],
+    ['예린', '홈 베이킹', '케이크 만들기 성공', '홈카페 메뉴 30가지'],
+    ['태윤', '비 오는 날 산책', '캠핑 열 번 간 것', '국립공원 10곳 가기'],
+    ['유나', '한 달 두 권 독서', '책 24권 읽기 성공', '영어 원서 완독하기'],
+    ['시우', '주말 등산', '100km 트레일 완주', '국토대장정 도전']
   ];
 
   var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -651,7 +668,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
 
   /* ────────────────  상태  ──────────────── */
   var state = {
-    mode: 'demo', apiUrl: '', demoFilled: false,
+    mode: 'demo', apiUrl: '', demoFilled: false, serverVersion: '',
     epoch: '', status: 'collecting', count: 0, goalLines: 2, maxClaims: null,
     title: DEFAULT_CFG.title, subtitle: DEFAULT_CFG.subtitle, hints: DEFAULT_HINTS,
     me: null, board: null,
@@ -683,6 +700,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
   function answerList(obj) {
     if (!obj) return null;
     if (obj.answers && obj.answers.length === 3) return obj.answers;
+    if (obj.best2026 !== undefined && (obj.hobby || obj.best2026 || obj.goal2027)) return [obj.hobby || '', obj.best2026 || '', obj.goal2027 || ''];
+    /* v1.1까지 저장한 로컬 값(취미·2027 목표·인사)은 예전 순서 그대로 */
     if (obj.hobby || obj.goal2027 || obj.greeting) return [obj.hobby || '', obj.goal2027 || '', obj.greeting || ''];
     return null;
   }
@@ -766,19 +785,21 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     });
   }
 
-  /* ?demo=1 체험용 가상 정답 인정 기록 — 데모_8(지호)은 이미 2명이 맞혀 마감, 데모_6(준서)은 1명 맞힘(1/2) */
+  /* ?demo=1 체험용 가상 정답 인정 기록 — 데모_8(지호)은 이미 4명이 맞혀 마감(4/4), 데모_6(준서)은 1명 맞힘(1/4) */
   function demoSeedClaims() {
     var now = kstNowStr();
     return [
       { targetId: 'demo_8', targetName: '지호', claimantId: 'demo_10', claimantName: '태윤', claimedAt: now },
       { targetId: 'demo_8', targetName: '지호', claimantId: 'demo_11', claimantName: '유나', claimedAt: now },
+      { targetId: 'demo_8', targetName: '지호', claimantId: 'demo_12', claimantName: '시우', claimedAt: now },
+      { targetId: 'demo_8', targetName: '지호', claimantId: 'demo_9', claimantName: '예린', claimedAt: now },
       { targetId: 'demo_6', targetName: '준서', claimantId: 'demo_11', claimantName: '유나', claimedAt: now }
     ];
   }
 
   function demoPerson(id, p, now) {
     return { id: id, name: p[0], keyword: composeKeyword(p[1], p[2], p[3]), createdAt: now,
-             hobby: p[1], goal2027: p[2], greeting: p[3], answers: [p[1], p[2], p[3]] };
+             hobby: p[1], best2026: p[2], goal2027: p[3], answers: [p[1], p[2], p[3]] };
   }
 
   /* ────────────────────────────────────────────────────────────────
@@ -787,7 +808,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
   function demoSeed() {
     var now = kstNowStr();
     return {
-      ver: 2,
+      ver: DEMO_DATA_VERSION,
       epoch: '1',
       status: 'collecting',
       config: {
@@ -795,7 +816,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
         subtitle: DEFAULT_CFG.subtitle,
         hintsText: DEFAULT_CFG.hintsText,
         goalLines: 2,
-        maxClaims: 2,
+        maxClaims: DEFAULT_MAX_CLAIMS,
         adminPin: DEFAULT_CFG.adminPin
       },
       participants: SAMPLE_PEOPLE.map(function (p, i) { return demoPerson('demo_' + (i + 1), p, now); }),
@@ -809,12 +830,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
   function demoLoad() {
     var key = demoDbKey();
     var db = lsGet(key);
-    if (!db || !db.participants || !db.config || db.ver !== 2) { db = demoSeed(); lsSet(key, db); return db; }
+    if (!db || !db.participants || !db.config || db.ver !== DEMO_DATA_VERSION) { db = demoSeed(); lsSet(key, db); return db; }
     if (!db.config.title) db.config.title = DEFAULT_CFG.title;
     if (db.config.subtitle === undefined) db.config.subtitle = DEFAULT_CFG.subtitle;
     if (!db.config.hintsText) db.config.hintsText = DEFAULT_CFG.hintsText;
     if (!db.config.goalLines) db.config.goalLines = 2;
-    if (db.config.maxClaims === undefined || db.config.maxClaims === null) db.config.maxClaims = 2;
+    if (db.config.maxClaims === undefined || db.config.maxClaims === null) db.config.maxClaims = DEFAULT_MAX_CLAIMS;
     if (!db.config.adminPin) db.config.adminPin = DEFAULT_CFG.adminPin;
     if (!db.claims) db.claims = demoSeedClaims();
     if (!db.epoch) db.epoch = '1';
@@ -825,7 +846,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
 
   function demoMax(db) {
     var m = parseInt(db.config.maxClaims, 10);
-    if (isNaN(m) || m < 0 || m > 50) m = 2;
+    if (isNaN(m) || m < 0 || m > 50) m = DEFAULT_MAX_CLAIMS;
     return m;
   }
   function demoClaimCounts(db) {
@@ -872,23 +893,31 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
         var name = cleanName(payload.name);
         if (!name) { res = { ok: false, code: 'name', error: '이름을 입력해 주세요' }; break; }
         if (cplen(name) > 20) { res = { ok: false, code: 'name_long', error: '이름은 20자 이하로 적어 주세요' }; break; }
-        var isNew = (payload.hobby !== undefined || payload.goal2027 !== undefined || payload.greeting !== undefined);
-        var hobby = '', goalV = '', greetV = '', keyword = '';
+        var legacyTuple = (payload.best2026 === undefined && payload.greeting !== undefined);
+        var isNew = !legacyTuple && (payload.hobby !== undefined || payload.best2026 !== undefined || payload.goal2027 !== undefined);
+        var hobby = '', bestV = '', goalV = '', keyword = '';
         if (isNew) {
-          hobby = cleanKeyword(payload.hobby); goalV = cleanKeyword(payload.goal2027); greetV = cleanKeyword(payload.greeting);
+          hobby = cleanKeyword(payload.hobby); bestV = cleanKeyword(payload.best2026); goalV = cleanKeyword(payload.goal2027);
           if (!hobby) { res = { ok: false, code: 'hobby', error: '1. 취미를 입력해 주세요' }; break; }
-          if (!goalV) { res = { ok: false, code: 'goal2027', error: '2. 2027 목표를 입력해 주세요' }; break; }
-          if (!greetV) { res = { ok: false, code: 'greeting', error: '3. 인사 한마디를 입력해 주세요' }; break; }
-          if (cplen(hobby) > 20) { res = { ok: false, code: 'hobby_long', error: '취미는 20자 이하로 적어 주세요' }; break; }
-          if (cplen(goalV) > 24) { res = { ok: false, code: 'goal_long', error: '2027 목표는 24자 이하로 적어 주세요' }; break; }
-          if (cplen(greetV) > 24) { res = { ok: false, code: 'greeting_long', error: '인사 한마디는 24자 이하로 적어 주세요' }; break; }
-          keyword = composeKeyword(hobby, goalV, greetV);
+          if (!bestV) { res = { ok: false, code: 'best2026', error: '2. 2026년 가장 잘 한 일(기억에 남는 일)을 입력해 주세요' }; break; }
+          if (!goalV) { res = { ok: false, code: 'goal2027', error: '3. 2027 목표(하고 싶은 것)를 입력해 주세요' }; break; }
+          if (cplen(hobby) > LIMIT_HOBBY) { res = { ok: false, code: 'hobby_long', error: '취미는 ' + LIMIT_HOBBY + '자 이하로 적어 주세요' }; break; }
+          if (cplen(bestV) > LIMIT_BEST) { res = { ok: false, code: 'best2026_long', error: '2026년 가장 잘 한 일은 ' + LIMIT_BEST + '자 이하로 적어 주세요' }; break; }
+          if (cplen(goalV) > LIMIT_GOAL) { res = { ok: false, code: 'goal2027_long', error: '2027 목표는 ' + LIMIT_GOAL + '자 이하로 적어 주세요' }; break; }
+          keyword = composeKeyword(hobby, bestV, goalV);
+        } else if (legacyTuple) {
+          /* v1.1 형식(취미·목표·인사)으로 온 요청은 세 답을 순서대로 새 칸(취미·2026·2027)에 저장 */
+          hobby = cleanKeyword(payload.hobby); bestV = cleanKeyword(payload.goal2027); goalV = cleanKeyword(payload.greeting);
+          if (!hobby) { res = { ok: false, code: 'hobby', error: '1. 취미를 입력해 주세요' }; break; }
+          if (!bestV) { res = { ok: false, code: 'best2026', error: '2. 2026년 가장 잘 한 일(기억에 남는 일)을 입력해 주세요' }; break; }
+          if (!goalV) { res = { ok: false, code: 'goal2027', error: '3. 2027 목표(하고 싶은 것)를 입력해 주세요' }; break; }
+          keyword = composeKeyword(hobby, bestV, goalV);
         } else {
           keyword = cleanKeyword(payload.keyword);
           if (!keyword) { res = { ok: false, code: 'keyword', error: '키워드를 입력해 주세요' }; break; }
           if (cplen(keyword) > 30) { res = { ok: false, code: 'keyword_long', error: '키워드는 30자 이하로 적어 주세요' }; break; }
         }
-        var answers = isNew ? [hobby, goalV, greetV] : [];
+        var answers = (isNew || legacyTuple) ? [hobby, bestV, goalV] : [];
         var wantId = String(payload.id || '');
         var byId = null, byName = null;
         db.participants.forEach(function (p) {
@@ -898,15 +927,15 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
         var target = byId || byName;
         if (byId && byName && byId.id !== byName.id) target = byName;
         if (target) {
-          target.name = name; target.keyword = keyword; target.hobby = hobby; target.goal2027 = goalV; target.greeting = greetV; target.answers = answers;
+          target.name = name; target.keyword = keyword; target.hobby = hobby; target.best2026 = bestV; target.goal2027 = goalV; target.answers = answers;
           demoSave(db);
-          res = { ok: true, id: target.id, name: name, keyword: keyword, hobby: hobby, goal2027: goalV, greeting: greetV, answers: answers, updated: true, createdAt: target.createdAt, count: db.participants.length, epoch: db.epoch };
+          res = { ok: true, id: target.id, name: name, keyword: keyword, hobby: hobby, best2026: bestV, goal2027: goalV, answers: answers, updated: true, createdAt: target.createdAt, count: db.participants.length, epoch: db.epoch };
           break;
         }
         var id = 'demo_u' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
         var nowS = kstNowStr();
-        db.participants.push({ id: id, name: name, keyword: keyword, createdAt: nowS, hobby: hobby, goal2027: goalV, greeting: greetV, answers: answers }); demoSave(db);
-        res = { ok: true, id: id, name: name, keyword: keyword, hobby: hobby, goal2027: goalV, greeting: greetV, answers: answers, updated: false, createdAt: nowS, count: db.participants.length, epoch: db.epoch };
+        db.participants.push({ id: id, name: name, keyword: keyword, createdAt: nowS, hobby: hobby, best2026: bestV, goal2027: goalV, answers: answers }); demoSave(db);
+        res = { ok: true, id: id, name: name, keyword: keyword, hobby: hobby, best2026: bestV, goal2027: goalV, answers: answers, updated: false, createdAt: nowS, count: db.participants.length, epoch: db.epoch };
         break;
       }
 
@@ -980,7 +1009,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
           ok: true, version: 'demo', status: db.status, count: db.participants.length, goalLines: goal,
           title: db.config.title, subtitle: db.config.subtitle, hints: parseHints(db.config.hintsText),
           hintsText: db.config.hintsText, epoch: db.epoch, maxClaims: amax, claimCount: (db.claims || []).length,
-          participants: db.participants.map(function (p) { return { id: p.id, name: p.name, keyword: p.keyword, createdAt: p.createdAt, hobby: p.hobby || '', goal2027: p.goal2027 || '', greeting: p.greeting || '', answers: p.answers || [], claims: acnt[p.id] || 0, closed: demoIsClosed(acnt[p.id] || 0, amax) }; }),
+          participants: db.participants.map(function (p) { return { id: p.id, name: p.name, keyword: p.keyword, createdAt: p.createdAt, hobby: p.hobby || '', best2026: p.best2026 || '', goal2027: p.goal2027 || '', answers: p.answers || [], claims: acnt[p.id] || 0, closed: demoIsClosed(acnt[p.id] || 0, amax) }; }),
           achievers: ach2, progress: prog, serverTime: kstNowStr()
         };
         break;
@@ -1137,10 +1166,11 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
 
   function applyMeta(d) {
     if (!d) return;
+    if (d.version !== undefined && d.version !== null) state.serverVersion = String(d.version);
     if (d.title) state.title = d.title;
     if (d.subtitle !== undefined && d.subtitle !== null) {
-      /* 예전 기본 안내 문구는 새 3문답 안내로 바꿔 보여 준다 (시트 설정을 건드리지 않음) */
-      state.subtitle = (String(d.subtitle).trim() === OLD_SUBTITLE) ? NEW_SUBTITLE : d.subtitle;
+      /* 예전 기본 안내 문구(v1.0·v1.1)는 새 3문답 안내로 바꿔 보여 준다 (시트 설정을 건드리지 않음) */
+      state.subtitle = normalizeSubtitle(d.subtitle);
     }
     if (d.goalLines) state.goalLines = Number(d.goalLines) || state.goalLines || 2;
     if (d.maxClaims !== undefined && d.maxClaims !== null) {
@@ -1153,6 +1183,25 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     if (d.epoch) state.epoch = String(d.epoch);
     applyTexts();
     updatePill();
+    applyAnswerLimits();
+  }
+
+  /* ── 서버 버전에 따른 2·3번 글자 수 상한 — v1.2 서버·데모는 28자, 재배포 전 v1.1 서버는 24자 ── */
+  function serverVersionNum() {
+    if (state.demoFilled || state.mode !== 'live') return 999;
+    var m = /^(\d+)\.(\d+)/.exec(String(state.serverVersion || '').trim());
+    return m ? (parseInt(m[1], 10) * 100 + parseInt(m[2], 10)) : 0;
+  }
+  function serverIsV12() { return serverVersionNum() >= 102; }
+  function answerLimits() {
+    return serverIsV12() ? { hobby: LIMIT_HOBBY, best: LIMIT_BEST, goal: LIMIT_GOAL }
+                         : { hobby: LIMIT_HOBBY, best: LIMIT_V11_SLOT, goal: LIMIT_V11_SLOT };
+  }
+  function noteServerVersion(d) {
+    if (d && d.version !== undefined && d.version !== null) {
+      var vv = String(d.version);
+      if (vv !== state.serverVersion) { state.serverVersion = vv; applyAnswerLimits(); }
+    }
   }
 
   function limitOn() { return state.maxClaims !== null && state.maxClaims > 0; }
@@ -1160,10 +1209,18 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
 
   /* ────────────────  Step 1 : 입장  ──────────────── */
   function updateCounters() {
+    var L = answerLimits();
     $('nameCount').textContent = cplen($('inName').value) + ' / 20';
-    $('hobbyCount').textContent = cplen($('inHobby').value) + ' / 20';
-    $('goalCount').textContent = cplen($('inGoal').value) + ' / 24';
-    $('greetCount').textContent = cplen($('inGreet').value) + ' / 24';
+    $('hobbyCount').textContent = cplen($('inHobby').value) + ' / ' + L.hobby;
+    $('bestCount').textContent = cplen($('inBest').value) + ' / ' + L.best;
+    $('goalCount').textContent = cplen($('inGoal').value) + ' / ' + L.goal;
+  }
+  function applyAnswerLimits() {
+    var L = answerLimits();
+    if ($('inHobby')) $('inHobby').setAttribute('maxlength', String(L.hobby));
+    if ($('inBest')) $('inBest').setAttribute('maxlength', String(L.best));
+    if ($('inGoal')) $('inGoal').setAttribute('maxlength', String(L.goal));
+    updateCounters();
   }
   function entryErr(msg, input) {
     var err = $('entryError');
@@ -1177,15 +1234,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
   }
   function showEntry() {
     showView('entry');
-    if (state.me) {
-      $('inName').value = state.me.name || '';
-      $('inHobby').value = state.me.hobby || state.me.keyword || '';
-      $('inGoal').value = state.me.goal2027 || '';
-      $('inGreet').value = state.me.greeting || '';
-    } else {
-      $('inName').value = ''; $('inHobby').value = ''; $('inGoal').value = ''; $('inGreet').value = '';
-    }
-    updateCounters();
+    var mans = state.me ? (answerList(state.me) || [state.me.keyword || '', '', '']) : ['', '', ''];
+    $('inName').value = state.me ? (state.me.name || '') : '';
+    $('inHobby').value = mans[0] || '';
+    $('inBest').value = mans[1] || '';
+    $('inGoal').value = mans[2] || '';
+    applyAnswerLimits();
     entryErr(null);
     $('btnResume').hidden = !state.me;
     applyTexts();
@@ -1194,24 +1248,31 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
 
   function submitRegister() {
     if (state.registerBusy) return;
-    var nameEl = $('inName'), hobEl = $('inHobby'), goalEl = $('inGoal'), greetEl = $('inGreet');
-    var name = cleanName(nameEl.value), hobby = cleanKeyword(hobEl.value), goal = cleanKeyword(goalEl.value), greet = cleanKeyword(greetEl.value);
+    var nameEl = $('inName'), hobEl = $('inHobby'), bestEl = $('inBest'), goalEl = $('inGoal');
+    var name = cleanName(nameEl.value), hobby = cleanKeyword(hobEl.value), best = cleanKeyword(bestEl.value), goal = cleanKeyword(goalEl.value);
+    var L = answerLimits();
     entryErr(null);
-    [nameEl, hobEl, goalEl, greetEl].forEach(function (el) { el.classList.remove('invalid'); });
+    [nameEl, hobEl, bestEl, goalEl].forEach(function (el) { el.classList.remove('invalid'); });
     if (!name) { entryErr('이름을 입력해 주세요', nameEl); return; }
     if (cplen(name) > 20) { entryErr('이름은 20자 이하로 적어 주세요', nameEl); return; }
     if (!hobby) { entryErr('1. 취미를 입력해 주세요', hobEl); return; }
-    if (cplen(hobby) > 20) { entryErr('취미는 20자 이하로 적어 주세요', hobEl); return; }
-    if (!goal) { entryErr('2. 2027 목표를 입력해 주세요', goalEl); return; }
-    if (cplen(goal) > 24) { entryErr('2027 목표는 24자 이하로 적어 주세요', goalEl); return; }
-    if (!greet) { entryErr('3. 인사 한마디를 입력해 주세요', greetEl); return; }
-    if (cplen(greet) > 24) { entryErr('인사 한마디는 24자 이하로 적어 주세요', greetEl); return; }
+    if (cplen(hobby) > L.hobby) { entryErr('취미는 ' + L.hobby + '자 이하로 적어 주세요', hobEl); return; }
+    if (!best) { entryErr('2. 2026년 가장 잘 한 일(기억에 남는 일)을 입력해 주세요', bestEl); return; }
+    if (cplen(best) > L.best) { entryErr('2026년 가장 잘 한 일은 ' + L.best + '자 이하로 적어 주세요', bestEl); return; }
+    if (!goal) { entryErr('3. 2027 목표(하고 싶은 것)를 입력해 주세요', goalEl); return; }
+    if (cplen(goal) > L.goal) { entryErr('2027 목표는 ' + L.goal + '자 이하로 적어 주세요', goalEl); return; }
 
     state.registerBusy = true;
     var btn = $('btnRegister');
     setBusy(btn, true, '등록 중…');
-    /* keyword 도 함께 보내 예전 v1.0 서버에서도 등록되게 호환 유지 (새 서버는 3문답을 그대로 저장) */
-    var payload = { name: name, hobby: hobby, goal2027: goal, greeting: greet, keyword: legacyCompose(hobby, goal, greet) };
+    /* keyword 합본도 함께 보내 예전 v1.0 서버에서도 등록되게 호환 유지.
+       재배포 전 v1.1 서버에는 2·3번 답을 예전 칸(goal2027·greeting)에 순서대로 넣어 보낸다. */
+    var payload = { name: name, keyword: legacyCompose(hobby, best, goal) };
+    if (serverIsV12()) {
+      payload.hobby = hobby; payload.best2026 = best; payload.goal2027 = goal;
+    } else if (serverVersionNum() >= 101) {
+      payload.hobby = hobby; payload.goal2027 = best; payload.greeting = goal;
+    }
     if (state.me && state.me.id) payload.id = state.me.id;
 
     apiCall('register', payload, 'POST').then(function (res) {
@@ -1221,7 +1282,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
       }
       state.me = {
         id: res.id, name: res.name, keyword: res.keyword,
-        hobby: res.hobby || hobby, goal2027: res.goal2027 || goal, greeting: res.greeting || greet,
+        hobby: hobby, best2026: best, goal2027: goal,
         epoch: res.epoch || state.epoch
       };
       lsSet(meKey(), state.me);
@@ -1680,7 +1741,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
       items: items, matched: matched, goalAt: '', rank: 0, maxLines: 1, celebrated: false, createdAt: now
     };
   }
-  /* 데모 체험: 이미 맞힌 칸은 히맨의 정답 인정 1회로 기록해 두어 진행자 보드의 1/2 표시와 맞춘다 */
+  /* 데모 체험: 이미 맞힌 칸은 히맨의 정답 인정 1회로 기록해 두어 진행자 보드의 1/4 표시와 맞춘다 */
   function demoEnsureMyClaims(board) {
     if (!board || !state.me) return;
     var db = demoLoad();
@@ -1708,11 +1769,11 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
         demoLoad().participants.forEach(function (p) { if (p.id === me.id) cur = p; });
       }
       if (cur) {
-        state.me = { id: cur.id, name: cur.name, keyword: cur.keyword, hobby: cur.hobby, goal2027: cur.goal2027, greeting: cur.greeting, epoch: me.epoch || state.epoch };
+        state.me = { id: cur.id, name: cur.name, keyword: cur.keyword, hobby: cur.hobby, best2026: cur.best2026, goal2027: cur.goal2027, epoch: me.epoch || state.epoch };
         return null;
       }
-      return demoCall('register', { name: DEMO_USER.name, hobby: DEMO_USER.hobby, goal2027: DEMO_USER.goal2027, greeting: DEMO_USER.greeting }).then(function (r) {
-        state.me = { id: r.id, name: r.name, keyword: r.keyword, hobby: r.hobby, goal2027: r.goal2027, greeting: r.greeting, epoch: r.epoch || state.epoch };
+      return demoCall('register', { name: DEMO_USER.name, hobby: DEMO_USER.hobby, best2026: DEMO_USER.best2026, goal2027: DEMO_USER.goal2027 }).then(function (r) {
+        state.me = { id: r.id, name: r.name, keyword: r.keyword, hobby: r.hobby, best2026: r.best2026, goal2027: r.goal2027, epoch: r.epoch || state.epoch };
         lsSet(LS_DEMO_ME, state.me);
         return null;
       });
@@ -1780,6 +1841,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     }
     apiCall('ping', {}, 'GET').then(function (d) {
       if (!d || !d.ok) { done(); return; }
+      noteServerVersion(d);
       state.count = Number(d.count) || 0;
       state.status = d.status || state.status;
       if (d.goalLines) state.goalLines = Number(d.goalLines) || state.goalLines;
@@ -1845,7 +1907,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     } else {
       mb.innerHTML = '🟡 <b>로컬 데모 모드</b> — 이 브라우저에만 저장돼요. 참가자 폰과 함께 쓰려면 아래 <b>Apps Script 연결 설정</b>에서 웹 앱 URL을 넣어 주세요.';
     }
-    $('admMode').textContent = live ? '실서버 연결 · ' + state.apiUrl.replace(/^https:\/\//, '').substring(0, 42) + '…' : '데모 모드';
+    $('admMode').textContent = live ? '실서버 연결 · ' + state.apiUrl.replace(/^https:\/\//, '').substring(0, 42) + '…' + (state.serverVersion ? ' · 서버 v' + state.serverVersion : '') : '데모 모드';
     $('cfgApi').value = state.apiUrl || '';
   }
   function pinErr(msg) {
@@ -1860,6 +1922,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
         state.adminPin = pin;
         state.adminUnlocked = true;
         try { sessionStorage.setItem(SS_ADMIN, pin); } catch (e) {}
+        noteServerVersion(d);
         state.status = d.status; state.count = d.count; state.goalLines = d.goalLines || state.goalLines;
         if (d.epoch) state.epoch = String(d.epoch);
         renderAdmin(d);
@@ -1881,6 +1944,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
     if (!state.adminPin) return Promise.resolve(null);
     return apiCall('adminData', { pin: state.adminPin }, 'POST').then(function (d) {
       if (d && d.ok) {
+        noteServerVersion(d);
         state.status = d.status; state.count = d.count; state.goalLines = d.goalLines || state.goalLines;
         if (d.epoch) state.epoch = String(d.epoch);
         renderAdmin(d);
@@ -1925,7 +1989,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
           ? '한 사람당 선착순 ' + maxC + '명까지만 정답 인정 · 마감 ' + ps.filter(function (p) { return p.closed; }).length + '명'
           : '한 사람당 정답 제한 없음(0)') + ' · 지금까지 정답 인정 ' + (d.claimCount !== undefined ? d.claimCount : 0) + '회';
       } else {
-        cs.textContent = '한 사람당 정답 인정 제한은 Apps Script를 새 버전(v1.1)으로 다시 배포하면 이 화면에 표시돼요.';
+        cs.textContent = '한 사람당 정답 인정 제한은 Apps Script를 새 버전(v1.2)으로 다시 배포하면 이 화면에 표시돼요.';
       }
     }
     if (!ps.length) {
@@ -1981,14 +2045,14 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
 
   function fillAdminForms(d) {
     $('cfgTitle').value = d.title || '';
-    var sub = d.subtitle === OLD_SUBTITLE ? NEW_SUBTITLE : (d.subtitle || '');
+    var sub = normalizeSubtitle(d.subtitle || '');
     $('cfgSub').value = sub;
     $('cfgGoal').value = d.goalLines || 2;
     var hasMax = (d.maxClaims !== undefined && d.maxClaims !== null);
     $('cfgMaxClaims').value = hasMax ? d.maxClaims : '';
     $('cfgMaxNote').textContent = hasMax
       ? '같은 사람의 키워드는 선착순 이 숫자만큼만 정답으로 인정돼요. 0 = 제한 없음.'
-      : '지금 연결된 서버는 아직 v1.0이라 이 설정이 적용되지 않아요. Apps Script를 새 버전(v1.1)으로 다시 배포하면 쓸 수 있어요.';
+      : '지금 연결된 서버는 아직 v1.0이라 이 설정이 적용되지 않아요. Apps Script를 새 버전(v1.2)으로 다시 배포하면 쓸 수 있어요.';
     $('cfgPin').value = '';
   }
 
@@ -2023,12 +2087,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(184,51,42,.12)
   function bind() {
     $('inName').addEventListener('input', updateCounters);
     $('inHobby').addEventListener('input', updateCounters);
+    $('inBest').addEventListener('input', updateCounters);
     $('inGoal').addEventListener('input', updateCounters);
-    $('inGreet').addEventListener('input', updateCounters);
     $('inName').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('inHobby').focus(); } });
-    $('inHobby').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('inGoal').focus(); } });
-    $('inGoal').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('inGreet').focus(); } });
-    $('inGreet').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitRegister(); } });
+    $('inHobby').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('inBest').focus(); } });
+    $('inBest').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('inGoal').focus(); } });
+    $('inGoal').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitRegister(); } });
     $('btnRegister').addEventListener('click', submitRegister);
     $('btnResume').addEventListener('click', function () { routeParticipant(); });
 
