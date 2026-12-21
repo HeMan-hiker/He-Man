@@ -1,13 +1,13 @@
 /**
  * ============================================================================
- *  🎅 산타 프로젝트 빙고 DB API  v1.2
+ *  🎅 산타 프로젝트 빙고 DB API  v1.3
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
  *   1. https://script.google.com → 새 프로젝트
  *   2. 이 파일 내용 전체를 Code.gs 에 붙여넣기 (기존 내용 지우고)
  *   3. 저장 → 배포 → 새 배포 → 유형 "웹 앱"
- *        · 설명: santa-bingo v1.2
+ *        · 설명: santa-bingo v1.3
  *        · 다음 사용자로 실행: 나 (whi2hn@gmail.com)
  *        · 액세스 권한: 모든 사용자  ← 현장에서 QR로 들어온 참가자가 쓸 수 있어야 함
  *   4. 배포 후 나오는 웹 앱 URL(…/exec)을 복사
@@ -16,7 +16,8 @@
  *   6. 코드를 고칠 때마다 배포 → 배포 관리 → 수정(새 버전)으로 버전을 올려야 반영됩니다.
  *
  *  [시트]  SPREADSHEET_ID 스프레드시트의 participants / bingos / config / claims 탭을 씁니다.
- *    · participants : id | name | keyword | createdAt | hobby | best2026 | goal2027
+ *    · participants : id | name | keyword | createdAt | hobby | best2026 | goal2027 | team
+ *                     · team     = v1.3 팀(조) 번호 1~5 (최소 5칸 오픈 시 자동 배정 · 빈 칸 = 미배정)
  *                     · hobby    = 1. 취미
  *                     · best2026 = 2. 2026년 가장 잘 한 일(기억에 남는 일)
  *                     · goal2027 = 3. 2027 목표(하고 싶은 것)
@@ -34,14 +35,18 @@
  *        - nameSalt  : 이름 해시용 솔트 (자동 생성 · 바꾸지 마세요)
  *        - epoch     : 초기화 세대 번호 (resetAll 때마다 +1)
  *        - maxClaims : 한 사람의 키워드가 정답으로 인정되는 최대 인원 (기본 4 · 0 = 제한 없음 · 1~50)
+ *        - teamCount : v1.3 팀(조) 수 (기본 5 · 2~10 · 시트에서 바꿀 수 있음)
  *    탭·헤더·기본값이 없으면 첫 요청 때 자동으로 만듭니다. 헤더(1행)는 바꾸지 마세요.
  *
  *  [API]  (GET 은 읽기 전용 action 만 허용)
- *    GET/POST  action=ping          버전 · 상태 · 참여자 수 · epoch · maxClaims · closed(마감된 id 목록)
+ *    GET/POST  action=ping&id=…     버전 · 상태 · 참여자 수 · epoch · maxClaims · closed(마감된 id 목록) · teamCount · teamMinOpened · (id 있으면) team
  *    GET/POST  action=board&id=…    다른 참가자 문답 목록 {id, keyword, h, closed, answers:[취미, 2026년 가장 잘 한 일, 2027 목표]} — 이름은 안 내려감
+ *                                   + teamCount · teamMinOpened · (id 본인의) team
  *    GET/POST  action=verifyMatch&id=…&guess=…[&claimantId=…]  정답이면 이름 반환 + 정답 인정 1회 기록
  *              (선착순 maxClaims명이 이미 맞혔으면 {ok:true, correct:false, closed:true} 반환 · GET 은 기록하지 않음)
- *    GET/POST  action=adminData&pin=…            전체 이름+문답(3개)+정답 인정 횟수 · 빙고 달성 순위표
+ *    GET/POST  action=adminData&pin=…            전체 이름+문답(3개)+정답 인정 횟수+팀 · 빙고 달성 순위표 · teamSummary(1~teamCount조 명단·인원수, unassigned)
+ *    POST assignTeam  {id, name?, openedCount}  v1.3 최소 5칸 오픈 확인 후 팀(1~teamCount) 배정 — 이미 있으면 기존 팀 반환
+ *                                              {ok, team, teamLabel, already, teamCount} · 5칸 미만이면 {ok:false, code:"need_opened"}
  *    POST register    {id?, name, hobby, best2026, goal2027}  등록/수정
  *                     (v1.1 클라이언트의 {hobby, goal2027, greeting} 은 예전 자리 순서 그대로 받아
  *                      [취미, 2026년 가장 잘 한 일, 2027 목표] 로 저장 · 예전 단일 keyword 도 계속 허용)
@@ -59,11 +64,11 @@
  */
 
 var SPREADSHEET_ID = "1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc";
-var API_VERSION = "1.2";
+var API_VERSION = "1.3";
 var TZ = "Asia/Seoul";
 
 var SHEETS = {
-  participants: ["id", "name", "keyword", "createdAt", "hobby", "best2026", "goal2027"],
+  participants: ["id", "name", "keyword", "createdAt", "hobby", "best2026", "goal2027", "team"],
   bingos: ["name", "lines", "completedAt"],
   claims: ["targetId", "targetName", "claimantId", "claimantName", "claimedAt"],
   config: ["key", "value", "updatedAt"]
@@ -85,11 +90,15 @@ var LEGACY_SUBTITLES = {
 };
 
 var DEFAULT_MAX_CLAIMS = 4; // 한 사람당 정답 인정 제한 기본값 (히맨 님 결정 · 0 = 제한 없음)
+var DEFAULT_TEAM_COUNT = 5; // v1.3 팀(조) 수 기본값
+var TEAM_COUNT_MIN = 2, TEAM_COUNT_MAX = 10;
+var TEAM_MIN_OPENED = 5;    // 팀 공개 최소 오픈 칸 수 (v1.3)
 
 var DEFAULT_CONFIG = {
   status: "collecting",
   goalLines: "2",
   maxClaims: String(DEFAULT_MAX_CLAIMS),
+  teamCount: String(DEFAULT_TEAM_COUNT),
   title: "산타 프로젝트 빙고",
   subtitle: DEFAULT_SUBTITLE,
   hints: DEFAULT_HINTS,
@@ -106,6 +115,7 @@ var GOAL2027_MAX = 28;  // 3. 2027 목표(하고 싶은 것)
 var LEGACY_SLOT_MAX = 24; // v1.1 클라이언트가 보내는 예전 칸(goal2027 · greeting) 상한
 var HINTS_MAX_LINES = 6;
 var MAX_CLAIMS_MAX = 50; // maxClaims 상한 (0 = 제한 없음)
+var TEAM_COL = 8;       // participants 탭 team 열 (id name keyword createdAt hobby best2026 goal2027 team)
 
 /* ─────────────────────────────  진입점  ───────────────────────────── */
 
@@ -153,10 +163,11 @@ function doPost(e) {
 
 function route_(action, b, readOnly) {
   switch (action) {
-    case "ping":         return actPing_();
+    case "ping":         return actPing_(b.id);
     case "board":        return actBoard_(b.id);
     case "verifyMatch":  return actVerifyMatch_(b.id, b.guess, b.claimantId, readOnly);
     case "adminData":    return actAdminData_(b.pin);
+    case "assignTeam":   return actAssignTeam_(b);
     case "register":     return actRegister_(b);
     case "reportBingo":  return actReportBingo_(b);
     case "setStatus":    return actSetStatus_(b);
@@ -169,15 +180,24 @@ function route_(action, b, readOnly) {
 
 /* ─────────────────────────────  동작  ───────────────────────────── */
 
-function actPing_() {
+function actPing_(id) {
   var cfg = readConfig_();
-  var n = readParticipants_().length;
+  var list = readParticipants_();
   var counts = claimCounts_();
-  return {
-    ok: true, version: API_VERSION, status: cfg.status, count: n, goalLines: cfg.goalLines,
+  var res = {
+    ok: true, version: API_VERSION, status: cfg.status, count: list.length, goalLines: cfg.goalLines,
     title: cfg.title, epoch: cfg.epoch, maxClaims: cfg.maxClaims,
+    teamCount: cfg.teamCount, teamMinOpened: TEAM_MIN_OPENED,
     closed: closedIds_(counts, cfg.maxClaims), serverTime: nowStr_()
   };
+  var sid = String(id == null ? "" : id).trim();
+  if (sid) {
+    res.team = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === sid) { res.team = parseInt(list[i].team, 10) || 0; break; }
+    }
+  }
+  return res;
 }
 
 function actBoard_(id) {
@@ -186,9 +206,10 @@ function actBoard_(id) {
   var counts = claimCounts_();
   var sid = String(id == null ? "" : id);
   var items = [];
+  var myTeam = 0;
   for (var i = 0; i < list.length; i++) {
     var p = list[i];
-    if (sid && p.id === sid) continue;
+    if (sid && p.id === sid) { myTeam = parseInt(p.team, 10) || 0; continue; }
     var c = counts[p.id] || 0;
     items.push({ id: p.id, keyword: p.keyword, h: hashName_(p.name, cfg.nameSalt), closed: isClosed_(c, cfg.maxClaims), answers: p.answers });
   }
@@ -196,7 +217,92 @@ function actBoard_(id) {
     ok: true, version: API_VERSION, status: cfg.status, count: list.length, goalLines: cfg.goalLines,
     title: cfg.title, subtitle: cfg.subtitle, hints: hintsParse_(cfg.hints), epoch: cfg.epoch,
     maxClaims: cfg.maxClaims, closed: closedIds_(counts, cfg.maxClaims),
+    teamCount: cfg.teamCount, teamMinOpened: TEAM_MIN_OPENED, team: myTeam,
     salt: cfg.nameSalt, items: items, serverTime: nowStr_()
+  };
+}
+
+/*
+ * 팀(조) 배정 (v1.3)
+ *  - 최소 TEAM_MIN_OPENED(5)칸을 오픈(정답 인정)한 참가자에게 팀을 영구 배정한다.
+ *  - 이미 team 이 있으면 다시 요청해도 바뀌지 않고 기존 팀을 돌려준다.
+ *  - 현재 참가자들의 팀 분포를 세어 가장 인원이 적은 팀(들) 중 하나를 랜덤으로 뽑는다
+ *    → 전체 인원을 몰라도 팀별 인원 차이가 항상 최대 1명 이내로 유지된다.
+ *  - 오픈 칸 수는 claims 탭에서 claimantId = 나, targetId 가 중복되지 않는 건수로 서버가 직접 센다.
+ *    (claims 에 claimantId 가 하나도 없는 아주 예전 데이터일 때만 클라이언트 openedCount 로 대체 확인)
+ */
+function actAssignTeam_(b) {
+  var cfg = readConfig_();
+  var tc = cfg.teamCount;
+  var list = readParticipants_();
+  var sid = String(b.id == null ? "" : b.id).trim();
+  var who = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === sid) { who = list[i]; break; }
+  if (!who && b.name) {
+    var nN = normName_(b.name);
+    for (var j = 0; j < list.length; j++) if (normName_(list[j].name) === nN) { who = list[j]; break; }
+  }
+  if (!who) return { ok: false, code: "noid", error: "등록된 참가자를 찾을 수 없어요" };
+
+  var cur = parseInt(who.team, 10) || 0;
+  if (cur >= 1 && cur <= tc) {
+    return { ok: true, team: cur, teamLabel: cur + "조", already: true, teamCount: tc };
+  }
+
+  var claims = readClaims_();
+  var seen = {}, opened = 0, anyClaimant = false;
+  for (var k = 0; k < claims.length; k++) {
+    var cid = claims[k].claimantId, tid = claims[k].targetId;
+    if (cid) anyClaimant = true;
+    if (cid === who.id && tid && !seen[tid]) { seen[tid] = true; opened++; }
+  }
+  var clientOpened = parseInt(b.openedCount, 10) || 0;
+  var enough = (opened >= TEAM_MIN_OPENED) || (clientOpened >= TEAM_MIN_OPENED && !anyClaimant);
+  if (!enough) {
+    return {
+      ok: false, code: "need_opened",
+      error: "최소 " + TEAM_MIN_OPENED + "칸을 오픈하면 팀이 공개돼요",
+      opened: opened, need: TEAM_MIN_OPENED, teamCount: tc
+    };
+  }
+
+  var counts = {};
+  for (var t = 1; t <= tc; t++) counts[t] = 0;
+  for (var m = 0; m < list.length; m++) {
+    var pt = parseInt(list[m].team, 10) || 0;
+    if (pt >= 1 && pt <= tc) counts[pt]++;
+  }
+  var min = Infinity;
+  for (var t1 = 1; t1 <= tc; t1++) if (counts[t1] < min) min = counts[t1];
+  var cands = [];
+  for (var t2 = 1; t2 <= tc; t2++) if (counts[t2] === min) cands.push(t2);
+  var team = cands[Math.floor(Math.random() * cands.length)];
+
+  sheet_("participants").getRange(who.row, TEAM_COL, 1, 1).setValues([[team]]);
+  who.team = team;
+  return { ok: true, team: team, teamLabel: team + "조", already: false, teamCount: tc, opened: opened, counts: counts };
+}
+
+/* 진행자 보드용 팀 배정 현황 (1~teamCount조 명단·인원수 + 미배정 명단) */
+function buildTeamSummary_(list, tc) {
+  var teams = [];
+  for (var t = 1; t <= tc; t++) teams.push({ team: t, label: t + "조", count: 0, members: [] });
+  var unassigned = [];
+  var assigned = 0;
+  for (var i = 0; i < list.length; i++) {
+    var p = list[i];
+    var pt = parseInt(p.team, 10) || 0;
+    if (pt >= 1 && pt <= tc) {
+      teams[pt - 1].members.push({ id: p.id, name: p.name });
+      teams[pt - 1].count++;
+      assigned++;
+    } else {
+      unassigned.push({ id: p.id, name: p.name });
+    }
+  }
+  return {
+    teamCount: tc, minOpened: TEAM_MIN_OPENED, teams: teams, unassigned: unassigned,
+    assignedCount: assigned, unassignedCount: unassigned.length
   };
 }
 
@@ -316,12 +422,14 @@ function actRegister_(b) {
     sh.getRange(target.row, 2, 1, 2).setValues([[name, keyword]]);
     sh.getRange(target.row, 5, 1, 3).setValues([[hobby, best, goal]]);
     out.id = target.id; out.updated = true; out.createdAt = target.createdAt; out.count = list.length;
+    out.team = parseInt(target.team, 10) || 0;
     return out;
   }
 
   var id = "p" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
-  sh.appendRow([id, name, keyword, now, hobby, best, goal]);
+  sh.appendRow([id, name, keyword, now, hobby, best, goal, ""]);
   out.id = id; out.updated = false; out.createdAt = now; out.count = list.length + 1;
+  out.team = 0;
   return out;
 }
 
@@ -395,7 +503,7 @@ function actAdminData_(pin) {
     participants.push({
       id: list[i].id, name: list[i].name, keyword: list[i].keyword, createdAt: list[i].createdAt,
       hobby: list[i].hobby, best2026: list[i].best2026, goal2027: list[i].goal2027, answers: list[i].answers,
-      claims: c, closed: isClosed_(c, cfg.maxClaims)
+      claims: c, closed: isClosed_(c, cfg.maxClaims), team: parseInt(list[i].team, 10) || 0
     });
   }
   var bsh = sheet_("bingos");
@@ -417,6 +525,8 @@ function actAdminData_(pin) {
   return {
     ok: true, version: API_VERSION, status: cfg.status, count: list.length, goalLines: cfg.goalLines,
     maxClaims: cfg.maxClaims, claimCount: claims.length,
+    teamCount: cfg.teamCount, teamMinOpened: TEAM_MIN_OPENED,
+    teamSummary: buildTeamSummary_(list, cfg.teamCount),
     title: cfg.title, subtitle: cfg.subtitle, hints: hintsParse_(cfg.hints), hintsText: cfg.hints,
     epoch: cfg.epoch, participants: participants, achievers: achievers, progress: progress,
     serverTime: nowStr_()
@@ -634,6 +744,8 @@ function readConfig_() {
   if (!(goal >= 1 && goal <= 8)) goal = 2;
   var maxClaims = parseInt(map.maxClaims, 10);
   if (isNaN(maxClaims) || maxClaims < 0 || maxClaims > MAX_CLAIMS_MAX) maxClaims = DEFAULT_MAX_CLAIMS;
+  var teamCount = parseInt(map.teamCount, 10);
+  if (isNaN(teamCount) || teamCount < TEAM_COUNT_MIN || teamCount > TEAM_COUNT_MAX) teamCount = DEFAULT_TEAM_COUNT;
   var subtitle = map.subtitle === undefined ? DEFAULT_SUBTITLE : map.subtitle;
   /* 예전 기본 안내 문구(v1.0 · v1.1)는 시트 값을 건드리지 않고 새 문구로 바꿔 내린다 */
   if (LEGACY_SUBTITLES[String(subtitle).trim()]) subtitle = DEFAULT_SUBTITLE;
@@ -641,6 +753,7 @@ function readConfig_() {
     status: map.status === "playing" ? "playing" : "collecting",
     goalLines: goal,
     maxClaims: maxClaims,
+    teamCount: teamCount,
     title: map.title || DEFAULT_CONFIG.title,
     subtitle: subtitle,
     hints: map.hints || DEFAULT_HINTS,
@@ -679,9 +792,11 @@ function readParticipants_() {
     var best = String(vals[i][5] == null ? "" : vals[i][5]).trim();
     var goal = String(vals[i][6] == null ? "" : vals[i][6]).trim();
     var answers = (hobby || best || goal) ? [hobby, best, goal] : [];
+    /* v1.3 team 열 — 숫자면 팀 번호, 빈 칸이면 0(미배정) */
+    var team = parseInt(vals[i][7], 10) || 0;
     out.push({
       row: i + 2, id: id, name: name, keyword: keyword, createdAt: fmtTime_(vals[i][3]),
-      hobby: hobby, best2026: best, goal2027: goal, answers: answers
+      hobby: hobby, best2026: best, goal2027: goal, answers: answers, team: team
     });
   }
   return out;
@@ -692,9 +807,10 @@ function composeKeyword_(hobby, best, goal) {
   return "1. " + hobby + "\n2. " + best + "\n3. " + goal;
 }
 
-/* 1행 헤더를 v1.2 형식으로 맞춘다. 셀 데이터는 건드리지 않는다.
-   · 기존 4열 시트(v1.0: id·name·keyword·createdAt) → 빈 5~7열 헤더 추가
-   · v1.1 시트(… hobby · goal2027 · greeting) → 6열 goal2027→best2026, 7열 greeting→goal2027 로 이름만 교체 */
+/* 1행 헤더를 v1.3 형식으로 맞춘다. 셀 데이터는 건드리지 않는다.
+   · 기존 4열 시트(v1.0: id·name·keyword·createdAt) → 빈 5~8열 헤더 추가
+   · v1.1 시트(… hobby · goal2027 · greeting) → 6열 goal2027→best2026, 7열 greeting→goal2027 로 이름만 교체
+   · 8열 team 헤더가 없으면 추가 (기존 7열 시트의 team 셀은 비어 있어 미배정으로 읽힘) */
 var __participantHeaderChecked = false;
 function ensureParticipantHeader_() {
   if (__participantHeaderChecked) return;

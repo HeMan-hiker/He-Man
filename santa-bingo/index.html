@@ -361,6 +361,54 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .gate-card{text-align:center}
 .gate-card .field{text-align:left}
 
+/* ─────────────────────────────  v1.3 · 팀(조) 공개 · 5개 조 랜덤 배정  ───────────────────────────── */
+.team-notice{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:9px auto 0;padding:7px 14px;background:linear-gradient(180deg,#FFFBE8,#FFF1BF);border:1px solid rgba(242,183,5,.5);border-radius:999px;font-size:12.5px;font-weight:800;color:#6B4E00;line-height:1.35;box-shadow:0 8px 16px -12px rgba(154,106,0,.55)}
+.team-notice b{font-weight:900;color:var(--red-deep)}
+.team-panel{margin:0 0 10px}
+.team-progress{background:linear-gradient(180deg,#FFFFFF,#F4FAFF);border:1.5px solid var(--line);border-radius:16px;padding:11px 13px 10px;box-shadow:0 8px 16px -14px rgba(18,70,110,.5)}
+.team-progress-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.team-progress-label{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.team-progress-count{font-size:12px;font-weight:900;color:var(--green-bright);font-variant-numeric:tabular-nums;background:#E7F4EA;border-radius:999px;padding:2px 9px;flex:none}
+.team-bar{height:8px;border-radius:999px;background:#E1EEF8;overflow:hidden;margin:8px 0 7px}
+.team-bar-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--red-bright),var(--gold));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.team-hint{font-size:11.5px;font-weight:700;color:var(--ink-mute);margin:0;line-height:1.45}
+.team-reveal{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;border-radius:18px;padding:13px 15px;color:#FFF8EA;background:linear-gradient(110deg,#243B55,#2F5E8C 55%,#4C8BC7);box-shadow:0 16px 28px -14px rgba(18,70,110,.6)}
+.team-reveal::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);animation:shine 2.6s infinite}
+.team-reveal.team-c1{background:linear-gradient(110deg,#B51F18,#CE2B22 52%,#F2B705)}
+.team-reveal.team-c2{background:linear-gradient(110deg,#174A25,#2B743B 52%,#8DBB4A)}
+.team-reveal.team-c3{background:linear-gradient(110deg,#8A5A00,#C98A00 52%,#FFD43B)}
+.team-reveal.team-c4{background:linear-gradient(110deg,#1B4478,#2F6FB5 52%,#73B7EE)}
+.team-reveal.team-c5{background:linear-gradient(110deg,#4A2A7A,#6B46A8 52%,#B08BE8)}
+.team-reveal.team-pop{animation:teamRevealIn .7s cubic-bezier(.2,1.4,.3,1)}
+@keyframes teamRevealIn{0%{opacity:0;transform:scale(.82) translateY(8px)}60%{opacity:1;transform:scale(1.04)}100%{transform:none}}
+.team-reveal-icon{font-size:30px;line-height:1;flex:none;animation:teamWiggle 1.6s ease-in-out infinite}
+@keyframes teamWiggle{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.1)}}
+.team-reveal-kicker{display:block;font-size:9.5px;font-weight:900;letter-spacing:.24em;opacity:.9}
+.team-reveal strong{display:block;font-size:19px;font-weight:900;letter-spacing:-.01em;margin-top:1px;color:#FFFDF5;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.team-reveal-sub{display:block;font-size:12px;font-weight:700;opacity:.95;margin-top:2px}
+.team-badge{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#FFF8EC;border-radius:999px;padding:3px 9px;white-space:nowrap;letter-spacing:.01em;flex:none;line-height:1.25}
+.team-badge.team-c1{background:#CE2B22}
+.team-badge.team-c2{background:#2B743B}
+.team-badge.team-c3{background:#B07A00}
+.team-badge.team-c4{background:#2F6FB5}
+.team-badge.team-c5{background:#6B46A8}
+.team-badge.un{background:#EAF1F8;color:#4E6A82;border:1px dashed #B9D3E6}
+.team-grid{display:flex;flex-direction:column;gap:8px}
+.team-card{background:var(--paper);border:1px solid var(--line-soft);border-left:4px solid #B9D3E6;border-radius:16px;padding:11px 13px;box-shadow:0 6px 14px -14px rgba(18,70,110,.5)}
+.team-card.team-c1{border-left-color:#CE2B22}
+.team-card.team-c2{border-left-color:#2B743B}
+.team-card.team-c3{border-left-color:#B07A00}
+.team-card.team-c4{border-left-color:#2F6FB5}
+.team-card.team-c5{border-left-color:#6B46A8}
+.team-card.un{background:#F8FBFE}
+.team-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.team-card-count{font-size:12px;font-weight:900;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.team-members{display:flex;flex-wrap:wrap;gap:5px}
+.team-chip{font-size:12.5px;font-weight:800;color:var(--ink);background:#F1F8FE;border:1px solid var(--line-soft);border-radius:999px;padding:4px 10px}
+.team-empty{font-size:12px;color:var(--ink-mute);font-weight:600}
+.team-unassigned{margin-top:8px}
+.wall-team{margin-left:6px;vertical-align:2px}
+
 @media (min-width:560px){
   .modal-backdrop{align-items:center;padding:20px}
   .sheet{border-radius:26px}
@@ -458,6 +506,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         <h1 class="hero-title" id="entryTitle">산타 프로젝트 빙고</h1>
         <p class="xmas-ribbon"><span>산타가 되어 <b>산타자!!</b></span></p>
         <p class="hero-sub" id="entrySub">이름과 세 가지 질문에 짧게 답해 주세요</p>
+        <p class="team-notice"><span>🏷️</span><span>최소 <b>5칸</b> 오픈 시 본인의 <b>팀(조)</b>을 알 수 있어요!</span></p>
       </div>
       <div class="card">
         <div class="field">
@@ -542,7 +591,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           <li><b>1</b><div><strong>세 문답 모으기</strong><span>모두가 이름과 세 가지 질문(취미 · 2026년 가장 잘 한 일 · 2027 목표)에 짧게 답해요.</span></div></li>
           <li><b>2</b><div><strong>빙고판 열림</strong><span>진행자가 시작하면 내 폰에 3×3 빙고판이 짜잔!</span></div></li>
           <li><b>3</b><div><strong>주인 찾기</strong><span>돌아다니며 “혹시 이 1·2·3 문답 적으신 분?” 하고 물어보고, 칸을 눌러 이름을 맞혀요.</span></div></li>
-          <li><b>4</b><div><strong>빙고!</strong><span>가로·세로·대각선 한 줄부터 빙고. 먼저 <span id="howtoGoal">2</span>줄 채운 분께 선물!</span></div></li>
+          <li><b>4</b><div><strong>빙고 &amp; 팀 공개!</strong><span>가로·세로·대각선 목표 <span id="howtoGoal">2</span>줄을 채우면 빙고 달성! 최소 5칸을 오픈하면 내 팀(조)이 공개돼요.</span></div></li>
         </ol>
       </div>
       <p class="view-foot"><button type="button" class="linkbtn" id="linkAdmin2">진행자</button></p>
@@ -592,6 +641,24 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         </div>
         <div class="bingo-counter" id="bingoCounter">
           <span class="bingo-counter-num" id="lineCount">0</span><span class="bingo-counter-label">줄 빙고</span>
+        </div>
+      </div>
+      <div class="team-panel" id="teamPanel">
+        <div class="team-progress" id="teamProgress">
+          <div class="team-progress-top">
+            <span class="team-progress-label"><span aria-hidden="true">🏷️</span> <span id="teamProgressText">팀 공개까지 5/5칸 남았어요</span></span>
+            <span class="team-progress-count" id="teamProgressCount">0/5</span>
+          </div>
+          <div class="team-bar"><div class="team-bar-fill" id="teamBarFill"></div></div>
+          <p class="team-hint" id="teamHint">최소 5칸 오픈 시 본인의 팀(조)을 알 수 있어요!</p>
+        </div>
+        <div class="team-reveal" id="teamReveal" hidden>
+          <div class="team-reveal-icon" aria-hidden="true">🎉</div>
+          <div class="team-reveal-body">
+            <span class="team-reveal-kicker">MY TEAM</span>
+            <strong id="teamRevealTitle">당신은 1조입니다!</strong>
+            <span class="team-reveal-sub" id="teamRevealSub">5칸 오픈 달성 · 내 팀이 공개됐어요</span>
+          </div>
         </div>
       </div>
       <div class="goal-dots" id="goalDots"></div>
@@ -692,6 +759,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           </div>
         </div>
 
+        <section class="admin-sec" id="teamSec">
+          <div class="sec-head"><h2 class="section-title" id="teamSecTitle">팀 배정 현황 (1~5조)</h2><span class="sec-count" id="teamSecCount">0명</span></div>
+          <p class="sec-sub" id="teamSecSub">최소 5칸을 오픈한 참가자가 인원이 가장 적은 조(1~5조) 중 한 곳으로 랜덤 배정돼요. 조별 인원 차이는 항상 최대 1명!</p>
+          <div class="team-grid" id="teamGrid"></div>
+          <div class="team-unassigned" id="teamUnassigned"></div>
+        </section>
+
         <section class="admin-sec">
           <div class="sec-head"><h2 class="section-title">참가자 문답 월</h2><span class="sec-count" id="wallCount">0개</span></div>
           <p class="sec-sub">참가자별 1. 취미 · 2. 2026년 가장 잘 한 일 · 3. 2027 목표와 정답 인정 횟수(0/4 · 1/4 · 4/4 마감)를 함께 보여줘요.</p>
@@ -701,7 +775,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
         <section class="admin-sec">
           <div class="sec-head"><h2 class="section-title">빙고 달성 순위</h2><span class="sec-count" id="rankCount">0명</span></div>
-          <p class="sec-sub" id="rankSub">목표 2줄을 먼저 채운 순서예요. 상위 3명에게 선물!</p>
+          <p class="sec-sub" id="rankSub">목표 2줄을 먼저 채운 순서예요.</p>
           <div class="ranking" id="ranking"></div>
           <div class="progress-list" id="progressList"></div>
         </section>
@@ -751,11 +825,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
               </div>
               <p class="fine">1) 시트 → 확장 프로그램 → Apps Script에 <b>santa-bingo/apps-script.js</b> 전체를 붙여넣기<br>
               2) 배포 → 새 배포 → 웹 앱 · 액세스 권한 “모든 사용자” → 나온 <b>…/exec</b> 주소를 위에 붙여넣기<br>
+              &nbsp;&nbsp;&nbsp;· 이미 쓰던 웹 앱이면 <b>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전</b>으로 올려야 새 코드(v1.3)가 반영돼요.<br>
               3) 이 주소를 <b>index.html 상단 API_URL</b>에 넣어 배포하면 참가자 폰도 자동 연결돼요.</p>
             </div>
           </details>
         </section>
-        <p class="view-foot">santa-bingo v1.2 · <span id="admMode">데모 모드</span></p>
+        <p class="view-foot">santa-bingo v1.3 · <span id="admMode">데모 모드</span></p>
       </div>
     </section>
   </main>
@@ -829,8 +904,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     matched: ['demo_1', 'demo_2', 'demo_3', 'demo_4']
   };
 
-  /* 데모·로컬 저장 데이터의 판(버전) — 질문 구성이 바뀌면 올려서 기존 캐시를 자동 재시딩한다 */
-  var DEMO_DATA_VERSION = 3;
+  /* 데모·로컬 저장 데이터의 판(버전) — 질문 구성이 바뀌면 올려서 기존 캐시를 자동 재시딩한다
+     v1.3: 5개 팀(조) 랜덤 배정 필드가 추가되어 ver 4 로 올림 */
+  var DEMO_DATA_VERSION = 4;
+
+  /* v1.3 팀(조) — 기본 5개 조 · 최소 5칸 오픈 시 공개 */
+  var DEFAULT_TEAM_COUNT = 5;
+  var TEAM_MIN_OPENED = 5;
 
   /* 질문별 글자 수 상한 — 1. 취미 20 · 2. 2026년 가장 잘 한 일 28 · 3. 2027 목표 28 */
   var LIMIT_HOBBY = 20, LIMIT_BEST = 28, LIMIT_GOAL = 28;
@@ -883,6 +963,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   var state = {
     mode: 'demo', apiUrl: '', demoFilled: false, serverVersion: '',
     epoch: '', status: 'collecting', count: 0, goalLines: 2, maxClaims: null,
+    teamCount: DEFAULT_TEAM_COUNT, teamMinOpened: TEAM_MIN_OPENED, teamServerOld: false, teamFresh: false,
     title: DEFAULT_CFG.title, subtitle: DEFAULT_CFG.subtitle, hints: DEFAULT_HINTS,
     me: null, board: null,
     view: 'entry', hintSel: null,
@@ -1012,7 +1093,16 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
   function demoPerson(id, p, now) {
     return { id: id, name: p[0], keyword: composeKeyword(p[1], p[2], p[3]), createdAt: now,
-             hobby: p[1], best2026: p[2], goal2027: p[3], answers: [p[1], p[2], p[3]] };
+             hobby: p[1], best2026: p[2], goal2027: p[3], answers: [p[1], p[2], p[3]], team: 0 };
+  }
+
+  /* v1.3 데모 샘플 팀 배정 — 앞 10명은 1~5조에 2명씩 균등 배정, 뒤 2명(유나·시우)은 미배정 샘플 */
+  function demoSeedParticipants(now) {
+    return SAMPLE_PEOPLE.map(function (p, i) {
+      var pr = demoPerson('demo_' + (i + 1), p, now);
+      pr.team = i < 10 ? (i % DEFAULT_TEAM_COUNT) + 1 : 0;
+      return pr;
+    });
   }
 
   /* ────────────────────────────────────────────────────────────────
@@ -1030,9 +1120,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         hintsText: DEFAULT_CFG.hintsText,
         goalLines: 2,
         maxClaims: DEFAULT_MAX_CLAIMS,
+        teamCount: DEFAULT_TEAM_COUNT,
         adminPin: DEFAULT_CFG.adminPin
       },
-      participants: SAMPLE_PEOPLE.map(function (p, i) { return demoPerson('demo_' + (i + 1), p, now); }),
+      participants: demoSeedParticipants(now),
       claims: demoSeedClaims(),
       bingos: []
     };
@@ -1050,10 +1141,37 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     if (!db.config.goalLines) db.config.goalLines = 2;
     if (db.config.maxClaims === undefined || db.config.maxClaims === null) db.config.maxClaims = DEFAULT_MAX_CLAIMS;
     if (!db.config.adminPin) db.config.adminPin = DEFAULT_CFG.adminPin;
+    if (!db.config.teamCount) db.config.teamCount = DEFAULT_TEAM_COUNT;
     if (!db.claims) db.claims = demoSeedClaims();
     if (!db.epoch) db.epoch = '1';
     if (!db.bingos) db.bingos = [];
+    db.participants.forEach(function (p) { if (p.team === undefined || p.team === null || p.team === '') p.team = 0; });
     return db;
+  }
+
+  function demoTeamCount(db) {
+    var t = parseInt(db.config.teamCount, 10);
+    if (isNaN(t) || t < 2 || t > 10) t = DEFAULT_TEAM_COUNT;
+    return t;
+  }
+  function demoTeamOf(db, id) {
+    var sid = String(id == null ? '' : id);
+    if (!sid) return 0;
+    var found = 0;
+    (db.participants || []).forEach(function (p) { if (p.id === sid) found = parseInt(p.team, 10) || 0; });
+    return found;
+  }
+  /* 진행자 보드용 팀 배정 현황 — 서버(adminData.teamSummary)와 같은 모양 */
+  function demoTeamSummary(db, tc) {
+    var teams = [];
+    for (var t = 1; t <= tc; t++) teams.push({ team: t, label: t + '조', count: 0, members: [] });
+    var un = [], assigned = 0;
+    (db.participants || []).forEach(function (p) {
+      var pt = parseInt(p.team, 10) || 0;
+      if (pt >= 1 && pt <= tc) { teams[pt - 1].members.push({ id: p.id, name: p.name }); teams[pt - 1].count++; assigned++; }
+      else un.push({ id: p.id, name: p.name });
+    });
+    return { teamCount: tc, minOpened: TEAM_MIN_OPENED, teams: teams, unassigned: un, assignedCount: assigned, unassignedCount: un.length };
   }
   function demoSave(db) { lsSet(demoDbKey(), db); }
 
@@ -1083,13 +1201,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
     switch (action) {
       case 'ping': {
-        var pcnt = demoClaimCounts(db), pmax = demoMax(db);
-        res = { ok: true, version: 'demo', status: db.status, count: db.participants.length, goalLines: goal, title: db.config.title, epoch: db.epoch, maxClaims: pmax, closed: demoClosedIds(pcnt, pmax) };
+        var pcnt = demoClaimCounts(db), pmax = demoMax(db), ptc = demoTeamCount(db);
+        res = { ok: true, version: 'demo', status: db.status, count: db.participants.length, goalLines: goal, title: db.config.title, epoch: db.epoch, maxClaims: pmax, closed: demoClosedIds(pcnt, pmax), teamCount: ptc, teamMinOpened: TEAM_MIN_OPENED, team: demoTeamOf(db, payload.id) };
         break;
       }
 
       case 'board': {
-        var bmax = demoMax(db), bcnt = demoClaimCounts(db);
+        var bmax = demoMax(db), bcnt = demoClaimCounts(db), btc = demoTeamCount(db);
         var items = db.participants
           .filter(function (p) { return !(payload.id && p.id === payload.id); })
           .map(function (p) { return { id: p.id, keyword: p.keyword, h: null, closed: demoIsClosed(bcnt[p.id] || 0, bmax), answers: p.answers || [] }; });
@@ -1097,6 +1215,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           ok: true, version: 'demo', status: db.status, count: db.participants.length, goalLines: goal,
           title: db.config.title, subtitle: db.config.subtitle, hints: parseHints(db.config.hintsText),
           epoch: db.epoch, maxClaims: bmax, closed: demoClosedIds(bcnt, bmax),
+          teamCount: btc, teamMinOpened: TEAM_MIN_OPENED, team: demoTeamOf(db, payload.id),
           salt: '', items: items, serverTime: kstNowStr()
         };
         break;
@@ -1141,14 +1260,46 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         if (byId && byName && byId.id !== byName.id) target = byName;
         if (target) {
           target.name = name; target.keyword = keyword; target.hobby = hobby; target.best2026 = bestV; target.goal2027 = goalV; target.answers = answers;
+          if (target.team === undefined) target.team = 0;
           demoSave(db);
-          res = { ok: true, id: target.id, name: name, keyword: keyword, hobby: hobby, best2026: bestV, goal2027: goalV, answers: answers, updated: true, createdAt: target.createdAt, count: db.participants.length, epoch: db.epoch };
+          res = { ok: true, id: target.id, name: name, keyword: keyword, hobby: hobby, best2026: bestV, goal2027: goalV, answers: answers, team: parseInt(target.team, 10) || 0, updated: true, createdAt: target.createdAt, count: db.participants.length, epoch: db.epoch };
           break;
         }
         var id = 'demo_u' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
         var nowS = kstNowStr();
-        db.participants.push({ id: id, name: name, keyword: keyword, createdAt: nowS, hobby: hobby, best2026: bestV, goal2027: goalV, answers: answers }); demoSave(db);
-        res = { ok: true, id: id, name: name, keyword: keyword, hobby: hobby, best2026: bestV, goal2027: goalV, answers: answers, updated: false, createdAt: nowS, count: db.participants.length, epoch: db.epoch };
+        db.participants.push({ id: id, name: name, keyword: keyword, createdAt: nowS, hobby: hobby, best2026: bestV, goal2027: goalV, answers: answers, team: 0 }); demoSave(db);
+        res = { ok: true, id: id, name: name, keyword: keyword, hobby: hobby, best2026: bestV, goal2027: goalV, answers: answers, team: 0, updated: false, createdAt: nowS, count: db.participants.length, epoch: db.epoch };
+        break;
+      }
+
+      case 'assignTeam': {
+        var atc = demoTeamCount(db);
+        var aid = String(payload.id == null ? '' : payload.id).trim();
+        var awho = null;
+        db.participants.forEach(function (x) { if (!awho && x.id === aid) awho = x; });
+        if (!awho && payload.name) db.participants.forEach(function (x) { if (!awho && normName(x.name) === normName(payload.name)) awho = x; });
+        if (!awho) { res = { ok: false, code: 'noid', error: '등록된 참가자를 찾을 수 없어요' }; break; }
+        var curT = parseInt(awho.team, 10) || 0;
+        if (curT >= 1 && curT <= atc) { res = { ok: true, team: curT, teamLabel: curT + '조', already: true, teamCount: atc }; break; }
+        var aseen = {}, aopened = 0, aany = false;
+        (db.claims || []).forEach(function (c) {
+          if (!c) return;
+          if (c.claimantId) aany = true;
+          if (c.claimantId === awho.id && c.targetId && !aseen[c.targetId]) { aseen[c.targetId] = true; aopened++; }
+        });
+        var aclient = parseInt(payload.openedCount, 10) || 0;
+        var aenough = (aopened >= TEAM_MIN_OPENED) || (aclient >= TEAM_MIN_OPENED && !aany);
+        if (!aenough) { res = { ok: false, code: 'need_opened', error: '최소 ' + TEAM_MIN_OPENED + '칸을 오픈하면 팀이 공개돼요', opened: aopened, need: TEAM_MIN_OPENED, teamCount: atc }; break; }
+        var acounts = {};
+        for (var at = 1; at <= atc; at++) acounts[at] = 0;
+        db.participants.forEach(function (x) { var pt = parseInt(x.team, 10) || 0; if (pt >= 1 && pt <= atc) acounts[pt]++; });
+        var amin = Infinity;
+        for (var at1 = 1; at1 <= atc; at1++) if (acounts[at1] < amin) amin = acounts[at1];
+        var acands = [];
+        for (var at2 = 1; at2 <= atc; at2++) if (acounts[at2] === amin) acands.push(at2);
+        var apick = acands[Math.floor(Math.random() * acands.length)];
+        awho.team = apick; demoSave(db);
+        res = { ok: true, team: apick, teamLabel: apick + '조', already: false, teamCount: atc, opened: aopened, counts: acounts };
         break;
       }
 
@@ -1217,12 +1368,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         var prog = db.bingos.filter(function (b) { return !b.completedAt && (b.lines || 0) > 0; })
           .map(function (b) { return { name: b.name, lines: b.lines }; })
           .sort(function (a, b) { return b.lines - a.lines; });
-        var amax = demoMax(db), acnt = demoClaimCounts(db);
+        var amax = demoMax(db), acnt = demoClaimCounts(db), atc2 = demoTeamCount(db);
         res = {
           ok: true, version: 'demo', status: db.status, count: db.participants.length, goalLines: goal,
           title: db.config.title, subtitle: db.config.subtitle, hints: parseHints(db.config.hintsText),
           hintsText: db.config.hintsText, epoch: db.epoch, maxClaims: amax, claimCount: (db.claims || []).length,
-          participants: db.participants.map(function (p) { return { id: p.id, name: p.name, keyword: p.keyword, createdAt: p.createdAt, hobby: p.hobby || '', best2026: p.best2026 || '', goal2027: p.goal2027 || '', answers: p.answers || [], claims: acnt[p.id] || 0, closed: demoIsClosed(acnt[p.id] || 0, amax) }; }),
+          teamCount: atc2, teamMinOpened: TEAM_MIN_OPENED, teamSummary: demoTeamSummary(db, atc2),
+          participants: db.participants.map(function (p) { return { id: p.id, name: p.name, keyword: p.keyword, createdAt: p.createdAt, hobby: p.hobby || '', best2026: p.best2026 || '', goal2027: p.goal2027 || '', answers: p.answers || [], claims: acnt[p.id] || 0, closed: demoIsClosed(acnt[p.id] || 0, amax), team: parseInt(p.team, 10) || 0 }; }),
           achievers: ach2, progress: prog, serverTime: kstNowStr()
         };
         break;
@@ -1246,7 +1398,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         var nP = db.participants.length, nB = db.bingos.length, nC = (db.claims || []).length;
         var ep = String((parseInt(db.epoch, 10) || 1) + 1);
         db.epoch = ep; db.status = 'collecting'; db.bingos = []; db.claims = demoSeedClaims();
-        db.participants = SAMPLE_PEOPLE.map(function (p, i) { return demoPerson('demo_' + (i + 1), p, kstNowStr()); });
+        db.participants = demoSeedParticipants(kstNowStr());
         demoSave(db);
         res = { ok: true, clearedParticipants: nP, clearedBingos: nB, clearedClaims: nC, epoch: ep, status: 'collecting' };
         break;
@@ -1394,6 +1546,18 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     if (d.count !== undefined && d.count !== null) state.count = Number(d.count) || 0;
     if (d.salt !== undefined) state.salt = d.salt || '';
     if (d.epoch) state.epoch = String(d.epoch);
+    if (d.teamCount !== undefined && d.teamCount !== null) {
+      var tcv = Number(d.teamCount);
+      if (tcv >= 2 && tcv <= 10) state.teamCount = tcv;
+    }
+    if (d.teamMinOpened !== undefined && d.teamMinOpened !== null) {
+      var tmv = Number(d.teamMinOpened);
+      if (tmv > 0) state.teamMinOpened = tmv;
+    }
+    if (state.me && d.team !== undefined && d.team !== null) {
+      var tt = Number(d.team) || 0;
+      if (tt >= 1 && tt <= teamCountVal()) setMyTeam(tt);
+    }
     applyTexts();
     updatePill();
     applyAnswerLimits();
@@ -1496,6 +1660,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       state.me = {
         id: res.id, name: res.name, keyword: res.keyword,
         hobby: hobby, best2026: best, goal2027: goal,
+        team: (res.team !== undefined && res.team !== null) ? (Number(res.team) || 0) : ((state.me && state.me.team) || 0),
         epoch: res.epoch || state.epoch
       };
       lsSet(meKey(), state.me);
@@ -1549,6 +1714,82 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       btn.hidden = true;
       fine.textContent = '9명의 다른 문답이 모여야 3×3 빙고판이 완성돼요. (참여 ' + NEED_PEOPLE + '명부터)';
     }
+  }
+
+  /* ────────────────  v1.3 · 팀(조) 공개 — 5개 조 균등 랜덤 배정  ──────────────── */
+  function teamCountVal() { return (state.teamCount >= 2 && state.teamCount <= 10) ? state.teamCount : DEFAULT_TEAM_COUNT; }
+  function teamMinOpened() { return state.teamMinOpened > 0 ? state.teamMinOpened : TEAM_MIN_OPENED; }
+  function myTeam() {
+    var t = state.me && state.me.team ? Number(state.me.team) : 0;
+    return (t >= 1 && t <= teamCountVal()) ? t : 0;
+  }
+  function setMyTeam(t) {
+    t = Number(t) || 0;
+    if (!(t >= 1 && t <= teamCountVal()) || !state.me) return false;
+    if (myTeam() === t) return false;
+    state.me.team = t;
+    lsSet(meKey(), state.me);
+    return true;
+  }
+  function openedCount() {
+    var b = state.board;
+    if (!b || !b.items) return 0;
+    var n = 0;
+    b.items.forEach(function (it) { if (b.matched && b.matched[it.id]) n++; });
+    return n;
+  }
+  var teamAssignBusy = false, teamTryAt = 0;
+  function maybeAssignTeam(op) {
+    if (!state.me || !state.me.id) return;
+    if (myTeam()) return;
+    if (op === undefined) op = openedCount();
+    if (op < teamMinOpened()) return;
+    if (teamAssignBusy || state.teamServerOld) return;
+    if (Date.now() - teamTryAt < 3000) return;
+    teamTryAt = Date.now();
+    teamAssignBusy = true;
+    apiCall('assignTeam', { id: state.me.id, name: state.me.name, openedCount: op }, 'POST').then(function (r) {
+      teamAssignBusy = false;
+      if (!r) return;
+      if (r.ok && r.team) { revealTeam(Number(r.team)); return; }
+      /* 예전 서버(v1.2 이하)는 assignTeam 을 모름 → 빙고는 그대로 동작하고 팀 공개는 조용히 대기 */
+      if (r.code === 'action' || r.code === 'get_only') { state.teamServerOld = true; renderTeamPanel(op); return; }
+      if (r.code === 'need_opened') { renderTeamPanel(op); }
+    }, function () { teamAssignBusy = false; });
+  }
+  function revealTeam(t) {
+    if (!setMyTeam(t)) return;
+    state.teamFresh = true;
+    renderBoard();
+    confettiBurst();
+    showToast('🎉 5칸 오픈! 당신은 ' + myTeam() + '조입니다!', '');
+  }
+  function renderTeamPanel(op) {
+    var prog = $('teamProgress'), rev = $('teamReveal');
+    if (!prog || !rev) return;
+    if (op === undefined) op = openedCount();
+    var need = teamMinOpened();
+    var team = myTeam();
+    if (team) {
+      prog.hidden = true;
+      rev.hidden = false;
+      rev.className = 'team-reveal team-c' + team + (state.teamFresh ? ' team-pop' : '');
+      state.teamFresh = false;
+      $('teamRevealTitle').textContent = '당신은 ' + team + '조입니다!';
+      $('teamRevealSub').textContent = need + '칸 오픈 달성 · ' + team + '조(팀) 공개';
+      return;
+    }
+    prog.hidden = false;
+    rev.hidden = true;
+    var waiting = state.teamServerOld && op >= need;
+    var left = Math.max(0, need - op);
+    $('teamProgressText').textContent = waiting ? '팀 공개를 준비하고 있어요…' : ('팀 공개까지 ' + left + '/' + need + '칸 남았어요');
+    $('teamProgressCount').textContent = Math.min(op, need) + '/' + need;
+    $('teamBarFill').style.width = Math.min(100, Math.round(Math.min(op, need) / need * 100)) + '%';
+    var hint = $('teamHint');
+    if (hint) hint.textContent = waiting
+      ? '최소 ' + need + '칸 오픈 달성! 잠시 후 내 팀이 여기에 표시돼요.'
+      : ('최소 ' + need + '칸 오픈 시 본인의 팀(조)을 알 수 있어요!');
   }
 
   /* ────────────────  Step 3 : 빙고판  ──────────────── */
@@ -1621,6 +1862,11 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     var flags = b.items.map(function (it) { return !!matched[it.id]; });
     var res = computeLines(flags);
     var goal = state.goalLines || 2;
+    var opened = 0;
+    flags.forEach(function (f) { if (f) opened++; });
+
+    renderTeamPanel(opened);
+    maybeAssignTeam(opened);
 
     $('lineCount').textContent = res.count;
     $('bingoCounter').classList.toggle('achieved', res.count >= goal);
@@ -1667,7 +1913,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       cel.hidden = false;
       $('celebrateTitle').textContent = goal + '줄 빙고 달성!';
       var sub = '달성 시각 ' + hhmmss(b.goalAt);
-      if (b.rank) sub += ' · 선착순 ' + b.rank + '번째' + (b.rank <= 3 ? ' 🎁' : '');
+      if (b.rank) sub += ' · 선착순 ' + b.rank + '번째';
       $('celebrateTime').textContent = sub;
     } else {
       cel.hidden = true;
@@ -1982,11 +2228,11 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         demoLoad().participants.forEach(function (p) { if (p.id === me.id) cur = p; });
       }
       if (cur) {
-        state.me = { id: cur.id, name: cur.name, keyword: cur.keyword, hobby: cur.hobby, best2026: cur.best2026, goal2027: cur.goal2027, epoch: me.epoch || state.epoch };
+        state.me = { id: cur.id, name: cur.name, keyword: cur.keyword, hobby: cur.hobby, best2026: cur.best2026, goal2027: cur.goal2027, team: parseInt(cur.team, 10) || 0, epoch: me.epoch || state.epoch };
         return null;
       }
       return demoCall('register', { name: DEMO_USER.name, hobby: DEMO_USER.hobby, best2026: DEMO_USER.best2026, goal2027: DEMO_USER.goal2027 }).then(function (r) {
-        state.me = { id: r.id, name: r.name, keyword: r.keyword, hobby: r.hobby, best2026: r.best2026, goal2027: r.goal2027, epoch: r.epoch || state.epoch };
+        state.me = { id: r.id, name: r.name, keyword: r.keyword, hobby: r.hobby, best2026: r.best2026, goal2027: r.goal2027, team: Number(r.team) || 0, epoch: r.epoch || state.epoch };
         lsSet(LS_DEMO_ME, state.me);
         return null;
       });
@@ -2052,12 +2298,20 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       } else done();
       return;
     }
-    apiCall('ping', {}, 'GET').then(function (d) {
+    apiCall('ping', { id: state.me ? state.me.id : '' }, 'GET').then(function (d) {
       if (!d || !d.ok) { done(); return; }
       noteServerVersion(d);
       state.count = Number(d.count) || 0;
       state.status = d.status || state.status;
       if (d.goalLines) state.goalLines = Number(d.goalLines) || state.goalLines;
+      if (d.teamCount !== undefined && d.teamCount !== null) {
+        var ptc = Number(d.teamCount);
+        if (ptc >= 2 && ptc <= 10) state.teamCount = ptc;
+      }
+      if (d.team !== undefined && d.team !== null && state.me) {
+        var ptt = Number(d.team) || 0;
+        if (ptt >= 1 && setMyTeam(ptt)) renderTeamPanel();
+      }
       if (d.epoch && state.epoch && String(d.epoch) !== state.epoch) {
         handleEpochChange(d.epoch);
         done(); return;
@@ -2068,7 +2322,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         var mc = Number(d.maxClaims);
         if (!isNaN(mc)) state.maxClaims = mc;
       }
-      if (state.view === 'board' && state.board && d.closed !== undefined) syncClosedFromServer(d.closed || []);
+      if (state.view === 'board' && state.board) {
+        if (d.closed !== undefined) syncClosedFromServer(d.closed || []);
+        if (!myTeam()) maybeAssignTeam();
+      }
       if (state.view === 'wait') {
         renderWaitView();
         if (state.status === 'playing' && (state.count - 1) >= 9) enterBoard();
@@ -2187,7 +2444,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     stEl.classList.toggle('playing', playing);
     $('btnToggleStatus').textContent = playing ? '← 문답 수집으로 되돌리기' : '빙고 시작하기 →';
     $('btnToggleStatus').className = 'btn ' + (playing ? 'btn-ghost' : 'btn-primary');
-    $('rankSub').textContent = '목표 ' + d.goalLines + '줄을 먼저 채운 순서예요. 상위 3명에게 선물!';
+    $('rankSub').textContent = '목표 ' + d.goalLines + '줄을 먼저 채운 순서예요.';
 
     /* 키워드 월 */
     var ps = d.participants || [];
@@ -2202,7 +2459,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           ? '한 사람당 선착순 ' + maxC + '명까지만 정답 인정 · 마감 ' + ps.filter(function (p) { return p.closed; }).length + '명'
           : '한 사람당 정답 제한 없음(0)') + ' · 지금까지 정답 인정 ' + (d.claimCount !== undefined ? d.claimCount : 0) + '회';
       } else {
-        cs.textContent = '한 사람당 정답 인정 제한은 Apps Script를 새 버전(v1.2)으로 다시 배포하면 이 화면에 표시돼요.';
+        cs.textContent = '한 사람당 정답 인정 제한은 Apps Script를 새 버전(v1.3)으로 다시 배포하면 이 화면에 표시돼요.';
       }
     }
     if (!ps.length) {
@@ -2220,13 +2477,17 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         var pans = (p.answers && p.answers.length === 3) ? p.answers : null;
         var body = pans ? ('<div class="wall-answers">' + answersHtml(pans, 'wall-ans') + '</div>')
                         : ('<span class="wall-kw">“' + esc(p.keyword) + '”</span>');
+        var ptv = parseInt(p.team, 10) || 0;
+        var tBadge = (ptv >= 1 && ptv <= teamCountVal()) ? '<span class="team-badge team-c' + ptv + ' wall-team">' + ptv + '조</span>' : '';
         wh += '<div class="wall-item">' +
           '<span class="wall-no">' + pad2(i + 1) + '</span>' +
-          '<div class="wall-body"><span class="wall-name">' + esc(p.name) + '</span>' + badge + body + '</div>' +
+          '<div class="wall-body"><span class="wall-name">' + esc(p.name) + '</span>' + tBadge + badge + body + '</div>' +
           '</div>';
       });
       $('wall').innerHTML = wh;
     }
+
+    renderTeamSummary(d);
 
     /* 빙고 순위 */
     var ach = d.achievers || [];
@@ -2256,6 +2517,53 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     }
   }
 
+  function renderTeamSummary(d) {
+    var tc = (d.teamCount !== undefined && d.teamCount !== null) ? Number(d.teamCount) || teamCountVal() : teamCountVal();
+    var ts = d.teamSummary;
+    if (!ts) {
+      /* 이전 서버 호환 — participants 의 team 필드로 직접 계산 */
+      var teams0 = [];
+      for (var t = 1; t <= tc; t++) teams0.push({ team: t, label: t + '조', count: 0, members: [] });
+      var un0 = [];
+      (d.participants || []).forEach(function (p) {
+        var pt = parseInt(p.team, 10) || 0;
+        if (pt >= 1 && pt <= tc) { teams0[pt - 1].members.push({ id: p.id, name: p.name }); teams0[pt - 1].count++; }
+        else un0.push({ id: p.id, name: p.name });
+      });
+      ts = { teamCount: tc, teams: teams0, unassigned: un0 };
+    }
+    var tlist = ts.teams || [];
+    var un = ts.unassigned || [];
+    var assigned = 0;
+    tlist.forEach(function (tm) { assigned += (tm.members || []).length; });
+    $('teamSecTitle').textContent = '팀 배정 현황 (1~' + tc + '조)';
+    $('teamSecCount').textContent = '배정 ' + assigned + '명 · 미배정 ' + un.length + '명';
+    var need = teamMinOpened();
+    $('teamSecSub').textContent = '최소 ' + need + '칸을 오픈한 참가자가 인원이 가장 적은 조(1~' + tc + '조) 중 한 곳으로 랜덤 배정돼요. 조별 인원 차이는 항상 최대 1명!';
+    var gh = '';
+    tlist.forEach(function (tm) {
+      var t = Number(tm.team) || 0;
+      var mem = tm.members || [];
+      var mh = mem.length
+        ? mem.map(function (m) { return '<span class="team-chip">' + esc(m.name) + '</span>'; }).join('')
+        : '<span class="team-empty">아직 배정된 참가자가 없어요</span>';
+      gh += '<div class="team-card team-c' + t + '">' +
+        '<div class="team-card-head"><span class="team-badge team-c' + t + '">' + esc(tm.label || (t + '조')) + '</span>' +
+        '<span class="team-card-count">' + mem.length + '명</span></div>' +
+        '<div class="team-members">' + mh + '</div></div>';
+    });
+    $('teamGrid').innerHTML = gh || '<div class="empty">아직 배정된 팀이 없어요.</div>';
+    var uh = '<div class="team-card un">' +
+      '<div class="team-card-head"><span class="team-badge un">미배정 (' + un.length + '명)</span>' +
+      '<span class="team-card-count">' + need + '칸 미달</span></div>' +
+      '<div class="team-members">' +
+      (un.length
+        ? un.map(function (m) { return '<span class="team-chip">' + esc(m.name) + '</span>'; }).join('')
+        : '<span class="team-empty">모두 팀이 배정됐어요 🎉</span>') +
+      '</div></div>';
+    $('teamUnassigned').innerHTML = uh;
+  }
+
   function fillAdminForms(d) {
     $('cfgTitle').value = d.title || '';
     var sub = normalizeSubtitle(d.subtitle || '');
@@ -2265,7 +2573,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     $('cfgMaxClaims').value = hasMax ? d.maxClaims : '';
     $('cfgMaxNote').textContent = hasMax
       ? '같은 사람의 키워드는 선착순 이 숫자만큼만 정답으로 인정돼요. 0 = 제한 없음.'
-      : '지금 연결된 서버는 아직 v1.0이라 이 설정이 적용되지 않아요. Apps Script를 새 버전(v1.2)으로 다시 배포하면 쓸 수 있어요.';
+      : '지금 연결된 서버는 아직 v1.0이라 이 설정이 적용되지 않아요. Apps Script를 새 버전(v1.3)으로 다시 배포하면 쓸 수 있어요.';
     $('cfgPin').value = '';
   }
 
@@ -2454,6 +2762,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         if (!r || !r.ok) throw new Error('bad');
         localStorage.setItem(LS_API, u);
         state.apiUrl = u; state.mode = 'live'; state.epoch = ''; state.salt = '';
+        state.teamServerOld = false; state.teamFresh = false; teamTryAt = 0;
         clearParticipation();
         showToast('실서버에 연결됐어요 ✓');
         updateAdminModeUi();
@@ -2474,6 +2783,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       if (state.demoFilled) { showToast('이미 데모 체험 모드예요', 'warn'); return; }
       lsDel(LS_API);
       state.apiUrl = ''; state.mode = 'demo'; state.epoch = ''; state.salt = ''; state.status = 'collecting';
+      state.teamServerOld = false; state.teamFresh = false; teamTryAt = 0;
       clearParticipation();
       demoLoad();
       showToast('데모 모드로 되돌렸어요');

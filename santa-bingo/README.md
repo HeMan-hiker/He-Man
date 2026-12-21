@@ -1,11 +1,38 @@
-# 🎅 산타 프로젝트 빙고 (santa-bingo) · v1.2
+# 🎅 산타 프로젝트 빙고 (santa-bingo) · v1.3
 
 25명 규모 오프라인 모임용 **실시간 모바일 3×3 아이스브레이킹 빙고** 웹앱.
 
 - 라이브 주소: https://heman-hiker.github.io/He-Man/santa-bingo/
 - 진행자 보드: https://heman-hiker.github.io/He-Man/santa-bingo/?admin=1 (PIN 기본 `1225`)
 - 채워진 데모 체험: https://heman-hiker.github.io/He-Man/santa-bingo/?demo=1
+- 데모 진행자 보드(팀 배정 현황 샘플): https://heman-hiker.github.io/He-Man/santa-bingo/?demo=1&admin=1
 - 구글 시트 DB: `산타 프로젝트 빙고 DB` — https://docs.google.com/spreadsheets/d/1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc/edit
+
+## v1.3 변경점 (2026-12-21)
+
+1. **5개 팀(1~5조) 실시간 균등 랜덤 배정 + 5칸 오픈 시 팀 공개**
+   - 빙고 화면 상단에 `팀 공개까지 N/5칸 남았어요` 진행 바와 `최소 5칸 오픈 시 본인의 팀(조)을 알 수 있어요!` 안내가 표시됩니다.
+   - 칸을 **5칸(정답 인정 기준) 오픈한 순간** `🎉 당신은 N조입니다!` 배지가 축하 모션·축포와 함께 나타나고, 새로고침·재접속해도 같은 팀이 그대로 표시됩니다.
+   - 배정은 서버(`apps-script.js` → `assignTeam`)가 `LockService` 안에서 현재 `participants` 의 팀 분포를 세어 **인원이 가장 적은 팀(들) 중 하나를 랜덤**으로 골라 `participants` 의 `team` 열에 영구 저장합니다. 전체 인원을 미리 몰라도 팀별 인원 차이가 항상 **최대 1명 이내**로 자동 유지됩니다. 이미 팀이 있는 참가자는 다시 요청해도 바뀌지 않습니다.
+   - 기존 목표 줄 수(기본 2줄 빙고)는 그대로이고, 팀 공개(5칸)와는 별개로 동작합니다.
+2. **선물 문구 제외** — 입장·빙고·진행자 화면 어디에도 “선물” 문구가 없습니다. 핵심 안내는 `최소 5칸 오픈 시 본인의 팀(조)을 알 수 있어요!` 하나로 통일했습니다.
+3. **진행자 보드(`?admin=1`, PIN `1225`)** — `팀 배정 현황 (1~5조)` 섹션 추가: 1조~5조별 색상 뱃지·인원수·멤버 이름, 그리고 5칸 미달 `미배정 (N명)` 목록. 문답 월의 참가자 이름 옆에도 소속 조 뱃지가 붙습니다.
+4. **시트·API (`apps-script.js` v1.3)**
+   - `participants` 탭 끝에 `team` 열 추가: `id, name, keyword, createdAt, hobby, best2026, goal2027, team` (기존 셀 데이터는 건드리지 않고 헤더만 보충).
+   - 새 액션 `assignTeam {id, name?, openedCount}` → `{ok, team, teamLabel, already, teamCount}`. 5칸 미만이면 `{ok:false, code:"need_opened"}`.
+   - `ping` · `board` 응답에 `teamCount`(기본 5) · `teamMinOpened`(5) · 본인 `team` 추가, `adminData` 에 참가자별 `team` 과 `teamSummary`(1~5조 명단·인원수 + `unassigned`) 추가.
+   - `config` 에 `teamCount`(기본 5·2~10·시트에서 변경 가능) 추가. `resetAll` 시 `team` 도 함께 초기화됩니다.
+5. **데모(`?demo=1`)** — 5개 조 균등 랜덤 배정을 localStorage에서 똑같이 시뮬레이션합니다. 샘플은 1~5조에 2명씩 배정 + 유나·시우 미배정 상태이고, 데모 데이터 버전을 `ver 4` 로 올려 기존 캐시는 자동 재시딩됩니다. 처음에는 4칸이 열려 있어 `팀 공개까지 1/5칸 남았어요` 가 보이고, 한 칸만 더 맞히면 `N조` 배지가 짜잔 공개됩니다. `?demo=1&admin=1` 에서는 팀 배정 현황 샘플을 볼 수 있습니다.
+6. **이전 서버(v1.2) 호환** — 재배포 전에도 빙고는 그대로 동작하고, `assignTeam` 을 모르는 서버(`unknown action`)면 팀 공개만 조용히 대기 상태(진행 바 5/5)로 남습니다. v1.3 서버를 재배포하면 실서버에서 즉시 팀 공개가 작동합니다.
+
+### 실서버에 반영하려면 (v1.3 필수)
+
+`apps-script.js`가 **v1.3**로 바뀌었습니다. 팀 배정은 서버가 해야 하므로 **아래 순서로 재배포가 꼭 필요합니다.**
+
+1. 구글 시트 → `확장 프로그램` → `Apps Script`
+2. `Code.gs` 내용을 전부 지우고 `santa-bingo/apps-script.js` **전체**를 붙여넣기 → 저장
+3. `배포` → `배포 관리` → 수정(연필) → 버전을 **새 버전**으로 → 배포
+4. (한 번만) 첫 요청 때 시트 `participants` 8열에 `team` 헤더가 자동으로 추가되고, `config` 에 `teamCount = 5` 가 채워집니다. 기존 데이터는 그대로입니다.
 
 ## v1.2 변경점 (2026-12-19)
 
@@ -50,7 +77,8 @@
    - 공백 제거·대소문자 무시 일치 → 녹색 체크 + 주인 이름 뱃지 / 오답 → "다른 분인 것 같아요!"
    - 정답이면 서버에 정답 인정 1회가 기록됨(선착순 4명까지, 기본값). 이미 4명이 맞힌 칸은 "선착순 4명 마감" 안내 후 다른 문답으로 자동 교체.
    - 가로·세로·대각선 줄 완성 시 골드 하이라이트, 상단 `현재 N줄 빙고`, 목표(기본 2줄) 달성 시 축하 배너 + 달성 시각 + 선착순 순위.
-4. **진행자 보드 (`?admin=1`, PIN 1225)** — 전체 참여자 수, `빙고 시작`/`수집으로 되돌리기`, **참가자 문답 월**(1.취미 · 2.2026년 가장 잘 한 일 · 3.2027 목표 + `정답 0/4 · 1/4 · 4/4 마감` 배지), 빙고 달성 선착순 순위표, 테스트 데이터 초기화, 안내 문구·설정 편집(목표 줄 수, 한 사람당 정답 인정 수, PIN), Apps Script URL 연결.
+   - **팀 공개(v1.3)** — 상단에 `팀 공개까지 N/5칸 남았어요` 진행 바. 5칸을 오픈하면 서버가 1~5조 중 인원이 가장 적은 조로 랜덤 배정하고 `🎉 당신은 N조입니다!` 배지가 영구 표시됩니다.
+4. **진행자 보드 (`?admin=1`, PIN 1225)** — 전체 참여자 수, `빙고 시작`/`수집으로 되돌리기`, **팀 배정 현황(1~5조 인원·명단 + 미배정)**, **참가자 문답 월**(1.취미 · 2.2026년 가장 잘 한 일 · 3.2027 목표 + `정답 0/4 · 1/4 · 4/4 마감` 배지 + 조 뱃지), 빙고 달성 선착순 순위표, 테스트 데이터 초기화, 안내 문구·설정 편집(목표 줄 수, 한 사람당 정답 인정 수, PIN), Apps Script URL 연결.
 
 ## 실전 연결 방법 (Apps Script 웹앱 배포)
 
@@ -58,7 +86,7 @@
 
 1. 위 **구글 시트** → `확장 프로그램` → `Apps Script`
 2. `Code.gs` 내용을 지우고 이 폴더의 **`apps-script.js` 전체**를 붙여넣기 → 저장
-3. `배포` → `새 배포`(이미 있으면 `배포 관리` → 수정 → 새 버전) → 유형 **웹 앱**
+3. `배포` → `새 배포`(이미 있으면 `배포 관리` → 수정 → 버전: **새 버전**) → 유형 **웹 앱**
    - 다음 사용자로 실행: **나 (whi2hn@gmail.com)**
    - 액세스 권한: **모든 사용자**
 4. 나오는 **웹 앱 URL (`…/exec`)** 복사
@@ -73,7 +101,7 @@
 
 | 탭 | 열 | 설명 |
 | --- | --- | --- |
-| `participants` | id, name, keyword, createdAt, hobby, best2026, goal2027 | 참가자. 같은 이름(공백·대소문자 무시)으로 다시 등록하면 기존 행 갱신. `hobby`=1.취미 · `best2026`=2.2026년 가장 잘 한 일 · `goal2027`=3.2027 목표. `keyword`는 세 문답 합본(`1. …\n2. …\n3. …`)·예전 1칸 참가자 호환용 |
+| `participants` | id, name, keyword, createdAt, hobby, best2026, goal2027, team | 참가자. 같은 이름(공백·대소문자 무시)으로 다시 등록하면 기존 행 갱신. `hobby`=1.취미 · `best2026`=2.2026년 가장 잘 한 일 · `goal2027`=3.2027 목표. `keyword`는 세 문답 합본(`1. …\n2. …\n3. …`)·예전 1칸 참가자 호환용. `team`=v1.3 팀(조) 1~5 (5칸 오픈 시 자동 배정 · 빈 칸=미배정) |
 | `bingos` | name, lines, completedAt | 빙고 줄 수와 목표 첫 달성 시각(선착순 순위 기준) |
 | `claims` | targetId, targetName, claimantId, claimantName, claimedAt | v1.1 정답 인정 기록 — 한 대상당 최대 `maxClaims`행까지 인정 |
 | `config` | key, value, updatedAt | 아래 설정 |
@@ -85,6 +113,7 @@
 | `status` | `collecting` | `collecting`(문답 수집 중) / `playing`(빙고 진행 중) |
 | `goalLines` | `2` | 목표 빙고 줄 수 (1~8) |
 | `maxClaims` | `4` | v1.2 기본 한 사람당 정답 인정 최대 인원 (0 = 제한 없음, 1~50). **v1.1 시트에 이미 `2`가 저장돼 있으면 진행자 보드/시트에서 4로 바꿔 주세요** |
+| `teamCount` | `5` | v1.3 팀(조) 수 (2~10). 기본 5조 — 시트에서 바꾸면 진행자 보드·팀 배정에 바로 반영 |
 | `title` | `산타 프로젝트 빙고` | 화면 제목 |
 | `subtitle` | `이름과 세 가지 질문에 짧게 답해 주세요 (취미 · 2026년 가장 잘 한 일 · 2027 목표)` | 입장 화면 안내 문구 |
 | `hints` | 4줄 | 예전 힌트 칩용(현재 화면에서는 미사용) |
@@ -92,17 +121,18 @@
 | `nameSalt` | 자동 생성 | 이름 해시용 솔트 — 바꾸지 마세요 |
 | `epoch` | `1` | 초기화 세대 번호 — `resetAll` 때마다 +1, 참가자 폰이 자동 감지해 입장 화면으로 복귀 |
 
-## API 요약 (`apps-script.js` v1.2)
+## API 요약 (`apps-script.js` v1.3)
 
-- `GET/POST ?action=ping` — 버전·상태·참여자 수·epoch·`maxClaims`·`closed`(마감된 id 목록)
-- `GET/POST ?action=board&id=…` — 다른 참가자 문답 목록 `{id, keyword, h, closed, answers:[취미, 2026년 가장 잘 한 일, 2027 목표]}` + 설정(제목·부제·goalLines·`maxClaims`·salt). **이름은 내려가지 않음**
+- `GET/POST ?action=ping&id=…` — 버전·상태·참여자 수·epoch·`maxClaims`·`closed`(마감된 id 목록)·`teamCount`·`teamMinOpened` (id가 있으면 본인 `team`)
+- `GET/POST ?action=board&id=…` — 다른 참가자 문답 목록 `{id, keyword, h, closed, answers:[취미, 2026년 가장 잘 한 일, 2027 목표]}` + 설정(제목·부제·goalLines·`maxClaims`·`teamCount`·`teamMinOpened`·salt) + 본인 `team`. **이름은 내려가지 않음**
+- `POST assignTeam {id, name?, openedCount}` — **v1.3** 서버가 `claims` 에서 `claimantId=나` 인 중복 없는 오픈 칸 수를 세어 5칸 이상이면 팀 배정(이미 있으면 그 팀 그대로 `already:true`). 인원이 가장 적은 조(들) 중 랜덤. 5칸 미만 `{ok:false, code:"need_opened"}`
 - `POST register {id?, name, hobby, best2026, goal2027}` — 등록/수정 (동일 이름 갱신, 중복 방지).
   v1.1 클라이언트의 `{hobby, goal2027, greeting}` 은 예전 자리 순서 그대로 받아 저장하고, 예전 `{name, keyword}`도 계속 허용
 - `POST verifyMatch {id, guess, claimantId}` — 정답이면 실제 표시 이름 반환 + 정답 인정 기록. 이미 정원(`maxClaims`)이 맞혔으면 `{ok:true, correct:false, closed:true}`. 같은 사람 재확인은 중복 기록 없음. `GET`은 기록하지 않음
 - `POST reportBingo {id?, name, lines}` — 줄 수 기록, 목표 첫 달성 시각·선착순 순위 반환
-- `POST adminData {pin}` — 전체 참가자(이름 + 3문답 + `claims`/`closed`), 달성 순위, 진행 중 목록, `maxClaims`, `claimCount`
+- `POST adminData {pin}` — 전체 참가자(이름 + 3문답 + `claims`/`closed` + `team`), 달성 순위, 진행 중 목록, `maxClaims`, `claimCount`, `teamCount`, `teamSummary`(1~5조 명단·인원수 + `unassigned`)
 - `POST setStatus {pin, status}` — `collecting` ↔ `playing`
-- `POST resetAll {pin}` — 참가자·빙고·정답 인정 기록 전체 삭제(설정 유지, epoch +1)
+- `POST resetAll {pin}` — 참가자·빙고·정답 인정 기록(팀 배정 포함) 전체 삭제(설정 유지, epoch +1)
 - `POST saveConfig {pin, title?, subtitle?, hintsText?, goalLines?, maxClaims?, adminPin?}`
 
 정답 확인은 `h = SHA-256(nameSalt + "|" + 정규화한 이름)` 해시로 클라이언트에서 즉시 비교하고, 맞힌 경우에만 `verifyMatch`로 표시 이름을 받아옵니다(이때 서버가 정답 인정 횟수를 기록·검증).
