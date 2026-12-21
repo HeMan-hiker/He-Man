@@ -1773,6 +1773,24 @@ body{
 .cmt-in:focus{border-color:rgba(110,90,115,.5);box-shadow:0 0 0 3px rgba(110,90,115,.1)}
 .cmt-btn{flex:0 0 auto;padding:10px 14px;border-radius:12px;border:1px solid transparent;background:var(--g-main);color:#F8F4EA;font-family:var(--f-head);font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:none}
 .cmt-btn:active{transform:scale(.97)}
+/* ── v2.10 대댓글(답글) — 최상위 댓글 아래 ↳ + 들여쓰기 + 옅은 배경·좌측 라인, 깊이 1단계 ── */
+.cmt-thread{display:block;min-width:0}
+.cmt-foot{display:flex;align-items:center;gap:8px;margin-top:4px}
+.cmt-replybtn{border:0;background:none;padding:2px 3px;margin-left:-3px;font-family:inherit;font-size:10.5px;font-weight:700;color:var(--muted);cursor:pointer;border-radius:6px;line-height:1.3}
+.cmt-replybtn:hover{background:rgba(110,90,115,.08);color:#4A443C}
+.cmt-replybtn:active{transform:scale(.96)}
+.cmt-replies{list-style:none;margin:8px 0 0;padding:0 0 0 10px;border-left:2px solid rgba(110,90,115,.16);display:flex;flex-direction:column;gap:8px}
+.cmt-replies > li{margin:0;padding:0;list-style:none}
+.cmt-reply{gap:7px;align-items:flex-start;padding:8px 9px 8px 8px;border-radius:12px;background:rgba(110,90,115,.045)}
+.cmt-reply .cmt-av{width:24px;height:24px;font-size:10.5px}
+.cmt-reply .cmt-top b{max-width:46%}
+.cmt-arw{flex:0 0 auto;margin-top:4px;font-family:var(--f-head);font-size:11px;font-weight:800;color:#6E5A73;opacity:.75;line-height:1}
+.cmt-replybar{display:flex;align-items:center;gap:6px;margin-top:12px;padding:6px 7px 6px 10px;border-radius:10px;background:rgba(110,90,115,.07);border:1px solid rgba(110,90,115,.16)}
+.cmt-replybar .rb-chip{flex:1 1 auto;min-width:0;font-size:11px;font-weight:700;color:#5B4A61;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmt-replybar .rb-chip b{font-weight:800;color:#3E3244}
+.cmt-replyx{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:0;background:rgba(31,29,26,.06);color:#5B5248;font-size:11px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
+.cmt-replyx:active{transform:scale(.94)}
+.cmt-form.has-reply{margin-top:7px}
 
 /* ── v2.3 모임 상세 · 📸 단체사진 ── */
 .ph-sec{padding-bottom:12px}
@@ -2180,7 +2198,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.9";
+  var APP_VER = "v2.10";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -2525,7 +2543,8 @@ body{
     return {
       id: id, eventKey: key, authorId: String(c.authorId || ""),
       authorName: String(c.authorName || ""), authorRole: role,
-      body: String(c.body == null ? "" : c.body), createdAt: String(c.createdAt || "")
+      body: String(c.body == null ? "" : c.body), createdAt: String(c.createdAt || ""),
+      parentId: String(c.parentId || "")
     };
   }
   /* 오래된 순(작성 순서) */
@@ -2540,6 +2559,49 @@ body{
   }
   function commentsOf(key) {
     return (state.comments || []).filter(function (c) { return c.eventKey === key; });
+  }
+  /* v2.10 — 대댓글(답글) 스레드: 최상위 댓글마다 그 아래 답글을 작성 시간순으로 묶습니다.
+     부모가 없는 답글(서버 재배포 전 잃어버린 parentId 등)은 최상위 댓글로 안전하게 보여 줍니다. */
+  function commentThreads(key) {
+    var list = commentsOf(key);
+    var map = {};
+    list.forEach(function (c) { map[c.id] = c; });
+    function rootIdOf(c) {
+      var p = c.parentId, guard = 0;
+      while (p && map[p] && map[p].parentId && guard++ < 20 && map[p].parentId !== p) p = map[p].parentId;
+      return (p && map[p] && p !== c.id) ? p : "";
+    }
+    var threads = [], byId = {};
+    list.forEach(function (c) {
+      if (!rootIdOf(c)) {
+        var t = { root: c, replies: [] };
+        byId[c.id] = t;
+        threads.push(t);
+      }
+    });
+    list.forEach(function (c) {
+      var r = rootIdOf(c);
+      if (r && byId[r]) byId[r].replies.push(c);
+    });
+    return threads;
+  }
+  /* 답글에 다시 답글을 달면 붙일 최상위 부모(없으면 null = c 자체가 최상위 댓글) */
+  function threadRootOf(c) {
+    if (!c || !c.parentId) return null;
+    var cur = c, guard = 0;
+    while (cur && cur.parentId && guard++ < 20) {
+      var p = commentById(cur.parentId);
+      if (!p || p === cur) break;
+      cur = p;
+    }
+    return cur && cur !== c ? cur : null;
+  }
+  /* 멘션·답글 칩에 쓸 짧은 이름 — 회원 닉네임 우선, 없으면 댓글에 저장된 이름 */
+  function commentNick(c) {
+    var m = c ? byId(c.authorId) : null;
+    var nick = m && String(m.nickname || "").trim();
+    if (nick) return nick;
+    return String((c && (c.authorName || c.authorId)) || "").trim();
   }
 
   /* ────────────────────────────  좋아요 (v2.5)  ────────────────────────────
@@ -2889,35 +2951,59 @@ body{
     var n = String((m && m.name) || c.authorName || "?");
     return '<span class="cmt-av">' + esc(n.charAt(0)) + '</span>';
   }
-  /* 모임 상세 — 참석자 명단 아래 댓글 창 */
+  /* 모임 상세 — 참석자 명단 아래 댓글 창 (v2.10 대댓글: ↳ 답글 · 깊이 1단계) */
+  function commentItemHtml(c, myId, admin, isReply) {
+    var canDel = admin || (myId && String(c.authorId) === String(myId));
+    return '<div class="cmt' + (isReply ? " cmt-reply" : "") + '">' +
+      (isReply ? '<span class="cmt-arw" aria-hidden="true">↳</span>' : '') +
+      commentAvatar(c) +
+      '<div class="cmt-main">' +
+        '<div class="cmt-top"><b>' + esc(commentAuthor(c)) + '</b>' + commentRoleTag(c) +
+          '<span class="cmt-time">' + cmtTime(c.createdAt) + '</span>' +
+          '<span class="cmt-tools">' + likeBtnHtml("comment", c.id, "cmt-like") +
+            (canDel ? '<button class="cmt-del" data-act="comment-del" data-id="' + esc(c.id) + '" aria-label="댓글 삭제">삭제</button>' : '') +
+          '</span>' +
+        '</div>' +
+        '<p class="cmt-tx">' + nl2br(esc(c.body)) + '</p>' +
+        (myId ? '<div class="cmt-foot"><button type="button" class="cmt-replybtn" data-act="comment-reply" data-id="' + esc(c.id) + '" aria-label="' + esc(commentAuthor(c)) + '님께 답글 달기">↳ 답글</button></div>' : '') +
+      '</div>' +
+    '</div>';
+  }
   function commentsSectionHtml(mt, s) {
     var list = commentsOf(mt.key);
+    var threads = commentThreads(mt.key);
     var myId = s ? s.id : "";
     var admin = isAdminSession();
+    var reply = (ui.cmtReply && ui.cmtReply.key === mt.key) ? ui.cmtReply : null;
     var items = list.length
-      ? '<ul class="cmt-list">' + list.map(function (c) {
-          var canDel = admin || (myId && c.authorId === myId);
-          return '<li class="cmt">' +
-            commentAvatar(c) +
-            '<div class="cmt-main">' +
-              '<div class="cmt-top"><b>' + esc(commentAuthor(c)) + '</b>' + commentRoleTag(c) +
-                '<span class="cmt-time">' + cmtTime(c.createdAt) + '</span>' +
-                '<span class="cmt-tools">' + likeBtnHtml("comment", c.id, "cmt-like") +
-                  (canDel ? '<button class="cmt-del" data-act="comment-del" data-id="' + esc(c.id) + '" aria-label="댓글 삭제">삭제</button>' : '') +
-                '</span>' +
-              '</div>' +
-              '<p class="cmt-tx">' + nl2br(esc(c.body)) + '</p>' +
-            '</div>' +
+      ? '<ul class="cmt-list">' + threads.map(function (t) {
+          return '<li class="cmt-thread">' + commentItemHtml(t.root, myId, admin, false) +
+            (t.replies.length
+              ? '<ul class="cmt-replies">' + t.replies.map(function (r) {
+                  return '<li>' + commentItemHtml(r, myId, admin, true) + '</li>';
+                }).join("") + '</ul>'
+              : '') +
           '</li>';
         }).join("") + '</ul>'
       : '<div class="empty">아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.</div>';
 
+    var replyBar = (s && reply)
+      ? '<div class="cmt-replybar" role="status">' +
+          '<span class="rb-chip">↳ <b>' + esc(reply.nick) + '</b>님께 답글 작성 중</span>' +
+          '<button type="button" class="cmt-replyx" data-act="comment-reply-cancel" aria-label="답글 취소">✕</button>' +
+        '</div>'
+      : '';
+    var ph = reply
+      ? reply.nick + '님께 답글 남기기 (최대 500자)'
+      : '이 모임에 댓글 남기기 (최대 500자)';
+
     return '<section class="md-sec cmt-sec" id="cmtSec">' +
         '<div class="md-sec-h"><b>💬 댓글</b><span>' + list.length + '</span></div>' +
         items +
-        '<div class="cmt-form">' +
+        replyBar +
+        '<div class="cmt-form' + (reply ? ' has-reply' : '') + '">' +
           (s
-            ? '<textarea id="cmtIn" class="cmt-in" rows="1" maxlength="500" placeholder="이 모임에 댓글 남기기 (최대 500자)" aria-label="댓글 입력"></textarea>' +
+            ? '<textarea id="cmtIn" class="cmt-in" rows="1" maxlength="500" placeholder="' + esc(ph) + '" aria-label="댓글 입력"></textarea>' +
               '<button type="button" class="cmt-btn" data-act="comment-add" data-key="' + esc(mt.key) + '">등록</button>'
             : '<p class="hint">로그인하면 댓글을 남길 수 있어요.</p>') +
         '</div>' +
@@ -3503,7 +3589,7 @@ body{
     events: [],           // 추가 이벤트 방 [{ id, title, date, time, location, note, target, countForQual, closed }]
     rsvps: {},            // 참석 신청 { "reg:2027-04-05": ["m1", ...], "ev:e1": [...] }
     attended: {},         // 이벤트 방 출석 { "ev:e1": ["m1", ...] } — 정기런은 출석 기록(visits)을 그대로 씁니다.
-    comments: [],         // v2.1 모임 댓글 [{ id, eventKey, authorId, authorName, authorRole, body, createdAt }]
+    comments: [],         // v2.1 모임 댓글 [{ id, eventKey, authorId, authorName, authorRole, body, createdAt, parentId }] — v2.10 parentId(빈 값=최상위 댓글)
     photos: {},           // v2.3 단체사진 { "ev:e1": { eventKey, fileId, imageUrl, uploaderId, uploaderName, updatedAt } }
     likes: { comment: {}, event: {} },   // v2.5 좋아요 { comment: { 댓글ID: [회원ID…] }, event: { eventKey: [회원ID…] } }
     courses: {},          // v2.8 코스 { "ev:e1" 또는 "reg:날짜": { eventKey, fileName, distKm, gainM, pts:[[lat,lon,ele]…], updatedAt, uploaderId } }
@@ -3811,6 +3897,7 @@ body{
     meetDraft: null,            // v2.6 — 개설·수정 폼에 입력하던 값(다시 그려져도 살아남음)
     mdEdit: false,              // 모임 상세 안에서 내용 수정 폼 열림
     mtKey: null,                // 모임 상세 페이지로 보고 있는 모임 키
+    cmtReply: null,             // v2.10 답글 작성 대상 { key, parentId(최상위 댓글 id), nick, mention }
     checkFrom: null,            // 출석 체크로 들어온 자리 { from: "run"|"detail", key } — 뒤로가기용
     photoKey: null,             // 사진을 올리는 중인 모임 키 (v2.3)
     photoBusy: false,           // 사진 업로드 진행 중 표시
@@ -5640,27 +5727,46 @@ body{
     if (!ui.mtKey || !s) {
       box.hidden = true;
       document.body.classList.remove("md-open");
+      ui.cmtReply = null;
       return;
     }
     var mt = meetingByKey(ui.mtKey);
     if (!mt) {
       ui.mtKey = null;
       ui.mdEdit = false;
+      ui.cmtReply = null;
       box.hidden = true;
       document.body.classList.remove("md-open");
       return;
     }
     /* 수정 폼이 열린 채 권한이 없어졌거나 정기런으로 바뀌면 폼을 닫습니다. */
     if (ui.mdEdit && !canManageMeeting(mt, s)) { ui.mdEdit = false; ui.meetEdit = null; }
+    /* v2.10 — 백그라운드 동기화 등으로 댓글 창을 다시 그려도 쓰던 초안(댓글·답글·멘션)을 잃지 않게 잡아 둡니다. */
+    var oldIn = $("cmtIn");
+    var keepVal = oldIn ? String(oldIn.value || "") : "";
+    var keepFocus = !!(oldIn && document.activeElement === oldIn);
     $("mdKind").textContent = CATS[catOf(mt)].short;
     body.innerHTML = meetingDetailHtml(mt, s);
     box.hidden = false;
     document.body.classList.add("md-open");
+    if (keepVal) {
+      var newIn = $("cmtIn");
+      if (newIn && !newIn.value) {
+        newIn.value = keepVal;
+        try { newIn.setSelectionRange(keepVal.length, keepVal.length); } catch (e) {}
+      }
+    }
+    if (keepFocus) { var focIn = $("cmtIn"); if (focIn) { try { focIn.focus(); } catch (e2) {} } }
     /* v2.8 — 상세 안 코스 지도는 innerHTML 로 다시 그린 뒤에 따로 살립니다(Leaflet). */
     mountCourseMap(mt);
   }
   function openMeetingDetail(key) {
     if (!meetingByKey(key)) return;
+    if (ui.mtKey !== key) {
+      ui.cmtReply = null;
+      var oldIn = $("cmtIn");
+      if (oldIn) oldIn.value = "";
+    }
     ui.mtKey = key;
     ui.mdEdit = false;
     ui.meetEdit = null;
@@ -5670,6 +5776,7 @@ body{
   }
   function closeMeetingDetail() {
     if (ui.courseFs) closeCourseFs(true);
+    ui.cmtReply = null;
     ui.mtKey = null;
     ui.mdEdit = false;
     ui.meetEdit = null;
@@ -6643,6 +6750,49 @@ body{
     }
     render();
   }
+  function putCommentDraft(txt) {
+    var inp = $("cmtIn");
+    if (!inp || !txt) return;
+    inp.value = txt;
+    try { inp.focus(); var n = inp.value.length; if (inp.setSelectionRange) inp.setSelectionRange(n, n); } catch (e) {}
+  }
+  /* ── v2.10 — 답글(대댓글) 대상 지정 · 취소 ──
+     최상위 댓글에 답글을 달면 그 댓글 아래에 붙고,
+     답글에 다시 답글을 달면 같은 스레드(최상위 부모)로 붙으며 입력창에 '@닉네임 ' 멘션을 넣어 줍니다. */
+  function startCommentReply(id) {
+    var s = session();
+    if (!s) { toast("로그인하면 답글을 달 수 있어요"); return; }
+    var c = commentById(id);
+    if (!c) return;
+    var root = threadRootOf(c);
+    var parentId = root ? root.id : c.id;
+    var nick = commentNick(c);
+    var el = $("cmtIn");
+    var cur = el ? String(el.value || "") : "";
+    var prev = ui.cmtReply;
+    /* 직전에 자동으로 넣어 둔 멘션만 있으면 지우고 새 대상에 맞게 다시 넣습니다. */
+    if (prev && prev.mention && cur.trim() === String(prev.mention).trim()) cur = "";
+    var mention = root ? ("@" + nick + " ") : "";
+    var next = cur;
+    if (mention && (!cur.trim() || /^@\S+\s?$/.test(cur))) next = mention;
+    var box = $("mdetail");
+    var keepTop = box ? box.scrollTop : 0;
+    ui.cmtReply = { key: c.eventKey, parentId: parentId, nick: nick, mention: mention };
+    render();
+    box = $("mdetail");
+    if (box) { try { box.scrollTop = keepTop; } catch (e) {} }
+    var inp = $("cmtIn");
+    if (inp) {
+      inp.value = next;
+      try { inp.focus(); var n = inp.value.length; if (inp.setSelectionRange) inp.setSelectionRange(n, n); } catch (e2) {}
+    }
+  }
+  function cancelCommentReply() {
+    ui.cmtReply = null;
+    render();
+    var inp = $("cmtIn");
+    if (inp) { try { inp.focus(); } catch (e) {} }
+  }
   function addComment(key) {
     var s = session();
     if (!s) { toast("로그인하면 댓글을 남길 수 있어요"); return; }
@@ -6650,7 +6800,11 @@ body{
     if (!mt) { toast("일정을 찾을 수 없어요"); return; }
     var el = $("cmtIn");
     var body = String((el && el.value) || "").replace(/\r\n/g, "\n").replace(/^\s+|\s+$/g, "");
+    var reply = (ui.cmtReply && ui.cmtReply.key === mt.key) ? ui.cmtReply : null;
+    var parentId = reply ? String(reply.parentId || "") : "";
+    if (parentId && !commentById(parentId)) { parentId = ""; reply = null; }
     if (!body) { toast("댓글 내용을 입력해 주세요"); if (el) { try { el.focus(); } catch (e) {} } return; }
+    if (parentId && /^@\S+$/.test(body)) { toast("답글 내용을 입력해 주세요"); if (el) { try { el.focus(); } catch (e) {} } return; }
     if (body.length > 500) { toast("댓글은 500자까지 쓸 수 있어요"); return; }
 
     var c = {
@@ -6660,36 +6814,48 @@ body{
       authorName: String(s.name || s.nickname || ""),
       authorRole: isAdminSession() ? "admin" : (s.role === "member" ? "member" : "guest"),
       body: body,
-      createdAt: seoulStamp()
+      createdAt: seoulStamp(),
+      parentId: parentId
     };
     state.comments = normalizeComments((state.comments || []).concat([c]));
     save();
     if (el) el.value = "";
+    ui.cmtReply = null;
     render();
     var box = $("mdetail");
     if (box) { try { box.scrollTop = box.scrollHeight; } catch (e2) {} }
 
-    if (!api.url || !state.token) { toast("💬 댓글을 남겼어요"); return; }
-    apiPost("addComment", { eventKey: mt.key, body: body }).then(function (res) {
+    var okMsg = parentId ? "💬 답글" : "💬 댓글";
+    if (!api.url || !state.token) { toast(okMsg + "을 남겼어요"); return; }
+    var payload = { eventKey: mt.key, body: body };
+    if (parentId) payload.parentId = parentId;
+    apiPost("addComment", payload).then(function (res) {
       if (!res || !res.ok) {
         commentFail(res, function () {
           state.comments = normalizeComments((state.comments || []).filter(function (x) { return x.id !== c.id; }));
           save();
+          if (reply) ui.cmtReply = reply;
         });
+        putCommentDraft(body);
         return;
       }
       api.online = true; api.error = null; api.lastSync = new Date();
+      /* v2.10 — 서버(Apps Script)가 아직 2.9 이하라 parentId 를 모르면 답글이 일반 댓글로 남습니다. 알려 줍니다. */
+      var lostThread = !!(parentId && res.comment && !res.comment.parentId);
       if (res.state) applyServerState(res.state, res.you);
       render();
-      toast("💬 댓글 등록 완료");
+      if (lostThread) toast("🛠 답글은 Apps Script 새 버전(v2.10) 배포 후 스레드로 저장돼요 · 지금은 댓글로 남았어요");
+      else toast(okMsg + " 등록 완료");
     }, function () {
       commentFail({ error: "서버에 연결하지 못했습니다" }, function () {
         state.comments = normalizeComments((state.comments || []).filter(function (x) { return x.id !== c.id; }));
         save();
+        if (reply) ui.cmtReply = reply;
       });
+      putCommentDraft(body);
     });
   }
-  /* ── 모임 댓글 — 삭제 (작성자 본인 또는 운영자만) ── */
+  /* ── 모임 댓글 — 삭제 (작성자 본인 또는 운영자만 · v2.10 최상위 댓글이면 답글까지 함께) ── */
   function deleteComment(id) {
     var s = session();
     if (!s) return;
@@ -6698,19 +6864,25 @@ body{
     var mine = String(c.authorId) === String(s.id);
     if (!mine && !isAdminSession()) { toast("내 댓글과 운영자만 삭제할 수 있어요"); return; }
     var shortTx = c.body.length > 24 ? c.body.slice(0, 24) + "…" : c.body;
-    if (!window.confirm("댓글을 삭제할까요?\n\n" + commentAuthor(c) + " · " + shortTx)) return;
+    var kids = c.parentId ? [] : (state.comments || []).filter(function (x) { return x.parentId === c.id; });
+    var goneIds = [c.id].concat(kids.map(function (k) { return k.id; }));
+    var q = "댓글을 삭제할까요?\n\n" + commentAuthor(c) + " · " + shortTx;
+    if (kids.length) q += "\n\n↳ 이 댓글에 달린 답글 " + kids.length + "개도 함께 삭제됩니다.";
+    if (!window.confirm(q)) return;
 
-    state.comments = normalizeComments((state.comments || []).filter(function (x) { return x.id !== c.id; }));
-    /* 이 댓글에 붙은 좋아요도 함께 지웁니다 (고아 좋아요 방지) */
-    if (state.likes && state.likes.comment) delete state.likes.comment[c.id];
+    var removedList = (state.comments || []).filter(function (x) { return goneIds.indexOf(x.id) >= 0; });
+    state.comments = normalizeComments((state.comments || []).filter(function (x) { return goneIds.indexOf(x.id) < 0; }));
+    /* 이 댓글(과 답글)에 붙은 좋아요도 함께 지웁니다 (고아 좋아요 방지) */
+    goneIds.forEach(function (gid) { if (state.likes && state.likes.comment) delete state.likes.comment[gid]; });
+    if (ui.cmtReply && goneIds.indexOf(ui.cmtReply.parentId) >= 0) ui.cmtReply = null;
     save();
     render();
-    if (!api.url || !state.token) { toast("🗑 댓글을 삭제했어요"); return; }
-    var removed = c;
+    var okDel = kids.length ? "🗑 댓글과 답글을 삭제했어요" : "🗑 댓글을 삭제했어요";
+    if (!api.url || !state.token) { toast(okDel); return; }
     apiPost("deleteComment", { commentId: c.id }).then(function (res) {
       if (!res || !res.ok) {
         commentFail(res, function () {
-          state.comments = normalizeComments((state.comments || []).concat([removed]));
+          state.comments = normalizeComments((state.comments || []).concat(removedList));
           save();
         });
         return;
@@ -6718,10 +6890,12 @@ body{
       api.online = true; api.error = null; api.lastSync = new Date();
       if (res.state) applyServerState(res.state, res.you);
       render();
-      toast("🗑 댓글을 삭제했어요");
+      var still = kids.length ? (state.comments || []).filter(function (x) { return x.parentId === c.id; }).length : 0;
+      if (still) toast("🛠 Apps Script 새 버전(v2.10) 배포 후 답글도 함께 삭제돼요 · 지금은 답글이 댓글로 남았어요");
+      else toast(okDel);
     }, function () {
       commentFail({ error: "서버에 연결하지 못했습니다" }, function () {
-        state.comments = normalizeComments((state.comments || []).concat([removed]));
+        state.comments = normalizeComments((state.comments || []).concat(removedList));
         save();
       });
     });
@@ -7726,6 +7900,8 @@ body{
     else if (act === "home") { goHome(); }
     else if (act === "comment-add") { addComment(el.getAttribute("data-key")); }
     else if (act === "comment-del") { deleteComment(el.getAttribute("data-id")); }
+    else if (act === "comment-reply") { startCommentReply(el.getAttribute("data-id")); }
+    else if (act === "comment-reply-cancel") { cancelCommentReply(); }
     else if (act === "photo-pick") { pickEventPhoto(el.getAttribute("data-key")); }
     else if (act === "course-pick") { pickCourseFile(el.getAttribute("data-key")); }
     else if (act === "course-dl") { downloadCourseGpx(el.getAttribute("data-key")); }

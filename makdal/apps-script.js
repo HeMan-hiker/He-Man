@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- *  남산 막달리기 · 출결 DB API  v2.8
+ *  남산 막달리기 · 출결 DB API  v2.10
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
@@ -36,6 +36,11 @@
  *           일정마다 코스 한 벌(파일명 · 거리 · 상승고도 · 단순화한 좌표 JSON)을 저장합니다.
  *           courses 탭이 없으면 처음 저장할 때 이 파일이 자동으로 만들고, 글자 수는 셀 한도
  *           (50,000자) 안으로 제한합니다. 정기런 기본 코스는 앱(index.html)에 들어 있어 저장하지 않습니다.)
+ *   (v2.9 — 코스 수정 권한: 정기런=히맨 · 그 밖의 일정=개설자·운영자만 saveEventCourse/deleteEventCourse.)
+ *   (v2.10 — 댓글 대댓글(답글): comments 탭 끝에 parentId 열을 덧붙입니다(기존 행은 빈 값 =
+ *           최상위 댓글). addComment 의 선택 파라미터 parentId 는 같은 일정의 실제 댓글인지 확인하고,
+ *           깊이 1단계로 제한합니다(답글에 답글을 달면 최상위 부모에 붙임).
+ *           deleteComment 는 최상위 댓글을 지울 때 그 답글과 좋아요까지 함께 지웁니다.)
  *
  *  [v2.3 배포 시]  DriveApp 권한(내 드라이브의 파일 만들기·공유) 승인이 새로 필요합니다.
  *   배포 → 새 버전 → 승인 화면에서 '고급 → 안전하지 않음으로 이동 → 허용'을 한 번 눌러 주세요.
@@ -48,7 +53,7 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.9";   // 2.9 — 코스 수정 권한(정기런=히맨 · 그 밖=개설자·운영자) · 2.8 일정 코스 · 2.7 정기런 19:30
+var API_VERSION = "2.10";  // 2.10 — 댓글 대댓글(parentId) · 2.9 코스 수정 권한 · 2.8 일정 코스 · 2.7 정기런 19:30
 var PHOTO_FOLDER_NAME = "막달리기 단체사진";   // 구글 드라이브 루트의 사진 폴더
 var PHOTO_MAX_BASE64 = 4000000;               // 이미지 base64 최대 길이(약 3MB 원본) — 화면은 1200px·JPEG 0.82로 줄여 보냅니다
 var TOKEN_DAYS = 30;
@@ -64,7 +69,7 @@ var SHEETS = {
   attendance: ["eventKey", "memberId", "roleAtVisit", "checkedAt", "checkedBy"],
   regNotes:   ["date", "note", "updatedAt", "updatedBy"],
   config:     ["key", "value", "updatedAt"],
-  comments:   ["id", "eventKey", "authorId", "authorName", "authorRole", "body", "createdAt"],
+  comments:   ["id", "eventKey", "authorId", "authorName", "authorRole", "body", "createdAt", "parentId"],
   photos:     ["eventKey", "fileId", "imageUrl", "uploaderId", "uploaderName", "updatedAt"],
   likes:      ["targetType", "targetId", "memberId", "createdAt"],
   courses:    ["eventKey", "fileName", "distKm", "gainM", "ptsJson", "uploaderId", "uploaderName", "updatedAt"]
@@ -192,6 +197,22 @@ function sheet_(name) {
   /* v2.8 — courses(일정 코스) 탭은 아직 없을 수 있어, 처음 쓸 때 자동으로 만들어 둡니다. */
   if (name === "courses") return ensureSheet_(name);
   throw new Error("시트를 찾을 수 없습니다: " + name + " (탭 이름을 확인하세요)");
+}
+
+/* v2.10 — comments 탭 끝에 parentId 열을 추가합니다. 이미 있으면 아무것도 하지 않고,
+   기존 댓글 행은 빈 값으로 남아 최상위 댓글로 그대로 호환됩니다. */
+function ensureCommentParentCol_() {
+  var sh = sheet_("comments");
+  var last = Math.max(sh.getLastColumn(), 1);
+  var hs = sh.getRange(1, 1, 1, last).getValues()[0];
+  if (sh.getLastRow() < 1 || !str_(hs[0])) {
+    sh.getRange(1, 1, 1, SHEETS.comments.length).setValues([SHEETS.comments]);
+    return;
+  }
+  for (var i = 0; i < hs.length; i++) if (str_(hs[i]).toLowerCase() === "parentid") return;
+  var ci = last + 1;
+  for (var j = 0; j < hs.length; j++) if (!str_(hs[j])) { ci = j + 1; break; }
+  sh.getRange(1, ci).setValue("parentId");
 }
 
 /* 탭이 없으면 헤더(1행)까지 만들어 줍니다 — 사용자가 시트를 직접 만들 필요가 없습니다. */
@@ -817,7 +838,8 @@ function commentOut_(r) {
     authorName: str_(r.authorName),
     authorRole: role,
     body: String(r.body == null ? "" : r.body),
-    createdAt: str_(r.createdAt)
+    createdAt: str_(r.createdAt),
+    parentId: str_(r.parentId)
   };
 }
 
@@ -1779,6 +1801,25 @@ function actAddComment_(b) {
   if (!body) return { ok: false, error: "댓글 내용을 입력해 주세요.", code: "body" };
   if (body.length > COMMENT_MAX) return { ok: false, error: "댓글은 " + COMMENT_MAX + "자까지 쓸 수 있어요.", code: "body" };
 
+  /* v2.10 — 대댓글(parentId). 비어 있으면 최상위 댓글.
+     같은 일정(eventKey)에 실제로 있는 댓글인지 확인하고, 깊이는 1단계로 제한합니다
+     (답글에 답글을 달려고 하면 그 최상위 부모에 붙입니다). */
+  var parentId = "";
+  var wantParent = str_(b.parentId);
+  if (wantParent) {
+    var prow = findRow_("comments", "id", wantParent);
+    if (!prow || str_(prow.eventKey) !== key) {
+      return { ok: false, error: "답글을 붙일 댓글을 찾을 수 없습니다.", code: "notfound" };
+    }
+    var rootId = str_(prow.parentId) || str_(prow.id);
+    var rootRow = findRow_("comments", "id", rootId);
+    if (!rootRow || str_(rootRow.eventKey) !== key) {
+      return { ok: false, error: "답글을 붙일 댓글을 찾을 수 없습니다.", code: "notfound" };
+    }
+    parentId = str_(rootRow.id);
+    try { ensureCommentParentCol_(); } catch (e) {}
+  }
+
   var row = {
     id: "c" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
     eventKey: key,
@@ -1786,7 +1827,8 @@ function actAddComment_(b) {
     authorName: str_(who.row.name),
     authorRole: isAdminRow_(who.row) ? "admin" : (str_(who.row.role) === "member" ? "member" : "guest"),
     body: body,
-    createdAt: now_()
+    createdAt: now_(),
+    parentId: parentId
   };
   writeRow_("comments", row);
   return { ok: true, id: row.id, comment: commentOut_(row), you: who.id, state: fullState_() };
@@ -1803,9 +1845,21 @@ function actDeleteComment_(b) {
   if (!mine && !isAdminRow_(who.row)) {
     return { ok: false, error: "내 댓글과 운영자만 삭제할 수 있습니다.", code: "deny" };
   }
-  deleteRow_("comments", row.__row);
-  try { deleteRows_("likes", function (l) { return str_(l.targetType) === "comment" && str_(l.targetId) === cid; }); } catch (e) {}
-  return { ok: true, id: cid, you: who.id, state: fullState_() };
+  /* v2.10 — 최상위 댓글을 지우면 그 아래 답글(깊이 1단계)과 좋아요도 함께 지웁니다. */
+  var removedIds = [cid];
+  if (!str_(row.parentId)) {
+    var all = commentsRows_();
+    for (var ci = 0; ci < all.length; ci++) {
+      if (str_(all[ci].parentId) === cid && str_(all[ci].id)) removedIds.push(str_(all[ci].id));
+    }
+  }
+  deleteRows_("comments", function (c) { return removedIds.indexOf(str_(c.id)) >= 0; });
+  try {
+    deleteRows_("likes", function (l) {
+      return str_(l.targetType) === "comment" && removedIds.indexOf(str_(l.targetId)) >= 0;
+    });
+  } catch (e) {}
+  return { ok: true, id: cid, removedIds: removedIds, you: who.id, state: fullState_() };
 }
 
 /* ─────────────────────────────  응답  ───────────────────────────── */
@@ -1844,5 +1898,6 @@ function setupMakdal() {
     if (!defaults.hasOwnProperty(k)) continue;
     if (!findRow_("config", "key", k)) setConfig_(k, defaults[k]);
   }
+  try { ensureCommentParentCol_(); } catch (e) {}   /* v2.10 — 기존 comments 탭에 parentId 헤더 추가 */
   return "setup complete · " + SPREADSHEET_ID;
 }
