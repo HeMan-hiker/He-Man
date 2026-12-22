@@ -1,4 +1,4 @@
-# 🎅 산타 프로젝트 빙고 (santa-bingo) · v1.4.1
+# 🎅 산타 프로젝트 빙고 (santa-bingo) · v1.4.2
 
 25명 규모 오프라인 모임용 **실시간 모바일 3×3 아이스브레이킹 빙고** 웹앱.
 
@@ -7,6 +7,15 @@
 - 채워진 데모 체험: https://heman-hiker.github.io/He-Man/santa-bingo/?demo=1
 - 데모 진행자 보드(팀 배정 현황 샘플): https://heman-hiker.github.io/He-Man/santa-bingo/?demo=1&admin=1
 - 구글 시트 DB: `산타 프로젝트 빙고 DB` — https://docs.google.com/spreadsheets/d/1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc/edit
+
+## v1.4.2 변경점 (2026-12-22)
+
+입장 화면 질문 3개의 예시 문구(`placeholder`)를 사람마다 다르게 무작위로 보여 줍니다. (화면 코드만 변경 · 서버 변경 없음)
+
+- 입장 화면을 열 때마다(새로고침 포함) 질문별로 예시를 하나씩 무작위로 골라 `예: …` 형태로 표시
+- 예시 풀: 1. 취미 32개(베이킹 · 독서 · 사진 찍기 · 보드게임, 방탈출 …), 2. 2026년 가장 잘 한 일 30개(제주 혼여행 다녀오기 · 자격증 하나 취득하기 …), 3. 2027 목표 30개(해외여행 가기 · 영어 회화 도전 …)
+- 모든 예시는 글자 수 상한(20자 · 28자 · 28자) 안에 들어가게 정리
+- 이름 칸 예시(`예: 지은`)와 `apps-script.js`는 그대로
 
 ## v1.4.1 변경점 (2026-12-22)
 

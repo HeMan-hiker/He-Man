@@ -534,15 +534,15 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         </div>
         <div class="field">
           <div class="field-head"><label for="inHobby"><span class="q-no q1">1</span>취미</label><span class="counter" id="hobbyCount">0 / 20</span></div>
-          <input id="inHobby" type="text" maxlength="20" placeholder="예: 주말 캠핑, 카페 투어" autocomplete="off" enterkeyhint="next">
+          <input id="inHobby" type="text" maxlength="20" placeholder="예: 베이킹" autocomplete="off" enterkeyhint="next">
         </div>
         <div class="field">
           <div class="field-head"><label for="inBest" class="q-long"><span class="q-no q2">2</span>2026년 가장 잘 한 일(기억에 남는 일)</label><span class="counter" id="bestCount">0 / 28</span></div>
-          <input id="inBest" type="text" maxlength="28" placeholder="예: 첫 마라톤 완주, 제주 여행" autocomplete="off" enterkeyhint="next">
+          <input id="inBest" type="text" maxlength="28" placeholder="예: 제주 혼여행 다녀오기" autocomplete="off" enterkeyhint="next">
         </div>
         <div class="field">
           <div class="field-head"><label for="inGoal"><span class="q-no q3">3</span>2027 목표(하고 싶은 것)</label><span class="counter" id="goalCount">0 / 28</span></div>
-          <input id="inGoal" type="text" maxlength="28" placeholder="예: 제주 한 달 살기, 10km 완주" autocomplete="off" enterkeyhint="done">
+          <input id="inGoal" type="text" maxlength="28" placeholder="예: 해외여행 가기" autocomplete="off" enterkeyhint="done">
         </div>
         <div class="form-error" id="entryError" hidden></div>
         <button type="button" class="btn btn-primary" id="btnRegister">등록하고 시작하기 <span>→</span></button>
@@ -848,7 +848,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
             </div>
           </details>
         </section>
-        <p class="view-foot">santa-bingo v1.4.1 · <span id="admMode">데모 모드</span></p>
+        <p class="view-foot">santa-bingo v1.4.2 · <span id="admMode">데모 모드</span></p>
       </div>
     </section>
   </main>
@@ -1628,6 +1628,39 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   function limitClosedLabel() { return '선착순 ' + state.maxClaims + '명 마감'; }
 
   /* ────────────────  Step 1 : 입장  ──────────────── */
+  /* v1.4.2 · 질문 예시 문구 풀 — 입장 화면을 열 때마다 질문별로 무작위로 하나씩 골라 placeholder에 넣는다.
+     모든 예시는 글자 수 상한(취미 20자 · 2026년 가장 잘 한 일 28자 · 2027 목표 28자) 안에 들어간다. */
+  var PLACEHOLDER_HOBBY = [
+    '예: 베이킹', '예: 독서', '예: 사진 찍기', '예: 보드게임, 방탈출', '예: 영화 감상',
+    '예: 뜨개질', '예: 수영', '예: 클라이밍', '예: 자전거 라이딩', '예: 식물 키우기',
+    '예: 산책', '예: 전시회 보기', '예: 기타 연주', '예: 피아노', '예: LP 감상',
+    '예: 러닝', '예: 요가', '예: 캠핑', '예: 카페 투어', '예: 볼링',
+    '예: 배드민턴', '예: 레고 조립', '예: 와인 한 잔', '예: 향수 모으기', '예: 드라이브',
+    '예: 일기 쓰기', '예: 웹툰 보기', '예: 탁구', '예: 프리다이빙', '예: 캘리그라피',
+    '예: 홈카페', '예: 주말 등산'
+  ];
+  var PLACEHOLDER_BEST = [
+    '예: 제주 혼여행 다녀오기', '예: 자격증 하나 취득하기', '예: 이직 성공하기', '예: 독립하기', '예: 새 취미 시작하기',
+    '예: 책 10권 읽기', '예: 부모님 효도 여행', '예: 운전면허 장롱 탈출', '예: 건강검진 완료하기', '예: 첫 봉사활동 나가기',
+    '예: 고양이 입양하기', '예: 강아지 입양하기', '예: 악기 한 곡 완주하기', '예: 집 대청소 하기', '예: 10km 완주',
+    '예: 하프 마라톤 완주', '예: 매일 스트레칭 하기', '예: 술 줄이기 성공', '예: 새 요리 레시피 도전', '예: 친구랑 바다 여행',
+    '예: 새벽 기상 습관 만들기', '예: 가계부 6개월 쓰기', '예: 저축 목표 달성', '예: 수영 영법 마스터', '예: 첫 캠핑 다녀오기',
+    '예: 사진전 가 보기', '예: 아침 식사 챙겨 먹기', '예: 가족과 국내 여행', '예: 주말마다 산에 오르기', '예: 스피치 학원 등록하기'
+  ];
+  var PLACEHOLDER_GOAL = [
+    '예: 해외여행 가기', '예: 영어 회화 도전', '예: 주 3회 운동', '예: 한 달에 책 1권', '예: 기타 코드 10개 외우기',
+    '예: 일주일에 집밥 3번', '예: 일본 먹방 여행', '예: 새벽 러닝 습관', '예: 자격증 하나 따기', '예: 혼자 영화 10편',
+    '예: 사진전 출품하기', '예: 비자금 모으기', '예: 수면 7시간 지키기', '예: 등산 10좌 오르기', '예: 수영 자유형 마스터',
+    '예: 한식조리기능사 따기', '예: 나만의 블로그 시작', '예: 친구들과 제주도 여행', '예: 건강하게 한 해 보내기', '예: 기타 한 곡 완주하기',
+    '예: 마라톤 대회 도전', '예: 캠핑 10번 가기', '예: 커피 대신 물 마시기', '예: 부모님과 국내 여행', '예: 아침 일기 100일 쓰기',
+    '예: 외국어 한 마디 더', '예: 트레일 러닝 대회 완주', '예: 가족과 캠핑 가기', '예: 한 달에 한 번 전시회', '예: 매달 10만 원 저축'
+  ];
+  function pickPlaceholder(pool) { return pool[Math.floor(Math.random() * pool.length)]; }
+  function applyRandomPlaceholders() {
+    if ($('inHobby')) $('inHobby').setAttribute('placeholder', pickPlaceholder(PLACEHOLDER_HOBBY));
+    if ($('inBest')) $('inBest').setAttribute('placeholder', pickPlaceholder(PLACEHOLDER_BEST));
+    if ($('inGoal')) $('inGoal').setAttribute('placeholder', pickPlaceholder(PLACEHOLDER_GOAL));
+  }
   function updateCounters() {
     var L = answerLimits();
     $('nameCount').textContent = cplen($('inName').value) + ' / 20';
@@ -1654,6 +1687,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   }
   function showEntry() {
     showView('entry');
+    applyRandomPlaceholders();
     var mans = state.me ? (answerList(state.me) || [state.me.keyword || '', '', '']) : ['', '', ''];
     $('inName').value = state.me ? (state.me.name || '') : '';
     $('inHobby').value = mans[0] || '';
