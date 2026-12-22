@@ -1,4 +1,4 @@
-# 🎅 산타 프로젝트 빙고 (santa-bingo) · v1.3
+# 🎅 산타 프로젝트 빙고 (santa-bingo) · v1.4
 
 25명 규모 오프라인 모임용 **실시간 모바일 3×3 아이스브레이킹 빙고** 웹앱.
 
@@ -7,6 +7,25 @@
 - 채워진 데모 체험: https://heman-hiker.github.io/He-Man/santa-bingo/?demo=1
 - 데모 진행자 보드(팀 배정 현황 샘플): https://heman-hiker.github.io/He-Man/santa-bingo/?demo=1&admin=1
 - 구글 시트 DB: `산타 프로젝트 빙고 DB` — https://docs.google.com/spreadsheets/d/1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc/edit
+
+## v1.4 변경점 (2026-12-22)
+
+**5개 조(1~5조)를 비빔밥 재료 5가지 귀여운 일러스트 카드로 표시합니다.** 서버(Apps Script v1.3)의 숫자 `team`(1~5) 데이터를 그대로 쓰고 화면에서만 재료로 매핑하므로 **서버 재배포는 필요 없습니다.**
+
+| 조 (서버 `team`) | 비빔밥 재료 | 일러스트 (512×512 WebP) |
+| --- | --- | --- |
+| 1 | 콩나물 | `assets/team-1-kongnamul.webp` |
+| 2 | 시금치 | `assets/team-2-sigeumchi.webp` |
+| 3 | 당근 | `assets/team-3-danggeun.webp` |
+| 4 | 느타리버섯 | `assets/team-4-neutari.webp` |
+| 5 | 애호박 | `assets/team-5-aehobak.webp` |
+
+- 입장 화면 안내: `최소 5칸을 오픈하면 우리 조 비빔밥 재료를 알 수 있어요!`
+- 빙고판 상단: 5칸 전에는 `재료 공개까지 N/5칸` 진행 바, 5칸 달성 후에는 미니 재료 아이콘·이름 배지와 재료 일러스트 카드 배너(`당신은 [재료] 조입니다!` · “같은 재료 카드를 가진 분들과 함께 모여 주세요!”)가 표시됩니다. 5칸 달성 순간 카드가 자동으로 크게 뜨고, 배너를 눌러 `조 카드 크게 보기` 팝업으로 언제든 다시 띄울 수 있습니다.
+- 진행자 보드(`?admin=1`)의 `비빔밥 재료 조 배정 현황`: 재료별 미니 일러스트 카드(재료명 + 인원 수 + 명단) 5장과 `미배정 (5칸 미달)` 카드. 문답 월의 조 배지에도 재료 미니 아이콘과 이름이 붙습니다.
+- 데모(`?demo=1`)도 같은 5개 비빔밥 재료로 동작합니다.
+- 이미지: 글자 없는 순수 일러스트 512×512 WebP(약 16~32KB). 5장 한눈에 보기: `downloads/santa-bibimbap-cards-preview.png`.
+- 서버 코드(`apps-script.js`)는 v1.3 그대로입니다. 아직 v1.3 재배포 전이라면 아래 `실서버에 반영하려면 (v1.3 필수)`를 그대로 진행해 주세요.
 
 ## v1.3 변경점 (2026-12-21)
 
