@@ -361,7 +361,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .gate-card{text-align:center}
 .gate-card .field{text-align:left}
 
-/* ─────────────────────────────  v1.4 · 비빔밥 재료 조 카드 (1~5조 → 콩나물·시금치·당근·느타리버섯·애호박)  ───────────────────────────── */
+/* ─────────────────────────────  v1.4 · 비빔밥 재료 카드 (콩나물·시금치·당근·느타리버섯·애호박)  ───────────────────────────── */
 .team-c1{--fd-accent:#C98A00;--fd-soft:#FFF6D6;--fd-line:#F2C94C;--fd-ink:#6B4E00;--fd-sub:#8A6A14}
 .team-c2{--fd-accent:#2B8A4E;--fd-soft:#E7F4EA;--fd-line:#9FD3AE;--fd-ink:#174A25;--fd-sub:#2F6A3E}
 .team-c3{--fd-accent:#DF7724;--fd-soft:#FFEFD9;--fd-line:#F4B27A;--fd-ink:#7A3A0A;--fd-sub:#8A4A16}
@@ -384,14 +384,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 @keyframes teamRevealIn{0%{opacity:0;transform:scale(.86) translateY(8px)}60%{opacity:1;transform:scale(1.03)}100%{transform:none}}
 .team-reveal-art{position:relative;z-index:1;width:100px;height:100px;flex:none;border-radius:20px;overflow:hidden;background:#FFFDF7;border:1.5px solid var(--fd-line,#F2C94C);box-shadow:0 10px 18px -12px rgba(18,70,110,.4)}
 .team-reveal-art img{display:block;width:100%;height:100%;object-fit:cover}
-.team-reveal-body{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.team-reveal-kicker{display:block;font-size:9px;font-weight:900;letter-spacing:.2em;color:var(--fd-sub,#8A6A14)}
-.team-mini-badge{display:inline-flex;align-items:center;gap:4px;background:#FFFFFF;border:1px solid var(--fd-line,#F2C94C);border-radius:999px;padding:2px 9px 2px 4px;font-size:11px;font-weight:900;color:var(--fd-ink,#6B4E00);letter-spacing:-.01em;line-height:1.3}
-.team-mini-badge img{display:block;width:18px;height:18px;border-radius:50%;object-fit:cover;background:#FFFDF7}
-.team-reveal strong{display:block;font-size:18px;font-weight:900;letter-spacing:-.03em;line-height:1.28;color:var(--fd-ink,#6B4E00);word-break:keep-all}
-.team-reveal strong em{font-style:normal;display:inline-block;padding:0 7px;border-radius:9px;background:#FFFFFF;border:1.5px solid var(--fd-line,#F2C94C);color:var(--fd-accent,#C98A00);line-height:1.25}
-.team-reveal-sub{display:block;font-size:11.5px;font-weight:700;line-height:1.45;color:var(--fd-sub,#8A6A14);word-break:keep-all}
-.team-reveal-more{display:inline-flex;align-items:center;gap:4px;margin-top:2px;padding:4px 10px;border-radius:999px;background:var(--fd-accent,#C98A00);color:#FFFFFF;font-size:11px;font-weight:900;letter-spacing:-.01em;line-height:1.3;box-shadow:0 6px 12px -8px rgba(18,70,110,.5)}
+.team-reveal-body{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.team-reveal strong{display:block;font-size:26px;font-weight:900;letter-spacing:-.04em;line-height:1.2;color:var(--fd-ink,#6B4E00);word-break:keep-all}
+.team-reveal-more{display:inline-flex;align-items:center;gap:4px;margin-top:0;padding:4px 10px;border-radius:999px;background:var(--fd-accent,#C98A00);color:#FFFFFF;font-size:11px;font-weight:900;letter-spacing:-.01em;line-height:1.3;box-shadow:0 6px 12px -8px rgba(18,70,110,.5)}
 .team-reveal-more b{font-weight:900}
 .team-badge{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:900;color:#FFF8EC;border-radius:999px;padding:3px 9px;white-space:nowrap;letter-spacing:.01em;flex:none;line-height:1.25}
 .team-badge img{display:block;width:14px;height:14px;border-radius:50%;object-fit:cover;background:#FFFDF7;flex:none}
@@ -424,18 +419,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .team-unassigned{margin-top:8px}
 .wall-team{margin-left:6px;vertical-align:2px}
 
-/* v1.4 · 비빔밥 재료 조 카드 크게 보기 팝업 */
-.team-card-dialog{position:relative;width:calc(100% - 36px);max-width:356px;max-height:92vh;overflow:auto;margin:auto;background:linear-gradient(180deg,#FFFFFF 0%,var(--fd-soft,#FFF7D9) 100%);border:1.5px solid var(--fd-line,#F2C94C);border-radius:28px;padding:20px 18px 18px;text-align:center;box-shadow:0 24px 60px rgba(8,36,62,.38), inset 0 5px 0 var(--fd-accent,#C98A00);animation:cardPop .38s cubic-bezier(.2,1.35,.3,1)}
+/* v1.4 · 비빔밥 재료 카드 크게 보기 팝업 */
+.team-card-dialog{position:relative;width:calc(100% - 36px);max-width:356px;max-height:92vh;overflow:auto;margin:auto;background:linear-gradient(180deg,#FFFFFF 0%,var(--fd-soft,#FFF7D9) 100%);border:1.5px solid var(--fd-line,#F2C94C);border-radius:28px;padding:18px 18px 18px;text-align:center;box-shadow:0 24px 60px rgba(8,36,62,.38), inset 0 5px 0 var(--fd-accent,#C98A00);animation:cardPop .38s cubic-bezier(.2,1.35,.3,1)}
 @keyframes cardPop{0%{opacity:0;transform:scale(.82) translateY(12px)}100%{opacity:1;transform:none}}
 .team-card-close{position:absolute;top:11px;right:11px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:#FFFFFF;color:var(--ink-soft);font-size:14px;font-weight:900;display:grid;place-items:center;cursor:pointer;line-height:1}
-.team-card-kicker{display:block;font-size:10px;font-weight:900;letter-spacing:.24em;color:var(--fd-sub,#8A6A14);margin-top:2px}
-.team-card-big-art{width:min(268px,72vw);aspect-ratio:1/1;margin:10px auto 10px;border-radius:30px;overflow:hidden;background:#FFFDF7;border:2px solid var(--fd-line,#F2C94C);box-shadow:0 18px 30px -18px rgba(18,70,110,.45)}
+.team-card-big-art{width:min(252px,68vw);aspect-ratio:1/1;margin:12px auto 4px;border-radius:30px;overflow:hidden;background:#FFFDF7;border:2px solid var(--fd-line,#F2C94C);box-shadow:0 18px 30px -18px rgba(18,70,110,.45)}
 .team-card-big-art img{display:block;width:100%;height:100%;object-fit:cover}
-.team-card-dialog .team-mini-badge{font-size:14px;padding:4px 12px 4px 6px;gap:6px;box-shadow:0 6px 12px -10px rgba(18,70,110,.4)}
-.team-card-dialog .team-mini-badge img{width:24px;height:24px}
-.team-card-dialog h3{font-size:23px;font-weight:900;letter-spacing:-.035em;line-height:1.3;margin:8px 0 6px;color:var(--fd-ink,#6B4E00);word-break:keep-all;text-wrap:balance}
-.team-card-dialog h3 em{font-style:normal;display:inline-block;padding:0 8px;border-radius:10px;background:#FFFFFF;border:1.5px solid var(--fd-line,#F2C94C);color:var(--fd-accent,#C98A00);line-height:1.25}
-.team-card-dialog p{font-size:13.5px;line-height:1.55;font-weight:700;color:var(--fd-sub,#8A6A14);margin:0 0 16px;text-wrap:balance;word-break:keep-all}
+.team-card-dialog h3{font-size:40px;font-weight:900;letter-spacing:-.045em;line-height:1.15;margin:12px 0 18px;color:var(--fd-ink,#6B4E00);word-break:keep-all;text-wrap:balance}
 .team-card-dialog .btn{height:52px;font-size:16px}
 
 @media (min-width:560px){
@@ -535,7 +525,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         <h1 class="hero-title" id="entryTitle">산타 프로젝트 빙고</h1>
         <p class="xmas-ribbon"><span>산타가 되어 <b>산타자!!</b></span></p>
         <p class="hero-sub" id="entrySub">이름과 세 가지 질문에 짧게 답해 주세요</p>
-        <p class="team-notice"><span aria-hidden="true">🥗</span><span>최소 <b>5칸</b>을 오픈하면 우리 조 <b>비빔밥 재료</b>를 알 수 있어요!</span></p>
+        <p class="team-notice"><span aria-hidden="true">🥗</span><span>최소 <b>5칸</b>을 오픈하면 <b>비빔밥 재료</b>를 알 수 있어요!</span></p>
       </div>
       <div class="card">
         <div class="field">
@@ -620,7 +610,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           <li><b>1</b><div><strong>세 문답 모으기</strong><span>모두가 이름과 세 가지 질문(취미 · 2026년 가장 잘 한 일 · 2027 목표)에 짧게 답해요.</span></div></li>
           <li><b>2</b><div><strong>빙고판 열림</strong><span>진행자가 시작하면 내 폰에 3×3 빙고판이 짜잔!</span></div></li>
           <li><b>3</b><div><strong>주인 찾기</strong><span>돌아다니며 “혹시 이 1·2·3 문답 적으신 분?” 하고 물어보고, 칸을 눌러 이름을 맞혀요.</span></div></li>
-          <li><b>4</b><div><strong>빙고 &amp; 비빔밥 재료 공개!</strong><span>가로·세로·대각선 목표 <span id="howtoGoal">2</span>줄을 채우면 빙고 달성! 최소 5칸을 오픈하면 우리 조 비빔밥 재료가 공개돼요.</span></div></li>
+          <li><b>4</b><div><strong>빙고 &amp; 비빔밥 재료 공개!</strong><span>가로·세로·대각선 목표 <span id="howtoGoal">2</span>줄을 채우면 빙고 달성! 최소 5칸을 오픈하면 비빔밥 재료가 공개돼요.</span></div></li>
         </ol>
       </div>
       <p class="view-foot"><button type="button" class="linkbtn" id="linkAdmin2">진행자</button></p>
@@ -679,16 +669,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
             <span class="team-progress-count" id="teamProgressCount">0/5</span>
           </div>
           <div class="team-bar"><div class="team-bar-fill" id="teamBarFill"></div></div>
-          <p class="team-hint" id="teamHint">최소 5칸을 오픈하면 우리 조 비빔밥 재료를 알 수 있어요!</p>
+          <p class="team-hint" id="teamHint">최소 5칸을 오픈하면 비빔밥 재료를 알 수 있어요!</p>
         </div>
-        <button type="button" class="team-reveal" id="teamReveal" hidden aria-label="내 비빔밥 재료 조 카드 크게 보기">
+        <button type="button" class="team-reveal" id="teamReveal" hidden aria-label="비빔밥 재료 카드 크게 보기">
           <span class="team-reveal-art"><img id="teamRevealImg" alt="" width="100" height="100" src="assets/team-1-kongnamul.webp"></span>
           <span class="team-reveal-body">
-            <span class="team-reveal-kicker">MY BIBIMBAP TEAM</span>
-            <span class="team-mini-badge"><img id="teamRevealMiniImg" alt="" width="18" height="18" src="assets/team-1-kongnamul.webp"><span id="teamRevealBadgeName">콩나물 조</span></span>
-            <strong id="teamRevealTitle">당신은 콩나물 조입니다!</strong>
-            <span class="team-reveal-sub" id="teamRevealSub">“같은 재료 카드를 가진 분들과 함께 모여 주세요!”</span>
-            <span class="team-reveal-more" id="teamRevealMore">조 카드 크게 보기 <b>→</b></span>
+            <strong id="teamRevealTitle">콩나물</strong>
+            <span class="team-reveal-more" id="teamRevealMore">크게 보기 <b>→</b></span>
           </span>
         </button>
       </div>
@@ -791,8 +778,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         </div>
 
         <section class="admin-sec" id="teamSec">
-          <div class="sec-head"><h2 class="section-title" id="teamSecTitle">비빔밥 재료 조 배정 현황</h2><span class="sec-count" id="teamSecCount">0명</span></div>
-          <p class="sec-sub" id="teamSecSub">최소 5칸을 오픈한 참가자가 인원이 가장 적은 비빔밥 재료 조(콩나물·시금치·당근·느타리버섯·애호박) 중 한 곳으로 랜덤 배정돼요. 재료별 인원 차이는 항상 최대 1명!</p>
+          <div class="sec-head"><h2 class="section-title" id="teamSecTitle">비빔밥 재료 배정 현황</h2><span class="sec-count" id="teamSecCount">0명</span></div>
+          <p class="sec-sub" id="teamSecSub">최소 5칸을 오픈한 참가자가 인원이 가장 적은 비빔밥 재료(콩나물·시금치·당근·느타리버섯·애호박) 중 한 곳으로 랜덤 배정돼요. 재료별 인원 차이는 항상 최대 1명!</p>
           <div class="team-grid" id="teamGrid"></div>
           <div class="team-unassigned" id="teamUnassigned"></div>
         </section>
@@ -861,7 +848,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
             </div>
           </details>
         </section>
-        <p class="view-foot">santa-bingo v1.4 · <span id="admMode">데모 모드</span></p>
+        <p class="view-foot">santa-bingo v1.4.1 · <span id="admMode">데모 모드</span></p>
       </div>
     </section>
   </main>
@@ -891,15 +878,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   </div>
 </div>
 
-<!-- ══════════════ 비빔밥 재료 조 카드 (크게 보기) ══════════════ -->
+<!-- ══════════════ 비빔밥 재료 카드 (크게 보기) ══════════════ -->
 <div class="modal-backdrop center" id="teamCardModal" hidden>
   <div class="team-card-dialog team-c1" id="teamCardDialog" role="dialog" aria-modal="true" aria-labelledby="teamCardTitle">
     <button type="button" class="team-card-close" id="btnTeamCardClose" aria-label="닫기">✕</button>
-    <span class="team-card-kicker">MY BIBIMBAP TEAM</span>
-    <div class="team-card-big-art"><img id="teamCardImg" alt="" width="268" height="268" src="assets/team-1-kongnamul.webp"></div>
-    <span class="team-mini-badge"><img id="teamCardMiniImg" alt="" width="24" height="24" src="assets/team-1-kongnamul.webp"><span id="teamCardName">콩나물 조</span></span>
-    <h3 id="teamCardTitle">당신은 <em>콩나물</em> 조입니다!</h3>
-    <p id="teamCardMsg">“같은 재료 카드를 가진 분들과 함께 모여 주세요!”</p>
+    <div class="team-card-big-art"><img id="teamCardImg" alt="" width="252" height="252" src="assets/team-1-kongnamul.webp"></div>
+    <h3 id="teamCardTitle">콩나물</h3>
     <button type="button" class="btn btn-green" id="btnTeamCardOk">확인</button>
   </div>
 </div>
@@ -956,7 +940,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   var DEFAULT_TEAM_COUNT = 5;
   var TEAM_MIN_OPENED = 5;
 
-  /* v1.4 비빔밥 재료 조 카드 — 서버 team 숫자(1~5)를 재료 이름·일러스트로 매핑 (apps-script.js v1.3 team 열 그대로 사용) */
+  /* v1.4 비빔밥 재료 카드 — 서버 team 숫자(1~5)를 재료 이름·일러스트로 매핑 (apps-script.js v1.3 team 열 그대로 사용) */
   var TEAM_FOODS = {
     1: { key: 'kongnamul', name: '콩나물', img: 'assets/team-1-kongnamul.webp' },
     2: { key: 'sigeumchi', name: '시금치', img: 'assets/team-2-sigeumchi.webp' },
@@ -1821,8 +1805,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     state.teamFresh = true;
     renderBoard();
     confettiBurst();
-    var rf = teamFood(myTeam());
-    showToast('🎉 5칸 오픈! 당신은 ' + (rf ? rf.name + ' 조' : (myTeam() + '조')) + '입니다!', '');
+    showToast('🎉 5칸 오픈! ' + teamFoodName(myTeam()), '');
     openTeamCard();
   }
   function renderTeamPanel(op) {
@@ -1838,20 +1821,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       state.teamFresh = false;
       var f = teamFood(team);
       var artEl = rev.querySelector('.team-reveal-art');
-      var miniEl = $('teamRevealMiniImg');
       if (artEl) artEl.hidden = !f;
-      if (miniEl) miniEl.hidden = !f;
-      if (f) {
-        $('teamRevealImg').src = f.img;
-        miniEl.src = f.img;
-        $('teamRevealBadgeName').textContent = f.name + ' 조';
-        $('teamRevealTitle').innerHTML = '당신은 <em>' + esc(f.name) + '</em> 조입니다!';
-        $('teamRevealSub').textContent = '“같은 재료 카드를 가진 분들과 함께 모여 주세요!”';
-      } else {
-        $('teamRevealBadgeName').textContent = team + '조';
-        $('teamRevealTitle').textContent = '당신은 ' + team + '조입니다!';
-        $('teamRevealSub').textContent = '“같은 조 분들과 함께 모여 주세요!”';
-      }
+      if (f) $('teamRevealImg').src = f.img;
+      $('teamRevealTitle').textContent = f ? f.name : (team + '조');
       return;
     }
     prog.hidden = false;
@@ -1864,7 +1836,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     var hint = $('teamHint');
     if (hint) hint.textContent = waiting
       ? '최소 ' + need + '칸 오픈 달성! 잠시 후 내 비빔밥 재료가 여기에 표시돼요.'
-      : ('최소 ' + need + '칸을 오픈하면 우리 조 비빔밥 재료를 알 수 있어요!');
+      : ('최소 ' + need + '칸을 오픈하면 비빔밥 재료를 알 수 있어요!');
   }
   function openTeamCard() {
     var team = myTeam();
@@ -1876,18 +1848,11 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     if (f) {
       $('teamCardImg').src = f.img;
       $('teamCardImg').alt = f.name + ' 캐릭터';
-      $('teamCardMiniImg').src = f.img;
-      $('teamCardMiniImg').hidden = false;
-      $('teamCardName').textContent = f.name + ' 조';
-      $('teamCardTitle').innerHTML = '당신은 <em>' + esc(f.name) + '</em> 조입니다!';
-      $('teamCardMsg').textContent = '“같은 재료 카드를 가진 분들과 함께 모여 주세요!”';
+      $('teamCardTitle').textContent = f.name;
     } else {
       $('teamCardImg').removeAttribute('src');
       $('teamCardImg').alt = '';
-      $('teamCardMiniImg').hidden = true;
-      $('teamCardName').textContent = team + '조';
-      $('teamCardTitle').textContent = '당신은 ' + team + '조입니다!';
-      $('teamCardMsg').textContent = '“같은 조 분들과 함께 모여 주세요!”';
+      $('teamCardTitle').textContent = team + '조';
     }
     dlg.hidden = false;
     document.documentElement.style.overflow = 'hidden';
@@ -2648,10 +2613,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     var un = ts.unassigned || [];
     var assigned = 0;
     tlist.forEach(function (tm) { assigned += (tm.members || []).length; });
-    $('teamSecTitle').textContent = '비빔밥 재료 조 배정 현황';
+    $('teamSecTitle').textContent = '비빔밥 재료 배정 현황';
     $('teamSecCount').textContent = '배정 ' + assigned + '명 · 미배정 ' + un.length + '명';
     var need = teamMinOpened();
-    $('teamSecSub').textContent = '최소 ' + need + '칸을 오픈한 참가자가 인원이 가장 적은 비빔밥 재료 조(콩나물·시금치·당근·느타리버섯·애호박) 중 한 곳으로 랜덤 배정돼요. 재료별 인원 차이는 항상 최대 1명!';
+    $('teamSecSub').textContent = '최소 ' + need + '칸을 오픈한 참가자가 인원이 가장 적은 비빔밥 재료(콩나물·시금치·당근·느타리버섯·애호박) 중 한 곳으로 랜덤 배정돼요. 재료별 인원 차이는 항상 최대 1명!';
     var gh = '';
     tlist.forEach(function (tm) {
       var t = Number(tm.team) || 0;
@@ -2668,14 +2633,14 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         '<span class="team-card-count">' + mem.length + '명</span></div>' +
         '<div class="team-members">' + mh + '</div></div>';
     });
-    $('teamGrid').innerHTML = gh || '<div class="empty">아직 배정된 재료 조가 없어요.</div>';
+    $('teamGrid').innerHTML = gh || '<div class="empty">아직 배정된 재료가 없어요.</div>';
     var uh = '<div class="team-card un">' +
       '<div class="team-card-head"><span class="team-card-id"><span class="team-card-art" aria-hidden="true">🥣</span><span class="team-card-name">미배정 (' + need + '칸 미달)</span></span>' +
       '<span class="team-card-count">' + un.length + '명</span></div>' +
       '<div class="team-members">' +
       (un.length
         ? un.map(function (m) { return '<span class="team-chip">' + esc(m.name) + '</span>'; }).join('')
-        : '<span class="team-empty">모두 재료 조가 배정됐어요 🎉</span>') +
+        : '<span class="team-empty">모두 재료가 배정됐어요 🎉</span>') +
       '</div></div>';
     $('teamUnassigned').innerHTML = uh;
   }
