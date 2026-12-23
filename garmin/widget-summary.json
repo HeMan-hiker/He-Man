@@ -1,16 +1,16 @@
 {
- "updatedAt": "2026-12-23 19:24",
- "latestActivityDate": "2026-12-22",
- "activityCount": 5415,
+ "updatedAt": "2026-12-23 23:40",
+ "latestActivityDate": "2026-12-23",
+ "activityCount": 5418,
  "periods": {
   "week": {
    "label": "이번 주",
    "range": "12.21~12.27",
    "run": {
-    "count": 1,
-    "distKm": 9.8,
-    "elevM": 231,
-    "timeMin": 70
+    "count": 2,
+    "distKm": 17.4,
+    "elevM": 697,
+    "timeMin": 126
    },
    "hike": {
     "count": 2,
@@ -29,10 +29,10 @@
    "label": "이번 달",
    "range": "2026.12",
    "run": {
-    "count": 11,
-    "distKm": 108.6,
-    "elevM": 2039,
-    "timeMin": 773
+    "count": 12,
+    "distKm": 116.2,
+    "elevM": 2505,
+    "timeMin": 830
    },
    "hike": {
     "count": 3,
@@ -51,10 +51,10 @@
    "label": "2026년",
    "range": "2026",
    "run": {
-    "count": 166,
-    "distKm": 1746.4,
-    "elevM": 50416,
-    "timeMin": 16108
+    "count": 167,
+    "distKm": 1754.0,
+    "elevM": 50882,
+    "timeMin": 16165
    },
    "hike": {
     "count": 76,
@@ -73,10 +73,10 @@
    "label": "전체 누적",
    "range": "2010~2026",
    "run": {
-    "count": 2020,
-    "distKm": 23859.6,
-    "elevM": 567254,
-    "timeMin": 191295
+    "count": 2021,
+    "distKm": 23867.2,
+    "elevM": 567720,
+    "timeMin": 191351
    },
    "hike": {
     "count": 851,
@@ -93,11 +93,11 @@
   }
  },
  "recent": {
-  "date": "2026-12-22",
-  "title": "클투 팸투어 무주 덕유산 하이킹 2",
-  "type": "hike",
-  "typeLabel": "하이킹",
-  "distKm": 1.0,
-  "elevM": 34
+  "date": "2026-12-23",
+  "title": "트레일 러닝",
+  "type": "run",
+  "typeLabel": "트레일 러닝",
+  "distKm": 7.6,
+  "elevM": 466
  }
 }
