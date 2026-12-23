@@ -1,0 +1,103 @@
+{
+ "updatedAt": "2026-12-23 19:24",
+ "latestActivityDate": "2026-12-22",
+ "activityCount": 5415,
+ "periods": {
+  "week": {
+   "label": "이번 주",
+   "range": "12.21~12.27",
+   "run": {
+    "count": 1,
+    "distKm": 9.8,
+    "elevM": 231,
+    "timeMin": 70
+   },
+   "hike": {
+    "count": 2,
+    "distKm": 9.9,
+    "elevM": 199,
+    "timeMin": 239
+   },
+   "pullup": {
+    "count": 1,
+    "sets": 30,
+    "reps": 225,
+    "workouts": 1
+   }
+  },
+  "month": {
+   "label": "이번 달",
+   "range": "2026.12",
+   "run": {
+    "count": 11,
+    "distKm": 108.6,
+    "elevM": 2039,
+    "timeMin": 773
+   },
+   "hike": {
+    "count": 3,
+    "distKm": 17.9,
+    "elevM": 711,
+    "timeMin": 403
+   },
+   "pullup": {
+    "count": 5,
+    "sets": 107,
+    "reps": 826,
+    "workouts": 5
+   }
+  },
+  "year": {
+   "label": "2026년",
+   "range": "2026",
+   "run": {
+    "count": 166,
+    "distKm": 1746.4,
+    "elevM": 50416,
+    "timeMin": 16108
+   },
+   "hike": {
+    "count": 76,
+    "distKm": 758.5,
+    "elevM": 26956,
+    "timeMin": 15671
+   },
+   "pullup": {
+    "count": 62,
+    "sets": 1580,
+    "reps": 12050,
+    "workouts": 63
+   }
+  },
+  "all": {
+   "label": "전체 누적",
+   "range": "2010~2026",
+   "run": {
+    "count": 2020,
+    "distKm": 23859.6,
+    "elevM": 567254,
+    "timeMin": 191295
+   },
+   "hike": {
+    "count": 851,
+    "distKm": 8565.3,
+    "elevM": 362631,
+    "timeMin": 149585
+   },
+   "pullup": {
+    "count": 610,
+    "sets": 12380,
+    "reps": 100673,
+    "workouts": 617
+   }
+  }
+ },
+ "recent": {
+  "date": "2026-12-22",
+  "title": "클투 팸투어 무주 덕유산 하이킹 2",
+  "type": "hike",
+  "typeLabel": "하이킹",
+  "distKm": 1.0,
+  "elevM": 34
+ }
+}
