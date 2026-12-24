@@ -199,7 +199,7 @@ function actPing_(id) {
     ok: true, version: API_VERSION, status: cfg.status, count: list.length, goalLines: cfg.goalLines,
     title: cfg.title, epoch: cfg.epoch, maxClaims: cfg.maxClaims,
     teamCount: cfg.teamCount, teamMinOpened: TEAM_MIN_OPENED,
-    closed: closedIds_(counts, cfg.maxClaims), serverTime: nowStr_()
+    closed: closedIds_(counts, cfg.maxClaims), sheetTimeZone: sheetTimeZone_(), serverTime: nowStr_()
   };
   var sid = String(id == null ? "" : id).trim();
   if (sid) {
