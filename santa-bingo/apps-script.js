@@ -681,10 +681,19 @@ function nowStr_() {
   return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm:ss");
 }
 
+/* 시트에 "yyyy-MM-dd HH:mm:ss" 문자열로 적은 시각은 그대로 읽으면 문자열이지만,
+   시트가 날짜로 자동 인식하면 Date 로 돌아온다. 이때 시트 시간대(예: Etc/GMT)로 다시 포맷하면
+   적어 둔 문자열 그대로 복원된다. (Asia/Seoul 로 포맷하면 시트 시간대에 따라 +9시간 밀림) */
+var __sheetTz = "";
+function sheetTimeZone_() {
+  if (!__sheetTz) { try { __sheetTz = ss_().getSpreadsheetTimeZone() || TZ; } catch (e) { __sheetTz = TZ; } }
+  return __sheetTz;
+}
+
 function fmtTime_(v) {
   if (v === null || v === undefined || v === "") return "";
   if (Object.prototype.toString.call(v) === "[object Date]") {
-    return Utilities.formatDate(v, TZ, "yyyy-MM-dd HH:mm:ss");
+    return Utilities.formatDate(v, sheetTimeZone_(), "yyyy-MM-dd HH:mm:ss");
   }
   return String(v).trim();
 }
