@@ -259,7 +259,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 /* ─────────────────────────────  모달  ───────────────────────────── */
 .modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(14,42,66,.56);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.sheet{width:100%;max-width:480px;max-height:90vh;overflow:auto;background:linear-gradient(180deg,#FFFFFF 0%,#F3F9FE 100%);border-radius:26px 26px 0 0;padding:8px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(8,36,62,.3), inset 0 4px 0 var(--red);animation:sheetUp .3s cubic-bezier(.2,.85,.25,1)}
+.sheet{width:100%;max-width:480px;min-width:0;max-height:90vh;overflow:auto;overflow-x:hidden;background:linear-gradient(180deg,#FFFFFF 0%,#F3F9FE 100%);border-radius:26px 26px 0 0;padding:8px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(8,36,62,.3), inset 0 4px 0 var(--red);animation:sheetUp .3s cubic-bezier(.2,.85,.25,1)}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .sheet-handle{width:40px;height:5px;border-radius:999px;background:#D2E4F2;margin:6px auto 16px}
 .sheet-kicker{text-align:center;font-size:10.5px;font-weight:900;letter-spacing:.22em;color:var(--red-deep);margin:0}
@@ -274,8 +274,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .guess-error{margin-top:10px;text-align:center;font-size:13px;font-weight:800;color:var(--red-deep);background:#FDECEA;border-radius:11px;padding:9px 10px;line-height:1.45}
 .demo-hint{margin:-8px 0 14px;text-align:center;font-size:12.5px;font-weight:700;color:#6B4E00;background:var(--gold-soft);border:1px solid rgba(242,183,5,.42);border-radius:12px;padding:9px 11px;line-height:1.45}
 .shake{animation:shake .34s}
-.sheet-actions{display:flex;gap:9px;margin-top:16px}
-.sheet-actions .btn{height:52px;font-size:16px}
+.sheet-actions{display:flex;gap:9px;margin-top:16px;min-width:0}
+.sheet-actions .btn{height:52px;font-size:16px;min-width:0;padding:0 10px}
 .sheet-actions .btn-ghost{flex:1}
 .sheet-actions .btn-green{flex:1.7}
 .sheet-success{text-align:center;padding:14px 0 22px}
@@ -431,39 +431,39 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .team-card-dialog .btn{height:52px;font-size:16px}
 
 /* v1.4.4 · 찾은 칸 상세 팝업 — 찾은 칸을 탭하면 그 칸만 크게 확대 */
-.cell-detail-dialog{position:relative;width:calc(100% - 32px);max-width:390px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;margin:auto;background:linear-gradient(180deg,#FFFFFF 0%,#EEF8F1 100%);border:2px solid var(--green-bright);border-radius:28px;padding:24px 18px 22px;text-align:center;box-shadow:0 24px 60px rgba(8,36,62,.4), inset 0 5px 0 var(--green);animation:cardPop .34s cubic-bezier(.2,1.35,.3,1)}
+.cell-detail-dialog{position:relative;display:flex;flex-direction:column;width:calc(100% - 24px);max-width:390px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow:auto;-webkit-overflow-scrolling:touch;margin:auto;background:linear-gradient(180deg,#FFFFFF 0%,#EEF8F1 100%);border:2px solid var(--green-bright);border-radius:26px;padding:14px 16px 12px;text-align:center;box-shadow:0 24px 60px rgba(8,36,62,.4), inset 0 5px 0 var(--green);animation:cardPop .34s cubic-bezier(.2,1.35,.3,1)}
 .cell-detail-dialog.in-line{background:linear-gradient(180deg,#FFFEF6 0%,#FFF3C4 100%);border-color:var(--gold);box-shadow:0 24px 60px rgba(8,36,62,.4), inset 0 5px 0 var(--gold), 0 0 0 4px rgba(242,183,5,.35)}
-.cell-detail-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#FFFFFF;color:var(--ink);font-size:17px;font-weight:900;display:grid;place-items:center;cursor:pointer;line-height:1;box-shadow:0 4px 10px -4px rgba(8,36,62,.28);z-index:3}
+.cell-detail-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#FFFFFF;color:var(--ink);font-size:16px;font-weight:900;display:grid;place-items:center;cursor:pointer;line-height:1;box-shadow:0 4px 10px -4px rgba(8,36,62,.28);z-index:3}
 .cell-detail-close:active{transform:scale(.94)}
-.cell-detail-check{width:48px;height:48px;border-radius:50%;margin:2px auto 8px;background:linear-gradient(180deg,var(--green-bright),var(--green));color:#FFF7E8;font-size:23px;font-weight:900;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(31,94,47,.6)}
+.cell-detail-check{flex:none;width:40px;height:40px;border-radius:50%;margin:0 auto 4px;background:linear-gradient(180deg,var(--green-bright),var(--green));color:#FFF7E8;font-size:20px;font-weight:900;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(31,94,47,.6)}
 .cell-detail-dialog.in-line .cell-detail-check{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#5A3E00;box-shadow:0 6px 14px -6px rgba(154,106,0,.55)}
-.cell-detail-kicker{margin:0;font-size:11px;font-weight:900;letter-spacing:.2em;color:var(--green)}
+.cell-detail-kicker{flex:none;margin:0;font-size:10.5px;line-height:1.2;font-weight:900;letter-spacing:.2em;color:var(--green)}
 .cell-detail-dialog.in-line .cell-detail-kicker{color:var(--gold-ink)}
-.cell-detail-owner{margin:3px 0 0;font-size:31px;font-weight:900;letter-spacing:-.04em;line-height:1.2;color:var(--green-deep);word-break:keep-all}
+.cell-detail-owner{flex:none;margin:2px 0 0;font-size:26px;font-weight:900;letter-spacing:-.04em;line-height:1.15;color:var(--green-deep);word-break:keep-all;overflow-wrap:anywhere}
 .cell-detail-dialog.in-line .cell-detail-owner{color:#6B4E00}
-.cell-detail-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:9px 0 0}
-.cell-detail-badge{font-size:12px;font-weight:800;border-radius:999px;padding:4px 11px;background:var(--green);color:#FFF7E8;letter-spacing:-.01em}
+.cell-detail-badges{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:6px 0 0}
+.cell-detail-badge{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--green);color:#FFF7E8;letter-spacing:-.01em}
 .cell-detail-dialog.in-line .cell-detail-badge{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#5A3E00}
-.cell-detail-time{font-size:12.5px;font-weight:700;color:var(--ink-mute);border-radius:999px;padding:4px 11px;background:rgba(255,255,255,.75);border:1px solid var(--line)}
-.cell-detail-qa{display:flex;flex-direction:column;gap:9px;margin-top:16px;text-align:left}
-.cell-detail-row{background:#FFFFFF;border:1.5px solid #D3E9D9;border-radius:16px;padding:10px 14px 12px;box-shadow:0 6px 12px -10px rgba(20,80,120,.4)}
+.cell-detail-time{font-size:11.5px;font-weight:700;color:var(--ink-mute);border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.75);border:1px solid var(--line)}
+.cell-detail-qa{flex:none;display:flex;flex-direction:column;gap:6px;margin-top:9px;text-align:left}
+.cell-detail-row{background:#FFFFFF;border:1.5px solid #D3E9D9;border-radius:14px;padding:6px 12px 7px;box-shadow:0 6px 12px -10px rgba(20,80,120,.4)}
 .cell-detail-dialog.in-line .cell-detail-row{border-color:#F0D88E}
-.cell-detail-q{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:13px;font-weight:800;letter-spacing:-.01em;color:var(--green)}
+.cell-detail-q{display:flex;align-items:center;gap:5px;margin:0 0 1px;font-size:11.5px;line-height:1.3;font-weight:800;letter-spacing:-.01em;color:var(--green)}
 .cell-detail-dialog.in-line .cell-detail-q{color:var(--gold-ink)}
-.cell-detail-q b{flex:none;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--green);color:#FFF7E8;font-size:11.5px;font-weight:900}
+.cell-detail-q b{flex:none;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--green);color:#FFF7E8;font-size:10.5px;font-weight:900}
 .cell-detail-dialog.in-line .cell-detail-q b{background:var(--gold);color:#5A3E00}
-.cell-detail-a{margin:0;font-size:21px;font-weight:900;line-height:1.36;letter-spacing:-.025em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.cell-detail-a{margin:0;font-size:18px;font-weight:900;line-height:1.28;letter-spacing:-.025em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 
 /* ─────────────────────────────  v1.4.5 · 인증 사진 단계 · 산타 프레임  ───────────────────────────── */
 .photo-step-head{text-align:center;padding-top:2px}
 .photo-step-head .success-check{width:54px;height:54px;font-size:26px;margin-bottom:8px}
-.photo-step-kicker{margin:0;font-size:20px;font-weight:900;color:var(--green);letter-spacing:-.02em;line-height:1.25}
-.photo-step-title{margin:5px 0 11px;font-size:14.5px;font-weight:800;color:var(--ink-soft);text-align:center}
-.photo-guide{margin:0 0 13px;padding:11px 13px;border-radius:15px;background:var(--gold-soft);border:1px solid rgba(242,183,5,.42);text-align:center;line-height:1.5}
-.photo-guide b{display:block;font-size:13.5px;font-weight:900;color:#6B4E00}
-.photo-guide span{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#7A5A08}
+.photo-step-kicker{margin:0;font-size:20px;font-weight:900;color:var(--green);letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
+.photo-step-title{margin:5px 0 11px;font-size:14.5px;font-weight:800;color:var(--ink-soft);text-align:center;overflow-wrap:anywhere}
+.photo-guide{margin:0 0 13px;padding:11px 13px;max-width:100%;border-radius:15px;background:var(--gold-soft);border:1px solid rgba(242,183,5,.42);text-align:center;line-height:1.5;overflow-wrap:anywhere;word-break:keep-all}
+.photo-guide b{display:block;max-width:100%;font-size:13.5px;font-weight:900;color:#6B4E00;overflow-wrap:anywhere;word-break:keep-all}
+.photo-guide span{display:block;max-width:100%;margin-top:3px;font-size:12px;font-weight:700;color:#7A5A08;overflow-wrap:anywhere;word-break:keep-all}
 .photo-preview{margin:0 0 10px;text-align:center}
-.photo-preview img{display:block;max-width:min(100%,270px);max-height:36vh;margin:0 auto;border-radius:16px;box-shadow:0 12px 26px -14px rgba(8,36,62,.55), 0 0 0 1px var(--line-soft);background:#EAF6FF}
+.photo-preview img{display:block;max-width:min(100%,270px);max-height:34vh;margin:0 auto;border-radius:16px;box-shadow:0 12px 26px -14px rgba(8,36,62,.55), 0 0 0 1px var(--line-soft);background:#EAF6FF}
 .photo-repick{display:inline-block;margin-top:8px;border:none;background:none;color:var(--ink-soft);font-size:12.5px;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px 8px}
 .photo-pick{display:flex;flex-direction:column;gap:8px}
 .btn-photo{height:52px;font-size:15.5px;font-weight:800;border-radius:15px;background:#FFFFFF;border:1.5px solid #CFE2F1;color:var(--ink);box-shadow:0 6px 14px -12px rgba(18,70,110,.4)}
@@ -486,12 +486,25 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .photo-dialog-link{display:block;margin:10px 0 0;text-align:center;font-size:13px;font-weight:800;color:var(--green);text-decoration:underline}
 .photo-dialog-close{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);font-size:16px;font-weight:900;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px -4px rgba(8,36,62,.28);z-index:3}
 
-/* 찾은 칸 상세 팝업 · 인증 사진 (v1.4.5) */
-.cell-detail-photo{margin-top:14px}
-.cell-detail-photo a{display:block}
-.cell-detail-photo img{display:block;width:100%;height:auto;max-height:44vh;object-fit:contain;border-radius:16px;background:#EAF6FF;border:2px solid #FFFFFF;box-shadow:0 10px 22px -14px rgba(8,36,62,.5)}
-.cell-detail-photo-cap{margin:6px 0 0;text-align:center;font-size:11.5px;font-weight:800;color:var(--ink-mute)}
+/* 찾은 칸 상세 팝업 · 인증 사진 (v1.4.5 · 사진 높이를 남는 공간에 맞춰 한 화면에 들어오게) */
+.cell-detail-photo{flex:none;margin-top:9px}
+.cell-detail-photo a{display:block;max-width:100%}
+.cell-detail-photo img{display:block;width:auto;height:auto;max-width:100%;max-height:44vh;object-fit:contain;margin:0 auto;border-radius:14px;background:#EAF6FF;border:2px solid #FFFFFF;box-shadow:0 10px 22px -14px rgba(8,36,62,.5)}
+.cell-detail-photo-cap{margin:4px 0 0;text-align:center;font-size:11px;font-weight:800;color:var(--ink-mute)}
 
+@media (max-width:359px){
+  .sheet{padding-left:14px;padding-right:14px}
+  .photo-guide{padding:10px 10px}
+  .photo-guide b{font-size:13px}
+}
+@media (max-height:700px){
+  .sheet-handle{margin:4px auto 8px}
+  .photo-step-head .success-check{width:44px;height:44px;font-size:22px;margin-bottom:4px}
+  .photo-step-title{margin:3px 0 8px}
+  .photo-guide{margin:0 0 9px;padding:8px 10px}
+  .photo-preview{margin-bottom:6px}
+  .photo-preview img{max-height:24vh}
+}
 @media (min-width:560px){
   .modal-backdrop{align-items:center;padding:20px}
   .sheet{border-radius:26px}
@@ -1249,8 +1262,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
   /* ────────────────────────────────────────────────────────────────
    *  v1.4.5 · 정답 인증 사진 — 산타 테마 액자 프레임 (canvas)
-   *  사진 비율은 그대로 두고(크롭 없음) 가장자리만 흰 테두리·햐리·산타모자·
-   *  소나무·별·눈송이·하단 `SANTA PROJECT 2026` 리본 뱃지로 감싼다.
+   *  사진 비율은 그대로 두고(크롭 없음) 가장자리만 흰 테두리·홀리·산타모자·
+   *  소나무·별·눈송이·상단 `SANTA PROJECT 2026` 리본 뱃지로 감싼다.
    *  긴 변 800px · JPEG 품질 조절로 250KB 이하 유지.
    * ──────────────────────────────────────────────────────────────── */
   var PHOTO_LONG = 800;
@@ -1337,11 +1350,16 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     ctx.beginPath(); ctx.arc(33, -14, 8.5, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#D2E4F2'; ctx.stroke();
     ctx.restore();
   }
-  function drawRibbonBadge(ctx, cx, cy, text) {
+  function drawRibbonBadge(ctx, cx, cy, text, maxW) {
     ctx.save();
     ctx.font = '900 19px ' + FRAME_FONT;
     var tw = ctx.measureText(text).width;
     var bw = Math.max(214, tw + 68), bh = 34;
+    /* 프레임이 좁아도 리본 꼬리가 잘리지 않게 전체 폭을 맞춰 축소 (v1.4.5 수정) */
+    if (maxW && bw + 30 > maxW) {
+      var sc = Math.max(0.4, maxW / (bw + 30));
+      ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
+    }
     var x = cx - bw / 2, y = cy - bh / 2;
     ctx.fillStyle = '#961812';
     ctx.beginPath(); ctx.moveTo(x + 4, y + 6); ctx.lineTo(x - 15, y + 6); ctx.lineTo(x - 7, y + bh / 2 + 3); ctx.lineTo(x - 15, y + bh + 2); ctx.lineTo(x + 4, y + bh + 2); ctx.closePath(); ctx.fill();
@@ -1371,8 +1389,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     var pw, ph;
     if (aspect >= 1) { pw = PHOTO_LONG; ph = Math.round(PHOTO_LONG / aspect); if (ph < 170) { ph = 170; pw = Math.round(ph * aspect); } }
     else { ph = PHOTO_LONG; pw = Math.round(PHOTO_LONG * aspect); if (pw < 170) { pw = 170; ph = Math.round(pw / aspect); } }
-    var M = 28, B = 46;
-    var W = pw + M * 2, H = ph + M * 2 + B;
+    var M = 28, T = 56, B = 24;  /* 좌우 여백 M · 상단 리본 여백 T · 하단 여백 B (v1.4.5: 리본을 상단으로) */
+    var W = pw + M * 2, H = ph + T + B;
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var ctx = c.getContext('2d');
 
@@ -1391,29 +1409,29 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     /* 사진 뒤 흰 카드 (둥근 흰 테두리) */
     ctx.save();
     ctx.shadowColor = 'rgba(18,70,110,.28)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
-    rrPath(ctx, M - 7, M - 7, pw + 14, ph + 14, 26);
+    rrPath(ctx, M - 7, T - 7, pw + 14, ph + 14, 26);
     ctx.fillStyle = '#FFFFFF'; ctx.fill();
     ctx.restore();
 
     /* 사진 (cover-fit ＝ 비율 그대로라 크롭 없음) */
     ctx.save();
-    rrPath(ctx, M, M, pw, ph, 19);
+    rrPath(ctx, M, T, pw, ph, 19);
     ctx.clip();
-    ctx.drawImage(img, M, M, pw, ph);
+    ctx.drawImage(img, M, T, pw, ph);
     ctx.restore();
-    rrPath(ctx, M, M, pw, ph, 19); ctx.lineWidth = 5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+    rrPath(ctx, M, T, pw, ph, 19); ctx.lineWidth = 5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
 
     /* 장식 — 사진 가장자리를 살짝 감싼다 */
-    drawHolly(ctx, M + 15, M + 25, 1.05, -0.15);
-    drawSantaHat(ctx, M + pw - 46, M + 24, 1.05, 0.16);
-    drawPine(ctx, M + 27, M + ph - 70, 0.95);
-    drawSnowflake(ctx, M + pw - 24, M + ph - 22, 13, '#FFFFFF', 2.6);
-    drawSparkle4(ctx, M + pw - 34, M + 44, 9, '#FFD43B');
-    drawSparkle4(ctx, M + 46, M + ph - 92, 7, '#FFD43B');
+    drawHolly(ctx, M + 15, T + 25, 1.05, -0.15);
+    drawSantaHat(ctx, M + pw - 46, T + 24, 1.05, 0.16);
+    drawPine(ctx, M + 27, T + ph - 70, 0.95);
+    drawSnowflake(ctx, M + pw - 24, T + ph - 22, 13, '#FFFFFF', 2.6);
+    drawSparkle4(ctx, M + pw - 34, T + 44, 9, '#FFD43B');
+    drawSparkle4(ctx, M + 46, T + ph - 92, 7, '#FFD43B');
 
-    /* 하단 SANTA PROJECT 2026 리본 뱃지 */
-    var badgeY = M + ph + M + B / 2 - 2;
-    drawRibbonBadge(ctx, W / 2, badgeY, 'SANTA PROJECT 2026');
+    /* 상단 SANTA PROJECT 2026 리본 뱃지 (홀리·산타모자 위 중앙, 카드 윗변과 살짝 여유) */
+    var badgeY = T / 2;
+    drawRibbonBadge(ctx, W / 2, badgeY, 'SANTA PROJECT 2026', W - 10);
 
     /* 용량 조절: 250KB 이하가 될 때까지 품질 → 크기 순으로 줄임 */
     var best = '';
@@ -2385,6 +2403,20 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
   /* v1.4.4 · 찾은 칸 상세 팝업 — 찾은 칸을 탭하면 질문·답 3개와 주인 이름·찾은 시각을 크게 보여 준다 */
   var CELL_QLABELS = ['취미', '2026년 가장 잘 한 일', '2027 목표'];
+  /* v1.4.5 수정 · 찾은 칸 상세 팝업 — 인증 사진이 화면 밖으로 잘리지 않게 남는 높이에 맞춤 */
+  function fitCellDetailPhoto() {
+    var dlg = $('cellDetailDialog'), cph = $('cellDetailPhoto');
+    if (!dlg || !cph || cph.hidden) return;
+    var img = cph.querySelector('img');
+    if (!img) return;
+    img.style.maxHeight = '';
+    var cap = cph.querySelector('.cell-detail-photo-cap');
+    var capH = cap ? cap.offsetHeight + 4 : 0;
+    var fixed = dlg.scrollHeight - cph.offsetHeight;
+    var room = Math.floor(window.innerHeight - 20 - fixed - capH - 6);
+    var maxH = Math.max(140, Math.min(room, Math.round(window.innerHeight * 0.62)));
+    img.style.maxHeight = maxH + 'px';
+  }
   function openCellDetail(idx) {
     var b = state.board;
     if (!b) return;
@@ -2427,12 +2459,16 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           '<p class="cell-detail-photo-cap">인증 사진 · 눌러서 크게 보기</p>';
         cph.hidden = false;
         var cimg = cph.querySelector('img');
-        if (cimg) cimg.addEventListener('error', function () { cph.hidden = true; cph.innerHTML = ''; });
+        if (cimg) {
+          cimg.addEventListener('error', function () { cph.hidden = true; cph.innerHTML = ''; });
+          cimg.addEventListener('load', fitCellDetailPhoto);
+        }
       } else { cph.innerHTML = ''; cph.hidden = true; }
     }
     $('cellDetailModal').hidden = false;
     document.documentElement.style.overflow = 'hidden';
     dlg.scrollTop = 0;
+    fitCellDetailPhoto();
     setTimeout(function () { try { $('btnCellDetailClose').focus(); } catch (e) {} }, 60);
   }
   function closeCellDetail() {
@@ -3412,6 +3448,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     $('btnCellDetailClose').addEventListener('click', closeCellDetail);
     $('cellDetailDialog').addEventListener('click', function (e) { e.stopPropagation(); });
     $('cellDetailModal').addEventListener('click', function (e) { if (e.target === $('cellDetailModal')) closeCellDetail(); });
+    window.addEventListener('resize', function () { if ($('cellDetailModal') && !$('cellDetailModal').hidden) fitCellDetailPhoto(); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!$('matchModal').hidden) closeMatch();
