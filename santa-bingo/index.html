@@ -2323,6 +2323,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         id: res.id, name: res.name, keyword: res.keyword,
         hobby: hobby, best2026: best, goal2027: goal,
         team: (res.team !== undefined && res.team !== null) ? (Number(res.team) || 0) : ((state.me && state.me.team) || 0),
+        teamShown: !!(state.me && state.me.teamShown),
         epoch: res.epoch || state.epoch
       };
       lsSet(meKey(), state.me);
@@ -2400,11 +2401,19 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     return n;
   }
   var teamAssignBusy = false, teamTryAt = 0;
+  function visibleTeam() {
+    /* v1.5.1 · 최소 teamMinOpened칸을 실제로 오픈하기 전에는 서버가 팀을 미리 내려 줘도 공개하지 않는다 */
+    return openedCount() >= teamMinOpened() ? myTeam() : 0;
+  }
   function maybeAssignTeam(op) {
     if (!state.me || !state.me.id) return;
-    if (myTeam()) return;
     if (op === undefined) op = openedCount();
     if (op < teamMinOpened()) return;
+    /* v1.5.1 · 서버(v1.5 presetTeams)가 등록 시점에 팀을 미리 내려 준 경우 — 5칸 달성 순간 한 번만 공개 */
+    if (myTeam()) {
+      if (!state.me.teamShown) revealTeam(myTeam());
+      return;
+    }
     if (teamAssignBusy || state.teamServerOld) return;
     if (Date.now() - teamTryAt < 3000) return;
     teamTryAt = Date.now();
@@ -2419,11 +2428,17 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     }, function () { teamAssignBusy = false; });
   }
   function revealTeam(t) {
-    if (!setMyTeam(t)) return;
+    t = Number(t) || 0;
+    if (!state.me || !(t >= 1 && t <= teamCountVal())) return;
+    if (myTeam() !== t) setMyTeam(t);
+    state.me.teamShown = true;
+    lsSet(meKey(), state.me);
     state.teamFresh = true;
     renderBoard();
     confettiBurst();
-    showToast('🎉 5칸 오픈! ' + teamFoodName(myTeam()), '');
+    /* 정답 토스트 바로 뒤에 이어 뜨도록 살짝 늦춘다 — 예전 assignTeam 응답 순서와 동일하게 보이게 */
+    var foodName = teamFoodName(myTeam());
+    setTimeout(function () { showToast('🎉 5칸 오픈! ' + foodName, ''); }, 450);
     openTeamCard();
   }
   function renderTeamPanel(op) {
@@ -2431,7 +2446,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     if (!prog || !rev) return;
     if (op === undefined) op = openedCount();
     var need = teamMinOpened();
-    var team = myTeam();
+    var team = (op >= need) ? myTeam() : 0;
     if (team) {
       prog.hidden = true;
       rev.hidden = false;
@@ -2457,7 +2472,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       : ('최소 ' + need + '칸을 오픈해 주세요!');
   }
   function openTeamCard() {
-    var team = myTeam();
+    var team = visibleTeam();
     if (!team) return;
     var dlg = $('teamCardModal'), box = $('teamCardDialog');
     if (!dlg || !box) return;
@@ -3299,11 +3314,11 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         demoLoad().participants.forEach(function (p) { if (p.id === me.id) cur = p; });
       }
       if (cur) {
-        state.me = { id: cur.id, name: cur.name, keyword: cur.keyword, hobby: cur.hobby, best2026: cur.best2026, goal2027: cur.goal2027, team: parseInt(cur.team, 10) || 0, epoch: me.epoch || state.epoch };
+        state.me = { id: cur.id, name: cur.name, keyword: cur.keyword, hobby: cur.hobby, best2026: cur.best2026, goal2027: cur.goal2027, team: parseInt(cur.team, 10) || 0, teamShown: !!me.teamShown, epoch: me.epoch || state.epoch };
         return null;
       }
       return demoCall('register', { name: DEMO_USER.name, hobby: DEMO_USER.hobby, best2026: DEMO_USER.best2026, goal2027: DEMO_USER.goal2027 }).then(function (r) {
-        state.me = { id: r.id, name: r.name, keyword: r.keyword, hobby: r.hobby, best2026: r.best2026, goal2027: r.goal2027, team: Number(r.team) || 0, epoch: r.epoch || state.epoch };
+        state.me = { id: r.id, name: r.name, keyword: r.keyword, hobby: r.hobby, best2026: r.best2026, goal2027: r.goal2027, team: Number(r.team) || 0, teamShown: false, epoch: r.epoch || state.epoch };
         lsSet(LS_DEMO_ME, state.me);
         return null;
       });
@@ -3404,7 +3419,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       }
       if (state.view === 'board' && state.board) {
         if (d.closed !== undefined) syncClosedFromServer(d.closed || []);
-        if (!myTeam()) maybeAssignTeam();
+        maybeAssignTeam();
       }
       if (state.view === 'wait') {
         renderWaitView();
