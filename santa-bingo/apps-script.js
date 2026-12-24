@@ -387,7 +387,7 @@ function actVerifyMatch_(id, guess, claimantId, readOnly, photo) {
   var saved = saveClaimPhoto_(photoStr, p.name, cname || cid);
   if (!saved.ok) return { ok: false, code: "photo", error: saved.error || "인증 사진을 저장하지 못했어요. 다시 시도해 주세요" };
 
-  sheet_("claims").appendRow([sid, p.name, cid, cname, nowStr_(), saved.photo, saved.photoId]);
+  sheet_("claims").appendRow([sid, p.name, cid, cname, cellNow_(), saved.photo, saved.photoId]);
   return { ok: true, correct: true, name: p.name, claims: count + 1, maxClaims: max, remaining: remaining,
            photo: saved.photo, photoId: saved.photoId, photoShared: saved.shared };
 }
@@ -460,7 +460,7 @@ function actRegister_(b) {
   }
 
   var id = "p" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
-  sh.appendRow([id, name, keyword, now, hobby, best, goal, ""]);
+  sh.appendRow([id, name, keyword, cellNow_(), hobby, best, goal, ""]);
   out.id = id; out.updated = false; out.createdAt = now; out.count = list.length + 1;
   out.team = 0;
   return out;
@@ -500,8 +500,9 @@ function actReportBingo_(b) {
   var newLines = Math.max(lines, curLines);
   var done = curDone;
   if (!done && newLines >= goal) done = now;
-  if (targetRow) sh.getRange(targetRow, 1, 1, 3).setValues([[who.name, newLines, done]]);
-  else sh.appendRow([who.name, newLines, done]);
+  var doneCell = done ? (CELL_TS_PREFIX + done) : "";
+  if (targetRow) sh.getRange(targetRow, 1, 1, 3).setValues([[who.name, newLines, doneCell]]);
+  else sh.appendRow([who.name, newLines, doneCell]);
 
   /* 달성 순위(선착순) — completedAt 오름차순, 같으면 시트 행 순서 */
   var last2 = sh.getLastRow();
@@ -681,6 +682,12 @@ function nowStr_() {
   return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm:ss");
 }
 
+/* 시트에 시각을 적을 때 앞에 붙이는 보이지 않는 문자(U+200B).
+   시트 시간대가 Etc/GMT 라 "2026-12-24 14:43:42" 문자열을 날짜로 자동 변환해 버리는 문제를 막는다.
+   (날짜로 바뀌면 읽을 때 시간대 계산으로 +9시간 밀림) fmtTime_ 이 앞의 문자를 떼고 돌려준다. */
+var CELL_TS_PREFIX = "\u200B";
+function cellNow_() { return CELL_TS_PREFIX + nowStr_(); }
+
 /* 시트에 "yyyy-MM-dd HH:mm:ss" 문자열로 적은 시각은 그대로 읽으면 문자열이지만,
    시트가 날짜로 자동 인식하면 Date 로 돌아온다. 이때 시트 시간대(예: Etc/GMT)로 다시 포맷하면
    적어 둔 문자열 그대로 복원된다. (Asia/Seoul 로 포맷하면 시트 시간대에 따라 +9시간 밀림) */
@@ -695,7 +702,9 @@ function fmtTime_(v) {
   if (Object.prototype.toString.call(v) === "[object Date]") {
     return Utilities.formatDate(v, sheetTimeZone_(), "yyyy-MM-dd HH:mm:ss");
   }
-  return String(v).trim();
+  var s = String(v).trim();
+  if (s.charAt(0) === CELL_TS_PREFIX) s = s.slice(1);
+  return s;
 }
 
 function charLen_(s) {
