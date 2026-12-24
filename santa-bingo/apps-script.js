@@ -1,13 +1,15 @@
 /**
  * ============================================================================
- *  🎅 산타 프로젝트 빙고 DB API  v1.4
+ *  🎅 산타 프로젝트 빙고 DB API  v1.5
  *  Google Apps Script 웹앱 (doGet / doPost)
+ *  v1.5 · config.presetTeams — 단체 인원 이름만 미리 적어 두면 체크인(register) · 팀 공개(assignTeam) 때
+ *         그 사람의 H열(team)에 같은 조를 자동 배정한다 (H열에 이미 적힌 팀은 절대 덮어쓰지 않음).
  * ----------------------------------------------------------------------------
  *  [설치 방법]
  *   1. https://script.google.com → 새 프로젝트
  *   2. 이 파일 내용 전체를 Code.gs 에 붙여넣기 (기존 내용 지우고)
  *   3. 저장 → 배포 → 새 배포 → 유형 "웹 앱"
- *        · 설명: santa-bingo v1.4
+ *        · 설명: santa-bingo v1.5
  *        · 다음 사용자로 실행: 나 (whi2hn@gmail.com)
  *        · 액세스 권한: 모든 사용자  ← 현장에서 QR로 들어온 참가자가 쓸 수 있어야 함
  *   4. 배포 후 나오는 웹 앱 URL(…/exec)을 복사
@@ -39,6 +41,11 @@
  *        - epoch     : 초기화 세대 번호 (resetAll 때마다 +1)
  *        - maxClaims : 한 사람의 키워드가 정답으로 인정되는 최대 인원 (기본 6 · 0 = 제한 없음 · 1~50)
  *        - teamCount : v1.3 팀(조) 수 (기본 5 · 2~10 · 시트에서 바꿀 수 있음)
+ *        - presetTeams : v1.5 단체 인원 자동 팀 배정 명단 (기본 "" = 사용 안 함 · 재배포 없이 시트에서 고칠 수 있음)
+ *            · 이름:조      예) 김민수:3, 이서연:3, 박지은:3   /   김민수=3   /   김민수: 당근
+ *            · 조: 이름들   예) 3: 김민수, 이서연, 박지은   /   당근: 김민수, 이서연   (1=콩나물 2=시금치 3=당근 4=느타리버섯 5=애호박 · "3조"·"당근조" 도 가능)
+ *            · 풀네임이 정확히 일치하면 매칭. 3글자 이상 한글 풀네임은 성을 뗀 이름(김민수→민수)도 매칭하되
+ *              명단 전체에서 그 이름이 유일할 때만(김지은·박지은 이 있으면 "지은" 은 매칭하지 않음).
  *    탭·헤더·기본값이 없으면 첫 요청 때 자동으로 만듭니다. 헤더(1행)는 바꾸지 마세요.
  *
  *  [API]  (GET 은 읽기 전용 action 만 허용)
@@ -53,13 +60,15 @@
  *                                              · v1.4 photos(인증 사진 목록 {targetId,targetName,claimantId,claimantName,claimedAt,photo,photoId}) · photoFolderUrl
  *    POST assignTeam  {id, name?, openedCount}  v1.3 최소 5칸 오픈 확인 후 팀(1~teamCount) 배정 — 이미 있으면 기존 팀 반환
  *                                              {ok, team, teamLabel, already, teamCount} · 5칸 미만이면 {ok:false, code:"need_opened"}
+ *                                              v1.5: 팀이 비어 있으면 랜덤 배정 전에 config.presetTeams 명단을 먼저 확인 → 매칭되면 그 팀 저장(preset:true)
  *    POST register    {id?, name, hobby, best2026, goal2027}  등록/수정
+ *                     (v1.5: 등록하거나 team 이 빈 참가자가 다시 등록할 때 presetTeams 에 매칭되면 H열(team)에 바로 저장 · 이미 적힌 팀은 유지)
  *                     (v1.1 클라이언트의 {hobby, goal2027, greeting} 은 예전 자리 순서 그대로 받아
  *                      [취미, 2026년 가장 잘 한 일, 2027 목표] 로 저장 · 예전 단일 keyword 도 계속 허용)
  *    POST reportBingo {id?, name, lines}         빙고 줄 수 기록 · 목표 첫 달성 시각 저장
  *    POST setStatus   {pin, status}              collecting ↔ playing
  *    POST resetAll    {pin}                      참가자·빙고·정답 인정 기록 전체 삭제 (설정은 유지)
- *    POST saveConfig  {pin, title?, subtitle?, hintsText?, goalLines?, maxClaims?, adminPin?}
+ *    POST saveConfig  {pin, title?, subtitle?, hintsText?, goalLines?, maxClaims?, adminPin?, presetTeams?}
  *
  *  [정답 확인 방식]
  *    board 는 이름 대신 해시(h = SHA-256(nameSalt + "|" + 정규화한 이름))만 내려줍니다.
@@ -70,7 +79,7 @@
  */
 
 var SPREADSHEET_ID = "1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc";
-var API_VERSION = "1.4";
+var API_VERSION = "1.5";
 var TZ = "Asia/Seoul";
 
 var SHEETS = {
@@ -115,7 +124,8 @@ var DEFAULT_CONFIG = {
   hints: DEFAULT_HINTS,
   adminPin: "1225",
   nameSalt: "",
-  epoch: "1"
+  epoch: "1",
+  presetTeams: ""   /* v1.5 단체 인원 자동 팀 배정 명단 (비어 있으면 기존 랜덤 배정 그대로) */
 };
 
 var NAME_MAX = 20;      // 이름 최대 글자 수(코드 포인트 기준)
@@ -277,6 +287,17 @@ function actAssignTeam_(b) {
     };
   }
 
+  /* v1.5 · 단체 인원 자동 배정 — 팀이 비어 있으면 랜덤 배정 직전에 config.presetTeams 명단부터 확인한다.
+     (체크인 후에 시트에 명단을 채워 넣어도 5칸을 여는 순간 여기서 잡힌다.) */
+  var presetMap = presetParse_(cfg.presetTeams, tc);
+  var presetTeam = matchPresetTeam_(who.name, presetMap);
+  if (presetTeam) {
+    sheet_("participants").getRange(who.row, TEAM_COL, 1, 1).setValues([[presetTeam]]);
+    who.team = presetTeam;
+    return { ok: true, team: presetTeam, teamLabel: presetTeam + "조", already: false, teamCount: tc,
+             opened: opened, preset: true };
+  }
+
   var counts = {};
   for (var t = 1; t <= tc; t++) counts[t] = 0;
   for (var m = 0; m < list.length; m++) {
@@ -315,6 +336,129 @@ function buildTeamSummary_(list, tc) {
     teamCount: tc, minOpened: TEAM_MIN_OPENED, teams: teams, unassigned: unassigned,
     assignedCount: assigned, unassignedCount: unassigned.length
   };
+}
+
+/* ─────────────────────────  v1.5 · 단체 인원 자동 팀 배정 (presetTeams)  ───────────────────────── */
+
+/* 조 번호 ↔ 비빔밥 재료 이름 (1=콩나물, 2=시금치, 3=당근, 4=느타리버섯, 5=애호박) */
+var TEAM_FOOD_NAMES = { "콩나물": 1, "시금치": 2, "당근": 3, "느타리버섯": 4, "느타리": 4, "애호박": 5 };
+
+/* "3" · "3조" · "당근" · "당근조" → 조 번호(1~teamCount). 범위 밖이거나 깨진 값이면 null */
+function parseTeamSpec_(s, teamCount) {
+  var t = String(s == null ? "" : s).normalize("NFC").replace(/\s+/g, "");
+  if (!t) return null;
+  t = t.replace(/조$/, "");
+  if (/^\d+$/.test(t)) {
+    var n = parseInt(t, 10);
+    return (n >= 1 && n <= teamCount) ? n : null;
+  }
+  var ing = TEAM_FOOD_NAMES.hasOwnProperty(t) ? TEAM_FOOD_NAMES[t] : 0;
+  return (ing >= 1 && ing <= teamCount) ? ing : null;
+}
+
+/* 명단에 이름 하나를 넣는다(정규화 키). 같은 이름이 서로 다른 조로 두 번 나오면 모호하므로 지운다. */
+function presetAddName_(map, rawName, team) {
+  var nm = String(rawName == null ? "" : rawName).replace(/\s+/g, " ").trim();
+  var key = normName_(nm);
+  if (!key || charLen_(key) < 2) return;   /* 빈 이름·1글자·숫자만 남는 토큰은 깨진 것으로 보고 무시 */
+  if (/^\d+$/.test(key)) return;
+  if (map.conflictKeys[key]) return;
+  if (map.teams.hasOwnProperty(key)) {
+    if (map.teams[key] !== team) {
+      map.conflicts.push({ name: nm, firstTeam: map.teams[key], secondTeam: team });
+      delete map.teams[key];
+      map.conflictKeys[key] = true;
+    }
+    return;
+  }
+  map.teams[key] = team;
+}
+
+/*
+ * config.presetTeams 문자열 → 명단 맵 (v1.5)
+ *  지원 형식 (쉼표 · 세미콜론 · 줄바꿈으로 구분. 조 그룹은 한 줄에 적는다)
+ *    · 이름:조    김민수:3, 이서연:3, 박지은:3   /   김민수=3   /   김민수: 당근
+ *    · 조: 이름들  3: 김민수, 이서연, 박지은   /   당근: 김민수, 이서연   (1=콩나물 2=시금치 3=당근 4=느타리버섯 5=애호박 · "3조"·"당근조" 도 가능)
+ *  토큰 규칙 — "A:B" 꼴에서 B 가 조(번호·재료명)이면 이름→조 쌍, B 가 조가 아니고 A 가 조이면 그 조 그룹의 시작
+ *              (같은 줄의 뒤따르는 이름 토큰은 그 조). 1~teamCount 밖의 조 번호·알 수 없는 조 이름·깨진 토큰은 조용히 무시.
+ *  결과: { teams:{정규화이름:조}, given:{성뗀정규화이름:{team,full,ambiguous,names}}, conflicts:[], count }
+ */
+function presetParse_(text, teamCount) {
+  var tc = teamCount || DEFAULT_TEAM_COUNT;
+  var map = { teams: {}, given: {}, conflicts: [], conflictKeys: {}, count: 0 };
+  var raw = String(text == null ? "" : text).replace(/\u00a0/g, " ").replace(/\r/g, "");
+  var lines = raw.split("\n");
+  for (var li = 0; li < lines.length; li++) {
+    var tokens = lines[li].split(/[,;，、]+/);
+    var curTeam = 0;
+    for (var ti = 0; ti < tokens.length; ti++) {
+      var tk = tokens[ti].trim();
+      if (!tk) continue;
+      var cut = tk.search(/[:=：＝]/);
+      if (cut >= 0) {
+        var lhs = tk.slice(0, cut).trim(), rhs = tk.slice(cut + 1).trim();
+        if (!lhs || !rhs) { curTeam = 0; continue; }
+        var rspec = parseTeamSpec_(rhs, tc);
+        if (rspec) { presetAddName_(map, lhs, rspec); curTeam = 0; continue; }   /* 김민수:3 */
+        var lspec = parseTeamSpec_(lhs, tc);
+        if (lspec) { curTeam = lspec; presetAddName_(map, rhs, lspec); continue; } /* 3: 김민수 */
+        curTeam = 0;   /* 깨진 토큰(범위 밖 조 등)은 무시 */
+        continue;
+      }
+      if (curTeam) presetAddName_(map, tk, curTeam);   /* "3: 김민수, 이서연" 의 뒤따르는 이름 */
+    }
+  }
+  /* 2순위 매칭용 — 3글자 이상 한글 풀네임에서 앞 1글자(성)를 뗀 이름. 명단 전체에서 유일할 때만 매칭한다. */
+  for (var k in map.teams) {
+    if (!map.teams.hasOwnProperty(k)) continue;
+    map.count++;
+    if (charLen_(k) < 3 || !/^[가-힣]+$/.test(k)) continue;
+    var given = k.slice(1);
+    if (charLen_(given) < 2) continue;
+    if (!map.given.hasOwnProperty(given)) {
+      map.given[given] = { team: map.teams[k], full: k, ambiguous: false, names: [k] };
+    } else {
+      map.given[given].ambiguous = true;
+      map.given[given].names.push(k);
+    }
+  }
+  return map;
+}
+
+/*
+ * 이름 → 미리 정해 둔 조 번호 (없으면 null)  (v1.5)
+ *  1순위 — 정규화(앞뒤·내부 공백 제거 · 소문자 · NFC)한 입력이 명단 풀네임과 정확히 일치
+ *  2순위 — 명단의 3글자 이상 한글 이름에서 성 1글자를 뗀 이름과 일치(입력 2글자 이상),
+ *          단 명단 전체에서 그 성 뗀 이름이 유일(중복 없음)할 때만
+ *  동명이인(김지은·박지은 → "지은")이나 명단에 없는 부분일치는 null → 랜덤/미배정으로 넘어간다.
+ */
+function matchPresetTeam_(name, presetMap) {
+  if (!presetMap || !presetMap.teams) return null;
+  var key = normName_(name);
+  if (!key) return null;
+  if (presetMap.teams.hasOwnProperty(key)) return presetMap.teams[key];
+  if (charLen_(key) >= 2 && presetMap.given && presetMap.given.hasOwnProperty(key)) {
+    var g = presetMap.given[key];
+    if (g && !g.ambiguous) return g.team;
+  }
+  return null;
+}
+
+/* 진행자 보드 안내용 — 동명이인(성 뗀 이름 중복)·같은 이름 다른 조 충돌 목록 */
+function presetConflicts_(pmap) {
+  var out = [];
+  if (!pmap) return out;
+  for (var gk in pmap.given) {
+    if (!pmap.given.hasOwnProperty(gk)) continue;
+    if (pmap.given[gk] && pmap.given[gk].ambiguous) {
+      out.push({ type: "given", input: gk, names: pmap.given[gk].names });
+    }
+  }
+  for (var i = 0; i < pmap.conflicts.length; i++) {
+    var c = pmap.conflicts[i];
+    out.push({ type: "team", name: c.name, teams: [c.firstTeam, c.secondTeam] });
+  }
+  return out;
 }
 
 /*
@@ -454,15 +598,28 @@ function actRegister_(b) {
   if (target) {
     sh.getRange(target.row, 2, 1, 2).setValues([[name, keyword]]);
     sh.getRange(target.row, 5, 1, 3).setValues([[hobby, best, goal]]);
+    /* v1.5 · team 이 비어 있으면 presetTeams 로 자동 배정. H열에 이미 적힌 팀(수동 지정 포함)은 절대 덮어쓰지 않는다. */
+    var curTeam = parseInt(target.team, 10) || 0;
+    if (!(curTeam >= 1 && curTeam <= cfg.teamCount)) {
+      var presetTeam = matchPresetTeam_(name, presetParse_(cfg.presetTeams, cfg.teamCount));
+      if (presetTeam) {
+        sh.getRange(target.row, TEAM_COL, 1, 1).setValues([[presetTeam]]);
+        curTeam = presetTeam;
+        out.preset = true;
+      }
+    }
     out.id = target.id; out.updated = true; out.createdAt = target.createdAt; out.count = list.length;
-    out.team = parseInt(target.team, 10) || 0;
+    out.team = curTeam;
     return out;
   }
 
   var id = "p" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
-  sh.appendRow([id, name, keyword, cellNow_(), hobby, best, goal, ""]);
+  /* v1.5 · 신규 등록 — presetTeams 에 매칭되면 H열(team)에 바로 저장 */
+  var newTeam = matchPresetTeam_(name, presetParse_(cfg.presetTeams, cfg.teamCount)) || 0;
+  sh.appendRow([id, name, keyword, cellNow_(), hobby, best, goal, newTeam ? newTeam : ""]);
   out.id = id; out.updated = false; out.createdAt = now; out.count = list.length + 1;
-  out.team = 0;
+  out.team = newTeam;
+  if (newTeam) out.preset = true;
   return out;
 }
 
@@ -568,6 +725,9 @@ function actAdminData_(pin) {
   }
   var pf = photoFolderInfo_();
 
+  /* v1.5 · 단체 인원 자동 배정 현황 (기존 필드는 그대로, 새 필드만 추가) */
+  var presetMap = presetParse_(cfg.presetTeams, cfg.teamCount);
+
   return {
     ok: true, version: API_VERSION, status: cfg.status, count: list.length, goalLines: cfg.goalLines,
     maxClaims: cfg.maxClaims, claimCount: claims.length,
@@ -576,6 +736,7 @@ function actAdminData_(pin) {
     title: cfg.title, subtitle: cfg.subtitle, hints: hintsParse_(cfg.hints), hintsText: cfg.hints,
     epoch: cfg.epoch, participants: participants, achievers: achievers, progress: progress,
     photos: photos, photoFolderUrl: pf.photoFolderUrl, photoFolderId: pf.photoFolderId,
+    presetTeams: cfg.presetTeams, presetCount: presetMap.count, presetConflicts: presetConflicts_(presetMap),
     serverTime: nowStr_()
   };
 }
@@ -668,6 +829,12 @@ function actSaveConfig_(b) {
     var pn = String(b.adminPin == null ? "" : b.adminPin).trim();
     if (!/^\d{4}$/.test(pn)) return { ok: false, code: "pin_format", error: "PIN은 숫자 4자리로 정해 주세요" };
     setConfigValue_("adminPin", pn, now); out.adminPin = pn;
+  }
+  if (b.presetTeams !== undefined) {
+    /* v1.5 · 단체 인원 자동 팀 배정 명단 (줄바꿈 유지 · 빈 문자열이면 해제) */
+    var ptx = String(b.presetTeams == null ? "" : b.presetTeams).replace(/\r/g, "").trim();
+    if (charLen_(ptx) > 5000) return { ok: false, code: "presetTeams_long", error: "presetTeams 는 5000자 이하로 적어 주세요" };
+    setConfigValue_("presetTeams", ptx, now); out.presetTeams = ptx;
   }
   return { ok: true, config: out };
 }
@@ -824,7 +991,8 @@ function readConfig_() {
     hints: map.hints || DEFAULT_HINTS,
     adminPin: String(map.adminPin || DEFAULT_CONFIG.adminPin),
     nameSalt: String(map.nameSalt || ""),
-    epoch: String(map.epoch || "1")
+    epoch: String(map.epoch || "1"),
+    presetTeams: String(map.presetTeams == null ? "" : map.presetTeams)
   };
 }
 
