@@ -178,14 +178,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .btn-reveal{height:62px;font-size:19px;border-radius:18px;background:linear-gradient(180deg,#FFD43B 0%,#F2B705 48%,#E29E00 100%);color:#4A3200;box-shadow:0 14px 26px -10px rgba(226,158,0,.75), inset 0 1px 0 rgba(255,255,255,.55);animation:revealPoll 1.6s ease-in-out infinite}
 .btn-reveal span{font-weight:800}
 @keyframes revealPoll{0%,100%{box-shadow:0 14px 26px -10px rgba(226,158,0,.75), inset 0 1px 0 rgba(255,255,255,.55)}50%{box-shadow:0 16px 30px -8px rgba(226,158,0,.9), 0 0 0 7px rgba(255,212,59,.38), inset 0 1px 0 rgba(255,255,255,.55)}}
-.steps{margin-top:2px}
-.steps .section-title{margin-bottom:10px}
-.howto{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-.howto li{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border:1px solid var(--line-soft);border-radius:16px;padding:12px 14px}
-.howto li b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--green-bright);color:#FFF7E8;font-size:12.5px;display:grid;place-items:center;margin-top:1px}
-.howto li:last-child b{background:var(--red)}
-.howto li strong{display:block;font-size:14px;font-weight:800;color:var(--ink)}
-.howto li span{display:block;font-size:12.5px;color:var(--ink-soft);line-height:1.55;margin-top:1px}
+/* 2026-12-24 · 대기 화면 개편 — 안내 카드 제거, 버튼은 항상 같은 자리에서 색(회색 비활성 ↔ 골드 활성)으로만 구분 */
+.btn-reveal:disabled{opacity:1;cursor:not-allowed;background:linear-gradient(180deg,#E5E7EB 0%,#D1D5DB 100%);color:#6B7280;box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 1px 2px rgba(15,23,42,.06);animation:none}
+#main{display:flex;flex-direction:column;flex:1}
+#view-wait{display:flex;flex-direction:column;flex:1}
+#view-wait .wait-card{margin-bottom:0}
+#view-wait .view-foot{margin-top:auto;padding-top:24px}
 
 /* ─────────────────────────────  Step 3 · 빙고판  ───────────────────────────── */
 .board-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:2px 0 10px}
@@ -604,16 +602,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         <div class="live-row"><i class="pulse"></i><span>지금</span><strong id="waitCount">0</strong><span>명 참여 중!</span></div>
         <div class="progress"><div class="progress-bar" id="waitBar"></div></div>
         <p class="wait-msg" id="waitMsg">참여 현황을 불러오는 중…</p>
-        <button type="button" class="btn btn-reveal" id="btnReveal" hidden>✨ 미션 확인하기 <span>→</span></button>
-        <p class="fine" id="waitFine"></p>
-      </div>
-      <div class="steps">
-        <h3 class="section-title">체크인 후에는?</h3>
-        <ol class="howto">
-          <li><b>1</b><div><strong>세 문답 체크인</strong><span>이름과 세 가지 질문(취미 · 2026년 가장 잘 한 일 · 2027 목표)에 짧게 답해요.</span></div></li>
-          <li><b>2</b><div><strong>모두 모이기</strong><span>다 함께 모여 체크인을 마치면 진행자가 다음 단계를 열어 줘요.</span></div></li>
-          <li><b>3</b><div><strong>다음 단계는 비밀!</strong><span>조금만 기다려 주세요. 진행자가 곧 안내해 드려요.</span></div></li>
-        </ol>
+        <button type="button" class="btn btn-reveal" id="btnReveal" disabled>✨ 미션 확인하기 <span>→</span></button>
       </div>
       <p class="view-foot"><button type="button" class="linkbtn" id="linkAdmin2">진행자</button></p>
     </section>
@@ -788,7 +777,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
         <section class="admin-sec">
           <div class="sec-head"><h2 class="section-title">참가자 문답 월</h2><span class="sec-count" id="wallCount">0개</span></div>
-          <p class="sec-sub">참가자별 1. 취미 · 2. 2026년 가장 잘 한 일 · 3. 2027 목표와 정답 인정 횟수(0/4 · 1/4 · 4/4 마감)를 함께 보여줘요.</p>
+          <p class="sec-sub">참가자별 1. 취미 · 2. 2026년 가장 잘 한 일 · 3. 2027 목표와 정답 인정 횟수(0/6 · 1/6 · 6/6 마감)를 함께 보여줘요.</p>
           <p class="sec-sub" id="claimSummary" hidden></p>
           <div class="wall" id="wall"></div>
         </section>
@@ -819,7 +808,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
                 </div>
                 <div class="field">
                   <div class="field-head"><label for="cfgMaxClaims">한 사람당 정답 인정 수</label></div>
-                  <input id="cfgMaxClaims" type="number" min="0" max="50" value="4" inputmode="numeric">
+                  <input id="cfgMaxClaims" type="number" min="0" max="50" value="6" inputmode="numeric">
                 </div>
               </div>
               <p class="fine" id="cfgMaxNote"></p>
@@ -937,9 +926,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     matched: ['demo_1', 'demo_2', 'demo_3', 'demo_4']
   };
 
-  /* 데모·로컬 저장 데이터의 판(버전) — 질문 구성이 바뀌면 올려서 기존 캐시를 자동 재시딩한다
-     v1.3: 5개 팀(조) 랜덤 배정 필드가 추가되어 ver 4 로 올림 */
-  var DEMO_DATA_VERSION = 4;
+  /* 데모·로컬 저장 데이터의 판(버전) — 질문 구성·데모 데이터가 바뀌면 올려서 기존 캐시를 자동 재시딩한다
+     v1.3: 5개 팀(조) 랜덤 배정 필드가 추가되어 ver 4 로 올림
+     v1.4.3(2026-12-24): maxClaims 기본 6 반영 — 데모 마감 칸(지호) 정답 인정 6명으로 재시딩 */
+  var DEMO_DATA_VERSION = 5;
 
   /* v1.3 팀(조) — 기본 5개 조 · 최소 5칸 오픈 시 공개 */
   var DEFAULT_TEAM_COUNT = 5;
@@ -961,8 +951,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
   /* 질문별 글자 수 상한 — 1. 취미 20 · 2. 2026년 가장 잘 한 일 28 · 3. 2027 목표 28 */
   var LIMIT_HOBBY = 20, LIMIT_BEST = 28, LIMIT_GOAL = 28;
-  /* 한 사람당 정답 인정 제한 기본값 — 히맨 님 결정으로 4명 */
-  var DEFAULT_MAX_CLAIMS = 4;
+  /* 한 사람당 정답 인정 제한 기본값 — 히맨 님 결정으로 6명 (25명 전원 5칸 오픈 가능, 2026-12-24 4→6) */
+  var DEFAULT_MAX_CLAIMS = 6;
   /* 재배포 전 v1.1 서버는 2·3번 답을 예전 칸(goal2027·greeting)에 24자 제한으로 받는다 */
   var LIMIT_V11_SLOT = 24;
 
@@ -1141,7 +1131,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     });
   }
 
-  /* ?demo=1 체험용 가상 정답 인정 기록 — 데모_8(지호)은 이미 4명이 맞혀 마감(4/4), 데모_6(준서)은 1명 맞힘(1/4) */
+  /* ?demo=1 체험용 가상 정답 인정 기록 — 데모_8(지호)은 이미 6명이 맞혀 마감(6/6), 데모_6(준서)은 1명 맞힘(1/6) */
   function demoSeedClaims() {
     var now = kstNowStr();
     return [
@@ -1149,6 +1139,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       { targetId: 'demo_8', targetName: '지호', claimantId: 'demo_11', claimantName: '유나', claimedAt: now },
       { targetId: 'demo_8', targetName: '지호', claimantId: 'demo_12', claimantName: '시우', claimedAt: now },
       { targetId: 'demo_8', targetName: '지호', claimantId: 'demo_9', claimantName: '예린', claimedAt: now },
+      { targetId: 'demo_8', targetName: '지호', claimantId: 'demo_1', claimantName: '지은', claimedAt: now },
+      { targetId: 'demo_8', targetName: '지호', claimantId: 'demo_2', claimantName: '민수', claimedAt: now },
       { targetId: 'demo_6', targetName: '준서', claimantId: 'demo_11', claimantName: '유나', claimedAt: now }
     ];
   }
@@ -1800,32 +1792,25 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     $('waitCount').textContent = count;
     var pct = Math.min(100, Math.round(count / NEED_PEOPLE * 100));
     $('waitBar').style.width = pct + '%';
-    var msg = $('waitMsg'), btn = $('btnReveal'), fine = $('waitFine');
+    var msg = $('waitMsg'), btn = $('btnReveal');
     /* v1.4.3 · 블라인드 입장 + 공개(reveal) 단계 — 시작 전에는 게임 내용(빙고판·3×3 등)을 드러내지 않고,
-       진행자가 시작(status=playing)하면 참가자가 직접 누르는 '미션 확인하기' 버튼을 띄운다 */
-    if (others >= 9 && state.status === 'playing') {
-      if (isRevealed()) {
-        msg.textContent = '체크인 완료! 다음 단계로 이동하고 있어요…';
-        btn.hidden = true;
-        fine.textContent = '';
-      } else {
-        msg.textContent = '모두 준비됐어요! 버튼을 눌러 확인해 보세요.';
-        btn.hidden = false;
-        fine.textContent = '';
-      }
-    } else if (others >= 9) {
-      msg.textContent = '체크인 완료! 모두 모이면 다음 단계가 열려요.';
-      btn.hidden = true;
-      fine.textContent = '진행자가 곧 다음 단계를 열어요. 잠시만 기다려 주세요!';
+       진행자가 시작(status=playing)하면 참가자가 직접 누르는 '미션 확인하기' 버튼이 열린다.
+       2026-12-24 · 버튼은 대기(②)·시작(③) 모두 같은 자리·같은 크기로 두고, 색(회색 비활성 ↔ 골드 활성)으로만 구분한다 */
+    var ready = others >= 9;
+    var playing = ready && state.status === 'playing';
+    var revealed = playing && isRevealed();
+    btn.hidden = false;
+    btn.disabled = !(playing && !revealed);
+    if (revealed) {
+      msg.textContent = '체크인 완료! 다음 단계로 이동하고 있어요…';
+    } else if (playing) {
+      msg.textContent = '모두 준비됐어요! 버튼을 눌러 확인해 보세요.';
+    } else if (ready) {
+      msg.textContent = '체크인 완료! 모두 모이면 버튼이 열려요.';
+    } else if (state.status === 'playing') {
+      msg.textContent = '체크인 완료! 참여자가 ' + (NEED_PEOPLE - count) + '명 더 모이면 버튼이 열려요.';
     } else {
-      var need = NEED_PEOPLE - count;
-      if (state.status === 'playing') {
-        msg.textContent = '체크인 완료! 참여자가 ' + need + '명 더 모이면 다음 단계가 열려요.';
-      } else {
-        msg.textContent = '체크인 완료! 지금 ' + count + '명 참여 중 · ' + need + '명 더 모이면 다음 단계가 열려요.';
-      }
-      btn.hidden = true;
-      fine.textContent = '참여 인원이 ' + NEED_PEOPLE + '명 이상 모이면 모두에게 열려요!';
+      msg.textContent = '체크인 완료! 지금 ' + count + '명 참여 중 · ' + (NEED_PEOPLE - count) + '명 더 모이면 버튼이 열려요.';
     }
   }
 
@@ -2344,7 +2329,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       items: items, matched: matched, goalAt: '', rank: 0, maxLines: 1, celebrated: false, createdAt: now
     };
   }
-  /* 데모 체험: 이미 맞힌 칸은 히맨의 정답 인정 1회로 기록해 두어 진행자 보드의 1/4 표시와 맞춘다 */
+  /* 데모 체험: 이미 맞힌 칸은 히맨의 정답 인정 1회로 기록해 두어 진행자 보드의 1/6 표시와 맞춘다 */
   function demoEnsureMyClaims(board) {
     if (!board || !state.me) return;
     var db = demoLoad();

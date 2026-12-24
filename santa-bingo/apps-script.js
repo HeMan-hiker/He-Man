@@ -34,7 +34,7 @@
  *        - adminPin  : 진행자 PIN (기본 1225)
  *        - nameSalt  : 이름 해시용 솔트 (자동 생성 · 바꾸지 마세요)
  *        - epoch     : 초기화 세대 번호 (resetAll 때마다 +1)
- *        - maxClaims : 한 사람의 키워드가 정답으로 인정되는 최대 인원 (기본 4 · 0 = 제한 없음 · 1~50)
+ *        - maxClaims : 한 사람의 키워드가 정답으로 인정되는 최대 인원 (기본 6 · 0 = 제한 없음 · 1~50)
  *        - teamCount : v1.3 팀(조) 수 (기본 5 · 2~10 · 시트에서 바꿀 수 있음)
  *    탭·헤더·기본값이 없으면 첫 요청 때 자동으로 만듭니다. 헤더(1행)는 바꾸지 마세요.
  *
@@ -89,7 +89,7 @@ var LEGACY_SUBTITLES = {
   "이름과 세 가지 질문에 짧게 답해 주세요 (취미 · 2027 목표 · 인사 한마디)": true
 };
 
-var DEFAULT_MAX_CLAIMS = 4; // 한 사람당 정답 인정 제한 기본값 (히맨 님 결정 · 0 = 제한 없음)
+var DEFAULT_MAX_CLAIMS = 6; // 한 사람당 정답 인정 제한 기본값 (히맨 님 결정 2026-12-24 4→6 · 0 = 제한 없음)
 var DEFAULT_TEAM_COUNT = 5; // v1.3 팀(조) 수 기본값
 var TEAM_COUNT_MIN = 2, TEAM_COUNT_MAX = 10;
 var TEAM_MIN_OPENED = 5;    // 팀 공개 최소 오픈 칸 수 (v1.3)
