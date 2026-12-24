@@ -463,12 +463,52 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .photo-guide b{display:block;max-width:100%;font-size:13.5px;font-weight:900;color:#6B4E00;overflow-wrap:anywhere;word-break:keep-all}
 .photo-guide span{display:block;max-width:100%;margin-top:3px;font-size:12px;font-weight:700;color:#7A5A08;overflow-wrap:anywhere;word-break:keep-all}
 .photo-preview{margin:0 0 10px;text-align:center}
-.photo-preview img{display:block;max-width:min(100%,270px);max-height:34vh;margin:0 auto;border-radius:16px;box-shadow:0 12px 26px -14px rgba(8,36,62,.55), 0 0 0 1px var(--line-soft);background:#EAF6FF}
-.photo-repick{display:inline-block;margin-top:8px;border:none;background:none;color:var(--ink-soft);font-size:12.5px;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px 8px}
+.photo-preview img{display:block;max-width:min(100%,270px);max-height:32vh;margin:0 auto;border-radius:16px;box-shadow:0 12px 26px -14px rgba(8,36,62,.55), 0 0 0 1px var(--line-soft);background:#EAF6FF}
 .photo-pick{display:flex;flex-direction:column;gap:8px}
 .btn-photo{height:52px;font-size:15.5px;font-weight:800;border-radius:15px;background:#FFFFFF;border:1.5px solid #CFE2F1;color:var(--ink);box-shadow:0 6px 14px -12px rgba(18,70,110,.4)}
 .btn-photo:active{transform:scale(.98)}
 .photo-frame-note{margin:10px 0 0;text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-mute)}
+
+/* ─────────────────────────────  v1.4.6 · 인앱 카메라 · 다시 찍기 · 사진 저장  ───────────────────────────── */
+.photo-repick-row{display:flex;gap:8px;margin-top:9px}
+.photo-repick-row .btn{flex:1;min-width:0;height:42px;padding:0 5px;font-size:13px;font-weight:800;border-radius:13px;background:#FFFFFF;border:1.5px solid #CFE2F1;color:var(--ink);box-shadow:0 6px 14px -12px rgba(18,70,110,.4);white-space:nowrap}
+.photo-repick-row .btn:active{transform:scale(.98)}
+
+.camera-modal{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));background:#0A1522;animation:fadeIn .18s ease}
+.camera-stage{position:relative;flex:none;width:min(100%,calc((100vh - 148px) * 0.7455),470px);width:min(100%,calc((100dvh - 148px) * 0.7455),470px);aspect-ratio:656/880;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#9FD4F3 0%,#D7EEFC 55%,#F4FAFF 100%);box-shadow:0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.16)}
+.camera-video{position:absolute;left:4.268%;top:6.364%;width:91.463%;height:90.909%;overflow:hidden;border-radius:3.17% / 2.375%;background:#0E1E2C;box-shadow:0 0 0 3px #FFFFFF;z-index:1}
+.camera-video video{display:block;width:100%;height:100%;object-fit:cover;background:#0E1E2C}
+.camera-video video.mirror{transform:scaleX(-1)}
+.camera-decor{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.camera-flash{position:absolute;inset:0;z-index:3;background:#FFFFFF;opacity:0;pointer-events:none}
+.camera-flash.on{animation:camFlash .28s ease-out}
+@keyframes camFlash{0%{opacity:.85}100%{opacity:0}}
+.camera-tip{margin:0;min-height:17px;font-size:12px;font-weight:700;line-height:1.4;color:#CFE2F1;text-align:center;letter-spacing:-.01em}
+.camera-bar{display:flex;align-items:center;justify-content:space-between;width:min(100%,330px);padding:0 4px;flex:none}
+.cam-btn{width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,255,255,.42);background:rgba(255,255,255,.12);color:#FFF8EC;font-size:19px;font-weight:900;display:grid;place-items:center;cursor:pointer;line-height:1;flex:none;padding:0}
+.cam-btn:active{transform:scale(.94)}
+.cam-btn:disabled{opacity:.4}
+.cam-shutter{width:78px;height:78px;border-radius:50%;border:4px solid #FFFFFF;background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;flex:none;padding:0;box-shadow:0 10px 26px -10px rgba(0,0,0,.7)}
+.cam-shutter span{display:block;width:58px;height:58px;border-radius:50%;background:#FFFFFF;transition:transform .12s}
+.cam-shutter:active span{transform:scale(.86)}
+.cam-shutter:disabled{opacity:.45}
+@media (max-height:640px){
+  .camera-modal{gap:7px}
+  .cam-shutter{width:66px;height:66px}
+  .cam-shutter span{width:48px;height:48px}
+  .cam-btn{width:46px;height:46px;font-size:17px}
+  .camera-tip{font-size:11px}
+}
+
+/* 인증 사진 저장 버튼 (v1.4.6 · 찾은 칸 상세 팝업 · 사진 크게 보기 모달) */
+.cell-detail-photo-foot{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px}
+.photo-save-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;padding:0 14px;border-radius:999px;border:1.5px solid #B9D3E6;background:#FFFFFF;color:var(--green);font-size:12.5px;font-weight:900;letter-spacing:-.01em;cursor:pointer;box-shadow:0 6px 12px -10px rgba(20,80,120,.55);white-space:nowrap}
+.photo-save-btn:active{transform:scale(.97)}
+.photo-save-btn:disabled{opacity:.55}
+.cell-detail-dialog.in-line .photo-save-btn{color:var(--gold-ink);border-color:#F0D88E}
+.photo-dialog-actions{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:10px}
+.photo-dialog-actions .photo-save-btn{height:40px;padding:0 20px;font-size:13.5px;border-color:#B9D3E6;color:var(--green)}
+.photo-dialog-actions .photo-dialog-link{margin:0}
 
 /* 진행자 보드 · 인증 사진 모아보기 (v1.4.5) */
 .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -483,14 +523,14 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .photo-dialog img{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:16px;background:#EAF6FF}
 .photo-dialog-cap{margin:10px 4px 0;font-size:14.5px;font-weight:900;color:var(--ink);line-height:1.45}
 .photo-dialog-sub{margin:3px 4px 0;font-size:12px;font-weight:700;color:var(--ink-mute)}
-.photo-dialog-link{display:block;margin:10px 0 0;text-align:center;font-size:13px;font-weight:800;color:var(--green);text-decoration:underline}
+.photo-dialog-link{display:block;margin:0;text-align:center;font-size:13px;font-weight:800;color:var(--green);text-decoration:underline}
 .photo-dialog-close{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);font-size:16px;font-weight:900;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px -4px rgba(8,36,62,.28);z-index:3}
 
 /* 찾은 칸 상세 팝업 · 인증 사진 (v1.4.5 · 사진 높이를 남는 공간에 맞춰 한 화면에 들어오게) */
 .cell-detail-photo{flex:none;margin-top:9px}
 .cell-detail-photo a{display:block;max-width:100%}
 .cell-detail-photo img{display:block;width:auto;height:auto;max-width:100%;max-height:44vh;object-fit:contain;margin:0 auto;border-radius:14px;background:#EAF6FF;border:2px solid #FFFFFF;box-shadow:0 10px 22px -14px rgba(8,36,62,.5)}
-.cell-detail-photo-cap{margin:4px 0 0;text-align:center;font-size:11px;font-weight:800;color:var(--ink-mute)}
+.cell-detail-photo-cap{margin:0;text-align:center;font-size:11px;font-weight:800;color:var(--ink-mute)}
 
 @media (max-width:359px){
   .sheet{padding-left:14px;padding-right:14px}
@@ -921,7 +961,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
             </div>
           </details>
         </section>
-        <p class="view-foot">santa-bingo v1.4.5 · <span id="admMode">데모 모드</span></p>
+        <p class="view-foot">santa-bingo v1.4.6 · <span id="admMode">데모 모드</span></p>
       </div>
     </section>
   </main>
@@ -956,7 +996,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       </div>
       <div class="photo-preview" id="photoPreviewWrap" hidden>
         <img id="photoPreview" alt="인증 사진 미리보기">
-        <button type="button" class="photo-repick" id="btnPhotoRepick">다시 고르기</button>
+        <div class="photo-repick-row">
+          <button type="button" class="btn" id="btnPhotoRetake">📷 다시 찍기</button>
+          <button type="button" class="btn" id="btnPhotoRepick">🖼️ 앨범에서 고르기</button>
+        </div>
       </div>
       <div class="photo-pick" id="photoPickBtns">
         <button type="button" class="btn btn-photo" id="btnPhotoCamera">📷 사진 찍기</button>
@@ -997,6 +1040,23 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   </div>
 </div>
 
+<!-- ══════════════ 인앱 카메라 (v1.4.6 · 실시간 산타 오버레이 + 셔터 · 전/후면 전환) ══════════════ -->
+<div class="camera-modal" id="cameraModal" hidden>
+  <div class="camera-stage" id="cameraStage">
+    <div class="camera-video" id="cameraVideoWrap">
+      <video id="cameraVideo" playsinline autoplay muted></video>
+    </div>
+    <canvas class="camera-decor" id="cameraDecor" aria-hidden="true"></canvas>
+    <div class="camera-flash" id="cameraFlash" aria-hidden="true"></div>
+  </div>
+  <p class="camera-tip" id="cameraTip" role="status">산타 프레임이 미리 보여요 · 셔터를 누르면 그대로 찍혀요</p>
+  <div class="camera-bar">
+    <button type="button" class="cam-btn" id="btnCameraClose" aria-label="카메라 닫기">✕</button>
+    <button type="button" class="cam-shutter" id="btnCameraShutter" aria-label="사진 찍기"><span></span></button>
+    <button type="button" class="cam-btn" id="btnCameraFlip" aria-label="전·후면 전환">🔄</button>
+  </div>
+</div>
+
 <!-- ══════════════ 진행자 보드 · 인증 사진 크게 보기 (v1.4.5) ══════════════ -->
 <div class="modal-backdrop center" id="photoModal" hidden>
   <div class="photo-dialog" id="photoDialog" role="dialog" aria-modal="true" aria-label="인증 사진 크게 보기">
@@ -1004,7 +1064,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     <img id="photoModalImg" alt="인증 사진">
     <p class="photo-dialog-cap" id="photoModalCap"></p>
     <p class="photo-dialog-sub" id="photoModalSub"></p>
-    <a class="photo-dialog-link" id="photoModalLink" href="#" target="_blank" rel="noopener">드라이브에서 원본 보기 →</a>
+    <div class="photo-dialog-actions">
+      <button type="button" class="photo-save-btn" id="btnPhotoModalSave">💾 사진 저장</button>
+      <a class="photo-dialog-link" id="photoModalLink" href="#" target="_blank" rel="noopener">드라이브에서 원본 보기 →</a>
+    </div>
   </div>
 </div>
 
@@ -1270,7 +1333,24 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   var PHOTO_TARGET_BYTES = 250 * 1024;
   var PHOTO_QS = [0.82, 0.76, 0.7, 0.64, 0.58, 0.5];
   var PHOTO_SCALES = [1, 0.82, 0.66];
+  var FRAME_M = 28, FRAME_T = 56, FRAME_B = 24;  /* 좌우 여백 · 상단 리본 여백 · 하단 여백 */
   var FRAME_FONT = '"Noto Sans KR","Apple SD Gothic Neo",-apple-system,"Malgun Gothic",sans-serif';
+
+  /* v1.4.6 · 하단-우측 산타 코너 일러스트 PNG (투명 배경 · 산타 프로젝트 포스터 결)
+     동일 오리진 상대 경로 → canvas 가 taint 되지 않아 toDataURL 이 항상 성공한다. */
+  var CORNER_OV_SRC = 'assets/santa-corner-overlay.png';
+  var CORNER_OV_RATIO = 305 / 1200;  /* 높이 / 너비 (로딩 전 기본값) */
+  var cornerOv = new Image();
+  var cornerOvReady = false;
+  cornerOv.onload = function () {
+    if (cornerOv.naturalWidth > 0 && cornerOv.naturalHeight > 0) {
+      CORNER_OV_RATIO = cornerOv.naturalHeight / cornerOv.naturalWidth;
+      cornerOvReady = true;
+    }
+    try { if ($('cameraModal') && !$('cameraModal').hidden) drawCameraDecor(); } catch (e) {}
+  };
+  cornerOv.onerror = function () { cornerOvReady = false; };
+  cornerOv.src = CORNER_OV_SRC;
 
   function rrPath(ctx, x, y, w, h, r) {
     var rad = Math.min(r, w / 2, h / 2);
@@ -1381,6 +1461,47 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     var len = i >= 0 ? d.length - i - 1 : d.length;
     return Math.floor(len * 3 / 4);
   }
+  function dataUrlToBlob(d) {
+    try {
+      var s = String(d || '');
+      var parts = s.split(',');
+      if (parts.length < 2) return null;
+      var mime = (parts[0].match(/data:([^;]+)/) || [])[1] || 'image/jpeg';
+      var bin = atob(parts[1]);
+      var len = bin.length, arr = new Uint8Array(len);
+      for (var i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    } catch (e) { return null; }
+  }
+
+  /* 사진 + 프레임 장식을 한 세트로 그린다 (v1.4.6 · 촬영 전 카메라 미리보기와 저장 사진이 같은 함수를 쓴다)
+     좌표계: 프레임 전체 W = pw + 2M, H = ph + T + B. 사진은 (M, T) 에서 (pw × ph). */
+  function drawFrameDecor(ctx, pw, ph) {
+    var M = FRAME_M, T = FRAME_T;
+    /* 상단 코너 장식 — 홀리 · 산타모자 · 금빛 별 */
+    drawHolly(ctx, M + 15, T + 25, 1.05, -0.15);
+    drawSantaHat(ctx, M + pw - 46, T + 24, 1.05, 0.16);
+    drawSparkle4(ctx, M + pw - 34, T + 44, 9, '#FFD43B');
+    drawSparkle4(ctx, M + 34, T + 17, 6, '#FFD43B');
+    /* v1.4.6 · 하단-우측 산타 코너 일러스트 — 왼쪽 아래는 난 이 snow drift, 오른쪽 아래로 갈수록 높아지는 산타·루돌프·눈사람·소나무·선물 */
+    if (cornerOvReady) {
+      var ovW = pw, ovH = ovW * CORNER_OV_RATIO;
+      /* 가로로 아주 긴 사진은 일러스트가 사진을 덮지 않게 높이를 사진 높이의 절반으로 제한하고 오른쪽에 붙인다 */
+      if (ovH > ph * 0.5) { ovH = ph * 0.5; ovW = ovH / CORNER_OV_RATIO; }
+      ctx.save();
+      rrPath(ctx, M, T, pw, ph, 19); ctx.clip();
+      ctx.drawImage(cornerOv, M + pw - ovW, T + ph - ovH, ovW, ovH);
+      ctx.restore();
+    } else {
+      /* PNG 를 못 불러오면 예전 방식의 소나무·눈송이로 대신한다 */
+      drawPine(ctx, M + 27, T + ph - 70, 0.95);
+      drawSnowflake(ctx, M + pw - 24, T + ph - 22, 13, '#FFFFFF', 2.6);
+      drawSparkle4(ctx, M + 46, T + ph - 92, 7, '#FFD43B');
+    }
+    /* 상단 SANTA PROJECT 2026 리본 뱃지 (사진 위 여백 중앙) */
+    drawRibbonBadge(ctx, (M * 2 + pw) / 2, T / 2, 'SANTA PROJECT 2026', (M * 2 + pw) - 10);
+  }
+
   /* 사진 img → 산타 프레임 입힌 JPEG dataURL (사진은 잘리지 않게 비율 그대로) */
   function buildFramedPhoto(img) {
     var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
@@ -1389,7 +1510,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     var pw, ph;
     if (aspect >= 1) { pw = PHOTO_LONG; ph = Math.round(PHOTO_LONG / aspect); if (ph < 170) { ph = 170; pw = Math.round(ph * aspect); } }
     else { ph = PHOTO_LONG; pw = Math.round(PHOTO_LONG * aspect); if (pw < 170) { pw = 170; ph = Math.round(pw / aspect); } }
-    var M = 28, T = 56, B = 24;  /* 좌우 여백 M · 상단 리본 여백 T · 하단 여백 B (v1.4.5: 리본을 상단으로) */
+    var M = FRAME_M, T = FRAME_T, B = FRAME_B;
     var W = pw + M * 2, H = ph + T + B;
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var ctx = c.getContext('2d');
@@ -1421,17 +1542,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     ctx.restore();
     rrPath(ctx, M, T, pw, ph, 19); ctx.lineWidth = 5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
 
-    /* 장식 — 사진 가장자리를 살짝 감싼다 */
-    drawHolly(ctx, M + 15, T + 25, 1.05, -0.15);
-    drawSantaHat(ctx, M + pw - 46, T + 24, 1.05, 0.16);
-    drawPine(ctx, M + 27, T + ph - 70, 0.95);
-    drawSnowflake(ctx, M + pw - 24, T + ph - 22, 13, '#FFFFFF', 2.6);
-    drawSparkle4(ctx, M + pw - 34, T + 44, 9, '#FFD43B');
-    drawSparkle4(ctx, M + 46, T + ph - 92, 7, '#FFD43B');
-
-    /* 상단 SANTA PROJECT 2026 리본 뱃지 (홀리·산타모자 위 중앙, 카드 윗변과 살짝 여유) */
-    var badgeY = T / 2;
-    drawRibbonBadge(ctx, W / 2, badgeY, 'SANTA PROJECT 2026', W - 10);
+    /* 장식 한 세트(상단 홀리·산타모자·리본 + 하단-우측 산타 코너 일러스트) */
+    drawFrameDecor(ctx, pw, ph);
 
     /* 용량 조절: 250KB 이하가 될 때까지 품질 → 크기 순으로 줄임 */
     var best = '';
@@ -1467,6 +1579,103 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     if (/^https?:/.test(p)) return p;
     if (photoId) return 'https://drive.google.com/file/d/' + encodeURIComponent(photoId) + '/view';
     return '';
+  }
+
+  /* ────────────────  v1.4.6 · 인증 사진 저장 (찾은 칸 상세 팝업 · 사진 크게 보기 모달)  ──────────────── */
+  function certPhotoFileName(ownerName) {
+    var n = String(ownerName || '').trim().replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ');
+    return 'santa-project-2026-' + (n || '인증사진') + '.jpg';
+  }
+  function fetchCertBlob(url, ms) {
+    if (!url || typeof fetch !== 'function') return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, ms || 6000);
+      fetch(url, { method: 'GET', mode: 'cors', credentials: 'omit', redirect: 'follow' }).then(function (r) {
+        if (!r || !r.ok) return null;
+        return r.blob();
+      }).then(function (b) {
+        if (done) return;
+        done = true; clearTimeout(timer); resolve(b || null);
+      }).catch(function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } });
+    });
+  }
+  /* 사진을 blob 으로: dataURL(데모)은 바로, 드라이브 사진은 다운로드 URL → 원본 URL 순으로 시도(CORS 차단 시 null) */
+  function certPhotoBlob(photo, photoId) {
+    var p = String(photo || '');
+    if (p.indexOf('data:') === 0) return Promise.resolve(dataUrlToBlob(p));
+    var tries = [];
+    if (photoId) tries.push('https://drive.google.com/uc?export=download&id=' + encodeURIComponent(photoId));
+    if (/^https?:/.test(p) && tries.indexOf(p) < 0) tries.push(p);
+    if (!tries.length) return Promise.resolve(null);
+    var i = 0;
+    function next() {
+      if (i >= tries.length) return Promise.resolve(null);
+      return fetchCertBlob(tries[i++]).then(function (b) { return (b && b.size) ? b : next(); });
+    }
+    return next();
+  }
+  function triggerBlobDownload(blob, filename) {
+    var url = '';
+    try { url = URL.createObjectURL(blob); } catch (e) { url = ''; }
+    if (!url) return false;
+    try {
+      var a = document.createElement('a');
+      a.href = url; a.download = filename; a.rel = 'noopener';
+      a.style.position = 'fixed'; a.style.left = '-9999px';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { a.remove(); URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+      return true;
+    } catch (e) {
+      try { URL.revokeObjectURL(url); } catch (er) {}
+      return false;
+    }
+  }
+  function isIOSLike() {
+    var ua = navigator.userAgent || '';
+    return /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function openCertOriginal(photo, photoId) {
+    var lk = photoLinkUrl(photo, photoId) || photoDisplayUrl(photo, photoId);
+    if (lk) {
+      try {
+        var w = window.open(lk, '_blank');
+        if (w) { try { w.opener = null; } catch (e) {} }
+      } catch (e) { try { location.href = lk; } catch (er) {} }
+    }
+    showToast('새 창에서 사진을 길게 눌러 저장해 주세요', 'warn');
+  }
+  function saveCertPhoto(photo, photoId, ownerName, btn) {
+    var filename = certPhotoFileName(ownerName);
+    var orig = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.textContent = '저장 준비 중…'; }
+    var restore = function () { if (btn) { btn.disabled = false; btn.innerHTML = orig; } };
+    return certPhotoBlob(photo, photoId).then(function (blob) {
+      if (blob && blob.size) {
+        /* iOS 는 공유 시트의 '이미지 저장' 이 가장 확실해서 먼저 시도 */
+        if (isIOSLike() && navigator.canShare && typeof File === 'function') {
+          var f = null;
+          try { f = new File([blob], filename, { type: blob.type || 'image/jpeg' }); } catch (e) { f = null; }
+          if (f) {
+            var can = false;
+            try { can = navigator.canShare({ files: [f] }); } catch (e) { can = false; }
+            if (can) {
+              restore();
+              return navigator.share({ files: [f], title: filename }).then(function () {
+                showToast('사진을 저장했어요 💾');
+              }, function (err) {
+                if (err && err.name === 'AbortError') return;
+                if (triggerBlobDownload(blob, filename)) showToast('사진을 저장했어요 💾');
+                else openCertOriginal(photo, photoId);
+              });
+            }
+          }
+        }
+        if (triggerBlobDownload(blob, filename)) { restore(); showToast('사진을 저장했어요 💾'); return; }
+      }
+      restore();
+      openCertOriginal(photo, photoId);
+    });
   }
 
   /* ?demo=1 체험용 가상 정답 인정 기록 — 데모_8(지호)은 이미 6명이 맞혀 마감(6/6), 데모_6(준서)은 1명 맞힘(1/6) */
@@ -2410,7 +2619,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     var img = cph.querySelector('img');
     if (!img) return;
     img.style.maxHeight = '';
-    var cap = cph.querySelector('.cell-detail-photo-cap');
+    var foot = cph.querySelector('.cell-detail-photo-foot');
+    var cap = foot || cph.querySelector('.cell-detail-photo-cap');
     var capH = cap ? cap.offsetHeight + 4 : 0;
     var fixed = dlg.scrollHeight - cph.offsetHeight;
     var room = Math.floor(window.innerHeight - 20 - fixed - capH - 6);
@@ -2456,13 +2666,21 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       if (psrc) {
         var phref = photoLinkUrl(m.photo, m.photoId) || psrc;
         cph.innerHTML = '<a href="' + esc(phref) + '" target="_blank" rel="noopener"><img src="' + esc(psrc) + '" alt="인증 사진"></a>' +
-          '<p class="cell-detail-photo-cap">인증 사진 · 눌러서 크게 보기</p>';
+          '<div class="cell-detail-photo-foot">' +
+            '<p class="cell-detail-photo-cap">인증 사진 · 눌러서 크게 보기</p>' +
+            '<button type="button" class="photo-save-btn" id="btnCellPhotoSave">💾 사진 저장</button>' +
+          '</div>';
         cph.hidden = false;
         var cimg = cph.querySelector('img');
         if (cimg) {
           cimg.addEventListener('error', function () { cph.hidden = true; cph.innerHTML = ''; });
           cimg.addEventListener('load', fitCellDetailPhoto);
         }
+        var csb = cph.querySelector('#btnCellPhotoSave');
+        if (csb) csb.addEventListener('click', function (e) {
+          e.stopPropagation();
+          saveCertPhoto(m.photo, m.photoId, m.name, csb);
+        });
       } else { cph.innerHTML = ''; cph.hidden = true; }
     }
     $('cellDetailModal').hidden = false;
@@ -2515,6 +2733,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     setTimeout(function () { try { $('inGuess').focus(); } catch (e) {} }, 120);
   }
   function closeMatch() {
+    if (CAM.open || CAM.opening) closeCamera();
     $('matchModal').hidden = true;
     if ($('matchPhoto')) $('matchPhoto').hidden = true;
     if ($('matchBody')) $('matchBody').hidden = false;
@@ -2618,6 +2837,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   }
   function resetPhotoStep() {
     var cur = state.match;
+    if (CAM.open || CAM.opening) closeCamera();
     if (cur) cur.photo = '';
     if ($('photoPreview')) $('photoPreview').removeAttribute('src');
     if ($('photoPreviewWrap')) $('photoPreviewWrap').hidden = true;
@@ -2633,6 +2853,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     if (!cur) return;
     cur.step = 'photo';
     cur.ownerName = ownerName || '';
+    CAM.failed = false;  /* 새 정답 건에서는 인앱 카메라를 다시 시도 */
     $('matchBody').hidden = true;
     $('matchPhoto').hidden = false;
     $('photoOwnerName').textContent = ownerName || '';
@@ -2725,6 +2946,176 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       setBusy($('btnPhotoOk'), false);
       photoErr('연결에 실패했어요. 다시 시도해 주세요');
     });
+  }
+
+  /* ────────────────  v1.4.6 · 인앱 카메라 (getUserMedia + 실시간 산타 오버레이 + 셔터)  ────────────────
+   *  📷 사진 찍기 → 인앱 카메라 모달. 미지원·권한 거부·에러 → 안내 토스트 1줄 + 기본 카메라(input capture)로 자동 전환.
+   *  미리보기 프레임(656×880)과 촬영 결과(600×800 사진 → buildFramedPhoto)가 같은 drawFrameDecor 를 써서 그대로 일치한다. */
+  var CAM = { open: false, opening: false, facing: 'user', stream: null, failed: false, gen: 0, ok: false };
+  var CAM_TIP = '산타 프레임이 미리 보여요 · 셔터를 누르면 그대로 찍혀요';
+
+  function camMsg(t) { var el = $('cameraTip'); if (el) el.textContent = t || CAM_TIP; }
+  function setCameraBusy(b) {
+    if ($('btnCameraShutter')) $('btnCameraShutter').disabled = !!b;
+    if ($('btnCameraFlip')) $('btnCameraFlip').disabled = !!b;
+  }
+  function camStopStream() {
+    try {
+      if (CAM.stream) CAM.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+    } catch (e) {}
+    CAM.stream = null;
+    var v = $('cameraVideo');
+    if (v) { try { v.pause(); } catch (e) {} try { v.srcObject = null; } catch (e) {} }
+  }
+  function startPhotoCamera() {
+    var cur = state.match;
+    if (!cur || cur.step !== 'photo') return;
+    var md = navigator.mediaDevices;
+    if (!md || typeof md.getUserMedia !== 'function' || CAM.failed) {
+      /* 미지원·권한 거부(이미 실패한 세션) → 기본 카메라로 바로 (클릭과 같은 동기 흐름이라 파일 선택창이 열린다) */
+      try { $('filePhotoCamera').click(); } catch (e) {}
+      return;
+    }
+    openCamera();
+  }
+  function openCamera() {
+    var cur = state.match;
+    if (!cur || cur.step !== 'photo') return;
+    camStopStream();
+    CAM.open = true; CAM.opening = true; CAM.gen++;
+    $('cameraModal').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    var v = $('cameraVideo');
+    if (v) v.classList.toggle('mirror', CAM.facing === 'user');
+    setCameraBusy(true);
+    camMsg('카메라를 준비하는 중…');
+    drawCameraDecor();
+    startCameraStream(CAM.gen);
+  }
+  function startCameraStream(gen) {
+    var mine = (gen === undefined) ? CAM.gen : gen;
+    CAM.opening = true;
+    setCameraBusy(true);
+    var facing = CAM.facing === 'user' ? 'user' : 'environment';
+    var constraints = { audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } } };
+    var p = null;
+    try { p = navigator.mediaDevices.getUserMedia(constraints); } catch (e) { p = null; }
+    if (!p) { camFail(mine, 'unsupported'); return; }
+    p.then(function (stream) {
+      if (!CAM.open || mine !== CAM.gen) {
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        return;
+      }
+      CAM.stream = stream; CAM.opening = false; CAM.ok = true; CAM.failed = false;
+      var v = $('cameraVideo');
+      try { v.srcObject = stream; } catch (e) {}
+      v.classList.toggle('mirror', CAM.facing === 'user');
+      var playP = null;
+      try { playP = v.play(); } catch (e) {}
+      if (playP && typeof playP.catch === 'function') playP.catch(function () {});
+      setCameraBusy(false);
+      camMsg('');
+      drawCameraDecor();
+      /* 첫 프레임 반영 후 한 번 더 (세로/가로 스트림 비율과 무관하게 가운데 3:4 크롭으로 미리 보여 준다) */
+      setTimeout(function () { if (CAM.open && mine === CAM.gen) drawCameraDecor(); }, 260);
+    }, function (err) {
+      camFail(mine, (err && err.name) || 'error');
+    });
+  }
+  function camFail(gen, why) {
+    if (gen !== CAM.gen || !CAM.open) return;
+    CAM.opening = false;
+    var denied = (why === 'NotAllowedError' || why === 'PermissionDeniedError' || why === 'SecurityError');
+    /* 전/후면 전환 실패(해당 카메라 없음)면 반대면으로 한 번만 다시 시도 */
+    if (!denied && CAM.ok && why !== 'NotFoundError' && why !== 'DevicesNotFoundError') {
+      CAM.ok = false;
+      CAM.facing = CAM.facing === 'user' ? 'environment' : 'user';
+      camStopStream();
+      var v = $('cameraVideo'); if (v) v.classList.toggle('mirror', CAM.facing === 'user');
+      startCameraStream(gen);
+      return;
+    }
+    CAM.failed = true;
+    cameraFallback(denied ? '카메라 권한이 없어 기본 카메라로 열게요' : '인앱 카메라를 열 수 없어 기본 카메라로 열게요');
+  }
+  function cameraFallback(msg) {
+    closeCamera();
+    if (msg) showToast(msg, 'warn');
+    /* 기본 카메라(input capture)로 자동 전환 — 비동기 콜백이라 사용자 제스처가 없으면 브라우저가 막을 수 있어,
+       그 뒤로도 사진 단계의 📷 사진 찍기 버튼은(CAM.failed=true) 한 번의 탭으로 바로 기본 카메라를 연다. */
+    try { $('filePhotoCamera').click(); } catch (e) {}
+  }
+  function closeCamera() {
+    CAM.gen++;
+    CAM.open = false; CAM.opening = false;
+    camStopStream();
+    var m = $('cameraModal'); if (m) m.hidden = true;
+    var v = $('cameraVideo'); if (v) v.classList.remove('mirror');
+  }
+  function flipCamera() {
+    if (!CAM.open || CAM.opening) return;
+    CAM.facing = CAM.facing === 'user' ? 'environment' : 'user';
+    camStopStream();
+    var v = $('cameraVideo'); if (v) v.classList.toggle('mirror', CAM.facing === 'user');
+    CAM.opening = true;
+    startCameraStream(CAM.gen);
+  }
+  /* 카메라 미리보기의 실시간 오버레이 — 저장 사진과 같은 drawFrameDecor (논리 좌표 656×880 = 600×800 사진 + 여백) */
+  function drawCameraDecor() {
+    var cv = $('cameraDecor'), st = $('cameraStage');
+    if (!cv || !st || !$('cameraModal') || $('cameraModal').hidden) return;
+    var w = st.clientWidth, h = st.clientHeight;
+    if (!w || !h) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (cv.width !== cw) cv.width = cw;
+    if (cv.height !== ch) cv.height = ch;
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.setTransform(cw / 656, 0, 0, ch / 880, 0, 0);
+    drawFrameDecor(ctx, 600, 800);
+  }
+  function captureCamera() {
+    var cur = state.match;
+    if (!CAM.open || CAM.opening || !cur || cur.step !== 'photo') return;
+    var v = $('cameraVideo');
+    var vw = (v && v.videoWidth) || 0, vh = (v && v.videoHeight) || 0;
+    if (!vw || !vh) { showToast('카메라 화면이 아직 준비되지 않았어요. 잠시 후 다시 눌러 주세요', 'warn'); return; }
+    /* 화면에 보이는 대로(object-fit: cover · 3:4 가운데) 잘라 촬영 */
+    var target = 3 / 4, sw = vw, sh = vh, sx = 0, sy = 0;
+    if (vw / vh > target) { sw = Math.round(vh * target); sx = Math.round((vw - sw) / 2); }
+    else { sh = Math.round(vw / target); sy = Math.round((vh - sh) / 2); }
+    var outW = 600, outH = 800;
+    var c = document.createElement('canvas'); c.width = outW; c.height = outH;
+    var ctx = c.getContext('2d');
+    /* 거울 반전은 프리뷰 영상과 사진 프레임에만 — 오버레이는 buildFramedPhoto 가 따로(반전 없이) 입힌다 */
+    if (CAM.facing === 'user') { ctx.translate(outW, 0); ctx.scale(-1, 1); }
+    try { ctx.drawImage(v, sx, sy, sw, sh, 0, 0, outW, outH); }
+    catch (e) { photoErr('사진을 찍지 못했어요. 다시 시도해 주세요'); return; }
+    var fl = $('cameraFlash');
+    if (fl) { fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+    /* 촬영 즉시 카메라 트랙을 끈다 (배터리·카메라 점유 방지) */
+    camStopStream();
+    CAM.open = false; CAM.gen++;
+    $('cameraModal').hidden = true;
+    var deliver = function (blob) {
+      if (state.match !== cur) return;
+      if (!blob) { photoErr('사진을 준비하지 못했어요. 다시 시도해 주세요'); return; }
+      var file = null;
+      try { file = new File([blob], 'santa-camera.jpg', { type: 'image/jpeg' }); } catch (e) { file = null; }
+      handlePhotoFile(file || blob);
+    };
+    try {
+      c.toBlob(function (b) {
+        if (b) { deliver(b); return; }
+        var d = ''; try { d = c.toDataURL('image/jpeg', 0.92); } catch (e) {}
+        deliver(d ? dataUrlToBlob(d) : null);
+      }, 'image/jpeg', 0.92);
+    } catch (e) {
+      var d2 = ''; try { d2 = c.toDataURL('image/jpeg', 0.92); } catch (er) {}
+      deliver(d2 ? dataUrlToBlob(d2) : null);
+    }
   }
 
   function applyMatch(item, ownerName, extra) {
@@ -3265,6 +3656,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
   /* ────────────────  v1.4.5 · 진행자 보드 인증 사진 모아보기  ──────────────── */
   var adminPhotos = [];
+  var photoModalCur = null;
   function renderAdminPhotos(d) {
     adminPhotos = d.photos || [];
     var cnt = $('photoCount');
@@ -3301,9 +3693,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   function openPhotoModal(i) {
     var p = adminPhotos[i];
     if (!p) return;
+    photoModalCur = p;
     var src = photoDisplayUrl(p.photo, p.photoId);
     var lk = photoLinkUrl(p.photo, p.photoId);
     $('photoModalImg').src = src || '';
+    var saveBtn = $('btnPhotoModalSave');
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.innerHTML = '💾 사진 저장'; saveBtn.hidden = !src; }
     $('photoModalCap').textContent = (p.claimantName || '참가자') + ' 님이 ' + (p.targetName || '?') + ' 님을 찾음';
     var t = String(p.claimedAt || '').trim();
     $('photoModalSub').textContent = t ? ('찾은 시각 ' + (t.length >= 16 ? t.substring(5, 16) : t)) : '';
@@ -3409,19 +3804,11 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     $('inGuess').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitGuess(); } });
     $('matchModal').addEventListener('click', function (e) { if (e.target === $('matchModal')) closeMatch(); });
 
-    /* v1.4.5 · 인증 사진 단계 */
-    $('btnPhotoCamera').addEventListener('click', function () { try { $('filePhotoCamera').click(); } catch (e) {} });
+    /* v1.4.5 · 인증 사진 단계 (v1.4.6 인앱 카메라 · 다시 찍기) */
+    $('btnPhotoCamera').addEventListener('click', startPhotoCamera);
     $('btnPhotoAlbum').addEventListener('click', function () { try { $('filePhotoAlbum').click(); } catch (e) {} });
-    $('btnPhotoRepick').addEventListener('click', function () {
-      var cur = state.match;
-      if (cur) cur.photo = '';
-      $('photoPreviewWrap').hidden = true;
-      $('photoPreview').removeAttribute('src');
-      $('photoPickBtns').hidden = false;
-      $('btnPhotoOk').disabled = true;
-      photoErr(null);
-      try { $('filePhotoAlbum').click(); } catch (e) {}
-    });
+    $('btnPhotoRetake').addEventListener('click', startPhotoCamera);
+    $('btnPhotoRepick').addEventListener('click', function () { try { $('filePhotoAlbum').click(); } catch (e) {} });
     $('filePhotoCamera').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0];
       try { e.target.value = ''; } catch (er) {}
@@ -3435,11 +3822,21 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     $('btnPhotoOk').addEventListener('click', submitPhoto);
     $('btnPhotoCancel').addEventListener('click', closeMatch);
 
+    /* v1.4.6 · 인앱 카메라 */
+    $('btnCameraClose').addEventListener('click', closeCamera);
+    $('btnCameraShutter').addEventListener('click', captureCamera);
+    $('btnCameraFlip').addEventListener('click', flipCamera);
+    document.addEventListener('visibilitychange', function () { if (document.hidden && CAM.open) closeCamera(); });
+
     /* v1.4.5 · 진행자 보드 인증 사진 모아보기 */
     $('photoGrid').addEventListener('click', function (e) {
       var card = e.target.closest ? e.target.closest('.photo-card') : null;
       if (!card) return;
       openPhotoModal(Number(card.getAttribute('data-pidx')));
+    });
+    $('btnPhotoModalSave').addEventListener('click', function () {
+      var p = photoModalCur;
+      if (p) saveCertPhoto(p.photo, p.photoId, p.targetName, $('btnPhotoModalSave'));
     });
     $('btnPhotoModalClose').addEventListener('click', closePhotoModal);
     $('photoDialog').addEventListener('click', function (e) { e.stopPropagation(); });
@@ -3448,9 +3845,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     $('btnCellDetailClose').addEventListener('click', closeCellDetail);
     $('cellDetailDialog').addEventListener('click', function (e) { e.stopPropagation(); });
     $('cellDetailModal').addEventListener('click', function (e) { if (e.target === $('cellDetailModal')) closeCellDetail(); });
-    window.addEventListener('resize', function () { if ($('cellDetailModal') && !$('cellDetailModal').hidden) fitCellDetailPhoto(); });
+    window.addEventListener('resize', function () {
+      if ($('cellDetailModal') && !$('cellDetailModal').hidden) fitCellDetailPhoto();
+      if ($('cameraModal') && !$('cameraModal').hidden) drawCameraDecor();
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
+        if (!$('cameraModal').hidden) { closeCamera(); return; }
         if (!$('matchModal').hidden) closeMatch();
         if (!$('teamCardModal').hidden) closeTeamCard();
         if (!$('cellDetailModal').hidden) closeCellDetail();
