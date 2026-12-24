@@ -1,11 +1,12 @@
 /**
  * ============================================================================
- *  🎅 산타 프로젝트 빙고 DB API  v1.6
+ *  🎅 산타 프로젝트 빙고 DB API  v1.7
  *  Google Apps Script 웹앱 (doGet / doPost)
- *  v1.6 · 자기소개 30초 타이머 — 빙고 전 참가자 자기소개용 서버 시계.
- *         participants 등록 순서대로 talk(introDuration초) → gap(introGap초 카운트다운) → 다음 사람 … 마지막 뒤 자동 done.
+ *  v1.7 · 자기소개 30초 타이머 — 사람 지정 없이 순수 카운트다운 무한 반복.
+ *         talk(introDuration초) → gap(introGap초) → talk … 을 introStop 할 때까지 무한 반복(자동 done 없음 · 참가자 0명도 동작).
+ *         intro 객체의 id·name·nextName 은 빈 문자열, 몇 번째인지는 index(=round) 로 전달.
  *         진행자 액션 introStart · introNext · introPrev · introPause · introResume · introStop · introSetIndex · introReset (pin 필수).
- *         ping·board·adminData 응답에 intro 객체 추가(기존 필드는 그대로).
+ *  v1.6 · 자기소개 30초 타이머 — ping·board·adminData 응답에 intro 객체 추가(기존 필드는 그대로).
  *  v1.5 · config.presetTeams — 단체 인원 이름만 미리 적어 두면 체크인(register) · 팀 공개(assignTeam) 때
  *         그 사람의 H열(team)에 같은 조를 자동 배정한다 (H열에 이미 적힌 팀은 절대 덮어쓰지 않음).
  * ----------------------------------------------------------------------------
@@ -79,16 +80,16 @@
  *    POST setStatus   {pin, status}              collecting ↔ playing
  *    POST resetAll    {pin}                      참가자·빙고·정답 인정 기록 전체 삭제 (설정은 유지)
  *    POST saveConfig  {pin, title?, subtitle?, hintsText?, goalLines?, maxClaims?, adminPin?, presetTeams?, introDuration?, introGap?, introEnabled?}
- *    POST introStart {pin[, index?, restart?]}  v1.6 자기소개 시작 (idle·done → index(기본 1)부터 · paused → 재개 · running → 그대로)
- *    POST introNext  {pin}                      다음 사람 talk 로 (gap 중이면 그 사람 talk 바로 · 마지막 뒤에는 done)
- *    POST introPrev  {pin}                      이전 사람 talk 로 (1이면 1번 머리로)
+ *    POST introStart {pin[, index?, restart?]}  v1.7 자기소개 시작 (idle·done → index(기본 1)부터 · paused → 재개 · running → 그대로 · 참가자 0명도 시작)
+ *    POST introNext  {pin}                      다음 talk 로 (gap 중이면 그 회차 talk 바로 · talk 중이면 다음 회차 talk · idle·done 이면 1회차부터)
+ *    POST introPrev  {pin}                      이전 회차 talk 로 (index > 1 이면 index-1 · 1이면 1회차 머리로)
  *    POST introPause {pin}                      일시정지 (남은 시간 보존)
  *    POST introResume {pin}                     이어서 재개
  *    POST introStop  {pin}                      종료 (introStatus=done → 참가자 위젯 사라짐)
- *    POST introSetIndex {pin, index}            지정한 순번 talk 로 이동(진행 중)
+ *    POST introSetIndex {pin, index}            지정한 회차 talk 로 이동(진행 중 · 1~9999)
  *    POST introReset {pin}                      상태 완전 초기화(idle · index 0)
  *      · 위 intro 액션들은 모두 {ok:true, intro:{…}} 로 현재 intro 상태를 돌려준다.
- *    공개 intro 객체: {enabled, status, phase, index, total, id, name(현재 발표자), nextName, remainMs, duration, gap, serverNowMs}
+ *    공개 intro 객체(v1.7): {enabled, status, phase, index, round, total, id:"", name:"", nextName:"", remainMs, duration, gap, serverNowMs}
  *
  *  [정답 확인 방식]
  *    board 는 이름 대신 해시(h = SHA-256(nameSalt + "|" + 정규화한 이름))만 내려줍니다.
@@ -99,7 +100,7 @@
  */
 
 var SPREADSHEET_ID = "1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc";
-var API_VERSION = "1.6";
+var API_VERSION = "1.7";
 var TZ = "Asia/Seoul";
 
 var SHEETS = {
@@ -382,12 +383,13 @@ function buildTeamSummary_(list, tc) {
   };
 }
 
-/* ─────────────────────────  v1.6 · 자기소개 30초 타이머  ───────────────────────── */
+/* ─────────────────────────  v1.6 · 자기소개 30초 타이머 (v1.7 무한 반복 · 사람 지정 없음)  ───────────────────────── */
 /*
- * 상태 기계 (config 시트의 intro* 키에 저장)
- *   idle  ──introStart──▶ running talk(index) ──(introDuration초 경과)──▶ gap(index+1) ──(introGap초 경과)──▶ talk(index+1) …
- *   마지막 사람 talk 가 끝나면 자동 done.  paused 는 남은 시간(introPausedRemainMs)을 얼려 두고 introResume 에서 이어 간다.
- *   gap 단계의 index 는 「곧 시작할 다음 사람」 1-based 번호다 (talk 단계의 index 는 지금 말하는 사람).
+ * 상태 기계 (config 시트의 intro* 키에 저장) — v1.7
+ *   idle ──introStart──▶ running talk(index=1) ──(introDuration초)──▶ gap(index+1) ──(introGap초)──▶ talk(index) → gap → talk …
+ *   참가자 등록 순서·사람 이름과 무관하게 introStop 할 때까지 무한 반복한다 (자동 done 없음 · 참가자 0명도 동작).
+ *   gap 단계의 index 는 「곧 시작할 다음 회차」 번호다 (talk 단계의 index 는 지금 진행 중인 회차 · 회차는 1부터 무한).
+ *   paused 는 남은 시간(introPausedRemainMs)을 얼려 두고 introResume 에서 이어 간다.
  *   시간은 모두 서버 epoch ms(Date.now) — 참가자 폰은 serverNowMs 로 기기 시계 오차를 보정한다.
  */
 
@@ -408,46 +410,41 @@ function introSave_(st) {
   setConfigValue_("introPausedRemainMs", String(Math.max(0, Math.round(st.pausedRemainMs || 0))), now);
 }
 
-/* 상태를 nowMs 기준으로 계산만 한다 (저장 안 함). 이미 지난 단계는 다음 단계로 자동 전이. */
+/* 상태를 nowMs 기준으로 계산만 한다 (저장 안 함). 지난 단계는 다음 단계로 자동 전이 — 상한 없이 무한 반복 */
 function introAdvance_(cfg, list, nowMs) {
-  var total = list.length;
   var st = {
     status: cfg.intro.status, index: cfg.intro.index, phase: cfg.intro.phase === "gap" ? "gap" : "talk",
     phaseStart: cfg.intro.phaseStart, pausedRemainMs: cfg.intro.pausedRemainMs
   };
   var changed = false;
   var durMs = cfg.introDuration * 1000, gapMs = cfg.introGap * 1000;
-  if (total <= 0) {
-    if (st.status !== "idle") { st = { status: "idle", index: 0, phase: "talk", phaseStart: 0, pausedRemainMs: 0 }; changed = true; }
-    return { st: st, changed: changed, total: 0, remainMs: 0 };
-  }
+  if (!(durMs > 0)) durMs = INTRO_DURATION_DEFAULT * 1000;
+  if (!(gapMs > 0)) gapMs = INTRO_GAP_DEFAULT * 1000;
   if (st.status !== "running") {
     /* paused 면 남은 시간 그대로, idle·done 이면 0 */
     var frozen = (st.status === "paused") ? Math.min(gapMs > durMs ? gapMs : durMs, Math.max(0, st.pausedRemainMs || 0)) : 0;
-    return { st: st, changed: false, total: total, remainMs: frozen };
+    return { st: st, changed: false, remainMs: frozen };
   }
-  if (st.index < 1) { st.index = 1; changed = true; }
-  if (st.index > total) { st.index = total; changed = true; }
+  if (!(st.index >= 1)) { st.index = 1; changed = true; }
   if (!st.phaseStart) { st.phaseStart = nowMs; changed = true; }
   var remain = 0;
-  var guard = 0, maxGuard = total * 2 + 6;
-  while (guard++ < maxGuard) {
+  var guard = 0, cyc = durMs + gapMs;
+  while (true) {
     var len = (st.phase === "gap") ? gapMs : durMs;
     var endAt = st.phaseStart + len;
     if (nowMs < endAt) { remain = endAt - nowMs; break; }
-    if (st.phase === "talk") {
-      if (st.index >= total) {
-        /* 마지막 사람 talk 종료 → done */
-        st.status = "done"; st.phase = "talk"; st.phaseStart = endAt; st.pausedRemainMs = 0;
-        remain = 0; changed = true; break;
-      }
-      st.phase = "gap"; st.phaseStart = endAt; st.index = st.index + 1; changed = true;
-    } else {
-      st.phase = "talk"; st.phaseStart = endAt; changed = true;
+    /* talk 끝 → gap(index+1) · gap 끝 → talk(index 유지) — 무한 반복 */
+    if (st.phase === "talk") { st.phase = "gap"; st.phaseStart = endAt; st.index = st.index + 1; }
+    else { st.phase = "talk"; st.phaseStart = endAt; }
+    changed = true;
+    if (++guard > 2000) {
+      /* 오래 지난 상태는 통째로 사이클 단위로 건너뛴다 (talk·gap 어느 쪽에서 출발해도 1사이클에 index +1) */
+      var skip = Math.floor((nowMs - st.phaseStart) / cyc);
+      if (skip > 0) { st.phaseStart += skip * cyc; st.index += skip; guard = 0; }
     }
   }
   if (remain < 0) remain = 0;
-  return { st: st, changed: changed, total: total, remainMs: remain };
+  return { st: st, changed: changed, remainMs: remain };
 }
 
 /* 자동 전이가 있었으면 LockService 안에서 최신 상태를 다시 읽어 저장한다 (조회 요청 경합 보호) */
@@ -467,24 +464,23 @@ function introAdvanceAndSave_(cfg, list, nowMs) {
   }
 }
 
-/* 공개용 intro 객체 (ping · board · adminData 공통) */
+/* 공개용 intro 객체 (ping · board · adminData 공통) — v1.7 사람 이름 없음 · 회차(index = round)만 */
 function introPayload_(cfg, list, nowMs) {
   var r = introAdvanceAndSave_(cfg, list, nowMs);
-  var st = r.st, total = r.total;
+  var st = r.st;
   var active = (st.status === "running" || st.status === "paused");
-  var idx = active ? st.index : (st.status === "done" ? total : 0);
-  if (idx < 1 || idx > total) idx = active ? 0 : idx;
-  var cur = (idx >= 1 && idx <= total) ? list[idx - 1] : null;
-  var nxt = (idx >= 1 && idx < total) ? list[idx] : null;
+  var idx = active ? st.index : (st.status === "done" ? st.index : 0);
+  if (!(idx >= 1)) idx = 0;
   return {
     enabled: cfg.introEnabled !== false,
     status: st.status,
     phase: active ? (st.phase === "gap" ? "gap" : "talk") : "",
     index: idx,
-    total: total,
-    id: (active && cur) ? cur.id : "",
-    name: (active && cur) ? cur.name : "",
-    nextName: (active && nxt) ? nxt.name : "",
+    round: idx,
+    total: list.length,
+    id: "",
+    name: "",
+    nextName: "",
     remainMs: active ? Math.max(0, Math.round(r.remainMs)) : 0,
     duration: cfg.introDuration,
     gap: cfg.introGap,
@@ -504,60 +500,56 @@ function introReply_(list, nowMs) {
   return { ok: true, intro: introPayload_(cfg, list, nowMs) };
 }
 
-/* 자기소개 시작 — idle·done 이면 index(기본 1)부터 · paused 면 재개 · running 이면 그대로 · restart:true 면 1번부터 다시 */
+function introParseRound_(v) {
+  var n = parseInt(v, 10);
+  return (n >= 1 && n <= 9999) ? n : 0;
+}
+
+/* 자기소개 시작 — idle·done 이면 index(기본 1)부터 · paused 면 재개 · running 이면 그대로 · restart:true 면 1회차부터 다시 · 0명도 시작 */
 function actIntroStart_(b) {
   var cfg = readConfig_();
   var bad = introPinErr_(b, cfg); if (bad) return bad;
   var list = readParticipants_();
-  if (!list.length) return { ok: false, code: "empty", error: "참가자가 아직 없어요" };
   var nowMs = nowMs_();
   var cur = introAdvance_(cfg, list, nowMs);
   var st = cur.st;
   var hasIndex = (b.index !== undefined && b.index !== null && b.index !== "");
   if (st.status === "paused" && !hasIndex && b.restart !== true) return actIntroResume_(b);
   if (st.status === "running" && !hasIndex && b.restart !== true) return introReply_(list, nowMs);
-  var idx = parseInt(b.index, 10);
-  if (!(idx >= 1 && idx <= list.length)) idx = 1;
+  var idx = introParseRound_(b.index);
+  if (!idx) idx = 1;
   introSave_({ status: "running", index: idx, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
   return introReply_(list, nowMs);
 }
 
-/* 다음 사람 talk 로 — gap 중이면 그 사람 talk 바로 시작 · 마지막 사람 다음이면 done */
+/* 다음 talk 로 — gap 중이면 그 회차 talk 바로 · talk 중이면 다음 회차 talk · idle·done 이면 1회차부터 */
 function actIntroNext_(b) {
   var cfg = readConfig_();
   var bad = introPinErr_(b, cfg); if (bad) return bad;
   var list = readParticipants_();
-  if (!list.length) return { ok: false, code: "empty", error: "참가자가 아직 없어요" };
   var nowMs = nowMs_();
   var cur = introAdvance_(cfg, list, nowMs);
-  var st = cur.st, total = list.length;
+  var st = cur.st;
   if (st.status === "idle" || st.status === "done") {
     introSave_({ status: "running", index: 1, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
     return introReply_(list, nowMs);
   }
   var target = (st.phase === "gap") ? st.index : (st.index + 1);
-  if (target > total) {
-    introSave_({ status: "done", index: total, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
-  } else {
-    if (target < 1) target = 1;
-    introSave_({ status: "running", index: target, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
-  }
+  if (target < 1) target = 1;
+  introSave_({ status: "running", index: target, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
   return introReply_(list, nowMs);
 }
 
-/* 이전 사람 talk 로 (1번이면 1번 머리로) · done 이면 마지막 사람으로 되돌린다 */
+/* 이전 회차 talk 로 (index > 1 이면 index-1 · 1 이면 1회차 머리로) */
 function actIntroPrev_(b) {
   var cfg = readConfig_();
   var bad = introPinErr_(b, cfg); if (bad) return bad;
   var list = readParticipants_();
-  if (!list.length) return { ok: false, code: "empty", error: "참가자가 아직 없어요" };
   var nowMs = nowMs_();
   var cur = introAdvance_(cfg, list, nowMs);
-  var st = cur.st, total = list.length;
+  var st = cur.st;
   if (st.status === "idle") return introReply_(list, nowMs);
-  var target;
-  if (st.status === "done") target = total;
-  else target = st.index - 1;
+  var target = st.index - 1;
   if (target < 1) target = 1;
   introSave_({ status: "running", index: target, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
   return introReply_(list, nowMs);
@@ -583,7 +575,6 @@ function actIntroResume_(b) {
   var cfg = readConfig_();
   var bad = introPinErr_(b, cfg); if (bad) return bad;
   var list = readParticipants_();
-  if (!list.length) return { ok: false, code: "empty", error: "참가자가 아직 없어요" };
   var nowMs = nowMs_();
   var cur = introAdvance_(cfg, list, nowMs);
   var st = cur.st;
@@ -594,7 +585,7 @@ function actIntroResume_(b) {
   return introReply_(list, nowMs);
 }
 
-/* 종료 → done (참가자 화면 위젯 사라짐) */
+/* 종료 → done (참가자 위젯·큰 화면 타이머가 멈추고 '종료' 표시) */
 function actIntroStop_(b) {
   var cfg = readConfig_();
   var bad = introPinErr_(b, cfg); if (bad) return bad;
@@ -602,19 +593,18 @@ function actIntroStop_(b) {
   var nowMs = nowMs_();
   var cur = introAdvance_(cfg, list, nowMs);
   var st = cur.st;
-  var idx = (st.index >= 1 && st.index <= list.length) ? st.index : list.length;
+  var idx = (st.index >= 1) ? st.index : 0;
   introSave_({ status: "done", index: idx, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
   return introReply_(list, nowMs);
 }
 
-/* 지정한 순번 talk 로 이동 (idle·done 에서 불러도 그 순번부터 시작) */
+/* 지정한 회차 talk 로 이동 (idle·done 에서 불러도 그 회차부터 시작) */
 function actIntroSetIndex_(b) {
   var cfg = readConfig_();
   var bad = introPinErr_(b, cfg); if (bad) return bad;
   var list = readParticipants_();
-  if (!list.length) return { ok: false, code: "empty", error: "참가자가 아직 없어요" };
-  var idx = parseInt(b.index, 10);
-  if (!(idx >= 1 && idx <= list.length)) return { ok: false, code: "index", error: "순번은 1~" + list.length + " 사이로 정해 주세요" };
+  var idx = introParseRound_(b.index);
+  if (!idx) return { ok: false, code: "index", error: "회차는 1~9999 사이로 정해 주세요" };
   var nowMs = nowMs_();
   introSave_({ status: "running", index: idx, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
   return introReply_(list, nowMs);
