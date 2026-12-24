@@ -963,7 +963,7 @@ function saveClaimPhoto_(dataUrl, targetName, byName) {
   if (bytes.length > PHOTO_MAX_BYTES) return { ok: false, error: "인증 사진이 너무 커요 (4MB 이하로 올려 주세요)" };
 
   var folder;
-  try { folder = ensurePhotoFolder_(); } catch (e) { return { ok: false, error: "드라이브 폴더를 열지 못했어요" }; }
+  try { folder = ensurePhotoFolder_(); } catch (e) { return { ok: false, error: "드라이브 폴더를 열지 못했어요" + (e && e.message ? (" (" + String(e.message).slice(0, 90) + ")") : "") }; }
   var safeT = String(targetName || "").replace(/[\\/:*?"<>|#\s]+/g, "").slice(0, 12) || "target";
   var safeB = String(byName || "").replace(/[\\/:*?"<>|#\s]+/g, "").slice(0, 12) || "me";
   var stamp = Utilities.formatDate(new Date(), TZ, "yyyyMMdd-HHmmss");
@@ -1030,4 +1030,15 @@ function setupSantaBingo() {
   var cfg = readConfig_();
   Logger.log("산타 프로젝트 빙고 준비 완료 · status=" + cfg.status + " · goalLines=" + cfg.goalLines + " · epoch=" + cfg.epoch);
   return cfg;
+}
+
+/**
+ * v1.4 · 인증 사진 드라이브 서비스 권한 승인 + 폴더 만들기.
+ * Apps Script 편집기에서 이 함수를 한 번 실행해 두면 첫 사진 저장부터 바로 됩니다.
+ * (처음 쓰는 계정이면 Drive 권한 승인 화면이 한 번 뜨고, 승인하면 폴더 "산타 프로젝트 빙고 인증사진" 이 만들어집니다.)
+ */
+function setupSantaBingoPhotoFolder() {
+  var f = ensurePhotoFolder_();
+  Logger.log("인증 사진 폴더: " + f.getName() + " · " + f.getUrl());
+  return f.getUrl();
 }
