@@ -1,4 +1,4 @@
-# 🎅 산타 프로젝트 빙고 (santa-bingo) · v1.4.4
+# 🎅 산타 프로젝트 빙고 (santa-bingo) · v1.4.5
 
 25명 규모 오프라인 모임용 **실시간 모바일 3×3 아이스브레이킹 빙고** 웹앱.
 
@@ -7,6 +7,31 @@
 - 채워진 데모 체험: https://heman-hiker.github.io/He-Man/santa-bingo/?demo=1
 - 데모 진행자 보드(팀 배정 현황 샘플): https://heman-hiker.github.io/He-Man/santa-bingo/?demo=1&admin=1
 - 구글 시트 DB: `산타 프로젝트 빙고 DB` — https://docs.google.com/spreadsheets/d/1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc/edit
+
+## v1.4.5 변경점 (2026-12-24) — 정답 인증 사진 필수 업로드 + 산타 프레임 + 인증 사진 모아보기
+
+이름을 맞히면 곧바로 정답 인정되지 않고, **두 사람의 신체 부위·옷이 함께 나오는 인증 사진을 올려야** 그 칸이 ✓ 인정됩니다. 사진은 선택이 아니라 **필수**라 사진 없이 버튼을 눌러도 넘어가지 않습니다(서버 `apps-script.js` **v1.4**도 photo 없이 들어온 정답 요청은 claim 을 올리지 않고 `needPhoto` 로 응답).
+
+- **정답 흐름** — 안 찾은 칸 탭 → 이름 입력 → 정답이면 같은 모달이 **인증 사진 단계**로 전환: `✓ 정답! ○○님` · `마지막 한 단계 — 인증 사진을 올려 주세요` · `두 분의 신체 부위나 옷이 함께 나오는 사진이면 돼요 — 셀카 · 셀프 사진 · 신발 · 손 · 손가락 등 무엇이든 OK (얼굴 필수 아님)`.
+  - `📷 사진 찍기`(`capture="environment"` 카메라) / `🖼️ 앨범에서 고르기` 두 버튼, 고르면 **산타 프레임을 입힌 미리보기**(`다시 고르기` 가능) → `인증하고 찾기` 버튼이 활성화 → 업로드 성공 시에만 칸이 ✓ matched.
+  - 사진 없이는 `인증하고 찾기` 비활성(클릭해도 `인증 사진을 먼저 올려 주세요`), 이름이 틀리면 기존처럼 오답 안내. 사진 준비/업로드 실패 시 다시 시도 안내.
+- **산타 테마 액자 프레임** — 업로드 전 canvas 에서 사진 비율 그대로(크롭 없음) 가장자리만 둥근 흰 테두리 + 하늘 그라데이션 + 눈송이 점으로 감싸고: 왼쪽 위 🫐 홀리, 오른쪽 위 산타모자, 왼쪽 아래 소나무, 금빛 ✦ 별, 눈송이, 하단 `SANTA PROJECT 2026` 레드 리본 뱃지. 긴 변 800px 기준, JPEG 품질·크기 자동 조절로 **250KB 이하**.
+- **저장(서버 v1.4 · Google Drive)** — Apps Script `verifyMatch` 가 `photo`(dataURL)를 받아 드라이브 폴더 **`산타 프로젝트 빙고 인증사진`**(없으면 자동 생성)에 `yyyyMMdd-HHmmss_대상명_by_찾은사람.jpg` 로 저장하고, 공유(링크 보기)를 시도한 뒤 `claims` 시트 새 열 **`photo`(보기 링크) · `photoId`(파일 ID)** 에 남깁니다. 공유가 막혀도 파일 ID 로 기록.
+- **인증 사진 모아보기(진행자 보드 `?admin=1`)** — 새 섹션 `인증 사진 모아보기 (N장)`: 찾은 칸마다 썸네일 그리드(누가 → 누구를 · 날짜), 누르면 크게 보기 팝업(사진 · `○○ 님이 ○○ 님을 찾음` · 찾은 시각 · `드라이브에서 원본 보기 →`). 헤더 아래 **드라이브 원본 폴더 열기** 링크. `?demo=1&admin=1` 데모에서도 동작(데모는 localStorage dataURL).
+- **찾은 칸 상세 팝업(v1.4.4)에 인증 사진** — 이미 찾은 칸을 탭하면 질문·답 아래에 그 칸의 인증 사진을 크게 표시(누르면 새 탭에서 원본). 사진이 없는 예전 칸·데모 샘플 칸은 사진 영역 생략.
+- **시트·API (v1.4)** — `claims` 열: `targetId, targetName, claimantId, claimantName, claimedAt, photo, photoId`. 기존 5열 시트는 첫 요청 때 헤더만 7열로 늘어나고 기존 행은 그대로입니다. `verifyMatch` 응답에 `needPhoto:true`(사진 없음), `photo · photoId`(성공). `adminData` 응답에 `photos[] · photoFolderUrl` 추가.
+- **이전 서버(v1.3) 호환** — 재배포 전 서버는 이름 확인 단계에서 바로 claim 을 기록하지만, 새 화면은 그래도 사진 단계를 띄우고 사진을 고른 뒤에만 칸을 ✓ 인정하며(사진은 로컬 dataURL 로 상세 팝업에 표시), 서버에 사진이 남을 때까지는 재배포가 필요합니다.
+- **스크린샷**: `downloads/santa-bingo-v1.4.5-photo-step.png`(사진 단계) · `downloads/santa-bingo-v1.4.5-photo-preview.png`(프레임 미리보기) · `downloads/santa-bingo-v1.4.5-done.png`(칸 인정 + 상세 팝업 사진) · `downloads/santa-bingo-v1.4.5-admin-gallery.png` · `downloads/santa-bingo-v1.4.5-gallery-modal.png`
+
+### 실서버에 반영하려면 (v1.4 필수 · 인증 사진 저장)
+
+`apps-script.js`가 **v1.4**로 바뀌었습니다. 사진 저장은 서버가 해야 하므로 **재배포가 꼭 필요합니다.**
+
+1. 구글 시트 `산타 프로젝트 빙고 DB` → `확장 프로그램` → `Apps Script`
+2. `Code.gs` 내용을 전부 지우고 `santa-bingo/apps-script.js` **전체**를 붙여넣기 → 저장
+3. `배포` → `배포 관리` → 수정(연필) → 버전을 **새 버전**으로 → 배포 (기존 `…/exec` URL 유지)
+4. (한 번만) 첫 정답 사진 저장 때 시트 `claims` 헤더에 `photo · photoId` 열이 자동 추가되고, 드라이브에 폴더 `산타 프로젝트 빙고 인증사진` 이 자동으로 만들어집니다. 기존 데이터는 그대로입니다.
+   - 확인: `GET …/exec?action=ping` → `"version":"1.4"`.
 
 ## v1.4.4 변경점 (2026-12-24) — 찾은 칸 탭 → 칸 상세 팝업
 
@@ -152,11 +177,13 @@
    글자 수: 이름 20자 · 취미 20자 · 2026년 가장 잘 한 일 28자 · 2027 목표 28자.
 2. **대기 — 체크인 완료** — `체크인 완료! 모두 모이면 버튼이 열려요.` 실시간 참여 카운트, 내가 낸 세 문답 표시 · `✨ 미션 확인하기 →` 버튼은 회색 비활성으로 같은 자리에 있고, 진행자가 `빙고 시작하기`를 누르면 골드 활성으로 바뀍니다. 참가자가 눌러야 빙고판이 열려요(10명 이상부터).
 3. **빙고 (3~17분)** — 내 폰에 다른 참가자들의 문답 9개가 랜덤 배치. 돌아다니며 주인을 찾고, 칸을 탭 → 이름 입력.
-   - 공백 제거·대소문자 무시 일치 → 녹색 체크 + 주인 이름 뱃지 / 오답 → "다른 분인 것 같아요!"
+   - 공백 제거·대소문자 무시 일치 → **인증 사진 단계**로 전환 / 오답 → "다른 분인 것 같아요!"
+   - **v1.4.5** 정답이면 두 사람의 신체 부위·옷이 함께 나오는 **인증 사진을 반드시 업로드**해야 인정(셀카·신발·손 등, 얼굴 필수 아님). 사진은 산타 프레임이 입혀져 드라이브에 저장됩니다.
    - 정답이면 서버에 정답 인정 1회가 기록됨(선착순 6명까지, 기본값). 이미 6명이 맞힌 칸은 "선착순 6명 마감" 안내 후 다른 문답으로 자동 교체.
    - 가로·세로·대각선 줄 완성 시 골드 하이라이트, 상단 `현재 N줄 빙고`, 목표(기본 2줄) 달성 시 축하 배너 + 달성 시각 + 선착순 순위.
+   - 찾은 칸을 다시 탭하면 주인·찾은 시각·질문/답 3개·인증 사진이 크게 뜨는 상세 팝업.
    - **팀 공개(v1.3)** — 상단에 `팀 공개까지 N/5칸 남았어요` 진행 바. 5칸을 오픈하면 서버가 1~5조 중 인원이 가장 적은 조로 랜덤 배정하고 `🎉 당신은 N조입니다!` 배지가 영구 표시됩니다.
-4. **진행자 보드 (`?admin=1`, PIN 1225)** — 전체 참여자 수, `빙고 시작`/`수집으로 되돌리기`, **팀 배정 현황(1~5조 인원·명단 + 미배정)**, **참가자 문답 월**(1.취미 · 2.2026년 가장 잘 한 일 · 3.2027 목표 + `정답 0/6 · 1/6 · 6/6 마감` 배지 + 조 뱃지), 빙고 달성 선착순 순위표, 테스트 데이터 초기화, 안내 문구·설정 편집(목표 줄 수, 한 사람당 정답 인정 수, PIN), Apps Script URL 연결.
+4. **진행자 보드 (`?admin=1`, PIN 1225)** — 전체 참여자 수, `빙고 시작`/`수집으로 되돌리기`, **팀 배정 현황(1~5조 인원·명단 + 미배정)**, **인증 사진 모아보기(썸네일 그리드 → 크게 보기 · 드라이브 폴더 링크)**, **참가자 문답 월**(1.취미 · 2.2026년 가장 잘 한 일 · 3.2027 목표 + `정답 0/6 · 1/6 · 6/6 마감` 배지 + 조 뱃지), 빙고 달성 선착순 순위표, 테스트 데이터 초기화, 안내 문구·설정 편집(목표 줄 수, 한 사람당 정답 인정 수, PIN), Apps Script URL 연결.
 
 ## 실전 연결 방법 (Apps Script 웹앱 배포)
 
@@ -181,7 +208,7 @@
 | --- | --- | --- |
 | `participants` | id, name, keyword, createdAt, hobby, best2026, goal2027, team | 참가자. 같은 이름(공백·대소문자 무시)으로 다시 등록하면 기존 행 갱신. `hobby`=1.취미 · `best2026`=2.2026년 가장 잘 한 일 · `goal2027`=3.2027 목표. `keyword`는 세 문답 합본(`1. …\n2. …\n3. …`)·예전 1칸 참가자 호환용. `team`=v1.3 팀(조) 1~5 (5칸 오픈 시 자동 배정 · 빈 칸=미배정) |
 | `bingos` | name, lines, completedAt | 빙고 줄 수와 목표 첫 달성 시각(선착순 순위 기준) |
-| `claims` | targetId, targetName, claimantId, claimantName, claimedAt | v1.1 정답 인정 기록 — 한 대상당 최대 `maxClaims`행까지 인정 |
+| `claims` | targetId, targetName, claimantId, claimantName, claimedAt, photo, photoId | v1.1 정답 인정 기록 — 한 대상당 최대 `maxClaims`행까지 인정. **v1.4** `photo`=드라이브 보기 링크 · `photoId`=드라이브 파일 ID (인증 사진 필수 · 없으면 행이 생기지 않음) |
 | `config` | key, value, updatedAt | 아래 설정 |
 
 `config` 주요 key — 시트에서 직접 고쳐도 즉시 반영됩니다:
@@ -199,16 +226,16 @@
 | `nameSalt` | 자동 생성 | 이름 해시용 솔트 — 바꾸지 마세요 |
 | `epoch` | `1` | 초기화 세대 번호 — `resetAll` 때마다 +1, 참가자 폰이 자동 감지해 입장 화면으로 복귀 |
 
-## API 요약 (`apps-script.js` v1.3)
+## API 요약 (`apps-script.js` v1.4)
 
 - `GET/POST ?action=ping&id=…` — 버전·상태·참여자 수·epoch·`maxClaims`·`closed`(마감된 id 목록)·`teamCount`·`teamMinOpened` (id가 있으면 본인 `team`)
 - `GET/POST ?action=board&id=…` — 다른 참가자 문답 목록 `{id, keyword, h, closed, answers:[취미, 2026년 가장 잘 한 일, 2027 목표]}` + 설정(제목·부제·goalLines·`maxClaims`·`teamCount`·`teamMinOpened`·salt) + 본인 `team`. **이름은 내려가지 않음**
 - `POST assignTeam {id, name?, openedCount}` — **v1.3** 서버가 `claims` 에서 `claimantId=나` 인 중복 없는 오픈 칸 수를 세어 5칸 이상이면 팀 배정(이미 있으면 그 팀 그대로 `already:true`). 인원이 가장 적은 조(들) 중 랜덤. 5칸 미만 `{ok:false, code:"need_opened"}`
 - `POST register {id?, name, hobby, best2026, goal2027}` — 등록/수정 (동일 이름 갱신, 중복 방지).
   v1.1 클라이언트의 `{hobby, goal2027, greeting}` 은 예전 자리 순서 그대로 받아 저장하고, 예전 `{name, keyword}`도 계속 허용
-- `POST verifyMatch {id, guess, claimantId}` — 정답이면 실제 표시 이름 반환 + 정답 인정 기록. 이미 정원(`maxClaims`)이 맞혔으면 `{ok:true, correct:false, closed:true}`. 같은 사람 재확인은 중복 기록 없음. `GET`은 기록하지 않음
+- `POST verifyMatch {id, guess, claimantId, photo?}` — 정답이면 실제 표시 이름 반환 + 정답 인정 기록. **v1.4** `photo`(dataURL)가 없으면 기록하지 않고 `{ok:true, correct:true, needPhoto:true, code:"need_photo"}`만 반환(이름 확인 단계). `photo`가 있으면 드라이브 폴더 `산타 프로젝트 빙고 인증사진`에 저장 후 `claims` 행에 `photo · photoId` 기록, 응답에 `photo · photoId · photoShared` 포함. 이미 정원(`maxClaims`)이 맞혔으면 `{ok:true, correct:false, closed:true}`. 같은 사람 재확인은 중복 기록 없음(`already:true` + 기존 `photo · photoId`). `GET`은 기록하지 않음
 - `POST reportBingo {id?, name, lines}` — 줄 수 기록, 목표 첫 달성 시각·선착순 순위 반환
-- `POST adminData {pin}` — 전체 참가자(이름 + 3문답 + `claims`/`closed` + `team`), 달성 순위, 진행 중 목록, `maxClaims`, `claimCount`, `teamCount`, `teamSummary`(1~5조 명단·인원수 + `unassigned`)
+- `POST adminData {pin}` — 전체 참가자(이름 + 3문답 + `claims`/`closed` + `team`), 달성 순위, 진행 중 목록, `maxClaims`, `claimCount`, `teamCount`, `teamSummary`(1~5조 명단·인원수 + `unassigned`), **v1.4 `photos[]`**(`{targetId, targetName, claimantId, claimantName, claimedAt, photo, photoId}`) · `photoFolderUrl` · `photoFolderId`
 - `POST setStatus {pin, status}` — `collecting` ↔ `playing`
 - `POST resetAll {pin}` — 참가자·빙고·정답 인정 기록(팀 배정 포함) 전체 삭제(설정 유지, epoch +1)
 - `POST saveConfig {pin, title?, subtitle?, hintsText?, goalLines?, maxClaims?, adminPin?}`

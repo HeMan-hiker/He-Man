@@ -1,13 +1,13 @@
 /**
  * ============================================================================
- *  🎅 산타 프로젝트 빙고 DB API  v1.3
+ *  🎅 산타 프로젝트 빙고 DB API  v1.4
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
  *   1. https://script.google.com → 새 프로젝트
  *   2. 이 파일 내용 전체를 Code.gs 에 붙여넣기 (기존 내용 지우고)
  *   3. 저장 → 배포 → 새 배포 → 유형 "웹 앱"
- *        · 설명: santa-bingo v1.3
+ *        · 설명: santa-bingo v1.4
  *        · 다음 사용자로 실행: 나 (whi2hn@gmail.com)
  *        · 액세스 권한: 모든 사용자  ← 현장에서 QR로 들어온 참가자가 쓸 수 있어야 함
  *   4. 배포 후 나오는 웹 앱 URL(…/exec)을 복사
@@ -25,7 +25,10 @@
  *                     · v1.1 시트 헤더(… , hobby, goal2027, greeting)는 첫 요청 때 헤더 이름만
  *                       (… , hobby, best2026, goal2027)로 바뀝니다. 셀 데이터는 건드리지 않습니다.
  *    · bingos       : name | lines | completedAt
- *    · claims       : targetId | targetName | claimantId | claimantName | claimedAt   (v1.1 · 정답 인정 기록)
+ *    · claims       : targetId | targetName | claimantId | claimantName | claimedAt | photo | photoId
+ *                     · v1.1 정답 인정 기록 · v1.4 인증 사진(photo = 드라이브 보기 링크, photoId = 파일 ID) 추가
+ *                     · v1.4: 이름을 맞혀도 인증 사진이 없으면 claim 을 기록하지 않는다(needPhoto 응답)
+ *                     · 사진 파일은 드라이브 폴더 "산타 프로젝트 빙고 인증사진" 에 저장(없으면 자동 생성 · 링크 공개 시도)
  *    · config       : key | value | updatedAt
  *        - status    : collecting(키워드 수집 중) | playing(빙고 진행 중)
  *        - goalLines : 목표 빙고 줄 수 (기본 2)
@@ -42,9 +45,12 @@
  *    GET/POST  action=ping&id=…     버전 · 상태 · 참여자 수 · epoch · maxClaims · closed(마감된 id 목록) · teamCount · teamMinOpened · (id 있으면) team
  *    GET/POST  action=board&id=…    다른 참가자 문답 목록 {id, keyword, h, closed, answers:[취미, 2026년 가장 잘 한 일, 2027 목표]} — 이름은 안 내려감
  *                                   + teamCount · teamMinOpened · (id 본인의) team
- *    GET/POST  action=verifyMatch&id=…&guess=…[&claimantId=…]  정답이면 이름 반환 + 정답 인정 1회 기록
- *              (선착순 maxClaims명이 이미 맞혔으면 {ok:true, correct:false, closed:true} 반환 · GET 은 기록하지 않음)
+ *    GET/POST  action=verifyMatch&id=…&guess=…[&claimantId=…][&photo=dataURL]  정답이면 이름 반환 + 정답 인정 1회 기록
+ *              · v1.4: POST 에 photo(data:image/jpeg;base64,…) 가 없으면 기록하지 않고 {ok:true, correct:true, needPhoto:true, code:"need_photo"}
+ *              · photo 가 있으면 드라이브에 저장 후 claims 행에 photo · photoId 기록, 응답에 photo · photoId 포함
+ *              · (선착순 maxClaims명이 이미 맞혔으면 {ok:true, correct:false, closed:true} 반환 · GET 은 기록하지 않음)
  *    GET/POST  action=adminData&pin=…            전체 이름+문답(3개)+정답 인정 횟수+팀 · 빙고 달성 순위표 · teamSummary(1~teamCount조 명단·인원수, unassigned)
+ *                                              · v1.4 photos(인증 사진 목록 {targetId,targetName,claimantId,claimantName,claimedAt,photo,photoId}) · photoFolderUrl
  *    POST assignTeam  {id, name?, openedCount}  v1.3 최소 5칸 오픈 확인 후 팀(1~teamCount) 배정 — 이미 있으면 기존 팀 반환
  *                                              {ok, team, teamLabel, already, teamCount} · 5칸 미만이면 {ok:false, code:"need_opened"}
  *    POST register    {id?, name, hobby, best2026, goal2027}  등록/수정
@@ -64,15 +70,20 @@
  */
 
 var SPREADSHEET_ID = "1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc";
-var API_VERSION = "1.3";
+var API_VERSION = "1.4";
 var TZ = "Asia/Seoul";
 
 var SHEETS = {
   participants: ["id", "name", "keyword", "createdAt", "hobby", "best2026", "goal2027", "team"],
   bingos: ["name", "lines", "completedAt"],
-  claims: ["targetId", "targetName", "claimantId", "claimantName", "claimedAt"],
+  claims: ["targetId", "targetName", "claimantId", "claimantName", "claimedAt", "photo", "photoId"],
   config: ["key", "value", "updatedAt"]
 };
+
+/* v1.4 · 인증 사진 저장소 (드라이브 폴더) */
+var PHOTO_FOLDER_NAME = "산타 프로젝트 빙고 인증사진";
+var PHOTO_MAX_BYTES = 4 * 1024 * 1024;   // 저장 허용 최대(원본 바이트) — 클라이언트는 250KB 내외로 압축해 보냄
+var PHOTO_FOLDER_PROP = "SANTA_BINGO_PHOTO_FOLDER_ID";
 
 var DEFAULT_HINTS = [
   "올해 제일 잘한 소비나 경험 | 예: 첫 등산화, 제주 여행, 안마의자",
@@ -165,7 +176,7 @@ function route_(action, b, readOnly) {
   switch (action) {
     case "ping":         return actPing_(b.id);
     case "board":        return actBoard_(b.id);
-    case "verifyMatch":  return actVerifyMatch_(b.id, b.guess, b.claimantId, readOnly);
+    case "verifyMatch":  return actVerifyMatch_(b.id, b.guess, b.claimantId, readOnly, b.photo);
     case "adminData":    return actAdminData_(b.pin);
     case "assignTeam":   return actAssignTeam_(b);
     case "register":     return actRegister_(b);
@@ -307,13 +318,16 @@ function buildTeamSummary_(list, tc) {
 }
 
 /*
- * 정답 확인 + 선착순 정답 인정(v1.1)
+ * 정답 확인 + 선착순 정답 인정(v1.1 → v1.4 인증 사진 필수)
  *  - 한 사람(대상 id)의 키워드는 전체 통틀어 최대 maxClaims명까지만 정답 인정된다.
+ *  - v1.4: 이름이 맞아도 인증 사진(photo, dataURL)이 없으면 claim 을 올리지 않고
+ *          {ok:true, correct:true, needPhoto:true, code:"need_photo"} 로 응답한다.
+ *          사진을 받으면 드라이브 폴더에 저장하고 claims 행(photo · photoId)에 기록한다.
  *  - 이미 정원이 찾은 칸은 correct:false + closed:true 로 응답한다(WRONG 과 구분).
  *  - 같은 사람이 같은 대상을 다시 확인하면 중복 기록 없이 correct:true.
- *  - GET(readOnly)은 정답 여부·마감 여부만 확인하고 기록하지 않는다.
+ *  - GET(readOnly)은 정답 여부·마감 여부·사진 필요 여부만 확인하고 기록하지 않는다.
  */
-function actVerifyMatch_(id, guess, claimantId, readOnly) {
+function actVerifyMatch_(id, guess, claimantId, readOnly, photo) {
   var sid = String(id == null ? "" : id);
   if (!sid) return { ok: false, code: "noid", error: "칸 정보가 없어요" };
   var cfg = readConfig_();
@@ -325,15 +339,22 @@ function actVerifyMatch_(id, guess, claimantId, readOnly) {
   var max = cfg.maxClaims;
   var cid = String(claimantId == null ? "" : claimantId).trim();
   var claims = readClaims_();
-  var count = 0, already = false;
+  var count = 0, already = false, alreadyPhoto = "", alreadyPhotoId = "";
   for (var j = 0; j < claims.length; j++) {
     if (claims[j].targetId !== sid) continue;
     count++;
-    if (cid && claims[j].claimantId === cid) already = true;
+    if (cid && claims[j].claimantId === cid) {
+      already = true;
+      if (!alreadyPhoto && (claims[j].photo || claims[j].photoId)) {
+        alreadyPhoto = claims[j].photo || "";
+        alreadyPhotoId = claims[j].photoId || "";
+      }
+    }
   }
 
   if (already) {
-    return { ok: true, correct: true, name: p.name, already: true, claims: count, maxClaims: max };
+    return { ok: true, correct: true, name: p.name, already: true, claims: count, maxClaims: max,
+             photo: alreadyPhoto, photoId: alreadyPhotoId };
   }
   if (max > 0 && count >= max) {
     return {
@@ -348,15 +369,27 @@ function actVerifyMatch_(id, guess, claimantId, readOnly) {
 
   var remaining = max > 0 ? Math.max(0, max - (count + 1)) : null;
   if (readOnly) {
-    return { ok: true, correct: true, name: p.name, claims: count, maxClaims: max, remaining: remaining, readonly: true };
+    return { ok: true, correct: true, name: p.name, claims: count, maxClaims: max, remaining: remaining, readonly: true, needPhoto: true };
+  }
+
+  /* v1.4 · 인증 사진 필수 — 사진이 없으면 claim 을 올리지 않는다 (프론트만 우회해도 인정되지 않음) */
+  var photoStr = (photo == null) ? "" : String(photo).trim();
+  if (!photoStr) {
+    return { ok: true, correct: true, needPhoto: true, code: "need_photo", name: p.name,
+             claims: count, maxClaims: max, remaining: remaining,
+             error: "인증 사진을 올려야 정답으로 인정돼요" };
   }
 
   var cname = "";
   if (cid) {
     for (var k = 0; k < list.length; k++) if (list[k].id === cid) { cname = list[k].name; break; }
   }
-  sheet_("claims").appendRow([sid, p.name, cid, cname, nowStr_()]);
-  return { ok: true, correct: true, name: p.name, claims: count + 1, maxClaims: max, remaining: remaining };
+  var saved = saveClaimPhoto_(photoStr, p.name, cname || cid);
+  if (!saved.ok) return { ok: false, code: "photo", error: saved.error || "인증 사진을 저장하지 못했어요. 다시 시도해 주세요" };
+
+  sheet_("claims").appendRow([sid, p.name, cid, cname, nowStr_(), saved.photo, saved.photoId]);
+  return { ok: true, correct: true, name: p.name, claims: count + 1, maxClaims: max, remaining: remaining,
+           photo: saved.photo, photoId: saved.photoId, photoShared: saved.shared };
 }
 
 function actRegister_(b) {
@@ -522,6 +555,18 @@ function actAdminData_(pin) {
   for (var k = 0; k < achievers.length; k++) { achievers[k].rank = k + 1; delete achievers[k]._i; }
   progress.sort(function (a, b) { return b.lines - a.lines; });
 
+  /* v1.4 · 인증 사진 목록 (사진을 남긴 정답 인정 기록) + 드라이브 폴더 링크 */
+  var photos = [];
+  for (var ci = 0; ci < claims.length; ci++) {
+    var cl = claims[ci];
+    if (!cl.photo && !cl.photoId) continue;
+    photos.push({
+      targetId: cl.targetId, targetName: cl.targetName, claimantId: cl.claimantId,
+      claimantName: cl.claimantName, claimedAt: cl.claimedAt, photo: cl.photo, photoId: cl.photoId
+    });
+  }
+  var pf = photoFolderInfo_();
+
   return {
     ok: true, version: API_VERSION, status: cfg.status, count: list.length, goalLines: cfg.goalLines,
     maxClaims: cfg.maxClaims, claimCount: claims.length,
@@ -529,6 +574,7 @@ function actAdminData_(pin) {
     teamSummary: buildTeamSummary_(list, cfg.teamCount),
     title: cfg.title, subtitle: cfg.subtitle, hints: hintsParse_(cfg.hints), hintsText: cfg.hints,
     epoch: cfg.epoch, participants: participants, achievers: achievers, progress: progress,
+    photos: photos, photoFolderUrl: pf.photoFolderUrl, photoFolderId: pf.photoFolderId,
     serverTime: nowStr_()
   };
 }
@@ -705,6 +751,7 @@ function ensureAllSheets_() {
   sheet_("bingos");
   sheet_("config");
   sheet_("claims");
+  ensureClaimsHeader_();
 }
 
 /* config 탭을 key → value 맵으로 읽고, 빠진 기본값은 채워 넣는다. */
@@ -831,9 +878,29 @@ function ensureParticipantHeader_() {
   sh.getRange(1, 1, 1, hs.length).setFontWeight("bold");
 }
 
-/* ─────────────────────────────  정답 인정 기록 (v1.1)  ───────────────────────────── */
+/* ─────────────────────────────  정답 인정 기록 (v1.1 · v1.4 인증 사진)  ───────────────────────────── */
+
+/* claims 1행 헤더를 v1.4 형식(photo · photoId)으로 맞춘다. 기존 5열 시트에는 빈 6~7열 헤더만 추가한다. */
+var __claimsHeaderChecked = false;
+function ensureClaimsHeader_() {
+  if (__claimsHeaderChecked) return;
+  __claimsHeaderChecked = true;
+  var hs = SHEETS.claims;
+  var sh = sheet_("claims");
+  var cur = sh.getRange(1, 1, 1, hs.length).getValues()[0];
+  var need = false, write = [];
+  for (var i = 0; i < hs.length; i++) {
+    var v = String(cur[i] == null ? "" : cur[i]).trim();
+    if (!v) { write.push(hs[i]); need = true; continue; }
+    write.push(cur[i]);
+  }
+  if (!need) return;
+  sh.getRange(1, 1, 1, hs.length).setValues([write]);
+  sh.getRange(1, 1, 1, hs.length).setFontWeight("bold");
+}
 
 function readClaims_() {
+  ensureClaimsHeader_();
   var sh = sheet_("claims");
   var last = sh.getLastRow();
   if (last < 2) return [];
@@ -846,10 +913,67 @@ function readClaims_() {
     out.push({
       targetId: tid, targetName: String(vals[i][1] == null ? "" : vals[i][1]).trim(),
       claimantId: cid, claimantName: String(vals[i][3] == null ? "" : vals[i][3]).trim(),
-      claimedAt: fmtTime_(vals[i][4])
+      claimedAt: fmtTime_(vals[i][4]),
+      photo: String(vals[i][5] == null ? "" : vals[i][5]).trim(),
+      photoId: String(vals[i][6] == null ? "" : vals[i][6]).trim()
     });
   }
   return out;
+}
+
+/* ─────────────────────────────  인증 사진 저장 (v1.4 · Google Drive)  ───────────────────────────── */
+
+/* 드라이브 폴더 "산타 프로젝트 빙고 인증사진" 을 찾거나 만들고(스크립트 속성에 ID 저장) 반환 */
+function ensurePhotoFolder_() {
+  var props = null, id = "";
+  try { props = PropertiesService.getScriptProperties(); id = props.getProperty(PHOTO_FOLDER_PROP) || ""; } catch (e) {}
+  if (id) {
+    try { var f0 = DriveApp.getFolderById(id); if (f0 && !f0.isTrashed()) return f0; } catch (e) {}
+  }
+  var it = DriveApp.getFoldersByName(PHOTO_FOLDER_NAME);
+  var folder = it.hasNext() ? it.next() : DriveApp.createFolder(PHOTO_FOLDER_NAME);
+  try { folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+  try { if (props) props.setProperty(PHOTO_FOLDER_PROP, folder.getId()); } catch (e) {}
+  return folder;
+}
+
+/* 진행자 보드용 드라이브 폴더 링크 (사진이 아직 없어도 폴더를 찾을 수 있으면 링크 제공) */
+function photoFolderInfo_() {
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var id = props.getProperty(PHOTO_FOLDER_PROP) || "";
+    if (id) {
+      try { var f0 = DriveApp.getFolderById(id); if (f0 && !f0.isTrashed()) return { photoFolderId: id, photoFolderUrl: f0.getUrl() }; } catch (e) {}
+    }
+    var it = DriveApp.getFoldersByName(PHOTO_FOLDER_NAME);
+    if (it.hasNext()) { var f = it.next(); return { photoFolderId: f.getId(), photoFolderUrl: f.getUrl() }; }
+  } catch (e) {}
+  return { photoFolderId: "", photoFolderUrl: "" };
+}
+
+/* dataURL(data:image/jpeg;base64,…) → 드라이브에 파일 저장 · 공유(링크 보기) 시도 → { ok, photo, photoId, shared } */
+function saveClaimPhoto_(dataUrl, targetName, byName) {
+  var m = /^data:image\/(jpeg|jpg|png|webp);base64,([\s\S]+)$/i.exec(String(dataUrl || "").trim());
+  if (!m) return { ok: false, error: "인증 사진 형식이 올바르지 않아요" };
+  var ext = m[1].toLowerCase(); if (ext === "jpeg") ext = "jpg";
+  var b64 = String(m[2]).replace(/\s+/g, "");
+  var bytes;
+  try { bytes = Utilities.base64Decode(b64); } catch (e) { return { ok: false, error: "인증 사진을 읽지 못했어요" }; }
+  if (!bytes || bytes.length < 400) return { ok: false, error: "인증 사진이 너무 작아요" };
+  if (bytes.length > PHOTO_MAX_BYTES) return { ok: false, error: "인증 사진이 너무 커요 (4MB 이하로 올려 주세요)" };
+
+  var folder;
+  try { folder = ensurePhotoFolder_(); } catch (e) { return { ok: false, error: "드라이브 폴더를 열지 못했어요" }; }
+  var safeT = String(targetName || "").replace(/[\\/:*?"<>|#\s]+/g, "").slice(0, 12) || "target";
+  var safeB = String(byName || "").replace(/[\\/:*?"<>|#\s]+/g, "").slice(0, 12) || "me";
+  var stamp = Utilities.formatDate(new Date(), TZ, "yyyyMMdd-HHmmss");
+  var fname = stamp + "_" + safeT + "_by_" + safeB + "." + ext;
+  var mime = (ext === "jpg") ? "image/jpeg" : ("image/" + ext);
+  var file = folder.createFile(Utilities.newBlob(bytes, mime, fname));
+  var shared = false;
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); shared = true; } catch (e) {}
+  var id = file.getId();
+  return { ok: true, photoId: id, photo: "https://drive.google.com/file/d/" + id + "/view", shared: shared };
 }
 
 /* targetId → 정답 인정 횟수 맵 */

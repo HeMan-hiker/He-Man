@@ -454,6 +454,44 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .cell-detail-dialog.in-line .cell-detail-q b{background:var(--gold);color:#5A3E00}
 .cell-detail-a{margin:0;font-size:21px;font-weight:900;line-height:1.36;letter-spacing:-.025em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 
+/* ─────────────────────────────  v1.4.5 · 인증 사진 단계 · 산타 프레임  ───────────────────────────── */
+.photo-step-head{text-align:center;padding-top:2px}
+.photo-step-head .success-check{width:54px;height:54px;font-size:26px;margin-bottom:8px}
+.photo-step-kicker{margin:0;font-size:20px;font-weight:900;color:var(--green);letter-spacing:-.02em;line-height:1.25}
+.photo-step-title{margin:5px 0 11px;font-size:14.5px;font-weight:800;color:var(--ink-soft);text-align:center}
+.photo-guide{margin:0 0 13px;padding:11px 13px;border-radius:15px;background:var(--gold-soft);border:1px solid rgba(242,183,5,.42);text-align:center;line-height:1.5}
+.photo-guide b{display:block;font-size:13.5px;font-weight:900;color:#6B4E00}
+.photo-guide span{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#7A5A08}
+.photo-preview{margin:0 0 10px;text-align:center}
+.photo-preview img{display:block;max-width:min(100%,270px);max-height:36vh;margin:0 auto;border-radius:16px;box-shadow:0 12px 26px -14px rgba(8,36,62,.55), 0 0 0 1px var(--line-soft);background:#EAF6FF}
+.photo-repick{display:inline-block;margin-top:8px;border:none;background:none;color:var(--ink-soft);font-size:12.5px;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px 8px}
+.photo-pick{display:flex;flex-direction:column;gap:8px}
+.btn-photo{height:52px;font-size:15.5px;font-weight:800;border-radius:15px;background:#FFFFFF;border:1.5px solid #CFE2F1;color:var(--ink);box-shadow:0 6px 14px -12px rgba(18,70,110,.4)}
+.btn-photo:active{transform:scale(.98)}
+.photo-frame-note{margin:10px 0 0;text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-mute)}
+
+/* 진행자 보드 · 인증 사진 모아보기 (v1.4.5) */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photo-card{position:relative;display:block;width:100%;padding:0;border:1.5px solid var(--line-soft);border-radius:16px;overflow:hidden;background:#EAF6FF;cursor:pointer;box-shadow:0 8px 16px -14px rgba(18,70,110,.55);aspect-ratio:1/1}
+.photo-card img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-card .photo-cap{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;background:linear-gradient(180deg,transparent,rgba(14,42,66,.72));color:#FFF8EC;font-size:10.5px;font-weight:800;line-height:1.3;text-align:left}
+.photo-card.noimg img{display:none}
+.photo-card.noimg::after{content:"🖼";position:absolute;inset:0;display:grid;place-items:center;font-size:26px;opacity:.5}
+.photo-folder-line{margin:8px 0 0;font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+.photo-folder-line a{color:var(--green);font-weight:800;text-decoration:underline}
+.photo-dialog{position:relative;width:calc(100% - 28px);max-width:440px;max-height:90vh;overflow:auto;margin:auto;background:#FFFFFF;border-radius:24px;padding:14px 14px 16px;box-shadow:0 24px 60px rgba(8,36,62,.45);animation:cardPop .3s cubic-bezier(.2,1.35,.3,1)}
+.photo-dialog img{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:16px;background:#EAF6FF}
+.photo-dialog-cap{margin:10px 4px 0;font-size:14.5px;font-weight:900;color:var(--ink);line-height:1.45}
+.photo-dialog-sub{margin:3px 4px 0;font-size:12px;font-weight:700;color:var(--ink-mute)}
+.photo-dialog-link{display:block;margin:10px 0 0;text-align:center;font-size:13px;font-weight:800;color:var(--green);text-decoration:underline}
+.photo-dialog-close{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:rgba(255,255,255,.92);color:var(--ink);font-size:16px;font-weight:900;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px -4px rgba(8,36,62,.28);z-index:3}
+
+/* 찾은 칸 상세 팝업 · 인증 사진 (v1.4.5) */
+.cell-detail-photo{margin-top:14px}
+.cell-detail-photo a{display:block}
+.cell-detail-photo img{display:block;width:100%;height:auto;max-height:44vh;object-fit:contain;border-radius:16px;background:#EAF6FF;border:2px solid #FFFFFF;box-shadow:0 10px 22px -14px rgba(8,36,62,.5)}
+.cell-detail-photo-cap{margin:6px 0 0;text-align:center;font-size:11.5px;font-weight:800;color:var(--ink-mute)}
+
 @media (min-width:560px){
   .modal-backdrop{align-items:center;padding:20px}
   .sheet{border-radius:26px}
@@ -799,6 +837,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           <div class="team-unassigned" id="teamUnassigned"></div>
         </section>
 
+        <section class="admin-sec" id="photoSec">
+          <div class="sec-head"><h2 class="section-title">인증 사진 모아보기</h2><span class="sec-count" id="photoCount">0장</span></div>
+          <p class="sec-sub">이름을 맞힌 칸마다 두 분의 신체 부위·옷이 함께 찍힌 인증 사진이에요. 사진을 누르면 크게 볼 수 있어요. 나중에 다시 모아 볼 수 있어요.</p>
+          <p class="photo-folder-line" id="photoFolderLine" hidden></p>
+          <div class="photo-grid" id="photoGrid"></div>
+        </section>
+
         <section class="admin-sec">
           <div class="sec-head"><h2 class="section-title">참가자 문답 월</h2><span class="sec-count" id="wallCount">0개</span></div>
           <p class="sec-sub">참가자별 1. 취미 · 2. 2026년 가장 잘 한 일 · 3. 2027 목표와 정답 인정 횟수(0/6 · 1/6 · 6/6 마감)를 함께 보여줘요.</p>
@@ -858,12 +903,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
               </div>
               <p class="fine">1) 시트 → 확장 프로그램 → Apps Script에 <b>santa-bingo/apps-script.js</b> 전체를 붙여넣기<br>
               2) 배포 → 새 배포 → 웹 앱 · 액세스 권한 “모든 사용자” → 나온 <b>…/exec</b> 주소를 위에 붙여넣기<br>
-              &nbsp;&nbsp;&nbsp;· 이미 쓰던 웹 앱이면 <b>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전</b>으로 올려야 새 코드(v1.3)가 반영돼요.<br>
+              &nbsp;&nbsp;&nbsp;· 이미 쓰던 웹 앱이면 <b>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전</b>으로 올려야 새 코드(v1.4 · 인증 사진 저장)가 반영돼요.<br>
               3) 이 주소를 <b>index.html 상단 API_URL</b>에 넣어 배포하면 참가자 폰도 자동 연결돼요.</p>
             </div>
           </details>
         </section>
-        <p class="view-foot">santa-bingo v1.4.4 · <span id="admMode">데모 모드</span></p>
+        <p class="view-foot">santa-bingo v1.4.5 · <span id="admMode">데모 모드</span></p>
       </div>
     </section>
   </main>
@@ -885,10 +930,33 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         <button type="button" class="btn btn-green" id="btnMatchOk">확인</button>
       </div>
     </div>
-    <div class="sheet-success" id="matchSuccess" hidden>
-      <div class="success-check">✓</div>
-      <strong id="successText">정답!</strong>
-      <span id="successSub">지은님이에요</span>
+    <!-- v1.4.5 · 정답 인증 사진 단계 (이름을 맞히면 반드시 올려야 정답 인정) -->
+    <div id="matchPhoto" hidden>
+      <div class="photo-step-head">
+        <div class="success-check">✓</div>
+        <p class="photo-step-kicker">정답! <span id="photoOwnerName">지은</span>님</p>
+        <p class="photo-step-title">마지막 한 단계 — 인증 사진을 올려 주세요</p>
+      </div>
+      <div class="photo-guide">
+        <b>두 분의 신체 부위나 옷이 함께 나오는 사진이면 돼요</b>
+        <span>셀카 · 셀프 사진 · 신발 · 손 · 손가락 등 무엇이든 OK (얼굴 필수 아님)<br>얼굴이 나오지 않아도 인정돼요</span>
+      </div>
+      <div class="photo-preview" id="photoPreviewWrap" hidden>
+        <img id="photoPreview" alt="인증 사진 미리보기">
+        <button type="button" class="photo-repick" id="btnPhotoRepick">다시 고르기</button>
+      </div>
+      <div class="photo-pick" id="photoPickBtns">
+        <button type="button" class="btn btn-photo" id="btnPhotoCamera">📷 사진 찍기</button>
+        <button type="button" class="btn btn-photo" id="btnPhotoAlbum">🖼️ 앨범에서 고르기</button>
+      </div>
+      <input type="file" id="filePhotoCamera" accept="image/*" capture="environment" hidden>
+      <input type="file" id="filePhotoAlbum" accept="image/*" hidden>
+      <div class="guess-error" id="photoError" hidden></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="btnPhotoCancel">취소</button>
+        <button type="button" class="btn btn-green" id="btnPhotoOk" disabled>인증하고 찾기</button>
+      </div>
+      <p class="photo-frame-note">산타 프레임을 입혀 저장돼요 🎅 사진 없이는 정답 인정이 안 돼요</p>
     </div>
   </div>
 </div>
@@ -903,7 +971,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   </div>
 </div>
 
-<!-- ══════════════ 찾은 칸 상세 팝업 (v1.4.4) ══════════════ -->
+<!-- ══════════════ 찾은 칸 상세 팝업 (v1.4.4 · v1.4.5 인증 사진) ══════════════ -->
 <div class="modal-backdrop center" id="cellDetailModal" hidden>
   <div class="cell-detail-dialog" id="cellDetailDialog" role="dialog" aria-modal="true" aria-labelledby="cellDetailOwner" tabindex="-1">
     <button type="button" class="cell-detail-close" id="btnCellDetailClose" aria-label="닫기">✕</button>
@@ -912,6 +980,18 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     <p class="cell-detail-owner" id="cellDetailOwner"></p>
     <div class="cell-detail-badges" id="cellDetailBadges"></div>
     <div class="cell-detail-qa" id="cellDetailQa"></div>
+    <div class="cell-detail-photo" id="cellDetailPhoto" hidden></div>
+  </div>
+</div>
+
+<!-- ══════════════ 진행자 보드 · 인증 사진 크게 보기 (v1.4.5) ══════════════ -->
+<div class="modal-backdrop center" id="photoModal" hidden>
+  <div class="photo-dialog" id="photoDialog" role="dialog" aria-modal="true" aria-label="인증 사진 크게 보기">
+    <button type="button" class="photo-dialog-close" id="btnPhotoModalClose" aria-label="닫기">✕</button>
+    <img id="photoModalImg" alt="인증 사진">
+    <p class="photo-dialog-cap" id="photoModalCap"></p>
+    <p class="photo-dialog-sub" id="photoModalSub"></p>
+    <a class="photo-dialog-link" id="photoModalLink" href="#" target="_blank" rel="noopener">드라이브에서 원본 보기 →</a>
   </div>
 </div>
 
@@ -1167,6 +1247,210 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     });
   }
 
+  /* ────────────────────────────────────────────────────────────────
+   *  v1.4.5 · 정답 인증 사진 — 산타 테마 액자 프레임 (canvas)
+   *  사진 비율은 그대로 두고(크롭 없음) 가장자리만 흰 테두리·햐리·산타모자·
+   *  소나무·별·눈송이·하단 `SANTA PROJECT 2026` 리본 뱃지로 감싼다.
+   *  긴 변 800px · JPEG 품질 조절로 250KB 이하 유지.
+   * ──────────────────────────────────────────────────────────────── */
+  var PHOTO_LONG = 800;
+  var PHOTO_TARGET_BYTES = 250 * 1024;
+  var PHOTO_QS = [0.82, 0.76, 0.7, 0.64, 0.58, 0.5];
+  var PHOTO_SCALES = [1, 0.82, 0.66];
+  var FRAME_FONT = '"Noto Sans KR","Apple SD Gothic Neo",-apple-system,"Malgun Gothic",sans-serif';
+
+  function rrPath(ctx, x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+  function drawSparkle4(ctx, cx, cy, r, fill) {
+    ctx.beginPath();
+    for (var i = 0; i < 8; i++) {
+      var ang = -Math.PI / 2 + i * Math.PI / 4;
+      var rad = (i % 2 === 0) ? r : r * 0.32;
+      var x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+  }
+  function drawSnowflake(ctx, cx, cy, r, color, lw) {
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.strokeStyle = color; ctx.lineWidth = lw || 2.4; ctx.lineCap = 'round';
+    for (var i = 0; i < 3; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
+      ctx.moveTo(r * 0.58, 0); ctx.lineTo(r * 0.3, -r * 0.3);
+      ctx.moveTo(r * 0.58, 0); ctx.lineTo(r * 0.3, r * 0.3);
+      ctx.moveTo(-r * 0.58, 0); ctx.lineTo(-r * 0.3, -r * 0.3);
+      ctx.moveTo(-r * 0.58, 0); ctx.lineTo(-r * 0.3, r * 0.3);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawPine(ctx, x, y, s) { /* (x,y) = 소나무 꼭대기 */
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.fillStyle = '#7A4E22'; ctx.fillRect(-4, 42, 8, 12);
+    var tiers = [[0, 22, 19], [13, 20, 25], [28, 19, 31]];
+    for (var i = 0; i < 3; i++) {
+      var ty = tiers[i][0], hh = tiers[i][1], hw = tiers[i][2];
+      ctx.beginPath(); ctx.moveTo(0, ty); ctx.lineTo(hw, ty + hh); ctx.lineTo(-hw, ty + hh); ctx.closePath();
+      ctx.fillStyle = (i === 1) ? '#2B743B' : '#1F5E2F'; ctx.fill();
+      ctx.lineWidth = 2.4; ctx.strokeStyle = '#FFFFFF'; ctx.lineJoin = 'round'; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(8.5, 9.5); ctx.lineTo(4, 8); ctx.lineTo(0, 12); ctx.lineTo(-4, 8); ctx.lineTo(-8.5, 9.5); ctx.closePath();
+    ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.restore();
+  }
+  function drawHolly(ctx, x, y, s, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(s, s);
+    for (var i = 0; i < 2; i++) {
+      ctx.save(); ctx.rotate(i === 0 ? -0.55 : 0.55);
+      ctx.beginPath(); ctx.ellipse(0, -15, 8, 15, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#1F5E2F'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(0, -4); ctx.lineWidth = 1.5; ctx.strokeStyle = '#7CC08C'; ctx.stroke();
+      ctx.restore();
+    }
+    var pts = [[-7, 3], [7, 3], [0, 10]];
+    for (var j = 0; j < 3; j++) {
+      ctx.beginPath(); ctx.arc(pts[j][0], pts[j][1], 4.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#CE2B22'; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawSantaHat(ctx, x, y, s, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(-24, -4);
+    ctx.quadraticCurveTo(-22, -34, 2, -34);
+    ctx.quadraticCurveTo(22, -34, 30, -14);
+    ctx.quadraticCurveTo(10, -16, -24, -4);
+    ctx.closePath();
+    ctx.fillStyle = '#CE2B22'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#FFFFFF'; ctx.lineJoin = 'round'; ctx.stroke();
+    rrPath(ctx, -30, -8, 62, 14, 7); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#D2E4F2'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(33, -14, 8.5, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#D2E4F2'; ctx.stroke();
+    ctx.restore();
+  }
+  function drawRibbonBadge(ctx, cx, cy, text) {
+    ctx.save();
+    ctx.font = '900 19px ' + FRAME_FONT;
+    var tw = ctx.measureText(text).width;
+    var bw = Math.max(214, tw + 68), bh = 34;
+    var x = cx - bw / 2, y = cy - bh / 2;
+    ctx.fillStyle = '#961812';
+    ctx.beginPath(); ctx.moveTo(x + 4, y + 6); ctx.lineTo(x - 15, y + 6); ctx.lineTo(x - 7, y + bh / 2 + 3); ctx.lineTo(x - 15, y + bh + 2); ctx.lineTo(x + 4, y + bh + 2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + bw - 4, y + 6); ctx.lineTo(x + bw + 15, y + 6); ctx.lineTo(x + bw + 7, y + bh / 2 + 3); ctx.lineTo(x + bw + 15, y + bh + 2); ctx.lineTo(x + bw - 4, y + bh + 2); ctx.closePath(); ctx.fill();
+    var g = ctx.createLinearGradient(0, y, 0, y + bh);
+    g.addColorStop(0, '#E23A2E'); g.addColorStop(0.5, '#CE2B22'); g.addColorStop(1, '#B51F18');
+    rrPath(ctx, x, y, bw, bh, 7); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFF8EC'; ctx.fillText(text, cx, cy + 1.5);
+    drawSparkle4(ctx, x + 15, cy, 7, '#FFD43B');
+    drawSparkle4(ctx, x + bw - 15, cy, 7, '#FFD43B');
+    ctx.restore();
+  }
+
+  function dataUrlBytes(d) {
+    if (!d) return 0;
+    var i = d.indexOf(',');
+    var len = i >= 0 ? d.length - i - 1 : d.length;
+    return Math.floor(len * 3 / 4);
+  }
+  /* 사진 img → 산타 프레임 입힌 JPEG dataURL (사진은 잘리지 않게 비율 그대로) */
+  function buildFramedPhoto(img) {
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return '';
+    var aspect = iw / ih;
+    var pw, ph;
+    if (aspect >= 1) { pw = PHOTO_LONG; ph = Math.round(PHOTO_LONG / aspect); if (ph < 170) { ph = 170; pw = Math.round(ph * aspect); } }
+    else { ph = PHOTO_LONG; pw = Math.round(PHOTO_LONG * aspect); if (pw < 170) { pw = 170; ph = Math.round(pw / aspect); } }
+    var M = 28, B = 46;
+    var W = pw + M * 2, H = ph + M * 2 + B;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+
+    /* 배경: 하늘 그라데이션 + 눈송이 점 */
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#9FD4F3'); bg.addColorStop(0.55, '#D7EEFC'); bg.addColorStop(1, '#F4FAFF');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var seed = 7;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (var i = 0; i < 28; i++) {
+      var sx = rnd() * W, sy = rnd() * H, sr = 1.6 + rnd() * 3.4;
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.5 + rnd() * 0.45).toFixed(2) + ')'; ctx.fill();
+    }
+
+    /* 사진 뒤 흰 카드 (둥근 흰 테두리) */
+    ctx.save();
+    ctx.shadowColor = 'rgba(18,70,110,.28)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+    rrPath(ctx, M - 7, M - 7, pw + 14, ph + 14, 26);
+    ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.restore();
+
+    /* 사진 (cover-fit ＝ 비율 그대로라 크롭 없음) */
+    ctx.save();
+    rrPath(ctx, M, M, pw, ph, 19);
+    ctx.clip();
+    ctx.drawImage(img, M, M, pw, ph);
+    ctx.restore();
+    rrPath(ctx, M, M, pw, ph, 19); ctx.lineWidth = 5; ctx.strokeStyle = '#FFFFFF'; ctx.stroke();
+
+    /* 장식 — 사진 가장자리를 살짝 감싼다 */
+    drawHolly(ctx, M + 15, M + 25, 1.05, -0.15);
+    drawSantaHat(ctx, M + pw - 46, M + 24, 1.05, 0.16);
+    drawPine(ctx, M + 27, M + ph - 70, 0.95);
+    drawSnowflake(ctx, M + pw - 24, M + ph - 22, 13, '#FFFFFF', 2.6);
+    drawSparkle4(ctx, M + pw - 34, M + 44, 9, '#FFD43B');
+    drawSparkle4(ctx, M + 46, M + ph - 92, 7, '#FFD43B');
+
+    /* 하단 SANTA PROJECT 2026 리본 뱃지 */
+    var badgeY = M + ph + M + B / 2 - 2;
+    drawRibbonBadge(ctx, W / 2, badgeY, 'SANTA PROJECT 2026');
+
+    /* 용량 조절: 250KB 이하가 될 때까지 품질 → 크기 순으로 줄임 */
+    var best = '';
+    for (var si = 0; si < PHOTO_SCALES.length; si++) {
+      var sc = PHOTO_SCALES[si];
+      var cc = c;
+      if (sc !== 1) {
+        cc = document.createElement('canvas');
+        cc.width = Math.round(W * sc); cc.height = Math.round(H * sc);
+        cc.getContext('2d').drawImage(c, 0, 0, cc.width, cc.height);
+      }
+      for (var qi = 0; qi < PHOTO_QS.length; qi++) {
+        var d = cc.toDataURL('image/jpeg', PHOTO_QS[qi]);
+        best = d;
+        if (dataUrlBytes(d) <= PHOTO_TARGET_BYTES) return d;
+      }
+    }
+    return best;
+  }
+
+  /* 사진 표시 URL — 드라이브 파일 ID 는 thumbnail 로, 데모 dataURL·외부 링크는 그대로 */
+  function photoDisplayUrl(photo, photoId) {
+    if (photoId) return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(photoId) + '&sz=1200';
+    var p = String(photo || '');
+    if (!p) return '';
+    if (p.indexOf('data:') === 0) return p;
+    var m = /drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/.exec(p);
+    if (m) return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(m[1]) + '&sz=1200';
+    return /^https?:/.test(p) ? p : '';
+  }
+  function photoLinkUrl(photo, photoId) {
+    var p = String(photo || '');
+    if (/^https?:/.test(p)) return p;
+    if (photoId) return 'https://drive.google.com/file/d/' + encodeURIComponent(photoId) + '/view';
+    return '';
+  }
+
   /* ?demo=1 체험용 가상 정답 인정 기록 — 데모_8(지호)은 이미 6명이 맞혀 마감(6/6), 데모_6(준서)은 1명 맞힘(1/6) */
   function demoSeedClaims() {
     var now = kstNowStr();
@@ -1400,24 +1684,34 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         db.participants.forEach(function (x) { if (x.id === pid) p = x; });
         if (!p) { res = { ok: false, code: 'noid', error: '이미 초기화된 참가자예요' }; break; }
         var vmax = demoMax(db), vcid = String(payload.claimantId == null ? '' : payload.claimantId).trim();
-        var vcnt = 0, valready = false;
+        var vcnt = 0, valready = false, valreadyPhoto = '', valreadyPhotoId = '';
         (db.claims || []).forEach(function (c) {
           if (!c || c.targetId !== pid) return;
           vcnt++;
-          if (vcid && c.claimantId === vcid) valready = true;
+          if (vcid && c.claimantId === vcid) {
+            valready = true;
+            if (!valreadyPhoto && (c.photo || c.photoId)) { valreadyPhoto = c.photo || ''; valreadyPhotoId = c.photoId || ''; }
+          }
         });
-        if (valready) { res = { ok: true, correct: true, name: p.name, already: true, claims: vcnt, maxClaims: vmax }; break; }
+        if (valready) { res = { ok: true, correct: true, name: p.name, already: true, claims: vcnt, maxClaims: vmax, photo: valreadyPhoto, photoId: valreadyPhotoId }; break; }
         if (vmax > 0 && vcnt >= vmax) {
           res = { ok: true, correct: false, closed: true, code: 'closed', error: '이미 선착순 ' + vmax + '명이 먼저 맞혀 마감된 칸이에요', claims: vcnt, maxClaims: vmax };
           break;
         }
         var ok = normName(payload.guess) === normName(p.name) && normName(payload.guess) !== '';
         if (!ok) { res = { ok: true, correct: false, claims: vcnt, maxClaims: vmax }; break; }
+        var vremain = vmax > 0 ? Math.max(0, vmax - (vcnt + 1)) : null;
+        /* v1.4.5 · 인증 사진 필수 — 사진이 없으면 claim 을 기록하지 않는다 (서버 v1.4 와 같은 응답) */
+        var vphoto = (payload.photo == null) ? '' : String(payload.photo).trim();
+        if (!vphoto) {
+          res = { ok: true, correct: true, needPhoto: true, code: 'need_photo', name: p.name, claims: vcnt, maxClaims: vmax, remaining: vremain, error: '인증 사진을 올려야 정답으로 인정돼요' };
+          break;
+        }
         if (!db.claims) db.claims = [];
         var cname = ''; db.participants.forEach(function (x) { if (x.id === vcid) cname = x.name; });
-        db.claims.push({ targetId: pid, targetName: p.name, claimantId: vcid, claimantName: cname, claimedAt: kstNowStr() });
+        db.claims.push({ targetId: pid, targetName: p.name, claimantId: vcid, claimantName: cname, claimedAt: kstNowStr(), photo: vphoto, photoId: '' });
         demoSave(db);
-        res = { ok: true, correct: true, name: p.name, claims: vcnt + 1, maxClaims: vmax, remaining: vmax > 0 ? Math.max(0, vmax - (vcnt + 1)) : null };
+        res = { ok: true, correct: true, name: p.name, claims: vcnt + 1, maxClaims: vmax, remaining: vremain, photo: vphoto, photoId: '' };
         break;
       }
 
@@ -1459,13 +1753,18 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           .map(function (b) { return { name: b.name, lines: b.lines }; })
           .sort(function (a, b) { return b.lines - a.lines; });
         var amax = demoMax(db), acnt = demoClaimCounts(db), atc2 = demoTeamCount(db);
+        var dphotos = [];
+        (db.claims || []).forEach(function (c) {
+          if (!c || (!c.photo && !c.photoId)) return;
+          dphotos.push({ targetId: c.targetId, targetName: c.targetName, claimantId: c.claimantId, claimantName: c.claimantName, claimedAt: c.claimedAt, photo: c.photo || '', photoId: c.photoId || '' });
+        });
         res = {
           ok: true, version: 'demo', status: db.status, count: db.participants.length, goalLines: goal,
           title: db.config.title, subtitle: db.config.subtitle, hints: parseHints(db.config.hintsText),
           hintsText: db.config.hintsText, epoch: db.epoch, maxClaims: amax, claimCount: (db.claims || []).length,
           teamCount: atc2, teamMinOpened: TEAM_MIN_OPENED, teamSummary: demoTeamSummary(db, atc2),
           participants: db.participants.map(function (p) { return { id: p.id, name: p.name, keyword: p.keyword, createdAt: p.createdAt, hobby: p.hobby || '', best2026: p.best2026 || '', goal2027: p.goal2027 || '', answers: p.answers || [], claims: acnt[p.id] || 0, closed: demoIsClosed(acnt[p.id] || 0, amax), team: parseInt(p.team, 10) || 0 }; }),
-          achievers: ach2, progress: prog, serverTime: kstNowStr()
+          achievers: ach2, progress: prog, photos: dphotos, photoFolderUrl: '', photoFolderId: '', serverTime: kstNowStr()
         };
         break;
       }
@@ -2118,6 +2417,19 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
              '<p class="cell-detail-a">' + esc(item.keyword || '') + '</p></div>';
     }
     $('cellDetailQa').innerHTML = html;
+    /* v1.4.5 · 그 칸의 인증 사진 (있으면 크게 보여 준다) */
+    var cph = $('cellDetailPhoto');
+    if (cph) {
+      var psrc = photoDisplayUrl(m.photo, m.photoId);
+      if (psrc) {
+        var phref = photoLinkUrl(m.photo, m.photoId) || psrc;
+        cph.innerHTML = '<a href="' + esc(phref) + '" target="_blank" rel="noopener"><img src="' + esc(psrc) + '" alt="인증 사진"></a>' +
+          '<p class="cell-detail-photo-cap">인증 사진 · 눌러서 크게 보기</p>';
+        cph.hidden = false;
+        var cimg = cph.querySelector('img');
+        if (cimg) cimg.addEventListener('error', function () { cph.hidden = true; cph.innerHTML = ''; });
+      } else { cph.innerHTML = ''; cph.hidden = true; }
+    }
     $('cellDetailModal').hidden = false;
     document.documentElement.style.overflow = 'hidden';
     dlg.scrollTop = 0;
@@ -2145,7 +2457,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       replaceClosedCells();
       return;
     }
-    state.match = { idx: idx, item: item };
+    state.match = { idx: idx, item: item, step: 'name', guess: '', ownerName: '', photo: '' };
     var ans = (item.answers && item.answers.length === 3) ? item.answers : null;
     $('matchKwBox').classList.toggle('multi', !!ans);
     $('matchKw').innerHTML = ans ? answersHtml(ans, 'sheet-ans') : ('“' + esc(item.keyword) + '”');
@@ -2160,13 +2472,16 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       } else { dh.hidden = true; dh.textContent = ''; }
     } else { dh.hidden = true; dh.textContent = ''; }
     $('matchBody').hidden = false;
-    $('matchSuccess').hidden = true;
+    $('matchPhoto').hidden = true;
+    resetPhotoStep();
     $('matchModal').hidden = false;
     document.documentElement.style.overflow = 'hidden';
     setTimeout(function () { try { $('inGuess').focus(); } catch (e) {} }, 120);
   }
   function closeMatch() {
     $('matchModal').hidden = true;
+    if ($('matchPhoto')) $('matchPhoto').hidden = true;
+    if ($('matchBody')) $('matchBody').hidden = false;
     if ($('teamCardModal') && !$('teamCardModal').hidden) { state.match = null; return; }
     document.documentElement.style.overflow = '';
     state.match = null;
@@ -2185,7 +2500,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     return pl;
   }
   function normalizeVerify(r) {
-    if (r && r.ok && r.correct) return { correct: true, name: r.name, claims: r.claims, maxClaims: r.maxClaims };
+    if (r && r.ok && r.correct) {
+      return { correct: true, needPhoto: !!r.needPhoto, already: !!r.already, name: r.name, claims: r.claims, maxClaims: r.maxClaims,
+               photo: r.photo || '', photoId: r.photoId || '' };
+    }
     if (r && r.ok && r.closed) return { correct: false, closed: true, error: r.error || ('이미 ' + limitClosedLabel() + '된 칸이에요') };
     if (r && r.ok) return { correct: false };
     return { correct: false, error: (r && r.error) || '확인하지 못했어요. 다시 시도해 주세요' };
@@ -2225,16 +2543,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       setBusy($('btnMatchOk'), false);
       if (r.empty) return;
       if (r.correct) {
-        $('matchBody').hidden = true;
-        $('matchSuccess').hidden = false;
-        $('successText').textContent = '정답! ' + r.name + '님';
-        var cans = (cur.item.answers && cur.item.answers.length === 3) ? cur.item.answers : null;
-        $('successSub').textContent = cans ? ('1. ' + cans[0] + ' … 세 문답의 주인이에요') : ('“' + cur.item.keyword + '”의 주인이에요');
-        setTimeout(function () {
-          if (!state.match || state.match.item.id !== cur.item.id) return;
-          closeMatch();
-          applyMatch(cur.item, r.name);
-        }, 760);
+        /* v1.4.5 · 이름을 맞히면 곧바로 인정하지 않고 인증 사진 단계로 (사진 필수) */
+        cur.guess = guess;
+        showPhotoStep(r.name || '');
       } else if (r.closed) {
         /* 이미 선착순 정원이 맞힌 칸 — 안내 후 자동으로 다른 키워드로 교체 */
         guessErr(r.error || ('이미 ' + limitClosedLabel() + '된 칸이에요'));
@@ -2263,10 +2574,130 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     });
   }
 
-  function applyMatch(item, ownerName) {
+  /* ────────────────  v1.4.5 · 인증 사진 단계 (이름을 맞힌 뒤 반드시 올려야 인정)  ──────────────── */
+  function photoErr(msg) {
+    var el = $('photoError');
+    if (!el) return;
+    if (msg) { el.textContent = msg; el.hidden = false; } else { el.hidden = true; el.textContent = ''; }
+  }
+  function resetPhotoStep() {
+    var cur = state.match;
+    if (cur) cur.photo = '';
+    if ($('photoPreview')) $('photoPreview').removeAttribute('src');
+    if ($('photoPreviewWrap')) $('photoPreviewWrap').hidden = true;
+    if ($('photoPickBtns')) $('photoPickBtns').hidden = false;
+    var ok = $('btnPhotoOk');
+    if (ok) { if (ok.dataset.orig) { ok.innerHTML = ok.dataset.orig; delete ok.dataset.orig; } ok.disabled = true; }
+    if ($('filePhotoCamera')) $('filePhotoCamera').value = '';
+    if ($('filePhotoAlbum')) $('filePhotoAlbum').value = '';
+    photoErr(null);
+  }
+  function showPhotoStep(ownerName) {
+    var cur = state.match;
+    if (!cur) return;
+    cur.step = 'photo';
+    cur.ownerName = ownerName || '';
+    $('matchBody').hidden = true;
+    $('matchPhoto').hidden = false;
+    $('photoOwnerName').textContent = ownerName || '';
+    resetPhotoStep();
+    var sh = $('matchModal').querySelector('.sheet');
+    if (sh) sh.scrollTop = 0;
+    setTimeout(function () { try { $('btnPhotoAlbum').focus(); } catch (e) {} }, 80);
+  }
+  function handlePhotoFile(file) {
+    var cur = state.match;
+    if (!cur || !file) return;
+    if (file.type && !/^image\//.test(file.type)) { photoErr('사진 파일을 골라 주세요'); return; }
+    photoErr(null);
+    var ok = $('btnPhotoOk');
+    ok.disabled = true;
+    if (!ok.dataset.orig) ok.dataset.orig = ok.innerHTML;
+    ok.textContent = '사진 준비 중…';
+    var url = '';
+    try { url = URL.createObjectURL(file); } catch (e) { url = ''; }
+    var img = new Image();
+    img.onload = function () {
+      try { if (url) URL.revokeObjectURL(url); } catch (e) {}
+      if (state.match !== cur) return;
+      var data = '';
+      try { data = buildFramedPhoto(img); } catch (e) { data = ''; }
+      if (ok.dataset.orig) { ok.innerHTML = ok.dataset.orig; delete ok.dataset.orig; }
+      if (!data) {
+        ok.disabled = true;
+        photoErr('사진을 준비하지 못했어요. 다른 사진으로 다시 시도해 주세요');
+        return;
+      }
+      cur.photo = data;
+      $('photoPreview').src = data;
+      $('photoPreviewWrap').hidden = false;
+      $('photoPickBtns').hidden = true;
+      ok.disabled = false;
+      photoErr(null);
+    };
+    img.onerror = function () {
+      try { if (url) URL.revokeObjectURL(url); } catch (e) {}
+      if (state.match !== cur) return;
+      if (ok.dataset.orig) { ok.innerHTML = ok.dataset.orig; delete ok.dataset.orig; }
+      ok.disabled = true;
+      photoErr('이 사진은 열 수 없어요. 다른 사진을 골라 주세요');
+    };
+    if (!url) { img.onerror(); return; }
+    img.src = url;
+  }
+  var photoBusy = false;
+  function submitPhoto() {
+    var cur = state.match;
+    if (!cur || cur.step !== 'photo' || photoBusy) return;
+    if (!cur.photo) { photoErr('인증 사진을 먼저 올려 주세요'); return; }
+    photoBusy = true;
+    setBusy($('btnPhotoOk'), true, '인증하는 중…');
+    var pl = verifyPayload(cur.item, cur.guess || '');
+    pl.photo = cur.photo;
+    apiCall('verifyMatch', pl, 'POST').then(normalizeVerify).then(function (r) {
+      photoBusy = false;
+      setBusy($('btnPhotoOk'), false);
+      if (state.match !== cur) return;
+      if (r.correct && !r.needPhoto) {
+        /* 새 서버(v1.4): r.photo(드라이브 링크)·photoId · 예전 서버: 응답에 사진이 없어 올린 사진을 그대로 쓴다 */
+        var photo = r.photo || cur.photo;
+        var photoId = r.photoId || '';
+        closeMatch();
+        applyMatch(cur.item, r.name, { photo: photo, photoId: photoId });
+        return;
+      }
+      if (r.closed) {
+        photoErr(r.error || ('이미 ' + limitClosedLabel() + '된 칸이에요'));
+        var cid = cur.item.id, bd = state.board;
+        if (bd) {
+          bd.items.forEach(function (it) { if (it.id === cid) it.closed = true; });
+          lsSet(boardKey(), bd);
+        }
+        setTimeout(function () {
+          photoBusy = false;
+          if (state.match && state.match.item && state.match.item.id === cid) closeMatch();
+          renderBoard();
+          showToast(limitClosedLabel() + '! 다른 키워드로 바꿔 볼게요', 'warn');
+          replaceClosedCells();
+        }, 1200);
+        return;
+      }
+      if (r.needPhoto) { photoErr('인증 사진이 서버에 전달되지 않았어요. 다시 시도해 주세요'); return; }
+      photoErr(r.error || '인증 사진을 올리지 못했어요. 다시 시도해 주세요');
+    }).catch(function () {
+      photoBusy = false;
+      setBusy($('btnPhotoOk'), false);
+      photoErr('연결에 실패했어요. 다시 시도해 주세요');
+    });
+  }
+
+  function applyMatch(item, ownerName, extra) {
     var b = state.board;
     if (!b || b.matched[item.id]) return;
+    extra = extra || {};
     b.matched[item.id] = { name: ownerName, at: kstNowStr() };
+    if (extra.photo) b.matched[item.id].photo = extra.photo;
+    if (extra.photoId) b.matched[item.id].photoId = extra.photoId;
     lsSet(boardKey(), b);
 
     var flags = b.items.map(function (it) { return !!b.matched[it.id]; });
@@ -2715,6 +3146,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     }
 
     renderTeamSummary(d);
+    renderAdminPhotos(d);
 
     /* 빙고 순위 */
     var ach = d.achievers || [];
@@ -2793,6 +3225,66 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         : '<span class="team-empty">모두 재료가 배정됐어요 🎉</span>') +
       '</div></div>';
     $('teamUnassigned').innerHTML = uh;
+  }
+
+  /* ────────────────  v1.4.5 · 진행자 보드 인증 사진 모아보기  ──────────────── */
+  var adminPhotos = [];
+  function renderAdminPhotos(d) {
+    adminPhotos = d.photos || [];
+    var cnt = $('photoCount');
+    if (cnt) cnt.textContent = adminPhotos.length + '장';
+    var fl = $('photoFolderLine');
+    if (fl) {
+      if (d.photoFolderUrl) {
+        fl.hidden = false;
+        fl.innerHTML = '📁 인증 사진 원본 폴더 · <a href="' + esc(d.photoFolderUrl) + '" target="_blank" rel="noopener">드라이브에서 열기</a>';
+      } else { fl.hidden = true; fl.innerHTML = ''; }
+    }
+    var grid = $('photoGrid');
+    if (!grid) return;
+    if (!adminPhotos.length) {
+      grid.innerHTML = '<div class="empty">아직 인증 사진이 없어요.<br>참가자가 이름을 맞히고 인증 사진을 올리면 여기에 모여요.</div>';
+      return;
+    }
+    var h = '';
+    adminPhotos.forEach(function (p, i) {
+      var src = photoDisplayUrl(p.photo, p.photoId);
+      var who = (p.claimantName || '참가자') + ' → ' + (p.targetName || '?');
+      var t = String(p.claimedAt || '').trim();
+      var when = t.length >= 16 ? (t.substring(5, 10) + ' ' + t.substring(11, 16)) : t;
+      h += '<button type="button" class="photo-card" data-pidx="' + i + '" aria-label="' + esc(who) + ' 인증 사진 크게 보기">' +
+        (src ? '<img src="' + esc(src) + '" alt="' + esc(who) + ' 인증 사진" loading="lazy">' : '') +
+        '<span class="photo-cap">' + esc(who) + (when ? ' · ' + esc(when) : '') + '</span></button>';
+    });
+    grid.innerHTML = h;
+    Array.prototype.forEach.call(grid.querySelectorAll('.photo-card'), function (card) {
+      var im = card.querySelector('img');
+      if (im) im.addEventListener('error', function () { card.classList.add('noimg'); });
+    });
+  }
+  function openPhotoModal(i) {
+    var p = adminPhotos[i];
+    if (!p) return;
+    var src = photoDisplayUrl(p.photo, p.photoId);
+    var lk = photoLinkUrl(p.photo, p.photoId);
+    $('photoModalImg').src = src || '';
+    $('photoModalCap').textContent = (p.claimantName || '참가자') + ' 님이 ' + (p.targetName || '?') + ' 님을 찾음';
+    var t = String(p.claimedAt || '').trim();
+    $('photoModalSub').textContent = t ? ('찾은 시각 ' + (t.length >= 16 ? t.substring(5, 16) : t)) : '';
+    var lkel = $('photoModalLink');
+    if (lkel) {
+      if (lk) { lkel.href = lk; lkel.hidden = false; } else { lkel.hidden = true; lkel.removeAttribute('href'); }
+    }
+    $('photoModal').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function closePhotoModal() {
+    var pm = $('photoModal');
+    if (!pm || pm.hidden) return;
+    pm.hidden = true;
+    if (($('matchModal') && !$('matchModal').hidden) || ($('teamCardModal') && !$('teamCardModal').hidden) ||
+        ($('cellDetailModal') && !$('cellDetailModal').hidden) || ($('confirmModal') && !$('confirmModal').hidden)) return;
+    document.documentElement.style.overflow = '';
   }
 
   function fillAdminForms(d) {
@@ -2880,6 +3372,43 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     $('btnMatchOk').addEventListener('click', submitGuess);
     $('inGuess').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitGuess(); } });
     $('matchModal').addEventListener('click', function (e) { if (e.target === $('matchModal')) closeMatch(); });
+
+    /* v1.4.5 · 인증 사진 단계 */
+    $('btnPhotoCamera').addEventListener('click', function () { try { $('filePhotoCamera').click(); } catch (e) {} });
+    $('btnPhotoAlbum').addEventListener('click', function () { try { $('filePhotoAlbum').click(); } catch (e) {} });
+    $('btnPhotoRepick').addEventListener('click', function () {
+      var cur = state.match;
+      if (cur) cur.photo = '';
+      $('photoPreviewWrap').hidden = true;
+      $('photoPreview').removeAttribute('src');
+      $('photoPickBtns').hidden = false;
+      $('btnPhotoOk').disabled = true;
+      photoErr(null);
+      try { $('filePhotoAlbum').click(); } catch (e) {}
+    });
+    $('filePhotoCamera').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      try { e.target.value = ''; } catch (er) {}
+      handlePhotoFile(f);
+    });
+    $('filePhotoAlbum').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      try { e.target.value = ''; } catch (er) {}
+      handlePhotoFile(f);
+    });
+    $('btnPhotoOk').addEventListener('click', submitPhoto);
+    $('btnPhotoCancel').addEventListener('click', closeMatch);
+
+    /* v1.4.5 · 진행자 보드 인증 사진 모아보기 */
+    $('photoGrid').addEventListener('click', function (e) {
+      var card = e.target.closest ? e.target.closest('.photo-card') : null;
+      if (!card) return;
+      openPhotoModal(Number(card.getAttribute('data-pidx')));
+    });
+    $('btnPhotoModalClose').addEventListener('click', closePhotoModal);
+    $('photoDialog').addEventListener('click', function (e) { e.stopPropagation(); });
+    $('photoModal').addEventListener('click', function (e) { if (e.target === $('photoModal')) closePhotoModal(); });
+
     $('btnCellDetailClose').addEventListener('click', closeCellDetail);
     $('cellDetailDialog').addEventListener('click', function (e) { e.stopPropagation(); });
     $('cellDetailModal').addEventListener('click', function (e) { if (e.target === $('cellDetailModal')) closeCellDetail(); });
@@ -2888,6 +3417,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         if (!$('matchModal').hidden) closeMatch();
         if (!$('teamCardModal').hidden) closeTeamCard();
         if (!$('cellDetailModal').hidden) closeCellDetail();
+        if (!$('photoModal').hidden) closePhotoModal();
         if (!$('confirmModal').hidden) closeConfirm();
       }
     });
