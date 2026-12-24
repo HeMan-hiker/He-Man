@@ -430,6 +430,30 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .team-card-dialog h3{font-size:40px;font-weight:900;letter-spacing:-.045em;line-height:1.15;margin:12px 0 18px;color:var(--fd-ink,#6B4E00);word-break:keep-all;text-wrap:balance}
 .team-card-dialog .btn{height:52px;font-size:16px}
 
+/* v1.4.4 · 찾은 칸 상세 팝업 — 찾은 칸을 탭하면 그 칸만 크게 확대 */
+.cell-detail-dialog{position:relative;width:calc(100% - 32px);max-width:390px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;margin:auto;background:linear-gradient(180deg,#FFFFFF 0%,#EEF8F1 100%);border:2px solid var(--green-bright);border-radius:28px;padding:24px 18px 22px;text-align:center;box-shadow:0 24px 60px rgba(8,36,62,.4), inset 0 5px 0 var(--green);animation:cardPop .34s cubic-bezier(.2,1.35,.3,1)}
+.cell-detail-dialog.in-line{background:linear-gradient(180deg,#FFFEF6 0%,#FFF3C4 100%);border-color:var(--gold);box-shadow:0 24px 60px rgba(8,36,62,.4), inset 0 5px 0 var(--gold), 0 0 0 4px rgba(242,183,5,.35)}
+.cell-detail-close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#FFFFFF;color:var(--ink);font-size:17px;font-weight:900;display:grid;place-items:center;cursor:pointer;line-height:1;box-shadow:0 4px 10px -4px rgba(8,36,62,.28);z-index:3}
+.cell-detail-close:active{transform:scale(.94)}
+.cell-detail-check{width:48px;height:48px;border-radius:50%;margin:2px auto 8px;background:linear-gradient(180deg,var(--green-bright),var(--green));color:#FFF7E8;font-size:23px;font-weight:900;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(31,94,47,.6)}
+.cell-detail-dialog.in-line .cell-detail-check{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#5A3E00;box-shadow:0 6px 14px -6px rgba(154,106,0,.55)}
+.cell-detail-kicker{margin:0;font-size:11px;font-weight:900;letter-spacing:.2em;color:var(--green)}
+.cell-detail-dialog.in-line .cell-detail-kicker{color:var(--gold-ink)}
+.cell-detail-owner{margin:3px 0 0;font-size:31px;font-weight:900;letter-spacing:-.04em;line-height:1.2;color:var(--green-deep);word-break:keep-all}
+.cell-detail-dialog.in-line .cell-detail-owner{color:#6B4E00}
+.cell-detail-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:9px 0 0}
+.cell-detail-badge{font-size:12px;font-weight:800;border-radius:999px;padding:4px 11px;background:var(--green);color:#FFF7E8;letter-spacing:-.01em}
+.cell-detail-dialog.in-line .cell-detail-badge{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#5A3E00}
+.cell-detail-time{font-size:12.5px;font-weight:700;color:var(--ink-mute);border-radius:999px;padding:4px 11px;background:rgba(255,255,255,.75);border:1px solid var(--line)}
+.cell-detail-qa{display:flex;flex-direction:column;gap:9px;margin-top:16px;text-align:left}
+.cell-detail-row{background:#FFFFFF;border:1.5px solid #D3E9D9;border-radius:16px;padding:10px 14px 12px;box-shadow:0 6px 12px -10px rgba(20,80,120,.4)}
+.cell-detail-dialog.in-line .cell-detail-row{border-color:#F0D88E}
+.cell-detail-q{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:13px;font-weight:800;letter-spacing:-.01em;color:var(--green)}
+.cell-detail-dialog.in-line .cell-detail-q{color:var(--gold-ink)}
+.cell-detail-q b{flex:none;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--green);color:#FFF7E8;font-size:11.5px;font-weight:900}
+.cell-detail-dialog.in-line .cell-detail-q b{background:var(--gold);color:#5A3E00}
+.cell-detail-a{margin:0;font-size:21px;font-weight:900;line-height:1.36;letter-spacing:-.025em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+
 @media (min-width:560px){
   .modal-backdrop{align-items:center;padding:20px}
   .sheet{border-radius:26px}
@@ -839,7 +863,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
             </div>
           </details>
         </section>
-        <p class="view-foot">santa-bingo v1.4.3 · <span id="admMode">데모 모드</span></p>
+        <p class="view-foot">santa-bingo v1.4.4 · <span id="admMode">데모 모드</span></p>
       </div>
     </section>
   </main>
@@ -876,6 +900,18 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     <div class="team-card-big-art"><img id="teamCardImg" alt="" width="252" height="252" src="assets/team-1-kongnamul.webp"></div>
     <h3 id="teamCardTitle">콩나물</h3>
     <button type="button" class="btn btn-green" id="btnTeamCardOk">확인</button>
+  </div>
+</div>
+
+<!-- ══════════════ 찾은 칸 상세 팝업 (v1.4.4) ══════════════ -->
+<div class="modal-backdrop center" id="cellDetailModal" hidden>
+  <div class="cell-detail-dialog" id="cellDetailDialog" role="dialog" aria-modal="true" aria-labelledby="cellDetailOwner" tabindex="-1">
+    <button type="button" class="cell-detail-close" id="btnCellDetailClose" aria-label="닫기">✕</button>
+    <div class="cell-detail-check" aria-hidden="true">✓</div>
+    <p class="cell-detail-kicker">찾은 칸</p>
+    <p class="cell-detail-owner" id="cellDetailOwner"></p>
+    <div class="cell-detail-badges" id="cellDetailBadges"></div>
+    <div class="cell-detail-qa" id="cellDetailQa"></div>
   </div>
 </div>
 
@@ -2048,13 +2084,60 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     }
   }
 
+  /* v1.4.4 · 찾은 칸 상세 팝업 — 찾은 칸을 탭하면 질문·답 3개와 주인 이름·찾은 시각을 크게 보여 준다 */
+  var CELL_QLABELS = ['취미', '2026년 가장 잘 한 일', '2027 목표'];
+  function openCellDetail(idx) {
+    var b = state.board;
+    if (!b) return;
+    var item = b.items[idx];
+    var m = item && b.matched ? b.matched[item.id] : null;
+    if (!item || !m) return;
+    var flags = b.items.map(function (it) { return !!b.matched[it.id]; });
+    var inLine = !!computeLines(flags).inLine[idx];
+    var dlg = $('cellDetailDialog');
+    dlg.classList.toggle('in-line', inLine);
+    $('cellDetailOwner').textContent = (m.name || '') + ' 님';
+    var badges = '';
+    if (inLine) badges += '<span class="cell-detail-badge">★ 빙고 줄 포함</span>';
+    if (m.at) {
+      var t = String(m.at);
+      if (t.length >= 16) t = t.substring(5, 16);
+      badges += '<span class="cell-detail-time">찾은 시각 ' + esc(t) + '</span>';
+    }
+    $('cellDetailBadges').innerHTML = badges;
+    $('cellDetailBadges').hidden = !badges;
+    var ans = (item.answers && item.answers.length === 3) ? item.answers : null;
+    var html = '';
+    if (ans) {
+      for (var i = 0; i < 3; i++) {
+        html += '<div class="cell-detail-row"><p class="cell-detail-q"><b>' + (i + 1) + '</b><span>' + CELL_QLABELS[i] + '</span></p>' +
+                '<p class="cell-detail-a">' + esc(ans[i] || '') + '</p></div>';
+      }
+    } else {
+      html = '<div class="cell-detail-row"><p class="cell-detail-q"><b>✦</b><span>키워드</span></p>' +
+             '<p class="cell-detail-a">' + esc(item.keyword || '') + '</p></div>';
+    }
+    $('cellDetailQa').innerHTML = html;
+    $('cellDetailModal').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    dlg.scrollTop = 0;
+    setTimeout(function () { try { $('btnCellDetailClose').focus(); } catch (e) {} }, 60);
+  }
+  function closeCellDetail() {
+    var dlg = $('cellDetailModal');
+    if (!dlg || dlg.hidden) return;
+    dlg.hidden = true;
+    if (($('matchModal') && !$('matchModal').hidden) || ($('teamCardModal') && !$('teamCardModal').hidden) || ($('confirmModal') && !$('confirmModal').hidden)) return;
+    document.documentElement.style.overflow = '';
+  }
+
   function openMatch(idx) {
     var b = state.board;
     if (!b) return;
     var item = b.items[idx];
     if (!item) return;
     if (b.matched[item.id]) {
-      showToast('이미 찾은 칸이에요 · ' + b.matched[item.id].name + '님');
+      openCellDetail(idx);
       return;
     }
     if (item.closed) {
@@ -2797,10 +2880,14 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     $('btnMatchOk').addEventListener('click', submitGuess);
     $('inGuess').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitGuess(); } });
     $('matchModal').addEventListener('click', function (e) { if (e.target === $('matchModal')) closeMatch(); });
+    $('btnCellDetailClose').addEventListener('click', closeCellDetail);
+    $('cellDetailDialog').addEventListener('click', function (e) { e.stopPropagation(); });
+    $('cellDetailModal').addEventListener('click', function (e) { if (e.target === $('cellDetailModal')) closeCellDetail(); });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!$('matchModal').hidden) closeMatch();
         if (!$('teamCardModal').hidden) closeTeamCard();
+        if (!$('cellDetailModal').hidden) closeCellDetail();
         if (!$('confirmModal').hidden) closeConfirm();
       }
     });

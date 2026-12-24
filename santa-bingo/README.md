@@ -1,4 +1,4 @@
-# 🎅 산타 프로젝트 빙고 (santa-bingo) · v1.4.3
+# 🎅 산타 프로젝트 빙고 (santa-bingo) · v1.4.4
 
 25명 규모 오프라인 모임용 **실시간 모바일 3×3 아이스브레이킹 빙고** 웹앱.
 
@@ -7,6 +7,21 @@
 - 채워진 데모 체험: https://heman-hiker.github.io/He-Man/santa-bingo/?demo=1
 - 데모 진행자 보드(팀 배정 현황 샘플): https://heman-hiker.github.io/He-Man/santa-bingo/?demo=1&admin=1
 - 구글 시트 DB: `산타 프로젝트 빙고 DB` — https://docs.google.com/spreadsheets/d/1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc/edit
+
+## v1.4.4 변경점 (2026-12-24) — 찾은 칸 탭 → 칸 상세 팝업
+
+이미 찾은(맞힌) 칸을 탭하면 토스트(`이미 찾은 칸이에요 · ○○님`) 대신 **그 칸 하나를 크게 확대한 상세 팝업**을 보여 줍니다. 화면 코드(`index.html`)만 변경 · 서버 `apps-script.js`(v1.3)와 시트 스키마는 그대로입니다.
+
+- **찾은 칸 상세 팝업**
+  - 주인 이름(`○○ 님`)을 크게, 찾은 시각(`찾은 시각 12-24 14:24`, `matched.at` 있으면) 표시
+  - 칸에 적힌 질문 3개와 답 3개를 라벨과 함께 큼직하게: `1. 취미` · `2. 2026년 가장 잘 한 일` · `3. 2027 목표` (문답이 없는 예전 칸은 키워드로 표시)
+  - 빙고 줄에 포함된 칸이면 골드 테마 + `★ 빙고 줄 포함` 배지, 그 외 찾은 칸은 그린 테마
+  - 카드 내용이 길면 카드 내부 스크롤(`max-height:88vh`)
+- **닫기**: 오른쪽 상단 원형 `✕` 버튼(`aria-label="닫기"`), 카드 바깥(어두운 배경) 탭, `ESC` 키 — 모두 빙고판으로 복귀 (카드 내부 탭은 닫히지 않음)
+- **접근성**: 팝업 `role="dialog"` · `aria-modal="true"` · `aria-labelledby="cellDetailOwner"`
+- 아직 안 찾은 칸(정답 입력 모달) · 선착순 마감 칸(`closed`)의 기존 동작은 그대로
+- `?demo=1` 데모의 찾은 칸 4개(빙고 줄 포함 3개 + 일반 1개)에서도 동일하게 동작
+- 스크린샷: `downloads/santa-bingo-v1.4.4-cell-detail-inline.png` · `downloads/santa-bingo-v1.4.4-cell-detail-matched.png`
 
 ## v1.4.3 변경점 (2026-12-24) — 블라인드 입장 '산타 체크인' + 공개(reveal) 버튼
 
