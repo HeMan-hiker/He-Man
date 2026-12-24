@@ -1,7 +1,11 @@
 /**
  * ============================================================================
- *  🎅 산타 프로젝트 빙고 DB API  v1.5
+ *  🎅 산타 프로젝트 빙고 DB API  v1.6
  *  Google Apps Script 웹앱 (doGet / doPost)
+ *  v1.6 · 자기소개 30초 타이머 — 빙고 전 참가자 자기소개용 서버 시계.
+ *         participants 등록 순서대로 talk(introDuration초) → gap(introGap초 카운트다운) → 다음 사람 … 마지막 뒤 자동 done.
+ *         진행자 액션 introStart · introNext · introPrev · introPause · introResume · introStop · introSetIndex · introReset (pin 필수).
+ *         ping·board·adminData 응답에 intro 객체 추가(기존 필드는 그대로).
  *  v1.5 · config.presetTeams — 단체 인원 이름만 미리 적어 두면 체크인(register) · 팀 공개(assignTeam) 때
  *         그 사람의 H열(team)에 같은 조를 자동 배정한다 (H열에 이미 적힌 팀은 절대 덮어쓰지 않음).
  * ----------------------------------------------------------------------------
@@ -41,6 +45,12 @@
  *        - epoch     : 초기화 세대 번호 (resetAll 때마다 +1)
  *        - maxClaims : 한 사람의 키워드가 정답으로 인정되는 최대 인원 (기본 6 · 0 = 제한 없음 · 1~50)
  *        - teamCount : v1.3 팀(조) 수 (기본 5 · 2~10 · 시트에서 바꿀 수 있음)
+ *        - introEnabled : v1.6 자기소개 타이머 사용 (기본 1 · 0 이면 참가자 위젯 숨김)
+ *        - introDuration : v1.6 자기소개 시간 초 (기본 30 · 3~180)
+ *        - introGap : v1.6 다음 사람 준비 카운트다운 초 (기본 3 · 1~20)
+ *        - introStatus / introIndex / introPhase / introPhaseStart / introPausedRemainMs : v1.6 타이머 런타임 상태 (서버가 자동 관리)
+ *            · introStatus = idle | running | paused | done · introIndex = 1부터 · introPhase = talk | gap
+ *            · introPhaseStart = 현재 단계 시작 시각(ms:로 시작하는 epoch ms) · introPausedRemainMs = 일시정지 시 남은 ms
  *        - presetTeams : v1.5 단체 인원 자동 팀 배정 명단 (기본 "" = 사용 안 함 · 재배포 없이 시트에서 고칠 수 있음)
  *            · 이름:조      예) 김민수:3, 이서연:3, 박지은:3   /   김민수=3   /   김민수: 당근
  *            · 조: 이름들   예) 3: 김민수, 이서연, 박지은   /   당근: 김민수, 이서연   (1=콩나물 2=시금치 3=당근 4=느타리버섯 5=애호박 · "3조"·"당근조" 도 가능)
@@ -68,7 +78,17 @@
  *    POST reportBingo {id?, name, lines}         빙고 줄 수 기록 · 목표 첫 달성 시각 저장
  *    POST setStatus   {pin, status}              collecting ↔ playing
  *    POST resetAll    {pin}                      참가자·빙고·정답 인정 기록 전체 삭제 (설정은 유지)
- *    POST saveConfig  {pin, title?, subtitle?, hintsText?, goalLines?, maxClaims?, adminPin?, presetTeams?}
+ *    POST saveConfig  {pin, title?, subtitle?, hintsText?, goalLines?, maxClaims?, adminPin?, presetTeams?, introDuration?, introGap?, introEnabled?}
+ *    POST introStart {pin[, index?, restart?]}  v1.6 자기소개 시작 (idle·done → index(기본 1)부터 · paused → 재개 · running → 그대로)
+ *    POST introNext  {pin}                      다음 사람 talk 로 (gap 중이면 그 사람 talk 바로 · 마지막 뒤에는 done)
+ *    POST introPrev  {pin}                      이전 사람 talk 로 (1이면 1번 머리로)
+ *    POST introPause {pin}                      일시정지 (남은 시간 보존)
+ *    POST introResume {pin}                     이어서 재개
+ *    POST introStop  {pin}                      종료 (introStatus=done → 참가자 위젯 사라짐)
+ *    POST introSetIndex {pin, index}            지정한 순번 talk 로 이동(진행 중)
+ *    POST introReset {pin}                      상태 완전 초기화(idle · index 0)
+ *      · 위 intro 액션들은 모두 {ok:true, intro:{…}} 로 현재 intro 상태를 돌려준다.
+ *    공개 intro 객체: {enabled, status, phase, index, total, id, name(현재 발표자), nextName, remainMs, duration, gap, serverNowMs}
  *
  *  [정답 확인 방식]
  *    board 는 이름 대신 해시(h = SHA-256(nameSalt + "|" + 정규화한 이름))만 내려줍니다.
@@ -79,7 +99,7 @@
  */
 
 var SPREADSHEET_ID = "1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc";
-var API_VERSION = "1.5";
+var API_VERSION = "1.6";
 var TZ = "Asia/Seoul";
 
 var SHEETS = {
@@ -125,8 +145,21 @@ var DEFAULT_CONFIG = {
   adminPin: "1225",
   nameSalt: "",
   epoch: "1",
-  presetTeams: ""   /* v1.5 단체 인원 자동 팀 배정 명단 (비어 있으면 기존 랜덤 배정 그대로) */
+  presetTeams: "",  /* v1.5 단체 인원 자동 팀 배정 명단 (비어 있으면 기존 랜덤 배정 그대로) */
+  /* v1.6 자기소개 타이머 */
+  introEnabled: "1",
+  introDuration: "30",
+  introGap: "3",
+  introStatus: "idle",
+  introIndex: "0",
+  introPhase: "talk",
+  introPhaseStart: "0",
+  introPausedRemainMs: "0"
 };
+
+var INTRO_DURATION_DEFAULT = 30, INTRO_DURATION_MIN = 3, INTRO_DURATION_MAX = 180;
+var INTRO_GAP_DEFAULT = 3, INTRO_GAP_MIN = 1, INTRO_GAP_MAX = 20;
+var INTRO_MS_PREFIX = "ms:";   /* epoch ms 를 시트에서 숫자로 변환되지 않게 문자열로 적는다 */
 
 var NAME_MAX = 20;      // 이름 최대 글자 수(코드 포인트 기준)
 var KEYWORD_MAX = 30;   // 키워드 최대 글자 수 (예전 1칸 방식 호환)
@@ -194,6 +227,14 @@ function route_(action, b, readOnly) {
     case "setStatus":    return actSetStatus_(b);
     case "resetAll":     return actResetAll_(b);
     case "saveConfig":   return actSaveConfig_(b);
+    case "introStart":   return actIntroStart_(b);
+    case "introNext":    return actIntroNext_(b);
+    case "introPrev":    return actIntroPrev_(b);
+    case "introPause":   return actIntroPause_(b);
+    case "introResume":  return actIntroResume_(b);
+    case "introStop":    return actIntroStop_(b);
+    case "introSetIndex": return actIntroSetIndex_(b);
+    case "introReset":   return actIntroReset_(b);
     default:
       return { ok: false, error: "unknown action: " + action, code: "action" };
   }
@@ -218,6 +259,8 @@ function actPing_(id) {
       if (list[i].id === sid) { res.team = parseInt(list[i].team, 10) || 0; break; }
     }
   }
+  /* v1.6 자기소개 타이머 — 조회 시점 기준으로 자동 전이(talk→gap→다음 사람→done)를 반영해 내려준다 */
+  res.intro = introPayload_(cfg, list, nowMs_());
   return res;
 }
 
@@ -239,7 +282,8 @@ function actBoard_(id) {
     title: cfg.title, subtitle: cfg.subtitle, hints: hintsParse_(cfg.hints), epoch: cfg.epoch,
     maxClaims: cfg.maxClaims, closed: closedIds_(counts, cfg.maxClaims),
     teamCount: cfg.teamCount, teamMinOpened: TEAM_MIN_OPENED, team: myTeam,
-    salt: cfg.nameSalt, items: items, serverTime: nowStr_()
+    salt: cfg.nameSalt, items: items, serverTime: nowStr_(),
+    intro: introPayload_(cfg, list, nowMs_())
   };
 }
 
@@ -336,6 +380,253 @@ function buildTeamSummary_(list, tc) {
     teamCount: tc, minOpened: TEAM_MIN_OPENED, teams: teams, unassigned: unassigned,
     assignedCount: assigned, unassignedCount: unassigned.length
   };
+}
+
+/* ─────────────────────────  v1.6 · 자기소개 30초 타이머  ───────────────────────── */
+/*
+ * 상태 기계 (config 시트의 intro* 키에 저장)
+ *   idle  ──introStart──▶ running talk(index) ──(introDuration초 경과)──▶ gap(index+1) ──(introGap초 경과)──▶ talk(index+1) …
+ *   마지막 사람 talk 가 끝나면 자동 done.  paused 는 남은 시간(introPausedRemainMs)을 얼려 두고 introResume 에서 이어 간다.
+ *   gap 단계의 index 는 「곧 시작할 다음 사람」 1-based 번호다 (talk 단계의 index 는 지금 말하는 사람).
+ *   시간은 모두 서버 epoch ms(Date.now) — 참가자 폰은 serverNowMs 로 기기 시계 오차를 보정한다.
+ */
+
+function introMs_(v) {
+  var n = parseInt(String(v == null ? "0" : v).replace(/[^0-9]/g, ""), 10);
+  return (isNaN(n) || n < 0) ? 0 : n;
+}
+
+function introStoreMs_(ms) { return INTRO_MS_PREFIX + String(Math.max(0, Math.round(ms))); }
+
+/* intro 상태를 config 시트에 적는다 (바뀔 때만 호출) */
+function introSave_(st) {
+  var now = nowStr_();
+  setConfigValue_("introStatus", st.status, now);
+  setConfigValue_("introIndex", String(st.index || 0), now);
+  setConfigValue_("introPhase", st.phase === "gap" ? "gap" : "talk", now);
+  setConfigValue_("introPhaseStart", introStoreMs_(st.phaseStart || 0), now);
+  setConfigValue_("introPausedRemainMs", String(Math.max(0, Math.round(st.pausedRemainMs || 0))), now);
+}
+
+/* 상태를 nowMs 기준으로 계산만 한다 (저장 안 함). 이미 지난 단계는 다음 단계로 자동 전이. */
+function introAdvance_(cfg, list, nowMs) {
+  var total = list.length;
+  var st = {
+    status: cfg.intro.status, index: cfg.intro.index, phase: cfg.intro.phase === "gap" ? "gap" : "talk",
+    phaseStart: cfg.intro.phaseStart, pausedRemainMs: cfg.intro.pausedRemainMs
+  };
+  var changed = false;
+  var durMs = cfg.introDuration * 1000, gapMs = cfg.introGap * 1000;
+  if (total <= 0) {
+    if (st.status !== "idle") { st = { status: "idle", index: 0, phase: "talk", phaseStart: 0, pausedRemainMs: 0 }; changed = true; }
+    return { st: st, changed: changed, total: 0, remainMs: 0 };
+  }
+  if (st.status !== "running") {
+    /* paused 면 남은 시간 그대로, idle·done 이면 0 */
+    var frozen = (st.status === "paused") ? Math.min(gapMs > durMs ? gapMs : durMs, Math.max(0, st.pausedRemainMs || 0)) : 0;
+    return { st: st, changed: false, total: total, remainMs: frozen };
+  }
+  if (st.index < 1) { st.index = 1; changed = true; }
+  if (st.index > total) { st.index = total; changed = true; }
+  if (!st.phaseStart) { st.phaseStart = nowMs; changed = true; }
+  var remain = 0;
+  var guard = 0, maxGuard = total * 2 + 6;
+  while (guard++ < maxGuard) {
+    var len = (st.phase === "gap") ? gapMs : durMs;
+    var endAt = st.phaseStart + len;
+    if (nowMs < endAt) { remain = endAt - nowMs; break; }
+    if (st.phase === "talk") {
+      if (st.index >= total) {
+        /* 마지막 사람 talk 종료 → done */
+        st.status = "done"; st.phase = "talk"; st.phaseStart = endAt; st.pausedRemainMs = 0;
+        remain = 0; changed = true; break;
+      }
+      st.phase = "gap"; st.phaseStart = endAt; st.index = st.index + 1; changed = true;
+    } else {
+      st.phase = "talk"; st.phaseStart = endAt; changed = true;
+    }
+  }
+  if (remain < 0) remain = 0;
+  return { st: st, changed: changed, total: total, remainMs: remain };
+}
+
+/* 자동 전이가 있었으면 LockService 안에서 최신 상태를 다시 읽어 저장한다 (조회 요청 경합 보호) */
+function introAdvanceAndSave_(cfg, list, nowMs) {
+  var r = introAdvance_(cfg, list, nowMs);
+  if (!r.changed) return r;
+  var lock = null, locked = false;
+  try { lock = LockService.getScriptLock(); locked = lock.tryLock(4000); } catch (e) { locked = false; }
+  if (!locked) return r;   /* 쓰기 경합 중 — 읽기 결과만 그대로 내려준다(다음 요청이 저장) */
+  try {
+    var cfg2 = readConfig_();
+    var r2 = introAdvance_(cfg2, list, nowMs);
+    if (r2.changed) introSave_(r2.st);
+    return r2;
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+/* 공개용 intro 객체 (ping · board · adminData 공통) */
+function introPayload_(cfg, list, nowMs) {
+  var r = introAdvanceAndSave_(cfg, list, nowMs);
+  var st = r.st, total = r.total;
+  var active = (st.status === "running" || st.status === "paused");
+  var idx = active ? st.index : (st.status === "done" ? total : 0);
+  if (idx < 1 || idx > total) idx = active ? 0 : idx;
+  var cur = (idx >= 1 && idx <= total) ? list[idx - 1] : null;
+  var nxt = (idx >= 1 && idx < total) ? list[idx] : null;
+  return {
+    enabled: cfg.introEnabled !== false,
+    status: st.status,
+    phase: active ? (st.phase === "gap" ? "gap" : "talk") : "",
+    index: idx,
+    total: total,
+    id: (active && cur) ? cur.id : "",
+    name: (active && cur) ? cur.name : "",
+    nextName: (active && nxt) ? nxt.name : "",
+    remainMs: active ? Math.max(0, Math.round(r.remainMs)) : 0,
+    duration: cfg.introDuration,
+    gap: cfg.introGap,
+    serverNowMs: nowMs
+  };
+}
+
+function introPinErr_(b, cfg) {
+  if (String(b.pin == null ? "" : b.pin).trim() !== String(cfg.adminPin)) {
+    return { ok: false, code: "pin", error: "PIN이 맞지 않아요" };
+  }
+  return null;
+}
+
+function introReply_(list, nowMs) {
+  var cfg = readConfig_();
+  return { ok: true, intro: introPayload_(cfg, list, nowMs) };
+}
+
+/* 자기소개 시작 — idle·done 이면 index(기본 1)부터 · paused 면 재개 · running 이면 그대로 · restart:true 면 1번부터 다시 */
+function actIntroStart_(b) {
+  var cfg = readConfig_();
+  var bad = introPinErr_(b, cfg); if (bad) return bad;
+  var list = readParticipants_();
+  if (!list.length) return { ok: false, code: "empty", error: "참가자가 아직 없어요" };
+  var nowMs = nowMs_();
+  var cur = introAdvance_(cfg, list, nowMs);
+  var st = cur.st;
+  var hasIndex = (b.index !== undefined && b.index !== null && b.index !== "");
+  if (st.status === "paused" && !hasIndex && b.restart !== true) return actIntroResume_(b);
+  if (st.status === "running" && !hasIndex && b.restart !== true) return introReply_(list, nowMs);
+  var idx = parseInt(b.index, 10);
+  if (!(idx >= 1 && idx <= list.length)) idx = 1;
+  introSave_({ status: "running", index: idx, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
+  return introReply_(list, nowMs);
+}
+
+/* 다음 사람 talk 로 — gap 중이면 그 사람 talk 바로 시작 · 마지막 사람 다음이면 done */
+function actIntroNext_(b) {
+  var cfg = readConfig_();
+  var bad = introPinErr_(b, cfg); if (bad) return bad;
+  var list = readParticipants_();
+  if (!list.length) return { ok: false, code: "empty", error: "참가자가 아직 없어요" };
+  var nowMs = nowMs_();
+  var cur = introAdvance_(cfg, list, nowMs);
+  var st = cur.st, total = list.length;
+  if (st.status === "idle" || st.status === "done") {
+    introSave_({ status: "running", index: 1, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
+    return introReply_(list, nowMs);
+  }
+  var target = (st.phase === "gap") ? st.index : (st.index + 1);
+  if (target > total) {
+    introSave_({ status: "done", index: total, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
+  } else {
+    if (target < 1) target = 1;
+    introSave_({ status: "running", index: target, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
+  }
+  return introReply_(list, nowMs);
+}
+
+/* 이전 사람 talk 로 (1번이면 1번 머리로) · done 이면 마지막 사람으로 되돌린다 */
+function actIntroPrev_(b) {
+  var cfg = readConfig_();
+  var bad = introPinErr_(b, cfg); if (bad) return bad;
+  var list = readParticipants_();
+  if (!list.length) return { ok: false, code: "empty", error: "참가자가 아직 없어요" };
+  var nowMs = nowMs_();
+  var cur = introAdvance_(cfg, list, nowMs);
+  var st = cur.st, total = list.length;
+  if (st.status === "idle") return introReply_(list, nowMs);
+  var target;
+  if (st.status === "done") target = total;
+  else target = st.index - 1;
+  if (target < 1) target = 1;
+  introSave_({ status: "running", index: target, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
+  return introReply_(list, nowMs);
+}
+
+/* 일시정지 — 지금 단계의 남은 시간을 얼려 둔다 */
+function actIntroPause_(b) {
+  var cfg = readConfig_();
+  var bad = introPinErr_(b, cfg); if (bad) return bad;
+  var list = readParticipants_();
+  var nowMs = nowMs_();
+  var cur = introAdvance_(cfg, list, nowMs);
+  var st = cur.st;
+  if (st.status !== "running") return introReply_(list, nowMs);
+  var len = (st.phase === "gap") ? cfg.introGap * 1000 : cfg.introDuration * 1000;
+  var remain = Math.max(0, Math.min(len, st.phaseStart + len - nowMs));
+  introSave_({ status: "paused", index: st.index, phase: st.phase, phaseStart: st.phaseStart, pausedRemainMs: remain });
+  return introReply_(list, nowMs);
+}
+
+/* 재개 — 얼려 둔 남은 시간부터 이어 간다 */
+function actIntroResume_(b) {
+  var cfg = readConfig_();
+  var bad = introPinErr_(b, cfg); if (bad) return bad;
+  var list = readParticipants_();
+  if (!list.length) return { ok: false, code: "empty", error: "참가자가 아직 없어요" };
+  var nowMs = nowMs_();
+  var cur = introAdvance_(cfg, list, nowMs);
+  var st = cur.st;
+  if (st.status !== "paused") return actIntroStart_(b);
+  var len = (st.phase === "gap") ? cfg.introGap * 1000 : cfg.introDuration * 1000;
+  var remain = Math.max(0, Math.min(len, st.pausedRemainMs || 0));
+  introSave_({ status: "running", index: st.index, phase: st.phase, phaseStart: nowMs - (len - remain), pausedRemainMs: 0 });
+  return introReply_(list, nowMs);
+}
+
+/* 종료 → done (참가자 화면 위젯 사라짐) */
+function actIntroStop_(b) {
+  var cfg = readConfig_();
+  var bad = introPinErr_(b, cfg); if (bad) return bad;
+  var list = readParticipants_();
+  var nowMs = nowMs_();
+  var cur = introAdvance_(cfg, list, nowMs);
+  var st = cur.st;
+  var idx = (st.index >= 1 && st.index <= list.length) ? st.index : list.length;
+  introSave_({ status: "done", index: idx, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
+  return introReply_(list, nowMs);
+}
+
+/* 지정한 순번 talk 로 이동 (idle·done 에서 불러도 그 순번부터 시작) */
+function actIntroSetIndex_(b) {
+  var cfg = readConfig_();
+  var bad = introPinErr_(b, cfg); if (bad) return bad;
+  var list = readParticipants_();
+  if (!list.length) return { ok: false, code: "empty", error: "참가자가 아직 없어요" };
+  var idx = parseInt(b.index, 10);
+  if (!(idx >= 1 && idx <= list.length)) return { ok: false, code: "index", error: "순번은 1~" + list.length + " 사이로 정해 주세요" };
+  var nowMs = nowMs_();
+  introSave_({ status: "running", index: idx, phase: "talk", phaseStart: nowMs, pausedRemainMs: 0 });
+  return introReply_(list, nowMs);
+}
+
+/* 상태 완전 초기화 (idle · index 0) */
+function actIntroReset_(b) {
+  var cfg = readConfig_();
+  var bad = introPinErr_(b, cfg); if (bad) return bad;
+  var nowMs = nowMs_();
+  introSave_({ status: "idle", index: 0, phase: "talk", phaseStart: 0, pausedRemainMs: 0 });
+  return { ok: true, intro: introPayload_(readConfig_(), readParticipants_(), nowMs) };
 }
 
 /* ─────────────────────────  v1.5 · 단체 인원 자동 팀 배정 (presetTeams)  ───────────────────────── */
@@ -737,6 +1028,7 @@ function actAdminData_(pin) {
     epoch: cfg.epoch, participants: participants, achievers: achievers, progress: progress,
     photos: photos, photoFolderUrl: pf.photoFolderUrl, photoFolderId: pf.photoFolderId,
     presetTeams: cfg.presetTeams, presetCount: presetMap.count, presetConflicts: presetConflicts_(presetMap),
+    intro: introPayload_(cfg, list, nowMs_()),
     serverTime: nowStr_()
   };
 }
@@ -780,6 +1072,8 @@ function actResetAll_(b) {
   if (cLast >= 2) csh.getRange(2, 1, cLast - 1, SHEETS.claims.length).clearContent();
   setConfigValue_("epoch", epoch, now);
   setConfigValue_("status", "collecting", now);
+  /* v1.6 자기소개 타이머도 처음 상태로 */
+  introSave_({ status: "idle", index: 0, phase: "talk", phaseStart: 0, pausedRemainMs: 0 });
   return { ok: true, clearedParticipants: nP, clearedBingos: nB, clearedClaims: nC, epoch: epoch, status: "collecting" };
 }
 
@@ -835,6 +1129,22 @@ function actSaveConfig_(b) {
     var ptx = String(b.presetTeams == null ? "" : b.presetTeams).replace(/\r/g, "").trim();
     if (charLen_(ptx) > 5000) return { ok: false, code: "presetTeams_long", error: "presetTeams 는 5000자 이하로 적어 주세요" };
     setConfigValue_("presetTeams", ptx, now); out.presetTeams = ptx;
+  }
+  /* v1.6 · 자기소개 타이머 설정 */
+  if (b.introDuration !== undefined) {
+    var idur = parseInt(b.introDuration, 10);
+    if (isNaN(idur) || idur < INTRO_DURATION_MIN || idur > INTRO_DURATION_MAX) return { ok: false, code: "introDuration", error: "자기소개 시간은 " + INTRO_DURATION_MIN + "~" + INTRO_DURATION_MAX + "초로 정해 주세요" };
+    setConfigValue_("introDuration", String(idur), now); out.introDuration = idur;
+  }
+  if (b.introGap !== undefined) {
+    var igap = parseInt(b.introGap, 10);
+    if (isNaN(igap) || igap < INTRO_GAP_MIN || igap > INTRO_GAP_MAX) return { ok: false, code: "introGap", error: "다음 사람 준비 시간은 " + INTRO_GAP_MIN + "~" + INTRO_GAP_MAX + "초로 정해 주세요" };
+    setConfigValue_("introGap", String(igap), now); out.introGap = igap;
+  }
+  if (b.introEnabled !== undefined) {
+    var ies = String(b.introEnabled).trim().toLowerCase();
+    var ie = (b.introEnabled === true || ies === "1" || ies === "true" || ies === "on") ? "1" : "0";
+    setConfigValue_("introEnabled", ie, now); out.introEnabled = (ie === "1");
   }
   return { ok: true, config: out };
 }
@@ -981,6 +1291,21 @@ function readConfig_() {
   var subtitle = map.subtitle === undefined ? DEFAULT_SUBTITLE : map.subtitle;
   /* 예전 기본 안내 문구(v1.0 · v1.1)는 시트 값을 건드리지 않고 새 문구로 바꿔 내린다 */
   if (LEGACY_SUBTITLES[String(subtitle).trim()]) subtitle = DEFAULT_SUBTITLE;
+  /* v1.6 자기소개 타이머 설정 · 런타임 상태 */
+  var iDur = parseInt(map.introDuration, 10);
+  if (isNaN(iDur) || iDur < INTRO_DURATION_MIN || iDur > INTRO_DURATION_MAX) iDur = INTRO_DURATION_DEFAULT;
+  var iGap = parseInt(map.introGap, 10);
+  if (isNaN(iGap) || iGap < INTRO_GAP_MIN || iGap > INTRO_GAP_MAX) iGap = INTRO_GAP_DEFAULT;
+  var iEnRaw = String(map.introEnabled == null ? "1" : map.introEnabled).trim().toLowerCase();
+  var iStatus = String(map.introStatus == null ? "idle" : map.introStatus).trim();
+  if (iStatus !== "running" && iStatus !== "paused" && iStatus !== "done") iStatus = "idle";
+  var iPhase = String(map.introPhase == null ? "talk" : map.introPhase).trim() === "gap" ? "gap" : "talk";
+  var iIndex = parseInt(String(map.introIndex == null ? "0" : map.introIndex).replace(/[^0-9]/g, ""), 10);
+  if (isNaN(iIndex) || iIndex < 0) iIndex = 0;
+  var iStart = parseInt(String(map.introPhaseStart == null ? "0" : map.introPhaseStart).replace(/[^0-9]/g, ""), 10);
+  if (isNaN(iStart) || iStart < 0) iStart = 0;
+  var iPaused = parseInt(String(map.introPausedRemainMs == null ? "0" : map.introPausedRemainMs).replace(/[^0-9]/g, ""), 10);
+  if (isNaN(iPaused) || iPaused < 0) iPaused = 0;
   return {
     status: map.status === "playing" ? "playing" : "collecting",
     goalLines: goal,
@@ -992,9 +1317,15 @@ function readConfig_() {
     adminPin: String(map.adminPin || DEFAULT_CONFIG.adminPin),
     nameSalt: String(map.nameSalt || ""),
     epoch: String(map.epoch || "1"),
-    presetTeams: String(map.presetTeams == null ? "" : map.presetTeams)
+    presetTeams: String(map.presetTeams == null ? "" : map.presetTeams),
+    introEnabled: !(iEnRaw === "0" || iEnRaw === "false" || iEnRaw === "off"),
+    introDuration: iDur,
+    introGap: iGap,
+    intro: { status: iStatus, index: iIndex, phase: iPhase, phaseStart: iStart, pausedRemainMs: iPaused }
   };
 }
+
+function nowMs_() { return Date.now(); }
 
 function setConfigValue_(key, value, now) {
   var sh = sheet_("config");

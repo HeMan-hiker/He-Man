@@ -555,6 +555,59 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   .snow{display:none}
 }
+
+/* ─────────────────────────────  v1.6 · 자기소개 30초 타이머  ───────────────────────────── */
+/* 참가자 화면 — 상단 우측 작은 고정 위젯 (topbar 아래, sticky) */
+.intro-widget{position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:55;align-self:flex-end;margin:0 0 2px auto;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 8px);padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.96);border:1.5px solid var(--line);box-shadow:0 8px 16px -12px rgba(18,70,110,.55);font-size:11.5px;font-weight:800;color:var(--ink-soft);line-height:1.2;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.intro-widget .iw-text{overflow:hidden;text-overflow:ellipsis;max-width:112px}
+.intro-widget .iw-time{font-weight:900;font-size:12.5px;color:var(--ink);min-width:1ch;text-align:right}
+.intro-widget .iw-emoji{font-size:12px;flex:none}
+.intro-widget.gap{background:#EAF4FD;border-color:#9CC4E0;color:#1D4E75}
+.intro-widget.gap .iw-time{color:#1D4E75;font-size:14px}
+.intro-widget.paused{border-style:dashed;border-color:#E0B04A;background:#FFF8E3;color:#6B4E00}
+.intro-widget.paused .iw-time{color:#6B4E00}
+.intro-widget.mine{background:linear-gradient(180deg,#FFF7D9,#FFE9A8);border:2px solid var(--red);color:var(--red-deep);padding:7px 13px;font-size:13px;box-shadow:0 12px 22px -12px rgba(181,31,24,.65), 0 0 0 0 rgba(206,43,34,.45);animation:introMinePulse 1.15s ease-in-out infinite}
+.intro-widget.mine .iw-text{max-width:150px;color:var(--red-deep)}
+.intro-widget.mine .iw-time{font-size:19px;color:var(--red-deep);letter-spacing:-.02em}
+.intro-widget.mine .iw-emoji{font-size:15px}
+@keyframes introMinePulse{0%{box-shadow:0 12px 22px -12px rgba(181,31,24,.65), 0 0 0 0 rgba(206,43,34,.42)}70%{box-shadow:0 12px 22px -12px rgba(181,31,24,.65), 0 0 0 9px rgba(206,43,34,0)}100%{box-shadow:0 12px 22px -12px rgba(181,31,24,.65), 0 0 0 0 rgba(206,43,34,0)}}
+@media (prefers-reduced-motion:reduce){.intro-widget.mine{animation:none}}
+
+/* 토스트 상단 위치 (내 차례 알림) */
+.toast.top{top:calc(18px + env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-16px);background:linear-gradient(180deg,var(--red-bright),var(--red-deep));font-size:15px}
+.toast.top.show{transform:translate(-50%,0)}
+
+/* 진행자 보드 — 자기소개 타이머 보드 */
+.intro-board{background:var(--paper);border:1.5px solid var(--line);border-radius:22px;padding:14px 14px 14px;box-shadow:var(--shadow-card)}
+.intro-board.st-running{border-color:rgba(43,116,59,.45)}
+.intro-board.st-gap{background:#F1F9FF;border-color:#7FB2D9}
+.intro-board.st-paused{background:#FFF9E8;border-color:#E0B04A}
+.intro-board.st-done{background:#F4F8FB;border-color:var(--line)}
+.intro-toprow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.intro-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:900;border-radius:999px;padding:4px 11px;background:#EAF1F8;color:#4E6A82;white-space:nowrap}
+.intro-chip.running{background:#E7F4EA;color:#174A25}
+.intro-chip.gap{background:#DCEFFD;color:#1D4E75}
+.intro-chip.paused{background:#FFF1C2;color:#6B4E00}
+.intro-chip.done{background:#EEF2F6;color:#5E788E}
+.intro-pos{font-size:13px;font-weight:900;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.intro-timer{font-family:var(--serif);font-size:76px;font-weight:800;line-height:1;text-align:center;margin:6px 0 2px;color:var(--green);letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .2s}
+.intro-board.st-gap .intro-timer{color:#1D4E75;font-size:84px}
+.intro-board.st-paused .intro-timer{color:#9A6A00}
+.intro-board.st-idle .intro-timer,.intro-board.st-done .intro-timer{color:#8AA2B6}
+.intro-board.urgent .intro-timer{color:var(--red)}
+.intro-now{text-align:center;font-size:13px;font-weight:800;color:var(--ink-mute);margin-bottom:2px}
+.intro-now strong{font-size:22px;font-weight:900;color:var(--ink);letter-spacing:-.02em;margin-left:5px}
+.intro-board.st-gap .intro-now strong{color:#1D4E75}
+.intro-next{text-align:center;font-size:12.5px;font-weight:700;color:var(--ink-mute);margin-bottom:10px;min-height:18px}
+.intro-order{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 11px}
+.intro-order .io-chip{font-size:11.5px;font-weight:800;color:#48677F;background:#F1F8FE;border:1px solid var(--line-soft);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.intro-order .io-chip.now{background:var(--green);border-color:var(--green);color:#FFF8EC}
+.intro-order .io-chip.soon{background:var(--gold-soft);border-color:rgba(242,183,5,.5);color:#6B4E00}
+.intro-controls{display:flex;flex-direction:column;gap:8px}
+.intro-controls .btn{height:52px;font-size:16px}
+.intro-row2{display:grid;grid-template-columns:1fr 1.4fr 0.8fr;gap:7px}
+.intro-row2 .btn{height:48px;font-size:14px;padding:0 6px}
+.intro-hint{font-size:11.5px;font-weight:600;color:var(--ink-mute);text-align:center;margin:9px 0 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -599,6 +652,11 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     </div>
     <div class="pill" id="livePill"><i class="dot"></i><span id="livePillText">불러오는 중…</span></div>
   </header>
+
+  <!-- v1.6 · 자기소개 타이머 — 참가자 화면 작은 고정 위젯 (상단 우측) -->
+  <div class="intro-widget" id="introWidget" hidden role="status" aria-live="off">
+    <span class="iw-emoji" id="iwEmoji" aria-hidden="true">🎤</span><span class="iw-text" id="iwText">지금</span><span class="iw-time" id="iwTime">00:30</span>
+  </div>
 
   <main id="main">
     <!-- ══════════════ Step 1 · 산타 체크인 (v1.4.3 블라인드 입장) & 세 가지 질문 ══════════════ -->
@@ -884,6 +942,30 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           </div>
         </div>
 
+        <section class="admin-sec" id="introSec">
+          <div class="sec-head"><h2 class="section-title">🎤 자기소개 타이머</h2><span class="sec-count" id="introPos">0 / 0</span></div>
+          <p class="sec-sub" id="introSecSub">빙고 전 자기소개 — 한 사람당 30초 → 3초 카운트다운 → 다음 사람. 참가자 <b>등록 순서</b>대로 진행돼요.</p>
+          <div class="intro-board st-idle" id="introBoard">
+            <div class="intro-toprow"><span class="intro-chip" id="introChip">대기</span><span class="intro-pos" id="introOrderPos"></span></div>
+            <div class="intro-timer" id="introTimer">00:30</div>
+            <div class="intro-now"><span id="introNowLabel">지금 발표자</span><strong id="introName">—</strong></div>
+            <div class="intro-next" id="introNext">다음 사람: —</div>
+            <div class="intro-order" id="introOrder"></div>
+            <div class="intro-controls">
+              <div class="intro-row2">
+                <button type="button" class="btn btn-ghost" id="btnIntroPrev">← 이전</button>
+                <button type="button" class="btn btn-primary" id="btnIntroStart">자기소개 시작</button>
+                <button type="button" class="btn btn-ghost" id="btnIntroPause">일시정지</button>
+              </div>
+              <div class="intro-row2" style="grid-template-columns:1.6fr 1fr">
+                <button type="button" class="btn btn-green" id="btnIntroNext">다음 사람 →</button>
+                <button type="button" class="btn btn-danger-ghost" id="btnIntroStop">종료</button>
+              </div>
+            </div>
+            <p class="intro-hint" id="introHint">30초 → 3초 → 30초 … 으로 이어지고, 마지막 사람이 끝나면 자동으로 멈춰요.</p>
+          </div>
+        </section>
+
         <section class="admin-sec" id="teamSec">
           <div class="sec-head"><h2 class="section-title" id="teamSecTitle">비빔밥 재료 배정 현황</h2><span class="sec-count" id="teamSecCount">0명</span></div>
           <p class="sec-sub" id="teamSecSub">최소 5칸을 오픈한 참가자가 인원이 가장 적은 비빔밥 재료(콩나물·시금치·당근·느타리버섯·애호박) 중 한 곳으로 랜덤 배정돼요. 재료별 인원 차이는 항상 최대 1명!</p>
@@ -962,7 +1044,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
             </div>
           </details>
         </section>
-        <p class="view-foot">santa-bingo v1.4.6 · <span id="admMode">데모 모드</span></p>
+        <p class="view-foot">santa-bingo v1.6.0 · <span id="admMode">데모 모드</span></p>
       </div>
     </section>
   </main>
@@ -1121,8 +1203,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
   /* 데모·로컬 저장 데이터의 판(버전) — 질문 구성·데모 데이터가 바뀌면 올려서 기존 캐시를 자동 재시딩한다
      v1.3: 5개 팀(조) 랜덤 배정 필드가 추가되어 ver 4 로 올림
-     v1.4.3(2026-12-24): maxClaims 기본 6 반영 — 데모 마감 칸(지호) 정답 인정 6명으로 재시딩 */
-  var DEMO_DATA_VERSION = 5;
+     v1.4.3(2026-12-24): maxClaims 기본 6 반영 — 데모 마감 칸(지호) 정답 인정 6명으로 재시딩
+     v1.6(2026-12-25): 자기소개 30초 타이머(intro) 시뮬레이션 추가 → ver 6 */
+  var DEMO_DATA_VERSION = 6;
 
   /* v1.3 팀(조) — 기본 5개 조 · 최소 5칸 오픈 시 공개 */
   var DEFAULT_TEAM_COUNT = 5;
@@ -1297,12 +1380,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     }
     return arr;
   }
-  function showToast(msg, type) {
+  function showToast(msg, type, dur, pos) {
     var el = $('toast');
     el.textContent = msg;
-    el.className = 'toast show' + (type ? ' ' + type : '');
+    el.className = 'toast show' + (type ? ' ' + type : '') + (pos ? ' ' + pos : '');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.className = 'toast' + (type ? ' ' + type : ''); }, 2300);
+    toastTimer = setTimeout(function () { el.className = 'toast' + (type ? ' ' + type : '') + (pos ? ' ' + pos : ''); }, dur || 2300);
   }
   function setBusy(btn, busy, busyText) {
     if (!btn) return;
@@ -1723,8 +1806,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         goalLines: 2,
         maxClaims: DEFAULT_MAX_CLAIMS,
         teamCount: DEFAULT_TEAM_COUNT,
-        adminPin: DEFAULT_CFG.adminPin
+        maxClaims: DEFAULT_MAX_CLAIMS,
+        adminPin: DEFAULT_CFG.adminPin,
+        introEnabled: '1',
+        introDuration: 30,
+        introGap: 3
       },
+      intro: { status: 'idle', index: 0, phase: 'talk', phaseStart: 0, pausedRemainMs: 0, autoLoop: true },
       participants: demoSeedParticipants(now),
       claims: demoSeedClaims(),
       bingos: []
@@ -1795,6 +1883,62 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     return out;
   }
 
+  /* ────────────────  v1.6 · 데모용 자기소개 타이머  ──────────────── */
+  /* 서버(introAdvance_)와 같은 규칙을 localStorage 데이터로 시뮬레이션한다.
+     데모는 autoLoop 로 참가자 전원(샘플 12 + 나)을 계속 순환하고, '종료'(introStop)를 누르면 멈춘다. */
+  function demoIntroState(db) {
+    if (!db.config.introDuration) db.config.introDuration = 30;
+    if (!db.config.introGap) db.config.introGap = 3;
+    if (db.config.introEnabled === undefined) db.config.introEnabled = '1';
+    if (!db.intro) db.intro = { status: 'idle', index: 0, phase: 'talk', phaseStart: 0, pausedRemainMs: 0, autoLoop: true };
+    return db.intro;
+  }
+  function demoIntroAdvance(db, nowMs) {
+    var it = demoIntroState(db);
+    var total = db.participants.length;
+    var durMs = (Number(db.config.introDuration) || 30) * 1000, gapMs = (Number(db.config.introGap) || 3) * 1000;
+    if (total <= 0) { it.status = 'idle'; it.index = 0; it.phaseStart = 0; return 0; }
+    if ((it.status === 'idle' || it.status === 'done') && it.autoLoop !== false) {
+      it.status = 'running'; it.index = 1; it.phase = 'talk'; it.phaseStart = nowMs; it.pausedRemainMs = 0;
+    }
+    if (it.status !== 'running') return (it.status === 'paused') ? Math.max(0, it.pausedRemainMs || 0) : 0;
+    if (it.index < 1 || it.index > total) it.index = 1;
+    if (!it.phaseStart) it.phaseStart = nowMs;
+    var remain = 0, guard = 0;
+    while (guard++ < total * 2 + 6) {
+      var len = (it.phase === 'gap') ? gapMs : durMs;
+      var endAt = it.phaseStart + len;
+      if (nowMs < endAt) { remain = endAt - nowMs; break; }
+      if (it.phase === 'talk') {
+        if (it.index >= total) {
+          if (it.autoLoop !== false) { it.index = 1; it.phase = 'talk'; it.phaseStart = endAt; }
+          else { it.status = 'done'; it.phase = 'talk'; it.phaseStart = endAt; remain = 0; }
+          break;
+        }
+        it.phase = 'gap'; it.phaseStart = endAt; it.index = it.index + 1;
+      } else {
+        it.phase = 'talk'; it.phaseStart = endAt;
+      }
+    }
+    return Math.max(0, remain);
+  }
+  function demoIntroPayload(db, nowMs) {
+    var it = demoIntroState(db);
+    var remain = demoIntroAdvance(db, nowMs);
+    var total = db.participants.length;
+    var active = (it.status === 'running' || it.status === 'paused');
+    var idx = active ? it.index : (it.status === 'done' ? total : 0);
+    var cur = (idx >= 1 && idx <= total) ? db.participants[idx - 1] : null;
+    var nxt = (idx >= 1 && idx < total) ? db.participants[idx] : null;
+    return {
+      enabled: String(db.config.introEnabled) !== '0', status: it.status,
+      phase: active ? (it.phase === 'gap' ? 'gap' : 'talk') : '', index: idx, total: total,
+      id: (active && cur) ? cur.id : '', name: (active && cur) ? cur.name : '',
+      nextName: (active && nxt) ? nxt.name : '', remainMs: active ? Math.round(remain) : 0,
+      duration: Number(db.config.introDuration) || 30, gap: Number(db.config.introGap) || 3,
+      serverNowMs: nowMs
+    };
+  }
   function demoCall(action, payload) {
     payload = payload || {};
     var db = demoLoad();
@@ -1805,6 +1949,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       case 'ping': {
         var pcnt = demoClaimCounts(db), pmax = demoMax(db), ptc = demoTeamCount(db);
         res = { ok: true, version: 'demo', status: db.status, count: db.participants.length, goalLines: goal, title: db.config.title, epoch: db.epoch, maxClaims: pmax, closed: demoClosedIds(pcnt, pmax), teamCount: ptc, teamMinOpened: TEAM_MIN_OPENED, team: demoTeamOf(db, payload.id) };
+        res.intro = demoIntroPayload(db, Date.now()); demoSave(db);
         break;
       }
 
@@ -1820,6 +1965,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           teamCount: btc, teamMinOpened: TEAM_MIN_OPENED, team: demoTeamOf(db, payload.id),
           salt: '', items: items, serverTime: kstNowStr()
         };
+        res.intro = demoIntroPayload(db, Date.now()); demoSave(db);
         break;
       }
 
@@ -1994,6 +2140,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           participants: db.participants.map(function (p) { return { id: p.id, name: p.name, keyword: p.keyword, createdAt: p.createdAt, hobby: p.hobby || '', best2026: p.best2026 || '', goal2027: p.goal2027 || '', answers: p.answers || [], claims: acnt[p.id] || 0, closed: demoIsClosed(acnt[p.id] || 0, amax), team: parseInt(p.team, 10) || 0 }; }),
           achievers: ach2, progress: prog, photos: dphotos, photoFolderUrl: '', photoFolderId: '', serverTime: kstNowStr()
         };
+        res.intro = demoIntroPayload(db, Date.now()); demoSave(db);
         break;
       }
 
@@ -2016,6 +2163,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         var ep = String((parseInt(db.epoch, 10) || 1) + 1);
         db.epoch = ep; db.status = 'collecting'; db.bingos = []; db.claims = demoSeedClaims();
         db.participants = demoSeedParticipants(kstNowStr());
+        db.intro = { status: 'idle', index: 0, phase: 'talk', phaseStart: 0, pausedRemainMs: 0, autoLoop: true };
         demoSave(db);
         res = { ok: true, clearedParticipants: nP, clearedBingos: nB, clearedClaims: nC, epoch: ep, status: 'collecting' };
         break;
@@ -2066,8 +2214,74 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           if (!/^\d{4}$/.test(pn)) { res = { ok: false, code: 'pin_format', error: 'PIN은 숫자 4자리로 정해 주세요' }; break; }
           db.config.adminPin = pn; out.adminPin = pn;
         }
+        if (payload.introDuration !== undefined) {
+          var idur = parseInt(payload.introDuration, 10);
+          if (isNaN(idur) || idur < 3 || idur > 180) { res = { ok: false, code: 'introDuration', error: '자기소개 시간은 3~180초로 정해 주세요' }; break; }
+          db.config.introDuration = idur; out.introDuration = idur;
+        }
+        if (payload.introGap !== undefined) {
+          var igap = parseInt(payload.introGap, 10);
+          if (isNaN(igap) || igap < 1 || igap > 20) { res = { ok: false, code: 'introGap', error: '다음 사람 준비 시간은 1~20초로 정해 주세요' }; break; }
+          db.config.introGap = igap; out.introGap = igap;
+        }
+        if (payload.introEnabled !== undefined) {
+          var ien = (payload.introEnabled === true || String(payload.introEnabled) === '1' || String(payload.introEnabled).toLowerCase() === 'true') ? '1' : '0';
+          db.config.introEnabled = ien; out.introEnabled = (ien === '1');
+        }
         demoSave(db);
         res = { ok: true, config: out };
+        break;
+      }
+
+      case 'introStart': case 'introNext': case 'introPrev': case 'introPause': case 'introResume':
+      case 'introStop': case 'introSetIndex': case 'introReset': {
+        if (String(payload.pin == null ? '' : payload.pin).trim() !== String(db.config.adminPin || '1225')) { res = { ok: false, code: 'pin', error: 'PIN이 맞지 않아요' }; break; }
+        var it = demoIntroState(db);
+        var inm = Date.now();
+        var itotal = db.participants.length;
+        if (!itotal) { res = { ok: false, code: 'empty', error: '참가자가 아직 없어요' }; break; }
+        var idurMs = (Number(db.config.introDuration) || 30) * 1000, igapMs = (Number(db.config.introGap) || 3) * 1000;
+        demoIntroAdvance(db, inm);
+        var ist = it.status;
+        if (action === 'introStart') {
+          var ihas = (payload.index !== undefined && payload.index !== null && payload.index !== '');
+          if (ist === 'paused' && !ihas && payload.restart !== true) {
+            var ilen0 = (it.phase === 'gap') ? igapMs : idurMs;
+            var irm0 = Math.max(0, Math.min(ilen0, it.pausedRemainMs || 0));
+            it.status = 'running'; it.phaseStart = inm - (ilen0 - irm0); it.pausedRemainMs = 0; it.autoLoop = true;
+          } else if (ist === 'running' && !ihas && payload.restart !== true) {
+            /* 이미 진행 중 — 그대로 */
+          } else {
+            var i0 = parseInt(payload.index, 10); if (!(i0 >= 1 && i0 <= itotal)) i0 = 1;
+            it.autoLoop = true; it.status = 'running'; it.index = i0; it.phase = 'talk'; it.phaseStart = inm; it.pausedRemainMs = 0;
+          }
+        } else if (action === 'introNext') {
+          if (ist === 'idle' || ist === 'done') { it.autoLoop = true; it.status = 'running'; it.index = 1; it.phase = 'talk'; it.phaseStart = inm; it.pausedRemainMs = 0; }
+          else {
+            var itarget = (it.phase === 'gap') ? it.index : it.index + 1;
+            if (itarget > itotal) { it.autoLoop = false; it.status = 'done'; it.index = itotal; it.phase = 'talk'; it.phaseStart = inm; it.pausedRemainMs = 0; }
+            else { it.status = 'running'; it.index = itarget; it.phase = 'talk'; it.phaseStart = inm; it.pausedRemainMs = 0; }
+          }
+        } else if (action === 'introPrev') {
+          if (ist !== 'idle') {
+            var itp = (ist === 'done') ? itotal : it.index - 1; if (itp < 1) itp = 1;
+            it.status = 'running'; it.index = itp; it.phase = 'talk'; it.phaseStart = inm; it.pausedRemainMs = 0;
+          }
+        } else if (action === 'introPause') {
+          if (ist === 'running') { var ilen = (it.phase === 'gap') ? igapMs : idurMs; it.status = 'paused'; it.pausedRemainMs = Math.max(0, Math.min(ilen, it.phaseStart + ilen - inm)); }
+        } else if (action === 'introResume') {
+          if (ist === 'paused') { var ilen2 = (it.phase === 'gap') ? igapMs : idurMs; var irm2 = Math.max(0, Math.min(ilen2, it.pausedRemainMs || 0)); it.status = 'running'; it.phaseStart = inm - (ilen2 - irm2); it.pausedRemainMs = 0; }
+        } else if (action === 'introStop') {
+          it.autoLoop = false; it.status = 'done'; it.phase = 'talk'; it.phaseStart = inm; it.pausedRemainMs = 0;
+        } else if (action === 'introSetIndex') {
+          var isi = parseInt(payload.index, 10); if (!(isi >= 1 && isi <= itotal)) { res = { ok: false, code: 'index', error: '순번은 1~' + itotal + ' 사이로 정해 주세요' }; break; }
+          it.autoLoop = true; it.status = 'running'; it.index = isi; it.phase = 'talk'; it.phaseStart = inm; it.pausedRemainMs = 0;
+        } else if (action === 'introReset') {
+          it.autoLoop = false; it.status = 'idle'; it.index = 0; it.phase = 'talk'; it.phaseStart = 0; it.pausedRemainMs = 0;
+        }
+        var ipl = demoIntroPayload(db, inm);
+        demoSave(db);
+        res = { ok: true, intro: ipl };
         break;
       }
 
@@ -2134,6 +2348,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     });
     document.body.classList.toggle('is-admin', name === 'admin');
     updateCheckinChrome();
+    try { renderIntroWidget(); } catch (e) {}
     window.scrollTo(0, 0);
   }
 
@@ -3308,6 +3523,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     if (db.status !== 'playing') { db.status = 'playing'; demoSave(db); }
     return demoCall('board', { id: '' }).then(function (res) {
       applyMeta(res);
+      if (res.intro) setIntroFromServer(res.intro, Date.now(), Date.now());
       var me = lsGet(LS_DEMO_ME);
       var cur = null;
       if (me && me.id) {
@@ -3357,8 +3573,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     if (state.view === 'admin') return;
     clearRevealed();
     clearParticipation();
+    intro.cur = null; intro.lastKey = ''; intro.lastMyTurn = false;
     showEntry();
     showToast('진행자가 초기화했어요. 다시 등록해 주세요', 'warn');
+    renderIntroWidget();
   }
   function routeParticipant() {
     if (!state.me) { showEntry(); return; }
@@ -3382,6 +3600,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   function startTicker() {
     if (ticker) clearInterval(ticker);
     ticker = setInterval(tick, 4000);
+    if (!window.__introLoopId) window.__introLoopId = setInterval(introLoop, 200);
   }
   function tick() {
     if (state.tickBusy || document.hidden) return;
@@ -3393,9 +3612,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       } else done();
       return;
     }
+    var tickT0 = Date.now();
     apiCall('ping', { id: state.me ? state.me.id : '' }, 'GET').then(function (d) {
+      var tickT1 = Date.now();
       if (!d || !d.ok) { done(); return; }
       noteServerVersion(d);
+      if (d.intro) setIntroFromServer(d.intro, tickT0, tickT1);
       state.count = Number(d.count) || 0;
       state.status = d.status || state.status;
       if (d.goalLines) state.goalLines = Number(d.goalLines) || state.goalLines;
@@ -3432,8 +3654,223 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     }, done);
   }
 
+  /* ────────────────  v1.6 · 자기소개 30초 타이머 (서버 시계 기반)  ──────────────── */
+  var intro = { cur: null, delta: 0, deadlineSrv: 0, lastKey: '', lastMyTurn: false, askAt: 0, lastActAt: 0, wake: null, adminNames: [], adminLast: null };
+
+  function introRemainNow() {
+    var c = intro.cur;
+    if (!c) return 0;
+    if (c.status === 'paused') return Math.max(0, c.remainMs);
+    if (c.status === 'running') return Math.max(0, intro.deadlineSrv - (Date.now() + intro.delta));
+    return 0;
+  }
+  function introIsActive() { return !!(intro.cur && (intro.cur.status === 'running' || intro.cur.status === 'paused')); }
+  function introFmt(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+  }
+  function introIsMine() {
+    var c = intro.cur;
+    return !!(c && c.status === 'running' && c.phase === 'talk' && state.me && state.me.id && c.id && c.id === state.me.id);
+  }
+  function introKey(c) { return c ? (c.status + '|' + c.phase + '|' + c.index) : ''; }
+  function introVib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  /* 서버 intro 객체 반영 — 서버 epoch(serverNowMs)와 응답 왕복 시간(t0·t1)으로 기기 시계 오차를 보정한다 */
+  function setIntroFromServer(raw, t0, t1) {
+    if (!raw) return;
+    var now = Date.now();
+    if (!t1) t1 = now;
+    if (!t0) t0 = t1;
+    var srvNow = Number(raw.serverNowMs); if (!(srvNow > 0)) srvNow = now;
+    var c = {
+      enabled: raw.enabled !== false, status: String(raw.status || 'idle'),
+      phase: String(raw.phase || ''), index: Number(raw.index) || 0, total: Number(raw.total) || 0,
+      id: String(raw.id || ''), name: String(raw.name || ''), nextName: String(raw.nextName || ''),
+      remainMs: Math.max(0, Number(raw.remainMs) || 0), duration: Number(raw.duration) || 30, gap: Number(raw.gap) || 3
+    };
+    intro.cur = c;
+    intro.delta = srvNow - Math.round((t0 + t1) / 2);
+    intro.deadlineSrv = srvNow + c.remainMs;
+    onIntroUpdated();
+  }
+
+  function introKeepAwake(on) {
+    try {
+      if (on) {
+        if (navigator.wakeLock && !intro.wake && document.visibilityState === 'visible') {
+          navigator.wakeLock.request('screen').then(function (s) {
+            intro.wake = s;
+            try { s.addEventListener('release', function () { intro.wake = null; }); } catch (e) {}
+          }, function () {});
+        }
+      } else if (intro.wake) {
+        try { intro.wake.release(); } catch (e) {}
+        intro.wake = null;
+      }
+    } catch (e) {}
+  }
+
+  function onIntroUpdated() {
+    var c = intro.cur;
+    var active = introIsActive() && c.enabled !== false;
+    var key = introKey(c);
+    var prev = intro.lastKey;
+    if (key !== prev) {
+      intro.lastKey = key;
+      if (prev && state.view === 'admin' && active) {
+        var seg = prev.split('|');
+        if (c.status === 'paused') introVib(40);
+        else if (seg[0] === 'running' && c.status === 'running') {
+          if (seg[1] === 'talk' && c.phase === 'gap') introVib(90);
+          else if (seg[1] === 'gap' && c.phase === 'talk') introVib([120, 70, 120]);
+          else if (c.phase === 'talk') introVib(60);
+        }
+      }
+    }
+    var mine = active && introIsMine();
+    if (mine && !intro.lastMyTurn) {
+      introVib([180, 90, 180]);
+      showToast('🎤 내 차례예요! 30초 동안 자기소개 해 주세요', '', 4200, 'top');
+    }
+    intro.lastMyTurn = mine;
+    introKeepAwake(active);
+    renderIntroWidget();
+    if (state.view === 'admin') renderIntroAdmin();
+  }
+
+  /* 참가자 화면 — 상단 우측 작은 고정 위젯 */
+  function renderIntroWidget() {
+    var w = $('introWidget'); if (!w) return;
+    var c = intro.cur;
+    var show = !!(c && c.enabled !== false && (c.status === 'running' || c.status === 'paused') && c.total > 0 && state.view !== 'admin');
+    if (!show) { if (!w.hidden) w.hidden = true; return; }
+    var rem = introRemainNow();
+    var mine = introIsMine();
+    if (w.hidden) w.hidden = false;
+    w.className = 'intro-widget' + (mine ? ' mine' : (c.status === 'paused' ? ' paused' : (c.phase === 'gap' ? ' gap' : '')));
+    var emoji = $('iwEmoji'), txt = $('iwText'), tm = $('iwTime');
+    if (mine) {
+      emoji.textContent = '🎤'; txt.textContent = '내 차례예요!'; tm.textContent = introFmt(rem);
+    } else if (c.status === 'paused') {
+      emoji.textContent = '⏸'; txt.textContent = (c.phase === 'gap' ? '다음 사람 준비' : ('지금 ' + c.name + '님')) + ' · 일시정지'; tm.textContent = introFmt(rem);
+    } else if (c.phase === 'gap') {
+      emoji.textContent = '⏭'; txt.textContent = '다음 사람 준비'; tm.textContent = String(Math.max(0, Math.ceil(rem / 1000)));
+    } else {
+      emoji.textContent = '🎤'; txt.textContent = '지금 ' + c.name + '님'; tm.textContent = introFmt(rem);
+    }
+  }
+
+  /* 진행자 보드 — 큰 타이머 · 발표자 · 순서 · 버튼 */
+  function renderIntroAdmin() {
+    var board = $('introBoard'); if (!board) return;
+    var c = intro.cur; if (!c) return;
+    var rem = introRemainNow();
+    var st = c.status;
+    var total = c.total || 0;
+    var active = (st === 'running' || st === 'paused');
+    var phase = active ? c.phase : '';
+    var idx = active ? c.index : (st === 'done' ? total : 0);
+    board.className = 'intro-board st-' + (st === 'running' ? (phase === 'gap' ? 'gap' : 'running') : st) +
+      ((st === 'running' && phase === 'talk' && rem <= 5000) ? ' urgent' : '');
+    var chip = $('introChip');
+    chip.textContent = st === 'idle' ? '대기' : st === 'done' ? '완료' : st === 'paused' ? '일시정지' : (phase === 'gap' ? '3초 후 다음 사람' : '진행 중');
+    chip.className = 'intro-chip ' + (st === 'running' ? (phase === 'gap' ? 'gap' : 'running') : st);
+    $('introPos').textContent = (idx || 0) + ' / ' + total;
+    $('introOrderPos').textContent = total ? ((idx ? idx + '번째' : '—') + ' · 전체 ' + total + '명') : '참가자 없음';
+    var secSub = $('introSecSub');
+    if (secSub) secSub.innerHTML = '빙고 전 자기소개 — 한 사람당 ' + c.duration + '초 → ' + c.gap + '초 카운트다운 → 다음 사람. 참가자 <b>등록 순서</b>대로 진행돼요.';
+    var timerEl = $('introTimer');
+    if (st === 'idle') timerEl.textContent = introFmt(c.duration * 1000);
+    else if (st === 'done') timerEl.textContent = '00:00';
+    else if (phase === 'gap') timerEl.textContent = String(Math.max(0, Math.ceil(rem / 1000)));
+    else timerEl.textContent = introFmt(rem);
+    $('introNowLabel').textContent = st === 'done' ? '자기소개 끝' : (phase === 'gap' ? '다음 사람' : st === 'paused' ? '일시정지 중' : (st === 'idle' ? '준비' : '지금 발표자'));
+    $('introName').textContent = (active && c.name) ? c.name : (st === 'done' ? '수고했어요!' : '—');
+    var nx = '';
+    if (active) nx = c.nextName ? ('다음 사람: ' + c.nextName) : (phase === 'gap' ? '이 분이 마지막 사람' : '마지막 사람');
+    $('introNext').textContent = nx;
+    var oh = '';
+    var names = intro.adminNames || [];
+    if (names.length && active) {
+      var start = Math.max(0, idx - 1);
+      var shown = 0, i;
+      for (i = start; i < names.length && shown < 4; i++) {
+        oh += '<span class="io-chip' + (shown === 0 ? ' now' : (shown === 1 ? ' soon' : '')) + '">' + (i + 1) + '. ' + esc(names[i]) + '</span>';
+        shown++;
+      }
+      if (i < names.length) oh += '<span class="io-chip">+' + (names.length - i) + '명</span>';
+    }
+    $('introOrder').innerHTML = oh;
+    var bs = $('btnIntroStart'), bp = $('btnIntroPause'), bn = $('btnIntroNext'), bv = $('btnIntroPrev'), bx = $('btnIntroStop');
+    bs.textContent = (st === 'idle' || st === 'done') ? '자기소개 시작' : '↺ 처음부터 다시';
+    bs.disabled = total === 0;
+    bp.textContent = st === 'paused' ? '▶ 재개' : '일시정지';
+    bp.className = 'btn ' + (st === 'paused' ? 'btn-green' : 'btn-ghost');
+    bp.disabled = !(st === 'running' || st === 'paused');
+    bn.disabled = total === 0;
+    bv.disabled = total === 0 || st === 'idle';
+    bx.disabled = !(st === 'running' || st === 'paused');
+  }
+
+  /* 200ms 간격 — 숫자만 갱신하고, 0초가 되면 서버에 즉시 재조회(단계 전이 반영) */
+  function introTickTexts() {
+    var c = intro.cur; if (!c) return;
+    var rem = introRemainNow();
+    if (state.view === 'admin') {
+      var t = $('introTimer');
+      if (t) {
+        if (c.status === 'running' && c.phase === 'gap') t.textContent = String(Math.max(0, Math.ceil(rem / 1000)));
+        else if (c.status === 'running' || c.status === 'paused') t.textContent = introFmt(rem);
+      }
+      var board = $('introBoard');
+      if (board && c.status === 'running' && c.phase === 'talk') board.classList.toggle('urgent', rem <= 5000);
+    } else {
+      var w = $('introWidget');
+      if (w && !w.hidden) {
+        var tm = $('iwTime');
+        if (c.status === 'running' && c.phase === 'gap') tm.textContent = String(Math.max(0, Math.ceil(rem / 1000)));
+        else tm.textContent = introFmt(rem);
+      }
+    }
+  }
+  function introLoop() {
+    var c = intro.cur; if (!c) return;
+    if (c.status !== 'running' && c.status !== 'paused') return;
+    introTickTexts();
+    if (c.status === 'running' && introRemainNow() <= 0) {
+      var now = Date.now();
+      if (now - intro.askAt > 1500) {
+        intro.askAt = now;
+        if (state.view === 'admin') { if (state.adminUnlocked && state.adminPin) refreshAdmin(true); }
+        else if (!state.tickBusy && !document.hidden) tick();
+      }
+    }
+  }
+
+  /* 진행자 버튼 — 서버(또는 데모) intro 액션 호출 */
+  function introAct(action, extra) {
+    if (!state.adminPin) return;
+    var now = Date.now();
+    if (now - intro.lastActAt < 350) return;
+    intro.lastActAt = now;
+    var payload = { pin: state.adminPin };
+    if (extra) for (var k in extra) if (extra.hasOwnProperty(k)) payload[k] = extra[k];
+    var t0 = Date.now();
+    apiCall(action, payload, 'POST').then(function (r) {
+      var t1 = Date.now();
+      if (r && r.ok) {
+        if (r.intro) setIntroFromServer(r.intro, t0, t1);
+        else refreshAdmin(true);
+      } else {
+        showToast((r && r.error) || '타이머 요청을 처리하지 못했어요', 'error');
+      }
+    }, function () { showToast('연결에 실패했어요', 'error'); });
+  }
+
   /* ────────────────  진행자 보드  ──────────────── */
   function openAdmin() {
+    intro.lastKey = '';
     showView('admin');
     state.adminUnlocked = false;
     var saved = '';
@@ -3485,7 +3922,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     el.classList.remove('invalid'); void el.offsetWidth; el.classList.add('invalid');
   }
   function tryAdminPin(pin, silent) {
+    var t0 = Date.now();
     return apiCall('adminData', { pin: pin }, 'POST').then(function (d) {
+      var t1 = Date.now();
       if (d && d.ok) {
         state.adminPin = pin;
         state.adminUnlocked = true;
@@ -3493,7 +3932,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         noteServerVersion(d);
         state.status = d.status; state.count = d.count; state.goalLines = d.goalLines || state.goalLines;
         if (d.epoch) state.epoch = String(d.epoch);
-        renderAdmin(d);
+        renderAdmin(d, t0, t1);
         fillAdminForms(d);
         showAdminMain();
         updateAdminModeUi();
@@ -3510,12 +3949,14 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   }
   function refreshAdmin(passive) {
     if (!state.adminPin) return Promise.resolve(null);
+    var t0 = Date.now();
     return apiCall('adminData', { pin: state.adminPin }, 'POST').then(function (d) {
+      var t1 = Date.now();
       if (d && d.ok) {
         noteServerVersion(d);
         state.status = d.status; state.count = d.count; state.goalLines = d.goalLines || state.goalLines;
         if (d.epoch) state.epoch = String(d.epoch);
-        renderAdmin(d);
+        renderAdmin(d, t0, t1);
         if (!passive) fillAdminForms(d);
         if (!state.adminUnlocked) showAdminMain();
         return d;
@@ -3534,7 +3975,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     });
   }
 
-  function renderAdmin(d) {
+  function renderAdmin(d, t0, t1) {
+    intro.adminNames = (d.participants || []).map(function (p) { return p.name; });
+    if (d.intro) setIntroFromServer(d.intro, t0, t1);
     $('admCount').textContent = d.count;
     var playing = d.status === 'playing';
     var stEl = $('admStatus');
@@ -4029,7 +4472,27 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     });
     $('confirmModal').addEventListener('click', function (e) { if (e.target === $('confirmModal')) closeConfirm(); });
 
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+    /* v1.6 · 자기소개 타이머 버튼 */
+    $('btnIntroStart').addEventListener('click', function () {
+      var st = intro.cur ? intro.cur.status : 'idle';
+      if (st === 'running' || st === 'paused') introAct('introStart', { restart: true, index: 1 });
+      else introAct('introStart', { index: 1 });
+    });
+    $('btnIntroPause').addEventListener('click', function () {
+      var st = intro.cur ? intro.cur.status : 'idle';
+      if (st === 'paused') introAct('introResume');
+      else if (st === 'running') introAct('introPause');
+    });
+    $('btnIntroNext').addEventListener('click', function () { introAct('introNext'); });
+    $('btnIntroPrev').addEventListener('click', function () { introAct('introPrev'); });
+    $('btnIntroStop').addEventListener('click', function () { introAct('introStop'); });
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) {
+        tick();
+        if (introIsActive() && intro.cur && intro.cur.enabled !== false) introKeepAwake(true);
+      }
+    });
   }
 
   function exitAdmin() {
@@ -4087,9 +4550,12 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         var d = demoCall('board', { id: state.me ? state.me.id : '' });
         return d.then(function (res) { applyMeta(res); return true; });
       }
+      var bd0 = Date.now();
       return apiCall('board', { id: state.me ? state.me.id : '' }, 'GET').then(function (d) {
+        var bd1 = Date.now();
         if (!d || !d.ok) return false;
         applyMeta(d);
+        if (d.intro) setIntroFromServer(d.intro, bd0, bd1);
         return true;
       }, function () { return false; });
     };
@@ -4100,6 +4566,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         state.liveFailed = true;
         return demoCall('board', { id: '' }).then(function (res) {
           applyMeta(res);
+          if (res.intro) setIntroFromServer(res.intro, Date.now(), Date.now());
           showToast('서버에 연결하지 못해 데모 모드로 열었어요', 'warn');
           return true;
         });
