@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#8ACAEF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>산타 프로젝트 빙고</title>
+<title>산타 체크인</title>
 <style>
 /* ─────────────────────────────  토큰 · 산(山)타 프로젝트 포스터 팔레트  ───────────────────────────── */
 :root{
@@ -174,6 +174,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 .progress{height:10px;border-radius:999px;background:#E1EEF8;overflow:hidden;margin:18px 0 14px}
 .progress-bar{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--green-bright),var(--gold));transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .wait-msg{font-size:14.5px;line-height:1.6;font-weight:700;margin:0 0 16px;color:var(--ink);text-wrap:balance}
+/* v1.4.3 · 공개(reveal) 버튼 — 진행자가 시작한 뒤 대기 화면에 크게 뜨는 '미션 확인하기' 버튼 */
+.btn-reveal{height:62px;font-size:19px;border-radius:18px;background:linear-gradient(180deg,#FFD43B 0%,#F2B705 48%,#E29E00 100%);color:#4A3200;box-shadow:0 14px 26px -10px rgba(226,158,0,.75), inset 0 1px 0 rgba(255,255,255,.55);animation:revealPoll 1.6s ease-in-out infinite}
+.btn-reveal span{font-weight:800}
+@keyframes revealPoll{0%,100%{box-shadow:0 14px 26px -10px rgba(226,158,0,.75), inset 0 1px 0 rgba(255,255,255,.55)}50%{box-shadow:0 16px 30px -8px rgba(226,158,0,.9), 0 0 0 7px rgba(255,212,59,.38), inset 0 1px 0 rgba(255,255,255,.55)}}
 .steps{margin-top:2px}
 .steps .section-title{margin-bottom:10px}
 .howto{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
@@ -476,14 +480,14 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       <span class="brand-mark">✦</span>
       <div class="brand-text">
         <span class="brand-kicker">SANTA PROJECT</span>
-        <span class="brand-name">BINGO</span>
+        <span class="brand-name" id="brandName">CHECK IN</span>
       </div>
     </div>
     <div class="pill" id="livePill"><i class="dot"></i><span id="livePillText">불러오는 중…</span></div>
   </header>
 
   <main id="main">
-    <!-- ══════════════ Step 1 · 입장 & 세 가지 질문 ══════════════ -->
+    <!-- ══════════════ Step 1 · 산타 체크인 (v1.4.3 블라인드 입장) & 세 가지 질문 ══════════════ -->
     <section class="view" id="view-entry">
       <div class="hero">
         <div class="hero-ornament">2026 SANTA PROJECT</div>
@@ -522,10 +526,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   <path d="M232 34 l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2z" fill="#FFD43B" stroke="#F2B705" stroke-width="1"/>
 </svg>
 </div>
-        <h1 class="hero-title" id="entryTitle">산타 프로젝트 빙고</h1>
+        <h1 class="hero-title" id="entryTitle">산타 체크인</h1>
         <p class="xmas-ribbon"><span>산타가 되어 <b>산타자!!</b></span></p>
-        <p class="hero-sub" id="entrySub">이름과 세 가지 질문에 짧게 답해 주세요</p>
-        <p class="team-notice"><span aria-hidden="true">🥗</span><span>최소 <b>5칸</b>을 오픈하면 <b>비빔밥 재료</b>를 알 수 있어요!</span></p>
+        <p class="hero-sub" id="entrySub">딱 3가지 질문에만 짧게 답해 주세요!</p>
       </div>
       <div class="card">
         <div class="field">
@@ -545,8 +548,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
           <input id="inGoal" type="text" maxlength="28" placeholder="예: 해외여행 가기" autocomplete="off" enterkeyhint="done">
         </div>
         <div class="form-error" id="entryError" hidden></div>
-        <button type="button" class="btn btn-primary" id="btnRegister">등록하고 시작하기 <span>→</span></button>
-        <p class="fine">등록한 세 문답은 다른 참가자들의 빙고판에 <b>1. 취미 · 2. 2026년 가장 잘 한 일 · 3. 2027 목표</b> 순서로 보여요.<br>이름은 다른 사람이 내 문답의 주인을 맞혔을 때만 공개돼요.</p>
+        <button type="button" class="btn btn-primary" id="btnRegister">체크인 하기 <span>→</span></button>
+        <p class="fine">딱 3가지 질문에 답하면 체크인 끝!<br>모두 모이면 다음 단계가 열려요.</p>
         <div class="entry-foot"><button type="button" class="linkbtn" id="btnResume" hidden>이어서 하기 →</button></div>
       </div>
       <p class="view-foot"><span id="entryMode">데모 모드</span> · <button type="button" class="linkbtn" id="linkAdmin1">진행자</button></p>
@@ -601,16 +604,15 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
         <div class="live-row"><i class="pulse"></i><span>지금</span><strong id="waitCount">0</strong><span>명 참여 중!</span></div>
         <div class="progress"><div class="progress-bar" id="waitBar"></div></div>
         <p class="wait-msg" id="waitMsg">참여 현황을 불러오는 중…</p>
-        <button type="button" class="btn btn-primary" id="btnMakeBoard" hidden>내 빙고판 바로 만들기 <span>→</span></button>
+        <button type="button" class="btn btn-reveal" id="btnReveal" hidden>✨ 미션 확인하기 <span>→</span></button>
         <p class="fine" id="waitFine"></p>
       </div>
       <div class="steps">
-        <h3 class="section-title">이렇게 진행돼요</h3>
+        <h3 class="section-title">체크인 후에는?</h3>
         <ol class="howto">
-          <li><b>1</b><div><strong>세 문답 모으기</strong><span>모두가 이름과 세 가지 질문(취미 · 2026년 가장 잘 한 일 · 2027 목표)에 짧게 답해요.</span></div></li>
-          <li><b>2</b><div><strong>빙고판 열림</strong><span>진행자가 시작하면 내 폰에 3×3 빙고판이 짜잔!</span></div></li>
-          <li><b>3</b><div><strong>주인 찾기</strong><span>돌아다니며 “혹시 이 1·2·3 문답 적으신 분?” 하고 물어보고, 칸을 눌러 이름을 맞혀요.</span></div></li>
-          <li><b>4</b><div><strong>빙고 &amp; 비빔밥 재료 공개!</strong><span>가로·세로·대각선 목표 <span id="howtoGoal">2</span>줄을 채우면 빙고 달성! 최소 5칸을 오픈하면 비빔밥 재료가 공개돼요.</span></div></li>
+          <li><b>1</b><div><strong>세 문답 체크인</strong><span>이름과 세 가지 질문(취미 · 2026년 가장 잘 한 일 · 2027 목표)에 짧게 답해요.</span></div></li>
+          <li><b>2</b><div><strong>모두 모이기</strong><span>다 함께 모여 체크인을 마치면 진행자가 다음 단계를 열어 줘요.</span></div></li>
+          <li><b>3</b><div><strong>다음 단계는 비밀!</strong><span>방금 적은 세 문답이 아주 재미있는 곳에 쓰여요. 조금만 기다려 주세요.</span></div></li>
         </ol>
       </div>
       <p class="view-foot"><button type="button" class="linkbtn" id="linkAdmin2">진행자</button></p>
@@ -848,7 +850,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
             </div>
           </details>
         </section>
-        <p class="view-foot">santa-bingo v1.4.2 · <span id="admMode">데모 모드</span></p>
+        <p class="view-foot">santa-bingo v1.4.3 · <span id="admMode">데모 모드</span></p>
       </div>
     </section>
   </main>
@@ -924,6 +926,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   var LS_DEMO_BOARD = 'santa_bingo_demo_board_v1';
   var LS_DEMO_FILLED_DB = 'santa_bingo_demo_filled_db_v1';
   var SS_ADMIN = 'santa_bingo_admin_ok_v1';
+  /* v1.4.3 · 공개(reveal) 단계 — 참가자가 '미션 확인하기'를 누른 epoch 를 저장 (epoch 가 바뀌면 자동 초기화) */
+  var LS_REVEAL = 'santa_bingo_reveal_epoch_v1';
+  var LS_REVEAL_DEMO = 'santa_bingo_reveal_epoch_demo_v1';
 
   /* ?demo=1 채워진 데모: 가상 참가자와 시작 빙고판(1줄 완성 + 세로 1칸) */
   var DEMO_USER = { name: '히맨', hobby: '주말마다 산에서 뛰기', best2026: '트레일 러닝 꾸준히 한 것', goal2027: '해외 트레일 레이스 완주' };
@@ -963,6 +968,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
   var OLD_SUBTITLE = '이름과 나를 소개하는 키워드 하나만 적어 주세요';
   var NEW_SUBTITLE = '이름과 세 가지 질문에 짧게 답해 주세요 (취미 · 2026년 가장 잘 한 일 · 2027 목표)';
+  /* v1.4.3 · 블라인드 입장(산타 체크인) — 게임 시작 전(입장·대기 화면)에는 게임 내용을 숨기고 '산타 체크인'으로 표시 */
+  var CHECKIN_TITLE = '산타 체크인';
+  var CHECKIN_SUBTITLE = '딱 3가지 질문에만 짧게 답해 주세요!';
   /* v1.0·v1.1 시트에 남아 있는 예전 기본 안내 문구는 화면에서만 새 3문답 안내로 바꿔 보여 준다 */
   function normalizeSubtitle(s) {
     var t = String(s == null ? '' : s).trim();
@@ -1062,6 +1070,14 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   }
   function lsSet(key, obj) { try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {} }
   function lsDel(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  /* v1.4.3 · 공개(reveal) 단계 헬퍼 — 진행자가 시작(status=playing)하면 대기 화면에 '미션 확인하기' 버튼이 뜨고,
+     참가자가 누른 epoch 를 기억해 같은 epoch 에서는 다시 누르지 않고 바로 빙고판으로 들어간다. */
+  function revealKey() { return state.demoFilled ? LS_REVEAL_DEMO : LS_REVEAL; }
+  function revealedEpoch() { try { return localStorage.getItem(revealKey()) || ''; } catch (e) { return ''; } }
+  function isRevealed() { return !!state.epoch && revealedEpoch() === String(state.epoch); }
+  function markRevealed() { try { localStorage.setItem(revealKey(), String(state.epoch || '')); } catch (e) {} }
+  function clearRevealed() { try { localStorage.removeItem(revealKey()); } catch (e) {} }
 
   function parseHints(text) {
     var lines = String(text == null ? '' : text).replace(/\r/g, '').split('\n');
@@ -1544,6 +1560,14 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   /* ────────────────────────────────────────────────────────────────
    *  화면 전환 · 공용 렌더
    * ──────────────────────────────────────────────────────────────── */
+  function isPrePlayView() { return state.view === 'entry' || state.view === 'wait'; }
+  /* v1.4.3 · 게임 시작 전 화면(입장·대기)에서는 브라우저 제목·상단 브랜드를 '산타 체크인'으로 숨긴다 */
+  function updateCheckinChrome() {
+    var pre = isPrePlayView();
+    document.title = pre ? CHECKIN_TITLE : (state.title || DEFAULT_CFG.title);
+    var bn = $('brandName');
+    if (bn) bn.textContent = pre ? 'CHECK IN' : 'BINGO';
+  }
   function showView(name) {
     state.view = name;
     ['entry', 'wait', 'board', 'admin'].forEach(function (v) {
@@ -1551,24 +1575,27 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       if (el) el.hidden = (v !== name);
     });
     document.body.classList.toggle('is-admin', name === 'admin');
+    updateCheckinChrome();
     window.scrollTo(0, 0);
   }
 
   function applyTexts() {
-    document.title = state.title || DEFAULT_CFG.title;
-    $('entryTitle').textContent = state.title || DEFAULT_CFG.title;
-    $('entrySub').textContent = state.subtitle || DEFAULT_CFG.subtitle;
-    $('howtoGoal').textContent = state.goalLines;
+    $('entryTitle').textContent = CHECKIN_TITLE;
+    $('entrySub').textContent = CHECKIN_SUBTITLE;
+    var hg = $('howtoGoal');
+    if (hg) hg.textContent = state.goalLines;
     $('entryMode').textContent = state.mode === 'live' ? '실서버 연결됨' : '데모 모드 (이 기기에만 저장)';
+    updateCheckinChrome();
   }
 
   function updatePill() {
     var pill = $('livePill'), txt = $('livePillText');
-    pill.classList.toggle('playing', state.status === 'playing');
+    var pre = isPrePlayView();
+    pill.classList.toggle('playing', state.status === 'playing' && !pre);
     if (state.mode === 'demo') {
       txt.textContent = '데모 · ' + state.count + '명';
     } else {
-      txt.textContent = (state.status === 'playing' ? '빙고 진행 중 · ' : '') + state.count + '명 참여 중';
+      txt.textContent = ((state.status === 'playing' && !pre) ? '빙고 진행 중 · ' : '') + state.count + '명 참여 중';
     }
   }
 
@@ -1718,7 +1745,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
     state.registerBusy = true;
     var btn = $('btnRegister');
-    setBusy(btn, true, '등록 중…');
+    setBusy(btn, true, '체크인 중…');
     /* keyword 합본도 함께 보내 예전 v1.0 서버에서도 등록되게 호환 유지.
        재배포 전 v1.1 서버에는 2·3번 답을 예전 칸(goal2027·greeting)에 순서대로 넣어 보낸다. */
     var payload = { name: name, keyword: legacyCompose(hobby, best, goal) };
@@ -1731,7 +1758,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
     apiCall('register', payload, 'POST').then(function (res) {
       if (!res || !res.ok) {
-        entryErr((res && res.error) || '등록에 실패했어요. 다시 시도해 주세요');
+        entryErr((res && res.error) || '체크인에 실패했어요. 다시 시도해 주세요');
         return;
       }
       state.me = {
@@ -1744,7 +1771,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       if (res.count !== undefined && res.count !== null) state.count = Number(res.count) || 0;
       if (res.epoch) state.epoch = String(res.epoch);
       updatePill();
-      showToast(res.updated ? '정보를 저장했어요 ✎' : '등록 완료! 반가워요, ' + res.name + '님 🎅');
+      showToast(res.updated ? '정보를 저장했어요 ✎' : '체크인 완료! 반가워요, ' + res.name + '님 🎅');
       routeParticipant();
     }).catch(function () {
       entryErr('연결에 실패했어요. 잠시 후 다시 눌러 주세요');
@@ -1770,26 +1797,32 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     $('waitCount').textContent = count;
     var pct = Math.min(100, Math.round(count / NEED_PEOPLE * 100));
     $('waitBar').style.width = pct + '%';
-    var msg = $('waitMsg'), btn = $('btnMakeBoard'), fine = $('waitFine');
-    if (others >= 9) {
-      if (state.status === 'playing') {
-        msg.textContent = '빙고판을 준비하고 있어요…';
+    var msg = $('waitMsg'), btn = $('btnReveal'), fine = $('waitFine');
+    /* v1.4.3 · 블라인드 입장 + 공개(reveal) 단계 — 시작 전에는 게임 내용(빙고판·3×3 등)을 드러내지 않고,
+       진행자가 시작(status=playing)하면 참가자가 직접 누르는 '미션 확인하기' 버튼을 띄운다 */
+    if (others >= 9 && state.status === 'playing') {
+      if (isRevealed()) {
+        msg.textContent = '체크인 완료! 다음 단계로 이동하고 있어요…';
         btn.hidden = true;
         fine.textContent = '';
       } else {
-        msg.textContent = '빙고판을 만들 준비가 됐어요! 진행자가 시작하면 모두의 폰에 빙고판이 열려요.';
+        msg.textContent = '모두 준비됐어요! 버튼을 눌러 확인해 보세요.';
         btn.hidden = false;
-        fine.textContent = '기다리기 싫으면 먼저 만들어도 돼요. 나만 먼저 시작해도 모두 열리면 그대로 이어서 해요.';
+        fine.textContent = '';
       }
+    } else if (others >= 9) {
+      msg.textContent = '체크인 완료! 모두 모이면 다음 단계가 열려요.';
+      btn.hidden = true;
+      fine.textContent = '진행자가 곧 다음 단계를 열어요. 잠시만 기다려 주세요!';
     } else {
       var need = NEED_PEOPLE - count;
       if (state.status === 'playing') {
-        msg.textContent = '진행자가 빙고를 시작했어요! 참여자가 ' + need + '명 더 모이면 내 빙고판이 열려요.';
+        msg.textContent = '체크인 완료! 참여자가 ' + need + '명 더 모이면 다음 단계가 열려요.';
       } else {
-        msg.textContent = '지금 ' + count + '명 참여 중! ' + need + '명 더 모이면 빙고판이 열려요.';
+        msg.textContent = '체크인 완료! 지금 ' + count + '명 참여 중 · ' + need + '명 더 모이면 다음 단계가 열려요.';
       }
       btn.hidden = true;
-      fine.textContent = '9명의 다른 문답이 모여야 3×3 빙고판이 완성돼요. (참여 ' + NEED_PEOPLE + '명부터)';
+      fine.textContent = '참여 인원이 ' + NEED_PEOPLE + '명 이상 모이면 모두에게 열려요!';
     }
   }
 
@@ -2359,7 +2392,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       lsSet(LS_DEMO_BOARD, state.board);
       state.count = demoLoad().participants.length;
       updatePill();
-      if (isAdmin) openAdmin(); else showBoard();
+      if (isAdmin) openAdmin();
+      else if (isRevealed()) showBoard();
+      else showWait();
       startTicker();
       return true;
     });
@@ -2373,6 +2408,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   function handleEpochChange(newEpoch) {
     state.epoch = String(newEpoch);
     if (state.view === 'admin') return;
+    clearRevealed();
     clearParticipation();
     showEntry();
     showToast('진행자가 초기화했어요. 다시 등록해 주세요', 'warn');
@@ -2383,12 +2419,13 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       handleEpochChange(state.epoch);
       return;
     }
-    if (boardKeyOk() && (!state.board.epoch || !state.epoch || state.board.epoch === state.epoch)) {
+    if (boardKeyOk() && (!state.board.epoch || !state.epoch || state.board.epoch === state.epoch) && isRevealed()) {
       showBoard();
     } else {
       if (state.board && !boardKeyOk()) { lsDel(boardKey()); state.board = null; }
       showWait();
-      if (state.status === 'playing' && (state.count - 1) >= 9) enterBoard();
+      /* v1.4.3 · 이미 '미션 확인하기'를 누른 사람(같은 epoch)만 바로 빙고판으로 자동 진입 */
+      if (state.status === 'playing' && isRevealed() && (state.count - 1) >= 9) enterBoard();
     }
   }
 
@@ -2436,7 +2473,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       }
       if (state.view === 'wait') {
         renderWaitView();
-        if (state.status === 'playing' && (state.count - 1) >= 9) enterBoard();
+        if (state.status === 'playing' && isRevealed() && (state.count - 1) >= 9) enterBoard();
       }
       done();
     }, done);
@@ -2714,7 +2751,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     apiCall('setStatus', { pin: state.adminPin, status: next }, 'POST').then(function (r) {
       if (!r || !r.ok) { showToast((r && r.error) || '상태를 바꾸지 못했어요', 'error'); return; }
       state.status = r.status;
-      showToast(next === 'playing' ? '빙고를 시작했어요! 참가자 폰에 빙고판이 열려요 🎉' : '문답 수집 중으로 되돌렸어요');
+      showToast(next === 'playing' ? '빙고를 시작했어요! 참가자 폰에 ‘미션 확인하기’ 버튼이 활성화돼요 🎉' : '문답 수집 중으로 되돌렸어요');
       refreshAdmin(true);
     }, function () { showToast('연결에 실패했어요', 'error'); });
   }
@@ -2732,12 +2769,16 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     $('btnRegister').addEventListener('click', submitRegister);
     $('btnResume').addEventListener('click', function () { routeParticipant(); });
 
-    $('btnMakeBoard').addEventListener('click', function () { enterBoard(true); });
+    $('btnReveal').addEventListener('click', function () {
+      if (state.status !== 'playing' || (state.count - 1) < 9) return;
+      markRevealed();
+      enterBoard();
+    });
     $('btnEditMe1').addEventListener('click', function () { showEntry(); });
     $('btnEditMe2').addEventListener('click', function () { showEntry(); });
     $('btnDemoReset').addEventListener('click', function () {
       if (!state.demoFilled) return;
-      lsDel(LS_DEMO_FILLED_DB); lsDel(LS_DEMO_ME); lsDel(LS_DEMO_BOARD);
+      lsDel(LS_DEMO_FILLED_DB); lsDel(LS_DEMO_ME); lsDel(LS_DEMO_BOARD); lsDel(LS_REVEAL_DEMO);
       state.me = null; state.board = null; state.status = 'collecting'; state.epoch = '';
       closeMatch();
       closeTeamCard();
@@ -2803,7 +2844,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       } else {
         askConfirm({
           title: '빙고를 시작할까요?',
-          text: '참가자 ' + state.count + '명의 폰에 각자 다른 3×3 빙고판이 열려요.',
+          text: '참가자 ' + state.count + '명의 폰에 ‘미션 확인하기’ 버튼이 활성화돼요. 다 같이 누르면 각자 다른 3×3 빙고판이 열려요.',
           yes: '빙고 시작!', onYes: doToggleStatus
         });
       }
