@@ -764,6 +764,7 @@
     onlyRemain: ssGet("shuttle_only_remain") === "1",
     query: "",
     pending: 0,
+    busyKeys: {},
     pollTimer: null,
     listDay: null,
     listRosterRef: null,
@@ -800,8 +801,8 @@
     });
   }
   function pad2(n) { return n < 10 ? "0" + n : "" + n; }
-  function hhmmNow() { var d = new Date(); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
-  function hhmmssNow() { var d = new Date(); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); }
+  /* 낙관적 표시용 시각도 서버와 같은 KST 기준 */
+  function hhmmNow() { var d = new Date(Date.now() + 9 * 3600 * 1000); return pad2(d.getUTCHours()) + ":" + pad2(d.getUTCMinutes()); }
   function formatPhone(p) {
     var d = String(p || "").replace(/[^0-9]/g, "");
     if (d.length === 11) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
@@ -936,6 +937,8 @@
   function enterApp(pin, data) {
     state.pin = pin;
     state.inApp = true;
+    state.pending = 0;
+    state.busyKeys = {};
     applyServerState(data);
     state.listDay = null;
     state.listRosterRef = null;
@@ -950,6 +953,8 @@
     try { localStorage.removeItem(PIN_KEY); } catch (e) {}
     state.roster = null;
     state.attendance = {};
+    state.pending = 0;
+    state.busyKeys = {};
     state.listDay = null;
     state.listRosterRef = null;
     listEl.innerHTML = "";
@@ -1042,6 +1047,7 @@
     if (!person) return;
     var day = state.day, leg = state.leg;
     var key = keyFor(day, leg, no);
+    if (state.busyKeys[key]) return;   /* 저장 중인 같은 사람은 무시 (연타 방지) */
     var cur = state.attendance[key];
     var checked = !cur;
     var snapshot = JSON.parse(JSON.stringify(state.attendance));
@@ -1060,16 +1066,23 @@
     }
     render();
     state.pending++;
+    state.busyKeys[key] = true;
     setSync("busy");
 
-    apiPost({ action: "toggle", pin: state.pin, day: day, leg: leg, no: no, name: person.name, checked: checked }).then(function (d) {
+    function settle() {
       state.pending = Math.max(0, state.pending - 1);
+      delete state.busyKeys[key];
+    }
+
+    apiPost({ action: "toggle", pin: state.pin, day: day, leg: leg, no: no, name: person.name, checked: checked }).then(function (d) {
+      settle();
       if (d && d.ok) {
         if (state.pending === 0 && d.attendance) state.attendance = d.attendance;
         setSync(state.pending > 0 ? "busy" : "ok");
         render();
       } else if (d && d.code === "pin") {
         state.pending = 0;
+        state.busyKeys = {};
         lockOut("PIN이 변경되었어요. 다시 입력해 주세요.");
       } else {
         state.attendance = snapshot;
@@ -1077,7 +1090,7 @@
         toastSavedFail();
       }
     }, function () {
-      state.pending = Math.max(0, state.pending - 1);
+      settle();
       state.attendance = snapshot;
       render();
       toastSavedFail();
