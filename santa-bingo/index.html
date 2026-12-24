@@ -1017,7 +1017,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     teamCount: DEFAULT_TEAM_COUNT, teamMinOpened: TEAM_MIN_OPENED, teamServerOld: false, teamFresh: false,
     title: DEFAULT_CFG.title, subtitle: DEFAULT_CFG.subtitle, hints: DEFAULT_HINTS,
     me: null, board: null,
-    view: 'entry', hintSel: null,
+    view: 'entry', hintSel: null, forceOpen: false,
     adminPin: '', adminUnlocked: false,
     tickBusy: false, entering: false, registerBusy: false,
     match: null
@@ -1078,6 +1078,9 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
   function isRevealed() { return !!state.epoch && revealedEpoch() === String(state.epoch); }
   function markRevealed() { try { localStorage.setItem(revealKey(), String(state.epoch || '')); } catch (e) {} }
   function clearRevealed() { try { localStorage.removeItem(revealKey()); } catch (e) {} }
+  /* v1.4.3 · 비상 빙고 직행 ?open=1 — 등록 완료 + status=playing/finished 이면 공개 버튼을 건너뛰고 바로 빙고판으로 (revealedEpoch 자동 저장) */
+  function isStartedStatus() { return state.status === 'playing' || state.status === 'finished'; }
+  function canAutoOpen() { return !!state.forceOpen && isStartedStatus() && (state.count - 1) >= 9; }
 
   function parseHints(text) {
     var lines = String(text == null ? '' : text).replace(/\r/g, '').split('\n');
@@ -2393,8 +2396,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       state.count = demoLoad().participants.length;
       updatePill();
       if (isAdmin) openAdmin();
-      else if (isRevealed()) showBoard();
-      else showWait();
+      else if (isRevealed() || state.forceOpen) {
+        if (state.forceOpen) markRevealed();
+        showBoard();
+      } else showWait();
       startTicker();
       return true;
     });
@@ -2424,8 +2429,11 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     } else {
       if (state.board && !boardKeyOk()) { lsDel(boardKey()); state.board = null; }
       showWait();
-      /* v1.4.3 · 이미 '미션 확인하기'를 누른 사람(같은 epoch)만 바로 빙고판으로 자동 진입 */
-      if (state.status === 'playing' && isRevealed() && (state.count - 1) >= 9) enterBoard();
+      /* v1.4.3 · 이미 '미션 확인하기'를 누른 사람(같은 epoch)만 바로 빙고판으로 자동 진입 · ?open=1 비상 링크도 직행 */
+      if ((isRevealed() || canAutoOpen()) && (state.count - 1) >= 9 && (isStartedStatus())) {
+        if (canAutoOpen()) markRevealed();
+        enterBoard();
+      }
     }
   }
 
@@ -2473,7 +2481,10 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       }
       if (state.view === 'wait') {
         renderWaitView();
-        if (state.status === 'playing' && isRevealed() && (state.count - 1) >= 9) enterBoard();
+        if ((isRevealed() || canAutoOpen()) && (state.count - 1) >= 9 && (isStartedStatus())) {
+          if (canAutoOpen()) markRevealed();
+          enterBoard();
+        }
       }
       done();
     }, done);
@@ -2985,6 +2996,8 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
 
     var params = new URLSearchParams(location.search);
     var isAdmin = (params.get('admin') === '1' || location.hash === '#admin');
+    /* v1.4.3 · 비상 빙고 직행 파라미터 (?open=1) */
+    state.forceOpen = (params.get('open') === '1');
 
     /* ?demo=1 — 채워진 빙고판 체험 모드. 실서버(API_URL)와 완전히 분리 */
     if (params.get('demo') === '1') {
