@@ -3755,7 +3755,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     } else if (c.status === 'paused') {
       emoji.textContent = '⏸'; txt.textContent = (c.phase === 'gap' ? '다음 사람 준비' : ('지금 ' + c.name + '님')) + ' · 일시정지'; tm.textContent = introFmt(rem);
     } else if (c.phase === 'gap') {
-      emoji.textContent = '⏭'; txt.textContent = '다음 사람 준비'; tm.textContent = String(Math.max(0, Math.ceil(rem / 1000)));
+      emoji.textContent = '⏭'; txt.textContent = '다음 사람 준비'; tm.textContent = String(Math.max(1, Math.ceil(rem / 1000)));
     } else {
       emoji.textContent = '🎤'; txt.textContent = '지금 ' + c.name + '님'; tm.textContent = introFmt(rem);
     }
@@ -3783,7 +3783,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     var timerEl = $('introTimer');
     if (st === 'idle') timerEl.textContent = introFmt(c.duration * 1000);
     else if (st === 'done') timerEl.textContent = '00:00';
-    else if (phase === 'gap') timerEl.textContent = String(Math.max(0, Math.ceil(rem / 1000)));
+    else if (phase === 'gap') timerEl.textContent = String(Math.max(1, Math.ceil(rem / 1000)));
     else timerEl.textContent = introFmt(rem);
     $('introNowLabel').textContent = st === 'done' ? '자기소개 끝' : (phase === 'gap' ? '다음 사람' : st === 'paused' ? '일시정지 중' : (st === 'idle' ? '준비' : '지금 발표자'));
     $('introName').textContent = (active && c.name) ? c.name : (st === 'done' ? '수고했어요!' : '—');
@@ -3820,7 +3820,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
     if (state.view === 'admin') {
       var t = $('introTimer');
       if (t) {
-        if (c.status === 'running' && c.phase === 'gap') t.textContent = String(Math.max(0, Math.ceil(rem / 1000)));
+        if (c.status === 'running' && c.phase === 'gap') t.textContent = String(Math.max(1, Math.ceil(rem / 1000)));
         else if (c.status === 'running' || c.status === 'paused') t.textContent = introFmt(rem);
       }
       var board = $('introBoard');
@@ -3829,7 +3829,7 @@ input.invalid{border-color:var(--red);box-shadow:0 0 0 3.5px rgba(206,43,34,.14)
       var w = $('introWidget');
       if (w && !w.hidden) {
         var tm = $('iwTime');
-        if (c.status === 'running' && c.phase === 'gap') tm.textContent = String(Math.max(0, Math.ceil(rem / 1000)));
+        if (c.status === 'running' && c.phase === 'gap') tm.textContent = String(Math.max(1, Math.ceil(rem / 1000)));
         else tm.textContent = introFmt(rem);
       }
     }
