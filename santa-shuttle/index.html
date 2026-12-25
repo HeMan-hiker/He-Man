@@ -688,7 +688,7 @@
           <span class="car-cnt" id="carHemanCnt">0 / 9</span>
         </div>
         <div class="car-box" id="carYcBox">
-          <span class="car-name">영찬 차</span>
+          <span class="car-name" id="carYcName">영찬 차</span>
           <span class="car-cnt" id="carYcCnt">0 / 4</span>
         </div>
       </div>
@@ -741,12 +741,15 @@
     s1225: {
       title: "1회차 셔틀 출석 체크",
       sub: "12월 25일(금) · 총 13명 · 09:00 동대구역 출발",
-      shortLabel: "12/25(금)"
+      shortLabel: "12/25(금)",
+      /* 내부 키 car="yc" 는 그대로 두고, 표시 이름만 회차별 운전자로 분기 */
+      ycName: "영찬"
     },
     s1226: {
       title: "2회차 셔틀 출석 체크",
       sub: "12월 26일(토) · 총 13명 · 09:00 동대구역 출발",
-      shortLabel: "12/26(토)"
+      shortLabel: "12/26(토)",
+      ycName: "혜림"
     }
   };
 
@@ -789,7 +792,7 @@
   var listEl = $("list"), emptyEl = $("emptyMsg");
   var copyBtn = $("copyBtn"), missingWrap = $("missingWrap"), missingText = $("missingText");
   var resetBtn = $("resetBtn"), confirmBar = $("confirmBar"), confirmText = $("confirmText"), confirmNo = $("confirmNo"), confirmYes = $("confirmYes");
-  var carHemanBox = $("carHemanBox"), carYcBox = $("carYcBox"), carHemanCnt = $("carHemanCnt"), carYcCnt = $("carYcCnt");
+  var carHemanBox = $("carHemanBox"), carYcBox = $("carYcBox"), carHemanCnt = $("carHemanCnt"), carYcCnt = $("carYcCnt"), carYcName = $("carYcName");
   var toastEl = $("toast");
   var toastTimer = null;
 
@@ -1062,7 +1065,7 @@
         key: key, day: day, leg: leg, no: no, name: person.name,
         car: car, time: hhmmNow(), updatedAt: "", seq: maxSeq() + 1
       };
-      if (car === "heman" && hCnt + 1 === hCap) showToast("히맨 차 " + hCap + "명 만석! 다음부터 영찬 차");
+      if (car === "heman" && hCnt + 1 === hCap) showToast("히맨 차 " + hCap + "명 만석! 다음부터 " + META[day].ycName + " 차");
     }
     render();
     state.pending++;
@@ -1186,6 +1189,8 @@
     var hCap = state.cfg.hemanCap, yCap = state.cfg.ycCap;
     var hCount = countCar(state.day, state.leg, "heman");
     var yCount = countCar(state.day, state.leg, "yc");
+    var ycName = META[state.day].ycName;
+    carYcName.textContent = ycName + " 차";
     carHemanCnt.textContent = hCount + " / " + hCap;
     carYcCnt.textContent = yCount + " / " + yCap;
     carHemanBox.classList.toggle("full", hCount >= hCap);
@@ -1195,7 +1200,7 @@
       remainTextEl.innerHTML = "<strong>전원 탑승 완료</strong>";
       statusBadgeEl.innerHTML = '<span class="badge-done">출발 가능</span>';
     } else if (hCount >= hCap) {
-      remainTextEl.innerHTML = "미탑승 <strong>" + remain + "명</strong> · 영찬 차 배정 중";
+      remainTextEl.innerHTML = "미탑승 <strong>" + remain + "명</strong> · " + esc(ycName) + " 차 배정 중";
       statusBadgeEl.innerHTML = '<span class="badge-done">히맨 차 만석</span>';
     } else {
       remainTextEl.innerHTML = "미탑승 <strong>" + remain + "명</strong> · 히맨 차 <strong>" + (hCap - hCount) + "석</strong> 남음";
@@ -1237,7 +1242,7 @@
       btn.setAttribute("aria-pressed", checked ? "true" : "false");
       if (e) {
         carTag.hidden = false;
-        carTag.textContent = e.car === "yc" ? "영찬" : "히맨";
+        carTag.textContent = e.car === "yc" ? ycName : "히맨";
         carTag.className = "tag tag-car " + (e.car === "yc" ? "tag-yc" : "tag-heman");
         timeTag.hidden = false;
         timeTag.textContent = e.time || "";
@@ -1265,7 +1270,7 @@
     var labelLeg = state.leg === "go" ? "가는 편" : "오는 편";
     var lines = ["[" + META[state.day].shortLabel + " 셔틀 " + labelLeg + "]"];
     lines.push("히맨 차 (" + heman.length + "/" + state.cfg.hemanCap + "): " + (heman.length ? heman.join(", ") : "-"));
-    lines.push("영찬 차 (" + yc.length + "/" + state.cfg.ycCap + "): " + (yc.length ? yc.join(", ") : "-"));
+    lines.push(META[state.day].ycName + " 차 (" + yc.length + "/" + state.cfg.ycCap + "): " + (yc.length ? yc.join(", ") : "-"));
     if (missing.length) lines.push("미탑승 (" + missing.length + "): " + missing.join(", "));
     else lines.push("전원 탑승 완료!");
     missingText.textContent = lines.join("\n");
