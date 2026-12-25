@@ -87,7 +87,7 @@ input{font-family:inherit}
 .searchwrap{position:relative;flex:1;min-width:0}
 .searchwrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none}
 #nameSearch{width:100%;height:40px;border-radius:999px;border:1.5px solid var(--line);background:#fff;padding:0 34px 0 36px;
-  font-size:14px;font-weight:700;color:var(--ink);outline:none}
+  font-size:13px;font-weight:700;color:var(--ink);outline:none}
 #nameSearch::placeholder{color:#9AA6B0;font-weight:600}
 #nameSearch:focus{border-color:var(--green-bright);box-shadow:0 0 0 3px rgba(43,116,59,.15)}
 #nameClear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:#EDE4CF;color:var(--ink-soft);font-size:13px;font-weight:900;display:none;place-items:center}
@@ -178,7 +178,7 @@ footer p{margin:6px 0 0;font-weight:600}
     <div class="tools">
       <div class="searchwrap">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="nameSearch" type="text" autocomplete="off" placeholder="내 이름 찾기 · 대상자 또는 인증자" aria-label="내 이름 찾기">
+        <input id="nameSearch" type="text" autocomplete="off" placeholder="내 이름 찾기 · 대상자/인증자" aria-label="내 이름 찾기">
         <button id="nameClear" type="button" aria-label="이름 지우기">✕</button>
         <div class="suggest" id="suggest" hidden></div>
       </div>
