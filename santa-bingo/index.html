@@ -2350,13 +2350,16 @@ body.is-timer .xmas-bg,body.is-timer .snow,body.is-timer .toast{display:none !im
   }
   function liveCall(action, payload, method) {
     var url = state.apiUrl;
+    /* 2026-12-25 라이브 부하 핫픽스 · 정답 인증(claim = verifyMatch, 사진 Drive 업로드 포함)은 대기열에 밀려도 폰이 먼저 끊지 않게 45초, 그 밖의 요청은 20초 */
+    var isClaim = (action === 'claim' || action === 'verifyMatch');
+    var timeoutMs = isClaim ? 45000 : 20000;
     if (method === 'GET') {
       var qs = 'action=' + encodeURIComponent(action) + '&_=' + Date.now();
       for (var k in payload) {
         if (!payload.hasOwnProperty(k)) continue;
         if (payload[k] !== undefined && payload[k] !== null) qs += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(payload[k]);
       }
-      return fetchJSON(url + (url.indexOf('?') >= 0 ? '&' : '?') + qs, { method: 'GET', redirect: 'follow' }, 12000);
+      return fetchJSON(url + (url.indexOf('?') >= 0 ? '&' : '?') + qs, { method: 'GET', redirect: 'follow' }, timeoutMs);
     }
     var body = {};
     for (var k2 in payload) if (payload.hasOwnProperty(k2)) body[k2] = payload[k2];
@@ -2365,7 +2368,7 @@ body.is-timer .xmas-bg,body.is-timer .snow,body.is-timer .toast{display:none !im
       method: 'POST', redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(body)
-    }, 12000);
+    }, timeoutMs);
   }
   function apiCall(action, payload, method) {
     payload = payload || {};
@@ -3644,7 +3647,8 @@ body.is-timer .xmas-bg,body.is-timer .snow,body.is-timer .toast{display:none !im
 
   function startTicker() {
     if (ticker) clearInterval(ticker);
-    ticker = setInterval(tick, 4000);
+    /* 2026-12-25 라이브 부하 핫픽스 · 4초 → 10초 (동시 폴링 60% 완화) */
+    ticker = setInterval(tick, 10000);
     if (!window.__introLoopId) window.__introLoopId = setInterval(introLoop, 200);
   }
   function tick() {
@@ -4016,7 +4020,8 @@ body.is-timer .xmas-bg,body.is-timer .snow,body.is-timer .toast{display:none !im
     bindTimerControls();
     renderTimerView();
     timerPing();
-    if (!window.__timerPollId) window.__timerPollId = setInterval(function () { timerPing(); }, 1500);
+    /* 2026-12-25 라이브 부하 핫픽스 · 1.5초 → 4초 */
+    if (!window.__timerPollId) window.__timerPollId = setInterval(function () { timerPing(); }, 4000);
     if (!window.__introLoopId) window.__introLoopId = setInterval(introLoop, 200);
     timerWake();
   }
