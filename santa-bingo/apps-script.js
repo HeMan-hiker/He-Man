@@ -1,7 +1,11 @@
 /**
  * ============================================================================
- *  🎅 산타 프로젝트 빙고 DB API  v1.7
+ *  🎅 산타 프로젝트 빙고 DB API  v1.8
  *  Google Apps Script 웹앱 (doGet / doPost)
+ *  v1.8 · 병목 제거 — 쓰기가 없는 읽기 전용 액션(ping · state · board · adminData)은 LockService.getScriptLock() 밖에서 실행.
+ *         verifyMatch(인증 사진 업로드 포함)는 2단계 분리 — 사전 검증(정답 이름 매칭)과 Drive 사진 업로드(가장 느린 2~4초)는
+ *         락 밖에서 병렬로, 락 안에서는 시트 재검증(중복 · maxClaims 6명 선착순 마감) + claims 행 기록(0.2초)만.
+ *         락 진입 직전에 마감(closed)으로 바뀌었으면 방금 올린 고아 사진을 file.setTrashed(true) 로 정리하고 정상 closed 응답.
  *  v1.7 · 자기소개 30초 타이머 — 사람 지정 없이 순수 카운트다운 무한 반복.
  *         talk(introDuration초) → gap(introGap초) → talk … 을 introStop 할 때까지 무한 반복(자동 done 없음 · 참가자 0명도 동작).
  *         intro 객체의 id·name·nextName 은 빈 문자열, 몇 번째인지는 index(=round) 로 전달.
@@ -61,9 +65,12 @@
  *
  *  [API]  (GET 은 읽기 전용 action 만 허용)
  *    GET/POST  action=ping&id=…     버전 · 상태 · 참여자 수 · epoch · maxClaims · closed(마감된 id 목록) · teamCount · teamMinOpened · (id 있으면) team
+ *    GET/POST  action=state&id=…    v1.8 ping 과 동일한 읽기 전용 별칭 (락 없이 실행)
  *    GET/POST  action=board&id=…    다른 참가자 문답 목록 {id, keyword, h, closed, answers:[취미, 2026년 가장 잘 한 일, 2027 목표]} — 이름은 안 내려감
  *                                   + teamCount · teamMinOpened · (id 본인의) team
  *    GET/POST  action=verifyMatch&id=…&guess=…[&claimantId=…][&photo=dataURL]  정답이면 이름 반환 + 정답 인정 1회 기록
+ *              · v1.8: POST 는 2단계 분리 — 사전 검증 · 사진 업로드는 락 밖(병렬) → 락 안에서 중복 · maxClaims 재검증 후 기록만
+ *                      (마감 직전에 밀리면 올린 사진은 휴지통으로 정리 · GET 은 락 없이 읽기만)
  *              · v1.4: POST 에 photo(data:image/jpeg;base64,…) 가 없으면 기록하지 않고 {ok:true, correct:true, needPhoto:true, code:"need_photo"}
  *              · photo 가 있으면 드라이브에 저장 후 claims 행에 photo · photoId 기록, 응답에 photo · photoId 포함
  *              · (선착순 maxClaims명이 이미 맞혔으면 {ok:true, correct:false, closed:true} 반환 · GET 은 기록하지 않음)
@@ -100,7 +107,7 @@
  */
 
 var SPREADSHEET_ID = "1QhhaeI_nPm_x1TMOTCZmRFaKHRZmtHJztIL4mdzTvsc";
-var API_VERSION = "1.7";
+var API_VERSION = "1.8";
 var TZ = "Asia/Seoul";
 
 var SHEETS = {
@@ -172,14 +179,17 @@ var HINTS_MAX_LINES = 6;
 var MAX_CLAIMS_MAX = 50; // maxClaims 상한 (0 = 제한 없음)
 var TEAM_COL = 8;       // participants 탭 team 열 (id name keyword createdAt hobby best2026 goal2027 team)
 
+/* v1.8 · LockService.getScriptLock() 을 잡지 않고 실행하는 쓰기 없는(읽기 전용) 액션 */
+var LOCKLESS_ACTIONS = { ping: true, state: true, board: true, adminData: true };
+
 /* ─────────────────────────────  진입점  ───────────────────────────── */
 
 function doGet(e) {
   try {
     var p = (e && e.parameter) || {};
     var action = String(p.action || "");
-    if (action !== "ping" && action !== "board" && action !== "verifyMatch" && action !== "adminData") {
-      return json_({ ok: false, error: "GET 은 읽기 전용 action(ping · board · verifyMatch · adminData)만 됩니다", code: "get_only" });
+    if (action !== "ping" && action !== "state" && action !== "board" && action !== "verifyMatch" && action !== "adminData") {
+      return json_({ ok: false, error: "GET 은 읽기 전용 action(ping · state · board · verifyMatch · adminData)만 됩니다", code: "get_only" });
     }
     return json_(route_(action, p, true));
   } catch (err) {
@@ -196,6 +206,12 @@ function doPost(e) {
     var p = (e && e.parameter) || {};
     if (!body.action && p.action) body.action = p.action;
     var action = String(body.action || "");
+
+    /* v1.8 · 읽기 전용 액션은 락 없이 바로 실행 — 사진 업로드·쓰기 락이 잡혀 있어도 대기열에 서지 않는다 */
+    if (LOCKLESS_ACTIONS[action]) return json_(route_(action, body, false));
+
+    /* v1.8 · verifyMatch 는 2단계 분리 — 사전검증 · 사진 업로드(락 밖) → 락 안에서 시트 재검증 + 기록만 */
+    if (action === "verifyMatch") return json_(actVerifyMatchV18_(body));
 
     var lock = LockService.getScriptLock();
     var locked = false;
@@ -219,6 +235,7 @@ function doPost(e) {
 function route_(action, b, readOnly) {
   switch (action) {
     case "ping":         return actPing_(b.id);
+    case "state":        return actPing_(b.id);   /* v1.8 ping 읽기 전용 별칭 */
     case "board":        return actBoard_(b.id);
     case "verifyMatch":  return actVerifyMatch_(b.id, b.guess, b.claimantId, readOnly, b.photo);
     case "adminData":    return actAdminData_(b.pin);
@@ -743,7 +760,7 @@ function presetConflicts_(pmap) {
 }
 
 /*
- * 정답 확인 + 선착순 정답 인정(v1.1 → v1.4 인증 사진 필수)
+ * 정답 확인 + 선착순 정답 인정(v1.1 → v1.4 인증 사진 필수 → v1.8 2단계 분리)
  *  - 한 사람(대상 id)의 키워드는 전체 통틀어 최대 maxClaims명까지만 정답 인정된다.
  *  - v1.4: 이름이 맞아도 인증 사진(photo, dataURL)이 없으면 claim 을 올리지 않고
  *          {ok:true, correct:true, needPhoto:true, code:"need_photo"} 로 응답한다.
@@ -751,15 +768,26 @@ function presetConflicts_(pmap) {
  *  - 이미 정원이 찾은 칸은 correct:false + closed:true 로 응답한다(WRONG 과 구분).
  *  - 같은 사람이 같은 대상을 다시 확인하면 중복 기록 없이 correct:true.
  *  - GET(readOnly)은 정답 여부·마감 여부·사진 필요 여부만 확인하고 기록하지 않는다.
+ *
+ * v1.8 2단계 분리 (병목 제거)
+ *  1) 사전 점검(락 밖 · verifyPrecheck_) — 입력 검증 · 정답 이름 매칭 · 중복/마감 확인.
+ *     틀리거나 사진이 없으면 여기서 바로 끝난다 (사진 업로드조차 하지 않음).
+ *  2) 사진 업로드(락 밖 · actVerifyMatchV18_) — DriveApp.createFile + setSharing (가장 느린 2~4초 구간).
+ *     락을 잡지 않으므로 여러 명이 동시에 올려도 병렬로 진행된다.
+ *  3) 기록(락 안, 0.2초) — claims 시트를 다시 읽어 중복 · maxClaims 재검증 → 통과할 때만 appendRow.
+ *     락 진입 직전 다른 사람이 마지막 자리를 채워 마감(closed)됐다면 방금 올린 고아 사진을
+ *     file.setTrashed(true) 로 정리하고 정상 closed 응답을 돌려준다 (같은 사람 중복 요청도 동일).
  */
-function actVerifyMatch_(id, guess, claimantId, readOnly, photo) {
+
+/* 사전 점검 — 시트를 쓰지 않으므로 락 없이 실행한다. stop 이 있으면 그 응답으로 바로 반환. */
+function verifyPrecheck_(id, guess, claimantId) {
   var sid = String(id == null ? "" : id);
-  if (!sid) return { ok: false, code: "noid", error: "칸 정보가 없어요" };
+  if (!sid) return { stop: { ok: false, code: "noid", error: "칸 정보가 없어요" } };
   var cfg = readConfig_();
   var list = readParticipants_();
   var p = null;
   for (var i = 0; i < list.length; i++) if (list[i].id === sid) { p = list[i]; break; }
-  if (!p) return { ok: false, code: "noid", error: "이미 초기화된 참가자예요" };
+  if (!p) return { stop: { ok: false, code: "noid", error: "이미 초기화된 참가자예요" } };
 
   var max = cfg.maxClaims;
   var cid = String(claimantId == null ? "" : claimantId).trim();
@@ -778,43 +806,131 @@ function actVerifyMatch_(id, guess, claimantId, readOnly, photo) {
   }
 
   if (already) {
-    return { ok: true, correct: true, name: p.name, already: true, claims: count, maxClaims: max,
-             photo: alreadyPhoto, photoId: alreadyPhotoId };
+    return { stop: { ok: true, correct: true, name: p.name, already: true, claims: count, maxClaims: max,
+                     photo: alreadyPhoto, photoId: alreadyPhotoId } };
   }
   if (max > 0 && count >= max) {
-    return {
+    return { stop: {
       ok: true, correct: false, closed: true, code: "closed",
       error: "이미 선착순 " + max + "명이 먼저 맞혀 마감된 칸이에요",
       claims: count, maxClaims: max
-    };
+    } };
   }
 
   var ok = normName_(guess) === normName_(p.name) && normName_(guess) !== "";
-  if (!ok) return { ok: true, correct: false, claims: count, maxClaims: max };
+  if (!ok) return { stop: { ok: true, correct: false, claims: count, maxClaims: max } };
 
   var remaining = max > 0 ? Math.max(0, max - (count + 1)) : null;
-  if (readOnly) {
-    return { ok: true, correct: true, name: p.name, claims: count, maxClaims: max, remaining: remaining, readonly: true, needPhoto: true };
-  }
-
-  /* v1.4 · 인증 사진 필수 — 사진이 없으면 claim 을 올리지 않는다 (프론트만 우회해도 인정되지 않음) */
-  var photoStr = (photo == null) ? "" : String(photo).trim();
-  if (!photoStr) {
-    return { ok: true, correct: true, needPhoto: true, code: "need_photo", name: p.name,
-             claims: count, maxClaims: max, remaining: remaining,
-             error: "인증 사진을 올려야 정답으로 인정돼요" };
-  }
-
   var cname = "";
   if (cid) {
     for (var k = 0; k < list.length; k++) if (list[k].id === cid) { cname = list[k].name; break; }
   }
-  var saved = saveClaimPhoto_(photoStr, p.name, cname || cid);
+  return { sid: sid, p: p, cfg: cfg, max: max, cid: cid, cname: cname, count: count, remaining: remaining };
+}
+
+/* GET(읽기 전용) verifyMatch — 기록·업로드 없이 정답/마감/사진 필요 여부만 확인한다. POST 는 actVerifyMatchV18_ 로 간다 */
+function actVerifyMatch_(id, guess, claimantId, readOnly, photo) {
+  var pre = verifyPrecheck_(id, guess, claimantId);
+  if (pre.stop) return pre.stop;
+  return { ok: true, correct: true, name: pre.p.name, claims: pre.count, maxClaims: pre.max,
+           remaining: pre.remaining, readonly: true, needPhoto: true };
+}
+
+/* v1.8 · POST verifyMatch — 2단계 분리(사전검증·사진 업로드 락 밖 → 시트 재검증·기록만 락 안) */
+function actVerifyMatchV18_(b) {
+  var id = b.id, guess = b.guess, claimantId = b.claimantId;
+  var photoStr = (b.photo == null) ? "" : String(b.photo).trim();
+
+  /* 1단계 (락 밖) — 입력 검증 · 정답 이름 매칭. 빠른 실패면 사진 업로드조차 하지 않는다. */
+  var pre = verifyPrecheck_(id, guess, claimantId);
+  if (pre.stop) return pre.stop;
+
+  /* v1.4 인증 사진 필수 — 사진이 없으면 claim 을 올리지 않는다 (프론트만 우회해도 인정되지 않음) */
+  if (!photoStr) {
+    return { ok: true, correct: true, needPhoto: true, code: "need_photo", name: pre.p.name,
+             claims: pre.count, maxClaims: pre.max, remaining: pre.remaining,
+             error: "인증 사진을 올려야 정답으로 인정돼요" };
+  }
+
+  /* 2단계 (락 밖) — 인증 사진 Drive 업로드. 가장 느린 구간을 다른 요청과 병렬로 보낸다. */
+  var saved = saveClaimPhoto_(photoStr, pre.p.name, pre.cname || pre.cid);
   if (!saved.ok) return { ok: false, code: "photo", error: saved.error || "인증 사진을 저장하지 못했어요. 다시 시도해 주세요" };
 
-  sheet_("claims").appendRow([sid, p.name, cid, cname, cellNow_(), saved.photo, saved.photoId]);
-  return { ok: true, correct: true, name: p.name, claims: count + 1, maxClaims: max, remaining: remaining,
-           photo: saved.photo, photoId: saved.photoId, photoShared: saved.shared };
+  /* 3단계 (락 안) — 최신 시트로 중복 · maxClaims(선착순 마감)를 다시 확인하고 통과할 때만 claims 행 기록 */
+  var lock = LockService.getScriptLock();
+  var locked = false;
+  try {
+    locked = lock.tryLock(20000);
+    if (!locked) lock.waitLock(10000);
+  } catch (le) { locked = false; }
+  if (!locked) {
+    trashClaimPhoto_(saved);
+    return { ok: false, code: "busy", error: "지금 접속이 몰려요. 잠시 후 다시 시도해 주세요" };
+  }
+  try {
+    var cfg2 = readConfig_();
+    var list2 = readParticipants_();
+    var p2 = null;
+    for (var i = 0; i < list2.length; i++) if (list2[i].id === pre.sid) { p2 = list2[i]; break; }
+    if (!p2) {
+      trashClaimPhoto_(saved);
+      return { ok: false, code: "noid", error: "이미 초기화된 참가자예요" };
+    }
+    var max2 = cfg2.maxClaims;
+    var cid2 = pre.cid;
+    var claims2 = readClaims_();
+    var count2 = 0, already2 = false, alreadyPhoto2 = "", alreadyPhotoId2 = "";
+    for (var j = 0; j < claims2.length; j++) {
+      if (claims2[j].targetId !== pre.sid) continue;
+      count2++;
+      if (cid2 && claims2[j].claimantId === cid2) {
+        already2 = true;
+        if (!alreadyPhoto2 && (claims2[j].photo || claims2[j].photoId)) {
+          alreadyPhoto2 = claims2[j].photo || "";
+          alreadyPhotoId2 = claims2[j].photoId || "";
+        }
+      }
+    }
+    if (already2) {
+      trashClaimPhoto_(saved);
+      return { ok: true, correct: true, name: p2.name, already: true, claims: count2, maxClaims: max2,
+               photo: alreadyPhoto2, photoId: alreadyPhotoId2 };
+    }
+    if (max2 > 0 && count2 >= max2) {
+      trashClaimPhoto_(saved);
+      return {
+        ok: true, correct: false, closed: true, code: "closed",
+        error: "이미 선착순 " + max2 + "명이 먼저 맞혀 마감된 칸이에요",
+        claims: count2, maxClaims: max2
+      };
+    }
+    if (!(normName_(guess) === normName_(p2.name) && normName_(guess) !== "")) {
+      trashClaimPhoto_(saved);
+      return { ok: true, correct: false, claims: count2, maxClaims: max2 };
+    }
+    var cname2 = "";
+    if (cid2) {
+      for (var k = 0; k < list2.length; k++) if (list2[k].id === cid2) { cname2 = list2[k].name; break; }
+    }
+    sheet_("claims").appendRow([pre.sid, p2.name, cid2, cname2, cellNow_(), saved.photo, saved.photoId]);
+    var remaining2 = max2 > 0 ? Math.max(0, max2 - (count2 + 1)) : null;
+    return { ok: true, correct: true, name: p2.name, claims: count2 + 1, maxClaims: max2, remaining: remaining2,
+             photo: saved.photo, photoId: saved.photoId, photoShared: saved.shared };
+  } catch (err) {
+    trashClaimPhoto_(saved);
+    return { ok: false, code: "exception", error: String((err && err.message) || err) };
+  } finally {
+    try { lock.releaseLock(); } catch (re) {}
+  }
+}
+
+/* v1.8 · 락 진입 직전에 밀려난 요청이 올린 고아(참조 안 되는) 인증 사진을 휴지통으로 보낸다 */
+function trashClaimPhoto_(saved) {
+  if (!saved) return;
+  try {
+    if (saved.file && typeof saved.file.setTrashed === "function") { saved.file.setTrashed(true); return; }
+    if (saved.photoId) DriveApp.getFileById(saved.photoId).setTrashed(true);
+  } catch (e) {}
 }
 
 function actRegister_(b) {
@@ -1480,7 +1596,8 @@ function saveClaimPhoto_(dataUrl, targetName, byName) {
   var shared = false;
   try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); shared = true; } catch (e) {}
   var id = file.getId();
-  return { ok: true, photoId: id, photo: "https://drive.google.com/file/d/" + id + "/view", shared: shared };
+  /* v1.8 · file 객체는 내부용(마감 직전 락에서 밀렸을 때 file.setTrashed(true) 로 정리). 응답 JSON 에는 넣지 않는다 */
+  return { ok: true, photoId: id, photo: "https://drive.google.com/file/d/" + id + "/view", shared: shared, file: file };
 }
 
 /* targetId → 정답 인정 횟수 맵 */
