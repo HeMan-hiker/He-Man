@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-25 23:40",
- "latestActivityDate": "2026-12-25",
- "activityCount": 5420,
+ "updatedAt": "2026-12-26 23:40",
+ "latestActivityDate": "2026-12-26",
+ "activityCount": 5421,
  "periods": {
   "week": {
    "label": "이번 주",
@@ -13,10 +13,10 @@
     "timeMin": 126
    },
    "hike": {
-    "count": 4,
-    "distKm": 17.9,
-    "elevM": 720,
-    "timeMin": 475
+    "count": 5,
+    "distKm": 20.2,
+    "elevM": 954,
+    "timeMin": 566
    },
    "pullup": {
     "count": 1,
@@ -35,10 +35,10 @@
     "timeMin": 830
    },
    "hike": {
-    "count": 5,
-    "distKm": 26.0,
-    "elevM": 1232,
-    "timeMin": 639
+    "count": 6,
+    "distKm": 28.3,
+    "elevM": 1466,
+    "timeMin": 730
    },
    "pullup": {
     "count": 5,
@@ -57,10 +57,10 @@
     "timeMin": 16165
    },
    "hike": {
-    "count": 78,
-    "distKm": 766.6,
-    "elevM": 27477,
-    "timeMin": 15908
+    "count": 79,
+    "distKm": 768.9,
+    "elevM": 27711,
+    "timeMin": 15998
    },
    "pullup": {
     "count": 62,
@@ -79,10 +79,10 @@
     "timeMin": 191351
    },
    "hike": {
-    "count": 853,
-    "distKm": 8573.4,
-    "elevM": 363152,
-    "timeMin": 149821
+    "count": 854,
+    "distKm": 8575.6,
+    "elevM": 363386,
+    "timeMin": 149912
    },
    "pullup": {
     "count": 610,
@@ -93,11 +93,11 @@
   }
  },
  "recent": {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "title": "하이킹",
   "type": "hike",
   "typeLabel": "하이킹",
-  "distKm": 2.2,
-  "elevM": 241
+  "distKm": 2.3,
+  "elevM": 234
  }
 }
