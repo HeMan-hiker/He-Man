@@ -1,4 +1,4 @@
-# 남산 막달리기 · 출결 대시보드 v2.11 (실서비스)
+# 남산 막달리기 · 출결 대시보드 v2.12 (실서비스)
 
 - 화면: https://heman-hiker.github.io/He-Man/makdal/
 - DB(구글 시트): **막달리기 출결 DB** — https://docs.google.com/spreadsheets/d/1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4/edit
@@ -27,6 +27,41 @@
 5. 운영자 콘솔 → **☁ 서버 연결** 카드에서 `연결 테스트`로 확인
 
 코드를 고칠 때마다 **배포 → 배포 관리 → 수정 → 새 버전**으로 올려야 반영됩니다.
+
+## v2.12 — ⚡ 진입 속도 개선 (화면만 · 서버 재배포 불필요)
+
+### 바꾸기
+1. **Leaflet 코스 지도 지연 로드** — `<head>` 의 unpkg `leaflet.css`(15KB)·`leaflet.js`(147KB) 를 내리고,
+   코스 지도가 실제로 그려질 때(일정 상세의 코스 지도 · 전체화면)만 `ensureLeaflet()` 로 불러옵니다.
+   같은 시점에 여러 번 불려도 한 번만 내려받고, 로딩 중엔 "지도를 불러오는 중…" 문구를 보여 줍니다.
+   (실패하면 기존 안내 문구. 상세를 바로 닫으면 늦게 도착한 콜백은 버림.)
+2. **Google Fonts CSS 비동기 로드** — `media="print" onload="this.media='all'"` (+`<noscript>` 폴백).
+   한글 서브셋이 들어 있는 폰트 CSS(≈137KB)가 첫 화면 그리기를 막던 것을 없애고, 준비되면 적용(display=swap).
+3. **sync 동시 호출 합치기 · 화면 복귀 스로틀** — `api.inflight` 로 부팅 직후 + 복귀가 겹쳐도 요청 1번.
+   `visibilitychange` 복귀 동기화는 마지막 시도에서 15초가 안 지났으면 건너뜁니다.
+4. **아바타·사진 `decoding="async"`** (사진은 `loading="lazy"` 유지).
+
+### 실측 (Playwright 390×844, 라이브 GitHub Pages, sync 응답만 모의 / 일반 네트워크)
+| 시나리오 | v2.11 | v2.12 |
+| --- | --- | --- |
+| 재방문(스냅샷 있음) 첫 카드까지 | 399ms (reload 212ms) | **195ms (reload 87ms)** |
+| 재방문 FCP | 368ms (reload 164ms) | **140ms (reload 76ms)** |
+| 첫 방문 게이트 FCP (4G 1.6Mbps·150ms + CPU 4x) | 1988ms | **408ms** |
+| 첫 방문 게이트 load (4G·CPU4x) | 3723ms | **1499ms** |
+| 재방문 첫 카드 (4G·CPU4x) | 2187ms | **1687ms** |
+| 재방문 FCP (4G·CPU4x) | 2068ms | **408ms** |
+| 초기 화면 요청 수 | 3 (폰트 CSS + Leaflet CSS/JS) | **1** (폰트 CSS만 · 비차단) |
+
+코스 지도는 상세를 열 때 Leaflet 을 내려받아 그립니다(로컬 시험 194ms · 전체화면 지도도 정상 · 경로 4개).
+
+### 서버(Apps Script) 쪽 병목 — 별도 재배포 제안 (아직 미적용)
+- 실측: `?action=ping` 1.0~1.7s( GAS 호출 기본 비용) · `?action=config`(11탭 readTable) 4.1~5.6s · `sync`(토큰 실패) 1.2s
+  → 지금의 `action=sync` 한 번은 시트 읽기 때문에 **약 4.5~6초** 걸립니다.
+- `fullState_` 는 탭 11곳을 `readTable_` 로 읽으며 탭마다 `SpreadsheetApp.openById` 2회(ss_() + headers_())
+  · `getLastRow` · `getLastColumn` · `getValues` 2회(+events `getDisplayValues`) ≒ 45회 호출.
+- 제안: ① `fullState_` 를 `CacheService` 에 300초 캐시하고 쓰기(POST) 성공 때마다 무효화 → 재방문 sync 약 1.2~1.6s(3~4초 절약).
+  ② `readTable_` 를 헤더+데이터 1회 `getValues` 로 · `ss_()` 메모 → 시트 호출 절반 절약. ③ `stateVersion` + `since=` 무변경 응답.
+  자세한 수치·코드 스케치는 작업 보고 참고(원하면 다음 재배포 때 같이 올림).
 
 ## v2.11 — 💬 댓글 표시 수정 (이름·시각·박스 넘침) · 답글 버튼 확인
 
