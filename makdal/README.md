@@ -1,4 +1,4 @@
-# 남산 막달리기 · 출결 대시보드 v2.12 (실서비스)
+# 남산 막달리기 · 출결 대시보드 v2.13 (실서비스)
 
 - 화면: https://heman-hiker.github.io/He-Man/makdal/
 - DB(구글 시트): **막달리기 출결 DB** — https://docs.google.com/spreadsheets/d/1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4/edit
@@ -13,7 +13,8 @@
 | `apps-script.js` | Apps Script 웹앱 코드 (`doGet` / `doPost`) |
 
 시트 탭: `members` · `pending` · `events` · `rsvps` · `attendance` · `regNotes` · `config` · `comments` · `photos` · `likes` · `courses`
-(1행 헤더는 바꾸지 마세요. 2행부터 데이터입니다. v2.10부터 `comments` 탭 끝에 `parentId` 열이 자동으로 덧붙습니다.)
+(1행 헤더는 바꾸지 마세요. 2행부터 데이터입니다. v2.10부터 `comments` 탭 끝에 `parentId` 열이 자동으로 덧붙습니다.
+v2.13부터 `members` 끝에 `email`·`mustChangePw`, `pending` 끝에 `email` 열이 **필요할 때 자동으로** 덧붙습니다 — 기존 행·열은 밀리지 않습니다.)
 
 ## 배포 순서 (처음 한 번)
 
@@ -27,6 +28,64 @@
 5. 운영자 콘솔 → **☁ 서버 연결** 카드에서 `연결 테스트`로 확인
 
 코드를 고칠 때마다 **배포 → 배포 관리 → 수정 → 새 버전**으로 올려야 반영됩니다.
+
+## v2.13 — 🔐 이메일 임시 비번 재설정 + ⚡ 서버 속도 최적화
+
+**`apps-script.js`(API 2.13)를 새 버전으로 다시 배포해야 비번 찾기·서버 캐시가 동작합니다.**
+재배포 전(v2.12 이하 서버)에도 화면은 깨지지 않습니다 — `비번을 잊으셨나요?` 가
+`아직 서버에 자동 발송 기능이 배포되지 않았어요. 운영진에게 임시 비밀번호를 요청해 주세요.` 로 안내합니다.
+
+### ① 이메일로 임시 비밀번호 받기
+- **[막달러] 로그인 화면 아래 `비번을 잊으셨나요?`** → 시트에서 **아이디(ID) + 등록 이메일**을 받아
+  `requestPwReset` 을 보냅니다.
+- **서버(`actRequestPwReset_`)**: 아이디·등록 이메일이 일치하는 **막달러/운영자** 계정이면
+  `makdal` + 숫자 4자리 **임시 비밀번호**를 만들어 `MailApp.sendEmail` 로 보내고,
+  `members` 행의 `pwHash`·`salt` 를 새 값으로 바꾸고 **`mustChangePw=TRUE`** 로 표시합니다.
+  - 발신자 이름 **`막달리기 (발신전용)`** · 발신 주소는 스크립트 소유자 `whi2hn@gmail.com`.
+  - 메일 본문: 아이디, 임시 비밀번호, 앱 주소 `https://is.gd/makdal`, `☰ → 계정 설정`에서 바꾸라는 안내.
+  - **`noReply:true` 는 Google Workspace 계정 전용**이라 소비자 Gmail 에서 거부되면 `name` 만 붙여 다시 보냅니다
+    (실패하면 로그에 `makdal pwreset mail failed` 를 남기고, 응답은 아래의 같은 중립 문구).
+  - **계정·이메일 존재 여부를 노출하지 않습니다** — 불일치·이메일 미등록·게스트·없는 아이디 모두 같은 문구:
+    `입력한 정보와 일치하는 계정이 있으면 임시 비밀번호를 이메일로 발송했습니다. (메일함·스팸함을 확인해 주세요.)`
+  - **5분 간격 제한**(CacheService, 아이디·이메일 각각): 걸리면 `잠시 후 다시 시도해 주세요 (5분 간격).`
+- **임시 비번으로 로그인하면** 앱 상단에 노란 안내 배너(＋토스트)가 뜹니다
+  `임시 비밀번호로 로그인했어요. ☰ → 계정 설정에서 새 비밀번호로 바꿔 주세요.` (`비밀번호 변경` 버튼 · ✕ 닫기)
+  배너는 `☰ → 계정 설정`의 안내 문구와 함께 표시되고, **새 비밀번호로 바꾸면 서버가 `mustChangePw=FALSE` 로 지워** 자동 해제됩니다.
+- **등록 이메일 입력 위치**
+  - `막달러 등록` 폼(아이디 → 이름 → **이메일** → 비밀번호): 새 등록은 **이메일 필수** + 형식 검증.
+    승인(`approvePending`) 때 신청 이메일이 `members.email` 로 옮겨집니다.
+  - `☰ → 계정 설정`에 **`등록 이메일`** 칸: 기존 막달러·운영자도 여기서 등록/변경(`updateProfile` 의 `email`).
+- **개인정보**: `email` 은 **로그인한 본인에게만** 내려갑니다. 다른 사람에게는 `hasEmail`(true/false)만 보이고 주소는 전혀 내려가지 않습니다.
+- **헤더 자동 마이그레이션**: `members` 끝에 `email`·`mustChangePw`, `pending` 끝에 `email` 열을
+  필요할 때(첫 이메일 저장/등록/승인/임시 비번 발송) 행 1 끝에 덧붙입니다. 기존 11열(6열)과 데이터 행은 그대로입니다.
+- 편집기에서 **`setupMailPermission()`** 을 한 번 실행하면 Gmail 발송 권한(`script.send_mail`) 승인 창이 뜽니다
+  (남은 일일 발송 한도를 로그로 찍습니다). `setupMakdal()` 도 새 열을 미리 붙입니다.
+
+### ② 서버 속도 최적화 (`apps-script.js`)
+- **`ss_()` 메모화 · 시트 객체 재사용**: 한 실행 안에서 `SpreadsheetApp.openById` 1회, `getSheetByName` 시트마다 1회.
+- **`readTable_` 한 번에 읽기**: `getDataRange().getValues()` 로 헤더(1행)+데이터를 1회에 읽습니다(헤더·행·열 호출 제거).
+- **`fullState_` CacheService 캐시(300초)**: 결과 JSON 이 **90KB 미만**일 때만 `put`(CacheService 100KB 제한 안전 여유).
+  모든 **POST 요청 시작 때 `invalidateCache_()`** 로 비우므로 쓰기 뒤에는 항상 최신 상태를 읽습니다.
+  본인 이메일·`mustChangePw` 는 캐시의 `_priv` 에 따로 담았다가 응답 직전에 해당 본인에게만 붙이고 지웁니다.
+- **실측 호출 수**(같은 11탭 · 데이터 있는 시트, 모의 GAS 로 측정):
+  | | openById | getSheetByName | getRange | getValues | getDataRange | getDisplayValues | 합계 |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | v2.11 | 22 | 22 | 21 | 20 | 0 | 1 | **86** |
+  | v2.13 (cold) | 1 | 11 | 0 | 11 | 11 | 1 | **35** |
+  | v2.13 (cache hit) | 0 | 0 | 0 | 0 | 0 | 0 | **0** (+ `cache.get` 1회) |
+- `?action=ping` → `{ ok:true, version:"2.13", mailReset:true, … }`.
+- v2.11 의 `stampStr_()` · 텍스트 서식(`@`) 보정은 그대로 유지.
+
+### ③ 재배포 절차 (히맨 님 1회)
+1. https://script.google.com → 해당 프로젝트 → `Code.gs` 전체를 이 저장소의 `apps-script.js` v2.13 으로 교체 → 저장
+2. (권한) 편집기 함수 목록에서 **`setupMailPermission`** 선택 → **실행** → `승인 필요` → 계정 선택 → `고급` → `안전하지 않음으로 이동` → `허용`
+3. **배포 → 배포 관리 → ✏️ 수정 → 버전: 새 버전 → 배포**
+4. 확인: 브라우저에서 `…/exec?action=ping` → `"version":"2.13"`, `"mailReset":true`
+5. (선택) 편집기에서 `setupMakdal()` 1회 실행 → `members.email`·`members.mustChangePw`·`pending.email` 헤더를 미리 붙임
+   (안 해도 첫 이메일 저장/등록 때 자동으로 붙습니다.)
+6. 내 이메일 등록: 앱 `☰ → 계정 설정 → 등록 이메일` 에 `whi2hn@gmail.com` 등 저장, 막달러들에게도 등록 안내
+
+> **메일 발송 한도**: 소비자 Gmail 계정의 Apps Script 일일 메일 한도는 100통입니다(비번 분실 요청만 사용).
 
 ## v2.12 — ⚡ 진입 속도 개선 (화면만 · 서버 재배포 불필요)
 
@@ -54,7 +113,7 @@
 
 코스 지도는 상세를 열 때 Leaflet 을 내려받아 그립니다(로컬 시험 194ms · 전체화면 지도도 정상 · 경로 4개).
 
-### 서버(Apps Script) 쪽 병목 — 별도 재배포 제안 (아직 미적용)
+### 서버(Apps Script) 쪽 병목 — 별도 재배포 제안 (→ v2.13에서 적용)
 - 실측: `?action=ping` 1.0~1.7s( GAS 호출 기본 비용) · `?action=config`(11탭 readTable) 4.1~5.6s · `sync`(토큰 실패) 1.2s
   → 지금의 `action=sync` 한 번은 시트 읽기 때문에 **약 4.5~6초** 걸립니다.
 - `fullState_` 는 탭 11곳을 `readTable_` 로 읽으며 탭마다 `SpreadsheetApp.openById` 2회(ss_() + headers_())

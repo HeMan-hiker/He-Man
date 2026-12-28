@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- *  남산 막달리기 · 출결 DB API  v2.11
+ *  남산 막달리기 · 출결 DB API  v2.13
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
@@ -47,6 +47,20 @@
  *           "YYYY-MM-DD HH:mm" 으로 돌려주고, 쓰기 시 그런 시각 칸을 텍스트 서식(@)으로 고정합니다.
  *           (기존 행은 그대로 두어도 읽기에서 바로 보정됩니다. 화면(v2.11)은 새 서버 없이도
  *           같은 보정을 직접 합니다. → 서버 재배포는 필수가 아닙니다.)
+ *   (v2.13 — 비밀번호 분실: requestPwReset. 아이디+등록 이메일이 일치하는 막달러/운영자에게
+ *           MailApp 으로 임시 비밀번호(makdal+4자리)를 메일 발송하고 mustChangePw=TRUE 로 표시합니다.
+ *           응답 문구는 일치 여부와 관계없이 항상 같습니다(계정 존재 여부를 노출하지 않음).
+ *           5분 간격 제한(CacheService). members 탭 끝에 email·mustChangePw 열을 자동으로 덧붙입니다.
+ *           email 은 로그인한 본인에게만 내려가고, 다른 사람에게는 hasEmail(true/false)만 보입니다.
+ *           MailApp.sendEmail 은 소비자 Gmail 에서 noReply:true 가 거부될 수 있어 name+noReply 로 먼저 보내고
+ *           실패하면 name 만 붙여 다시 보냅니다. 편집기에서 setupMailPermission() 을 한 번 실행하면
+ *           메일 발송 권한 승인 창이 뜹니다.
+ *   (v2.13 — 속도: ss_() 메모 · readTable_ 1회 getValues · fullState_ CacheService 300초 캐시
+ *           (JSON 90KB 미만일 때만 저장, 모든 POST 쓰기 요청 시작 시 무효화).
+ *
+ *  [v2.13 재배포 시]  MailApp 권한(script.send_mail) 승인이 새로 필요합니다.
+ *   편집기에서 setupMailPermission() 을 한 번 실행 → '승인 필요' → 허용,
+ *   또는 배포 → 새 버전 → 승인 화면에서 '고급 → 안전하지 않음으로 이동 → 허용'.
  *
  *  [v2.3 배포 시]  DriveApp 권한(내 드라이브의 파일 만들기·공유) 승인이 새로 필요합니다.
  *   배포 → 새 버전 → 승인 화면에서 '고급 → 안전하지 않음으로 이동 → 허용'을 한 번 눌러 주세요.
@@ -59,7 +73,7 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.11";  // 2.11 댓글 시각(Date 셀) 보정·텍스트 서식 · 2.10 댓글 대댓글 · 2.9 코스 수정 권한 · 2.8 일정 코스
+var API_VERSION = "2.13";  // 2.13 임시 비번 메일 재설정·fullState 캐시·readTable 1회 읽기 · 2.11 댓글 시각 보정 · 2.10 댓글 대댓글 · 2.9 코스 수정 권한
 var PHOTO_FOLDER_NAME = "막달리기 단체사진";   // 구글 드라이브 루트의 사진 폴더
 var PHOTO_MAX_BASE64 = 4000000;               // 이미지 base64 최대 길이(약 3MB 원본) — 화면은 1200px·JPEG 0.82로 줄여 보냅니다
 var TOKEN_DAYS = 30;
@@ -67,10 +81,20 @@ var SESSION_PROP = "MAKDAL_SESSIONS_V2";
 var TZ = "Asia/Seoul";
 var AVATAR_MAX_CHARS = 45000;          // 셀 1개 한도(50,000자) 안전 여유
 var STAMP_RE_ = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;   // v2.11 — 'YYYY-MM-DD HH:mm' 시각 문자열 → 텍스트 서식(@)으로 저장
+var EMAIL_RE_ = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;   // v2.13 — 등록 이메일 형식
+var MAIL_FROM_NAME = "막달리기 (발신전용)";             // v2.13 — 임시 비번 메일 발신자 이름
+var MAKDAL_APP_URL = "https://is.gd/makdal";              // v2.13 — 앱 단축 주소(메일 본문용)
+var PW_RESET_COOLDOWN = 300;                              // v2.13 — 아이디·이메일당 5분 간격
+var PW_RESET_MSG = "입력한 정보와 일치하는 계정이 있으면 임시 비밀번호를 이메일로 발송했습니다. (메일함·스팸함을 확인해 주세요.)";
+var FULLSTATE_CACHE_KEY = "makdal_fullstate_v213";        // v2.13 — fullState_ 캐시
+var FULLSTATE_CACHE_TTL = 300;                            // 300초
+var FULLSTATE_CACHE_MAX = 90000;                          // JSON 이 이보다 작을 때만 캐시 저장(CacheService 100KB 제한)
+var __SS_MEMO_ = null;                                   // v2.13 — 한 실행 안에서 SpreadsheetApp.openById 1회만
+var __SH_MEMO_ = {};                                     // v2.13 — 한 실행 안에서 시트 객체 재사용
 
 var SHEETS = {
-  members:    ["id", "name", "role", "pwHash", "salt", "isAdmin", "isCaptain", "joinedAt", "avatar", "visitsJson", "updatedAt"],
-  pending:    ["id", "name", "pwHash", "salt", "requestedAt", "status"],
+  members:    ["id", "name", "role", "pwHash", "salt", "isAdmin", "isCaptain", "joinedAt", "avatar", "visitsJson", "updatedAt", "email", "mustChangePw"],
+  pending:    ["id", "name", "pwHash", "salt", "requestedAt", "status", "email"],
   events:     ["id", "type", "title", "date", "time", "place", "target", "note", "countForQual", "creatorId", "closed", "createdAt", "updatedAt"],
   rsvps:      ["eventKey", "memberId", "createdAt"],
   attendance: ["eventKey", "memberId", "roleAtVisit", "checkedAt", "checkedBy"],
@@ -91,12 +115,12 @@ function doGet(e) {
     var p = (e && e.parameter) || {};
     var action = String(p.action || "");
     if (action === "ping") {
-      return json_({ ok: true, version: API_VERSION, serverTime: now_(), spreadsheetId: SPREADSHEET_ID });
+      return json_({ ok: true, version: API_VERSION, serverTime: now_(), spreadsheetId: SPREADSHEET_ID, mailReset: true });
     }
     if (action === "sync") {
       var who = requireToken_(p.token);
       if (!who.ok) return json_({ ok: false, error: who.error, code: who.code });
-      var st = fullState_();
+      var st = fullState_(who.id);
       return json_({ ok: true, version: API_VERSION, serverTime: now_(), you: who.id, state: st });
     }
     if (action === "config") {
@@ -151,6 +175,9 @@ function doPost(e) {
 
     var res;
     try {
+      /* v2.13 — 쓰기 요청은 시트를 바꿀 수 있으므로 시작할 때 fullState_ 캐시를 먼저 비웁니다.
+         (각 동작이 마지막에 fullState_(who.id) 를 만들 때 최신 시트 내용으로 새로 캐시됩니다) */
+      invalidateCache_();
       res = routePost_(action, body);
     } finally {
       if (locked) { try { lock.releaseLock(); } catch (re) {} }
@@ -166,6 +193,7 @@ function routePost_(action, b) {
     case "login":            return actLogin_(b);
     case "guestEnter":       return actGuestEnter_(b);
     case "logout":           return actLogout_(b);
+    case "requestPwReset":   return actRequestPwReset_(b);
     case "registerPending":  return actRegisterPending_(b);
     case "approvePending":   return actApprovePending_(b);
     case "rejectPending":    return actRejectPending_(b);
@@ -196,11 +224,46 @@ function routePost_(action, b) {
 
 /* ─────────────────────────────  시트 유틸  ───────────────────────────── */
 
-function ss_() { return SpreadsheetApp.openById(SPREADSHEET_ID); }
+function ss_() {
+  /* v2.13 — 한 실행 안에서는 스프레드시트 객체를 한 번만 엽니다(헤더·표 읽기·쓰기가 같은 객체 재사용). */
+  if (!__SS_MEMO_) __SS_MEMO_ = SpreadsheetApp.openById(SPREADSHEET_ID);
+  return __SS_MEMO_;
+}
+
+/* v2.13 — fullState_ 캐시 무효화 (쓰기 요청 시작 때마다 호출) */
+function invalidateCache_() {
+  try { CacheService.getScriptCache().remove(FULLSTATE_CACHE_KEY); } catch (e) {}
+}
+
+/* v2.13 — 시트 1행(헤더) 끝에 필요한 열이 없으면 덧붙입니다(기존 데이터 행은 건드리지 않습니다).
+   members 의 email·mustChangePw, pending 의 email 처럼 나중에 생긴 열을 안전하게 추가할 때 씁니다. */
+function ensureSheetCols_(name, cols) {
+  var sh = sheet_(name);
+  var last = sh.getLastColumn();
+  if (last < 1) return false;
+  var hs = sh.getRange(1, 1, 1, last).getValues()[0];
+  var have = {}, i;
+  for (i = 0; i < hs.length; i++) have[str_(hs[i]).toLowerCase()] = true;
+  var add = [];
+  for (i = 0; i < cols.length; i++) {
+    if (!have[String(cols[i]).toLowerCase()] && add.indexOf(cols[i]) < 0) add.push(cols[i]);
+  }
+  if (!add.length) return false;
+  sh.getRange(1, last + 1, 1, add.length).setValues([add]);
+  return true;
+}
+
+/* v2.13 — members/pending 새 열(email·mustChangePw)을 확보합니다. */
+function ensureEmailCols_(name) {
+  if (name === "members") return ensureSheetCols_("members", ["email", "mustChangePw"]);
+  if (name === "pending") return ensureSheetCols_("pending", ["email"]);
+  return false;
+}
 
 function sheet_(name) {
+  if (__SH_MEMO_ && __SH_MEMO_[name]) return __SH_MEMO_[name];
   var sh = ss_().getSheetByName(name);
-  if (sh) return sh;
+  if (sh) { __SH_MEMO_[name] = sh; return sh; }
   /* v2.8 — courses(일정 코스) 탭은 아직 없을 수 있어, 처음 쓸 때 자동으로 만들어 둡니다. */
   if (name === "courses") return ensureSheet_(name);
   throw new Error("시트를 찾을 수 없습니다: " + name + " (탭 이름을 확인하세요)");
@@ -225,7 +288,7 @@ function ensureCommentParentCol_() {
 /* 탭이 없으면 헤더(1행)까지 만들어 줍니다 — 사용자가 시트를 직접 만들 필요가 없습니다. */
 function ensureSheet_(name) {
   var ss = ss_(), sh = ss.getSheetByName(name);
-  if (sh) return sh;
+  if (sh) { __SH_MEMO_[name] = sh; return sh; }
   sh = ss.insertSheet(name);
   var hs = (SHEETS[name] || []).slice();
   if (hs.length) {
@@ -233,6 +296,7 @@ function ensureSheet_(name) {
     sh.getRange(1, 1, 1, hs.length).setFontWeight("bold");
     sh.setFrozenRows(1);
   }
+  __SH_MEMO_[name] = sh;
   return sh;
 }
 
@@ -250,33 +314,39 @@ function headers_(name) {
 }
 
 function readTable_(name, dispCols) {
+  /* v2.13 — 시트 호출 절약: getDataRange().getValues() 한 번으로 헤더(1행)와 데이터를 모두 읽습니다.
+     (예전에는 tab 마다 getLastRow·getLastColumn·header용 getValues·데이터 getValues 로 여러 번 호출) */
   var sh = sheet_(name);
-  var lastRow = sh.getLastRow();
-  var hs = headers_(name);
-  var width = hs.length;
-  if (lastRow < 2) return [];
-  var ncol = Math.max(width, sh.getLastColumn());
-  var values = sh.getRange(2, 1, lastRow - 1, ncol).getValues();
+  var rng = sh.getDataRange();
+  var values = rng.getValues();
+  if (!values || values.length < 2) return [];
+  var hrow = values[0] || [];
+  var hs = [];
+  for (var h = 0; h < hrow.length; h++) hs.push(String(hrow[h] == null ? "" : hrow[h]).trim());
+  var hasHeader = false;
+  for (var hh = 0; hh < hs.length; hh++) if (hs[hh]) { hasHeader = true; break; }
+  if (!hasHeader) return [];
   /* dispCols 를 주면 그 열의 시트 표시 문자열(getDisplayValues)도 함께 읽습니다.
      (시간 칸이 1899-12-30 기준 Date 로 읽힐 때 원래 시트에 보이는 시:분을 우선 쓰기 위함) */
-  var disps = dispCols && dispCols.length ? sh.getRange(2, 1, lastRow - 1, ncol).getDisplayValues() : null;
+  var disps = dispCols && dispCols.length ? rng.getDisplayValues() : null;
   var out = [];
-  for (var r = 0; r < values.length; r++) {
+  for (var r = 1; r < values.length; r++) {
     var row = values[r];
-    var obj = { __row: r + 2 };
+    var obj = { __row: r + 1 };
     var empty = true;
     for (var c = 0; c < hs.length; c++) {
       if (!hs[c]) continue;
       obj[hs[c]] = row[c];
-      if (row[c] !== "" && row[c] !== null) empty = false;
+      if (row[c] !== "" && row[c] !== null && row[c] !== undefined) empty = false;
     }
+    if (empty) continue;
     if (disps) {
       obj.__disp = {};
       for (var d = 0; d < hs.length; d++) {
         if (hs[d] && dispCols.indexOf(hs[d]) >= 0) obj.__disp[hs[d]] = disps[r][d];
       }
     }
-    if (!empty) out.push(obj);
+    out.push(obj);
   }
   return out;
 }
@@ -304,14 +374,16 @@ function writeRow_(name, obj, rowNo) {
     vals[ci] = hm24_(vals[ci]) || str_(vals[ci]) || (textCols[t] === "time" ? "19:00" : "");
     sh.getRange(rowN, ci + 1).setNumberFormat("@");
   }
-  if (rowNo) sh.getRange(rowNo, 1, 1, hs.length).setValues([vals]);
-  else sh.getRange(rowN, 1, 1, hs.length).setValues([vals]);
+  /* v2.13 — 시각 문자열 칸도 setValues 보다 먼저 텍스트 서식(@)으로 바꿔 둡니다.
+     (일반 서식인 채로 먼저 쓰면 시트가 그 순간 Date 로 바꿔 버려 뒤늦은 @ 지정으로는 되돌리기 어렵습니다) */
   for (var k = 0; k < hs.length; k++) {
     if (!hs[k]) continue;
     if (typeof vals[k] !== "string" || !STAMP_RE_.test(vals[k])) continue;
     if (textCols.indexOf(hs[k]) >= 0) continue;   /* 위에서 이미 텍스트 서식으로 바꾼 칸 */
     sh.getRange(rowN, k + 1).setNumberFormat("@");
   }
+  if (rowNo) sh.getRange(rowNo, 1, 1, hs.length).setValues([vals]);
+  else sh.getRange(rowN, 1, 1, hs.length).setValues([vals]);
 }
 
 function findRow_(name, col, val) {
@@ -452,6 +524,8 @@ function stampStr_(v) {
 }
 
 function normId_(v) { return str_(v).replace(/\s+/g, "").toLowerCase(); }
+function normEmail_(v) { return str_(v).toLowerCase(); }          /* v2.13 — 이메일은 소문자·앞뒤 공백 제거 */
+function emailValid_(v) { var s = normEmail_(v); return s.length > 0 && s.length <= 100 && EMAIL_RE_.test(s); }
 function normName_(v) { return str_(v).replace(/\s+/g, ""); }
 function normCode_(v) { return str_(v).replace(/\s+/g, "").toUpperCase(); }
 
@@ -538,7 +612,10 @@ function memberOut_(r, cfg) {
     approvals: appr,
     code: "",
     expiredAt: null,
-    rsvps: []
+    rsvps: [],
+    /* v2.13 — 이메일 주소 자체는 본인(로그인한 사람)에게만 내려보냅니다.
+       다른 사람에게는 등록 여부(hasEmail)만 보입니다. */
+    hasEmail: !!normEmail_(r.email)
   };
 }
 
@@ -646,6 +723,16 @@ function setupDrivePermission() {
   return out;
 }
 
+/* v2.13 — 편집기에서 한 번 실행하면 Gmail 발송 권한(script.send_mail) 승인 창이 뜽니다.
+   남은 일일 발송 한도(MailApp.getRemainingDailyQuota)를 돌려주고 로그에 남깁니다. */
+function setupMailPermission() {
+  var quota = MailApp.getRemainingDailyQuota();
+  var out = { ok: true, mailQuota: quota };
+  try { out.sender = Session.getEffectiveUser().getEmail(); } catch (e) {}
+  Logger.log(JSON.stringify(out));
+  return out;
+}
+
 function actUploadEventPhoto_(b) {
   var who = actorRow_(b);
   if (!who.ok) return { ok: false, error: who.error, code: who.code };
@@ -707,7 +794,7 @@ function actUploadEventPhoto_(b) {
     });
   }
 
-  return { ok: true, eventKey: key, photo: photoOut_(findRow_("photos", "eventKey", key)), you: who.id, state: fullState_() };
+  return { ok: true, eventKey: key, photo: photoOut_(findRow_("photos", "eventKey", key)), you: who.id, state: fullState_(who.id) };
 }
 
 function actDeleteEventPhoto_(b) {
@@ -727,7 +814,7 @@ function actDeleteEventPhoto_(b) {
     try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {}
   }
   deleteRow_("photos", row.__row);
-  return { ok: true, eventKey: key, you: who.id, state: fullState_() };
+  return { ok: true, eventKey: key, you: who.id, state: fullState_(who.id) };
 }
 
 /* ─────────────────────────────  일정 코스 (v2.8)  ─────────────────────────────
@@ -838,7 +925,7 @@ function actSaveEventCourse_(b) {
   if (prev) writeRow_("courses", rec, prev.__row);
   else writeRow_("courses", rec);
 
-  return { ok: true, eventKey: key, course: courseOut_(findRow_("courses", "eventKey", key)), you: who.id, state: fullState_() };
+  return { ok: true, eventKey: key, course: courseOut_(findRow_("courses", "eventKey", key)), you: who.id, state: fullState_(who.id) };
 }
 
 function actDeleteEventCourse_(b) {
@@ -854,7 +941,7 @@ function actDeleteEventCourse_(b) {
       : "이 일정의 코스는 개설자와 운영진만 지울 수 있습니다.", code: "deny" };
   }
   deleteRow_("courses", row.__row);
-  return { ok: true, eventKey: key, you: who.id, state: fullState_() };
+  return { ok: true, eventKey: key, you: who.id, state: fullState_(who.id) };
 }
 
 function commentOut_(r) {
@@ -874,13 +961,61 @@ function commentOut_(r) {
   };
 }
 
-function fullState_() {
+/* v2.13 — fullState_ 결과를 CacheService(스크립트 캐시)에 300초 저장합니다.
+   · 캐시에는 이메일 비공개 표시(hasEmail)만 있고, 본인 이메일·mustChangePw 는 _priv 에 따로 담아
+     캐시한 뒤 응답을 만들 때 해당 뷰어에게만 붙입니다. (_priv 는 캐시에만 있고 응답에는 나가지 않습니다)
+   · JSON 이 FULLSTATE_CACHE_MAX(90KB)보다 크면 캐시에 넣지 않습니다(CacheService 100KB 제한).
+   · 모든 POST 요청 시작 때 invalidateCache_() 로 비우므로 쓰기 뒤에는 항상 새로 읽습니다. */
+function fullState_(viewerId) {
+  var st = null, cache = null, raw = null;
+  try {
+    cache = CacheService.getScriptCache();
+    raw = cache.get(FULLSTATE_CACHE_KEY);
+  } catch (e) { cache = null; }
+  if (raw) {
+    try { st = JSON.parse(raw); } catch (e2) { st = null; }
+  }
+  if (!st) {
+    st = buildFullState_();
+    if (cache) {
+      try {
+        var js = JSON.stringify(st);
+        if (js.length < FULLSTATE_CACHE_MAX) cache.put(FULLSTATE_CACHE_KEY, js, FULLSTATE_CACHE_TTL);
+      } catch (e3) {}
+    }
+  }
+  var priv = (st && st._priv) || {};
+  if (st && st._priv !== undefined) { try { delete st._priv; } catch (e4) { st._priv = undefined; } }
+  attachViewer_(st, viewerId, priv);
+  return st;
+}
+
+/* 본인에게만: 등록 이메일(email)과 임시 비밀번호 사용 여부(mustChangePw)를 붙입니다. */
+function attachViewer_(st, viewerId, priv) {
+  if (!st || !st.members || !viewerId) return;
+  var want = normId_(viewerId);
+  if (!want) return;
+  for (var i = 0; i < st.members.length; i++) {
+    var m = st.members[i];
+    if (normId_(str_(m.id)) !== want) continue;
+    var p = priv[str_(m.id)] || priv[String(i)] || {};
+    m.email = p.email || "";
+    m.mustChangePw = !!p.mustChangePw;
+    return;
+  }
+}
+
+function buildFullState_() {
   var cfg = configMap_();
   var mrows = readTable_("members");
   var members = [];
+  var priv = {};
   for (var i = 0; i < mrows.length; i++) {
     var m = memberOut_(mrows[i], cfg);
-    if (m) members.push(m);
+    if (m) {
+      members.push(m);
+      priv[str_(m.id)] = { email: normEmail_(mrows[i].email), mustChangePw: truthy_(mrows[i].mustChangePw) };
+    }
   }
 
   var prows = readTable_("pending");
@@ -991,7 +1126,8 @@ function fullState_() {
     comments: comments,
     photos: photos,
     likes: likes,
-    courses: courses
+    courses: courses,
+    _priv: priv     /* v2.13 — 캐시에만 담기고 응답에서는 fullState_ 가 지웁니다 */
   };
 }
 
@@ -1070,7 +1206,7 @@ function actLogin_(b) {
     return { ok: false, error: truthy_(row.isAdmin) ? "운영자 코드가 맞지 않아요." : "비밀번호가 맞지 않아요.", code: "pw" };
   }
   var token = newToken_(str_(row.id));
-  return { ok: true, token: token, you: str_(row.id), state: fullState_() };
+  return { ok: true, token: token, you: str_(row.id), state: fullState_(str_(row.id)) };
 }
 
 /* 게스트 입장 — 명단에 있는 게스트는 이름·코드를 확인해 입장시키고,
@@ -1092,7 +1228,7 @@ function actGuestEnter_(b) {
     if (normName_(row.name) !== name) return { ok: false, error: "아이디(ID)와 이름이 서로 맞지 않아요.", code: "name2" };
     if (code !== shared) return { ok: false, error: "게스트 코드가 맞지 않아요.", code: "guestCode" };
     var token = newToken_(str_(row.id));
-    return { ok: true, token: token, you: str_(row.id), state: fullState_() };
+    return { ok: true, token: token, you: str_(row.id), state: fullState_(str_(row.id)) };
   }
 
   /* 신규 게스트 — 코드가 맞지 않으면 명단에 행을 만들지 않습니다.
@@ -1111,12 +1247,100 @@ function actGuestEnter_(b) {
   var created = findMemberByNick_(id);
   if (!created) return { ok: false, error: "게스트 등록에 실패했어요. 잠시 후 다시 시도해 주세요.", code: "exception" };
   var newTok = newToken_(str_(created.id));
-  return { ok: true, token: newTok, you: str_(created.id), created: true, state: fullState_() };
+  return { ok: true, token: newTok, you: str_(created.id), created: true, state: fullState_(str_(created.id)) };
 }
 
 function actLogout_(b) {
   dropToken_(b.token);
   return { ok: true };
+}
+
+/* ─────────────────────────────  비밀번호 분실 · 임시 비번 메일 (v2.13)  ─────────────────────────────
+   [막달러] 로그인 화면의 '비번을 잊으셨나요?' → 아이디(ID) + 등록 이메일.
+   · 일치하는 막달러/운영자 계정이 있으면 임시 비밀번호(makdal + 숫자 4자리)를 만들어
+     MailApp 으로 발송하고, members 행의 pwHash·salt 를 바꾸고 mustChangePw=TRUE 로 표시합니다.
+   · 응답은 일치 여부와 관계없이 항상 같은 문구입니다(계정·이메일 존재 여부를 노출하지 않음).
+   · 아이디·이메일마다 5분 간격으로 제한합니다(CacheService).
+   · MailApp 의 noReply:true 는 Google Workspace 전용이라 소비자 Gmail 에서 거부되면
+     발신자 이름만 붙여 다시 보냅니다(발신: whi2hn@gmail.com · 이름: 막달리기 (발신전용)). */
+function pwResetMailBody_(memberName, memberId, tempPw) {
+  return [
+    "남산 막달리기 · 임시 비밀번호 안내",
+    "",
+    (memberName ? memberName + " 님, " : "") + "비밀번호 재설정 요청으로 임시 비밀번호를 보내 드립니다.",
+    "",
+    "아이디(ID): " + memberId,
+    "임시 비밀번호: " + tempPw,
+    "",
+    "앱 주소: " + MAKDAL_APP_URL,
+    "",
+    "1) [막달러] 탭에서 위 아이디(ID)와 임시 비밀번호로 로그인합니다.",
+    "2) ☰ → 계정 설정 → 비밀번호 변경에서 새 비밀번호로 바꿔 주세요.",
+    "",
+    "임시 비밀번호는 본인만 사용해 주세요. 요청하지 않으셨다면 운영진에게 알려 주세요.",
+    "— 남산 막달리기 (발신전용)"
+  ].join("\n");
+}
+
+function sendResetMail_(to, subject, body) {
+  /* 1차: 발신자 이름 + noReply (Workspace 계정이면 그대로, 소비자 Gmail 이면 거부될 수 있음) */
+  try {
+    MailApp.sendEmail({ to: to, subject: subject, body: body, name: MAIL_FROM_NAME, noReply: true });
+    return true;
+  } catch (e1) {}
+  /* 2차: 소비자 Gmail 폽백 — 발신자 이름만 붙여 발송 */
+  try {
+    MailApp.sendEmail({ to: to, subject: subject, body: body, name: MAIL_FROM_NAME });
+    return true;
+  } catch (e2) {
+    try { console.error("makdal pwreset mail failed: " + String((e2 && e2.message) || e2)); } catch (e3) {}
+    return false;
+  }
+}
+
+function actRequestPwReset_(b) {
+  var idRaw = str_(b.id);
+  var em = normEmail_(b.email);
+  if (!idRaw) return { ok: false, error: "아이디(ID)를 입력해 주세요.", code: "id" };
+  if (!em) return { ok: false, error: "등록한 이메일을 입력해 주세요.", code: "email" };
+  if (!emailValid_(em)) return { ok: false, error: "이메일 형식이 올바르지 않습니다. 예: name@example.com", code: "email" };
+
+  /* 5분 간격 제한 — 아이디·이메일 각각 */
+  var cache = null, kId = "pwr:id:" + normId_(idRaw), kEm = "pwr:em:" + em;
+  try {
+    cache = CacheService.getScriptCache();
+    if (cache.get(kId) || cache.get(kEm)) {
+      return { ok: false, error: "잠시 후 다시 시도해 주세요 (5분 간격).", code: "rate" };
+    }
+    cache.put(kId, "1", PW_RESET_COOLDOWN);
+    cache.put(kEm, "1", PW_RESET_COOLDOWN);
+  } catch (e) {}
+
+  var row = findMemberByNick_(idRaw);
+  var matched = false;
+  if (row) {
+    var role = str_(row.role) === "member" ? "member" : "guest";
+    var allowed = truthy_(row.isAdmin) || role === "member";
+    var rowEmail = normEmail_(row.email);
+    if (allowed && rowEmail && rowEmail === em) matched = true;
+  }
+  /* 일치하지 않아도 같은 성공 문구를 돌려줍니다(계정·이메일 존재 여부 비노출). */
+  if (!matched) return { ok: true, message: PW_RESET_MSG };
+
+  var tempPw = "makdal" + ("0000" + Math.floor(Math.random() * 10000)).slice(-4);
+  var salt = salt_();
+  var mailBody = pwResetMailBody_(str_(row.name), str_(row.id), tempPw);
+  var sent = sendResetMail_(em, "[막달리기] 임시 비밀번호 안내", mailBody);
+  if (!sent) return { ok: true, message: PW_RESET_MSG };   /* 메일 실패도 같은 문구(운영진이 로그에서 확인) */
+
+  ensureEmailCols_("members");
+  row.pwHash = hashPw_(tempPw, salt);
+  row.salt = salt;
+  row.mustChangePw = "TRUE";
+  row.updatedAt = now_();
+  writeRow_("members", row, row.__row);
+  invalidateCache_();
+  return { ok: true, message: PW_RESET_MSG };
 }
 
 function findMemberByNick_(rawId) {
@@ -1150,9 +1374,11 @@ function pendingByNick_(rawId) {
 
 function actRegisterPending_(b) {
   var id = str_(b.id), name = str_(b.name), h = str_(b.pwHash), salt = str_(b.salt);
+  var email = normEmail_(b.email);   /* v2.13 — 비번 분실 시 임시 비번을 보낼 등록 이메일 */
   if (!id) return { ok: false, error: "아이디(ID)를 입력해 주세요.", code: "id" };
   if (!/^[0-9A-Za-z가-힣._-]{2,16}$/.test(id)) return { ok: false, error: "아이디는 2~16자의 영문·숫자·한글·_ . - 만 쓸 수 있어요.", code: "id" };
   if (!name) return { ok: false, error: "이름을 입력해 주세요.", code: "name" };
+  if (email && !emailValid_(email)) return { ok: false, error: "이메일 형식이 올바르지 않습니다. 예: name@example.com", code: "email" };
   if (!h || !salt) return { ok: false, error: "비밀번호를 다시 입력해 주세요.", code: "pw" };
   if (findMemberByNick_(id)) {
     var m = findMemberByNick_(id);
@@ -1160,9 +1386,10 @@ function actRegisterPending_(b) {
   }
   var dup = pendingByNick_(id);
   if (dup) return { ok: true, dup: true, at: str_(dup.requestedAt), id: str_(dup.id), name: str_(dup.name) };
+  ensureEmailCols_("pending");
   writeRow_("pending", {
     id: id, name: name, pwHash: h, salt: salt,
-    requestedAt: str_(b.requestedAt) || now_(), status: "pending"
+    requestedAt: str_(b.requestedAt) || now_(), status: "pending", email: email
   });
   return { ok: true, at: str_(b.requestedAt) || now_(), id: id, name: name };
 }
@@ -1179,9 +1406,13 @@ function actApprovePending_(b) {
   var byName = byId ? null : findMemberByName_(preq.name);
   var target = byId || byName;
   var result;
+  var preqEmail = normEmail_(preq.email);   /* v2.13 — 등록 신청 때 받은 이메일을 멤버 행으로 옮김 */
+  if (preqEmail && !emailValid_(preqEmail)) preqEmail = "";
+  ensureEmailCols_("members");
 
   if (target) {
     var patch = { pwHash: str_(preq.pwHash), salt: str_(preq.salt), updatedAt: now_() };
+    if (preqEmail) patch.email = preqEmail;
     /* v2.5 — 이미 명단에 있는 게스트가 비밀번호를 정해 막달러 등록을 신청한 경우,
        승인과 함께 role 도 막달러로 올려야 막달러 탭에서 로그인할 수 있습니다.
        (예전에는 해시만 넣어 role 이 guest 로 남아 로그인이 막혔습니다.) */
@@ -1206,13 +1437,14 @@ function actApprovePending_(b) {
       id: pid, name: str_(preq.name), role: "member",
       pwHash: str_(preq.pwHash), salt: str_(preq.salt),
       isAdmin: "FALSE", isCaptain: "FALSE",
-      joinedAt: today_(), avatar: "", visitsJson: "[]", updatedAt: now_()
+      joinedAt: today_(), avatar: "", visitsJson: "[]", updatedAt: now_(),
+      email: preqEmail, mustChangePw: "FALSE"
     };
     writeRow_("members", mNew);
     result = { created: true, memberId: pid, kept: 0 };
   }
   deleteRow_("pending", preq.__row);
-  return { ok: true, created: result.created, memberId: result.memberId, kept: result.kept, you: who.id, state: fullState_() };
+  return { ok: true, created: result.created, memberId: result.memberId, kept: result.kept, you: who.id, state: fullState_(who.id) };
 }
 
 function actRejectPending_(b) {
@@ -1223,7 +1455,7 @@ function actRejectPending_(b) {
   if (!preq) return { ok: false, error: "요청을 찾을 수 없습니다.", code: "notfound" };
   preq.status = "rejected";
   writeRow_("pending", preq, preq.__row);
-  return { ok: true, you: who.id, state: fullState_() };
+  return { ok: true, you: who.id, state: fullState_(who.id) };
 }
 
 function renameRefs_(oldId, newId) {
@@ -1267,7 +1499,7 @@ function actToggleRsvp_(b) {
   var on;
   if (existing) { deleteRow_("rsvps", existing.__row); on = false; }
   else { writeRow_("rsvps", { eventKey: key, memberId: mid, createdAt: now_() }); on = true; }
-  return { ok: true, on: on, you: who.id, state: fullState_() };
+  return { ok: true, on: on, you: who.id, state: fullState_(who.id) };
 }
 
 /* ─────────────────────────────  출석 체크  ───────────────────────────── */
@@ -1301,7 +1533,7 @@ function actToggleAttendance_(b) {
     deleteRow_("attendance", existing.__row);
     if (mt.kind === "regular" || mt.countForQual) removeVisit_(target, mt.date);
   }
-  return { ok: true, on: wantOn, roleAt: roleAt, you: who.id, state: fullState_() };
+  return { ok: true, on: wantOn, roleAt: roleAt, you: who.id, state: fullState_(who.id) };
 }
 
 function actBulkAttendance_(b) {
@@ -1327,7 +1559,7 @@ function actBulkAttendance_(b) {
     if (mt.kind === "regular" || mt.countForQual) addVisit_(target, mt.date, roleAt);
     adone++;
   }
-  return { ok: true, count: adone, you: who.id, state: fullState_() };
+  return { ok: true, count: adone, you: who.id, state: fullState_(who.id) };
 }
 
 function canCheck_(who, mt) {
@@ -1410,7 +1642,7 @@ function actSaveEvent_(b) {
     existing.closed = truthy_(existing.closed) ? "TRUE" : "FALSE";
     existing.updatedAt = now_();
     writeRow_("events", existing, existing.__row);
-    return { ok: true, id: id, created: false, you: who.id, state: fullState_() };
+    return { ok: true, id: id, created: false, you: who.id, state: fullState_(who.id) };
   }
 
   /* 새 일정 — 운영자 또는 정식 막달러(role=member)만 */
@@ -1425,7 +1657,7 @@ function actSaveEvent_(b) {
     creatorId: str_(e.creatorId) || who.id,
     closed: "FALSE", createdAt: now_(), updatedAt: now_()
   });
-  return { ok: true, id: id, created: true, you: who.id, state: fullState_() };
+  return { ok: true, id: id, created: true, you: who.id, state: fullState_(who.id) };
 }
 
 function actToggleCloseEvent_(b) {
@@ -1439,7 +1671,7 @@ function actToggleCloseEvent_(b) {
   row.closed = truthy_(row.closed) ? "FALSE" : "TRUE";
   row.updatedAt = now_();
   writeRow_("events", row, row.__row);
-  return { ok: true, closed: truthy_(row.closed), you: who.id, state: fullState_() };
+  return { ok: true, closed: truthy_(row.closed), you: who.id, state: fullState_(who.id) };
 }
 
 function actDeleteEvent_(b) {
@@ -1466,7 +1698,7 @@ function actDeleteEvent_(b) {
     });
   } catch (e3) {}
   deleteRow_("events", row.__row);
-  return { ok: true, you: who.id, state: fullState_() };
+  return { ok: true, you: who.id, state: fullState_(who.id) };
 }
 
 /* ─────────────────────────────  게스트 삭제 (v2.5)  ─────────────────────────────
@@ -1502,7 +1734,7 @@ function actDeleteGuest_(b) {
     if (cfgKey) deleteRow_("config", cfgKey.__row);
   } catch (e) {}
 
-  return { ok: true, memberId: targetId, removed: { rsvps: nRsvp, attendance: nAtt }, you: who.id, state: fullState_() };
+  return { ok: true, memberId: targetId, removed: { rsvps: nRsvp, attendance: nAtt }, you: who.id, state: fullState_(who.id) };
 }
 
 /* ─────────────────────────────  막달러(정식 멤버) 삭제 (v2.6)  ─────────────────────────────
@@ -1544,7 +1776,7 @@ function actDeleteMember_(b) {
 
   return {
     ok: true, memberId: targetId, removed: { rsvps: nRsvp, attendance: nAtt, likes: nLike, pending: nPend },
-    you: who.id, state: fullState_()
+    you: who.id, state: fullState_(who.id)
   };
 }
 
@@ -1561,6 +1793,7 @@ function likesSheetReady_() {
   try {
     var sh = ss_().insertSheet("likes");
     sh.getRange(1, 1, 1, SHEETS.likes.length).setValues([SHEETS.likes]);
+    __SH_MEMO_["likes"] = sh;
     return true;
   } catch (e2) { return false; }
 }
@@ -1618,7 +1851,7 @@ function actToggleLike_(b) {
     writeRow_("likes", { targetType: type, targetId: id, memberId: who.id, createdAt: now_() });
     on = true;
   }
-  return { ok: true, on: on, targetType: type, targetId: id, you: who.id, state: fullState_() };
+  return { ok: true, on: on, targetType: type, targetId: id, you: who.id, state: fullState_(who.id) };
 }
 
 function actSaveRegNote_(b) {
@@ -1643,7 +1876,7 @@ function actSaveRegNote_(b) {
   if (b.target !== undefined) cfg.push(["regularTarget", str_(b.target) === "member" ? "member" : "all"]);
   if (b.countForQual !== undefined) cfg.push(["regularCountForQual", truthy_(b.countForQual) ? "true" : "false"]);
   for (var i = 0; i < cfg.length; i++) setConfig_(cfg[i][0], cfg[i][1]);
-  return { ok: true, you: who.id, state: fullState_() };
+  return { ok: true, you: who.id, state: fullState_(who.id) };
 }
 
 function setConfig_(key, value) {
@@ -1684,6 +1917,13 @@ function actUpdateProfile_(b) {
     if (!str_(b.pwHash) || !str_(b.salt)) return { ok: false, error: "비밀번호 해시가 올바르지 않습니다.", code: "pw" };
     patch.pwHash = str_(b.pwHash);
     patch.salt = str_(b.salt);
+    patch.mustChangePw = "FALSE";   /* v2.13 — 새 비밀번호로 바꾸면 임시 비번 안내 해제 */
+  }
+  if (b.email !== undefined) {
+    /* v2.13 — 등록 이메일(비번 분실 시 임시 비번 발송용). 본인·운영자만 바꿀 수 있고 형식을 검증합니다. */
+    var em = normEmail_(b.email);
+    if (!emailValid_(em)) return { ok: false, error: "이메일 형식이 올바르지 않습니다. 예: name@example.com", code: "email" };
+    patch.email = em;
   }
   if (b.avatar !== undefined) {
     var av = b.avatar === null ? "" : String(b.avatar);
@@ -1695,10 +1935,11 @@ function actUpdateProfile_(b) {
     if (!isAdminRow_(who.row)) return { ok: false, error: "임시 캡틴 지정은 운영자만 할 수 있습니다.", code: "deny" };
     patch.isCaptain = truthy_(b.captain) ? "TRUE" : "FALSE";
   }
-  if (!Object.keys(patch).length) return { ok: true, you: who.id, state: fullState_() };
+  if (!Object.keys(patch).length) return { ok: true, you: who.id, state: fullState_(who.id) };
 
   for (var k in patch) if (patch.hasOwnProperty(k)) row[k] = patch[k];
   row.updatedAt = now_();
+  if (patch.email !== undefined || patch.mustChangePw !== undefined) ensureEmailCols_("members");
   writeRow_("members", row, row.__row);
   if (newId) {
     renameRefs_(targetId, newId);
@@ -1708,7 +1949,7 @@ function actUpdateProfile_(b) {
     saveSessions_(all);
   }
   var youId = newId && isSelf ? newId : who.id;
-  return { ok: true, you: youId, memberId: newId || targetId, state: fullState_() };
+  return { ok: true, you: youId, memberId: newId || targetId, state: fullState_(youId) };
 }
 
 function actUpdateAdminConfig_(b) {
@@ -1748,7 +1989,7 @@ function actUpdateAdminConfig_(b) {
   if (b.regularTitle !== undefined) setConfig_("regularTitle", str_(b.regularTitle));
   if (b.regularTime !== undefined) setConfig_("regularTime", str_(b.regularTime));
   if (b.regularPlace !== undefined) setConfig_("regularPlace", str_(b.regularPlace));
-  return { ok: true, you: who.id, state: fullState_() };
+  return { ok: true, you: who.id, state: fullState_(who.id) };
 }
 
 function actSetApproval_(b) {
@@ -1777,7 +2018,7 @@ function actSetApproval_(b) {
     setConfig_(key, "");
     promoted = true;
   }
-  return { ok: true, approvals: cur, promoted: promoted, you: who.id, state: fullState_() };
+  return { ok: true, approvals: cur, promoted: promoted, you: who.id, state: fullState_(who.id) };
 }
 
 function actAddWalkIn_(b) {
@@ -1817,7 +2058,7 @@ function actAddWalkIn_(b) {
     if (mt.kind === "regular" || mt.countForQual) addVisit_(target, mt.date, roleAt);
     ensureRsvp_(key, mid);
   }
-  return { ok: true, memberId: mid, created: created, already: !!already, you: who.id, state: fullState_() };
+  return { ok: true, memberId: mid, created: created, already: !!already, you: who.id, state: fullState_(who.id) };
 }
 
 /* ─────────────────────────────  모임 댓글 (v2.1)  ───────────────────────────── */
@@ -1862,7 +2103,7 @@ function actAddComment_(b) {
     parentId: parentId
   };
   writeRow_("comments", row);
-  return { ok: true, id: row.id, comment: commentOut_(row), you: who.id, state: fullState_() };
+  return { ok: true, id: row.id, comment: commentOut_(row), you: who.id, state: fullState_(who.id) };
 }
 
 function actDeleteComment_(b) {
@@ -1890,7 +2131,7 @@ function actDeleteComment_(b) {
       return str_(l.targetType) === "comment" && removedIds.indexOf(str_(l.targetId)) >= 0;
     });
   } catch (e) {}
-  return { ok: true, id: cid, removedIds: removedIds, you: who.id, state: fullState_() };
+  return { ok: true, id: cid, removedIds: removedIds, you: who.id, state: fullState_(who.id) };
 }
 
 /* ─────────────────────────────  응답  ───────────────────────────── */
@@ -1930,5 +2171,7 @@ function setupMakdal() {
     if (!findRow_("config", "key", k)) setConfig_(k, defaults[k]);
   }
   try { ensureCommentParentCol_(); } catch (e) {}   /* v2.10 — 기존 comments 탭에 parentId 헤더 추가 */
+  try { ensureEmailCols_("members"); } catch (e2) {}   /* v2.13 — members 끝에 email·mustChangePw 헤더 추가 */
+  try { ensureEmailCols_("pending"); } catch (e3) {}   /* v2.13 — pending 끝에 email 헤더 추가 */
   return "setup complete · " + SPREADSHEET_ID;
 }

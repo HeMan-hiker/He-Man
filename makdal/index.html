@@ -1905,6 +1905,28 @@ body{
 /* v2.4 — ☰ 계정 설정 맨 아래 '운영자 계정 설정' 카드 — 위 프로필 카드와 구분선으로 나눔 */
 #acctWrap #adminSettings{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line2)}
 #acctWrap .set-card::before,#acctWrap .set-card::after{display:none}
+/* ── v2.13 비번 분실 링크 · 비밀번호 찾기 시트 · 임시 비번 안내 배너 ── */
+.forgot-row{display:flex;justify-content:flex-end;margin:0 2px 2px}
+.pw-forgot{font-family:var(--f-head);font-weight:700;font-size:12px;color:#3F5D49;padding:7px 4px;text-decoration:underline;text-underline-offset:3px;letter-spacing:-.01em}
+.pw-forgot:active{opacity:.65}
+.pwr-card{padding-top:16px}
+.pwr-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.pwr-top b{font-family:var(--f-serif);font-size:17px;font-weight:800;color:#1F1D1A;letter-spacing:-.01em}
+.pwr-top .sheet-x{margin-left:auto}
+.pwr-lead{margin:6px 0 14px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.pwr-lead b{color:#2B2825;font-weight:700}
+.pwr-note{margin-top:10px;font-size:11.5px;line-height:1.55;color:var(--dim)}
+.pwr-note b{color:#2B2825;font-weight:700}
+.pwr-done-msg{margin:4px 0 14px;padding:12px 13px;border-radius:13px;background:linear-gradient(180deg,rgba(63,93,73,.10),rgba(63,93,73,.03));border:1px solid rgba(63,93,73,.32);font-size:13px;line-height:1.65;color:#2E4636;font-weight:600}
+.temp-banner{max-width:620px;margin:0 auto;padding:0 16px}
+.temp-banner .tb-in{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(169,119,46,.15),rgba(169,119,46,.04));border:1px solid rgba(169,119,46,.42);font-size:12px;line-height:1.5;color:#6B4A14}
+.temp-banner .tb-ico{font-size:14px;flex:0 0 auto}
+.temp-banner .tb-tx{flex:1 1 170px;min-width:0}
+.temp-banner .tb-tx b{font-weight:800;color:#5A3E10}
+.temp-banner .tb-go{flex:0 0 auto;height:32px;padding:0 11px;font-size:11px}
+.temp-banner .tb-x{flex:0 0 auto;width:28px;height:28px;border-radius:9px;border:1px solid rgba(169,119,46,.4);background:#FFFDF8;color:#6B4A14;font-size:11px}
+.set-block > label span{font-family:var(--f-body);letter-spacing:0;font-size:10px;color:var(--dim);margin-left:2px}
+.pw-temp-note{margin-top:12px;padding:9px 11px;border-radius:11px;background:rgba(169,119,46,.12);border:1px solid rgba(169,119,46,.4);font-size:11.5px;line-height:1.55;color:#6B4A14;font-weight:600}
 /* ── v2.0 서버 동기화 · API 연결 ── */
 .syncbar{
   position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));
@@ -1971,6 +1993,7 @@ body{
         <span class="rb-tx">자동 로그인</span>
       </label>
       <button class="btn-main" type="submit" id="loginBtn">로그인</button>
+      <div class="forgot-row" id="forgotRow"><button type="button" class="pw-forgot" data-act="pw-forgot-open">비번을 잊으셨나요?</button></div>
       <p class="err" id="loginErr"><span>⚠</span><span id="loginErrTx">아이디와 비밀번호를 확인해 주세요.</span></p>
     </form>
 
@@ -1992,6 +2015,7 @@ body{
       </div>
     </div>
   </header>
+  <div id="tempBanner" class="temp-banner" hidden></div>
   <main id="viewMe" class="wrap" hidden></main>
   <main id="viewAdmin" class="wrap" hidden></main>
   <nav id="tabbar" class="tabbar" aria-label="주요 화면" hidden></nav>
@@ -2004,7 +2028,7 @@ body{
     <div class="menuw-h"><b>MENU</b><button class="sheet-x" data-act="menu-close" aria-label="메뉴 닫기">✕</button></div>
     <button class="menu-i" data-act="menu-request" aria-haspopup="dialog">
       <span class="mi-ico">✍️</span>
-      <span class="mi-t"><b>막달러 등록</b><span>아이디 → 이름 → 비밀번호 순서로 등록</span></span>
+      <span class="mi-t"><b>막달러 등록</b><span>아이디 → 이름 → 이메일 → 비밀번호 순서로 등록</span></span>
       <span class="mi-arrow">›</span>
     </button>
     <button class="menu-i" data-act="menu-roster" id="menuRoster" hidden>
@@ -2019,7 +2043,7 @@ body{
     </button>
     <button class="menu-i" data-act="menu-account" id="menuAccount" hidden aria-haspopup="dialog">
       <span class="mi-ico">👤</span>
-      <span class="mi-t"><b>계정 설정</b><span>프로필 사진 · 아이디(ID) · 이름 · 비밀번호</span></span>
+      <span class="mi-t"><b>계정 설정</b><span>프로필 사진 · 아이디(ID) · 이름 · 이메일 · 비밀번호</span></span>
       <span class="mi-arrow">›</span>
     </button>
     <button class="menu-i" data-act="menu-admin" aria-haspopup="dialog">
@@ -2044,7 +2068,7 @@ body{
     </div>
     <p class="ovl-lead" id="ovlLead"></p>
 
-    <form class="panel" id="reqForm" autocomplete="off">
+    <form class="panel" id="reqForm" autocomplete="off" novalidate>
       <div class="field">
         <label for="reqId">아이디(ID · 닉네임) · 영문/한글 가능</label>
         <input id="reqId" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16">
@@ -2052,6 +2076,10 @@ body{
       <div class="field">
         <label for="reqName">이름 · NAME</label>
         <input id="reqName" type="text" autocapitalize="off" enterkeyhint="next" maxlength="20" placeholder="예: 이러너">
+      </div>
+      <div class="field">
+        <label for="reqEmail">이메일 (비번 분실 시 임시 비번 발송용) · EMAIL</label>
+        <input id="reqEmail" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="100" placeholder="name@example.com">
       </div>
       <div class="field">
         <label for="reqPw">비밀번호 설정 · PASSWORD</label>
@@ -2114,6 +2142,35 @@ body{
 <div id="calpop" class="calpop" hidden>
   <div class="calpop-card" id="calpopCard" role="dialog" aria-label="선택한 날짜 일정">
     <div id="calpopBody"></div>
+  </div>
+</div>
+
+<!-- 비밀번호 찾기 (v2.13 · [막달러] 로그인 화면 '비번을 잊으셨나요?') -->
+<div id="pwReset" class="sheet" hidden>
+  <div class="sheet-bg" data-act="pw-forgot-close"></div>
+  <div class="sheet-card pwr-card" role="dialog" aria-modal="true" aria-labelledby="prTitle">
+    <div class="pwr-top">
+      <b id="prTitle">비밀번호 찾기</b>
+      <button type="button" class="sheet-x" data-act="pw-forgot-close" aria-label="닫기">✕</button>
+    </div>
+    <p class="pwr-lead">아이디(ID)와 <b>등록한 이메일</b>이 일치하면 <b>임시 비밀번호</b>를 이메일로 보내 드려요.</p>
+    <form id="prForm" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="prId">아이디(ID)</label>
+        <input id="prId" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16">
+      </div>
+      <div class="field">
+        <label for="prEmail">등록한 이메일 · EMAIL</label>
+        <input id="prEmail" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="100" placeholder="name@example.com">
+      </div>
+      <button class="btn-main" type="submit" id="prBtn">임시 비밀번호 받기</button>
+      <p class="err" id="prErr"><span>⚠</span><span id="prErrTx">아이디와 이메일을 확인해 주세요.</span></p>
+      <p class="pwr-note">발송된 임시 비밀번호로 로그인한 뒤 <b>☰ → 계정 설정</b>에서 새 비밀번호로 바꿔 주세요.</p>
+    </form>
+    <div id="prDone" hidden>
+      <p class="pwr-done-msg" id="prDoneMsg"></p>
+      <button class="btn-main" type="button" data-act="pw-forgot-close">확인</button>
+    </div>
   </div>
 </div>
 
@@ -2199,7 +2256,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.12";
+  var APP_VER = "v2.13";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -3752,6 +3809,10 @@ body{
         if (!m.visits) m.visits = [];
         if (m.avatar === undefined) m.avatar = null;
         if (m.avatar && !/^data:image\/(jpeg|png|webp);base64,/.test(m.avatar)) m.avatar = null;
+        /* v2.13 — 이메일·임시 비번 표시(로컬 모드·저장본 유지) */
+        m.email = m.email ? String(m.email) : "";
+        m.hasEmail = !!m.hasEmail || !!m.email;
+        m.mustChangePw = !!m.mustChangePw;
         /* 문자열로 저장된 예전 기록은 그날의 등급을 추정해 객체로 바꿉니다. */
         m.visits = m.visits.map(function (v) {
           if (v && typeof v === "object") return { d: vDate(v), role: v.role === "member" ? "member" : "guest" };
@@ -3964,6 +4025,9 @@ body{
     view: "me",
     gateTab: "login",
     reqDone: null,
+    pwReset: false,            // v2.13 비밀번호 찾기 시트 열림
+    pwResetDone: null,         // 중립 안내 문구(요청 완료 화면)
+    tempBannerOff: false,      // v2.13 임시 비번 안내 배너 닫음(이번 세션만)
     menu: false,
     ovl: null,
     ovlScroll: 0,
@@ -4102,7 +4166,11 @@ body{
         }).filter(function (v) { return !!v.d; }).sort(byVisit),
         approvals: { heman: !!(m.approvals && m.approvals.heman), ahn: !!(m.approvals && m.approvals.ahn) },
         code: m.code || codeOf(m.id),
-        expiredAt: null, rsvps: []
+        expiredAt: null, rsvps: [],
+        /* v2.13 — 본인에게만 서버가 내려주는 email·mustChangePw. 다른 사람은 hasEmail 만 */
+        email: m.email ? String(m.email) : "",
+        hasEmail: !!m.hasEmail || !!m.email,
+        mustChangePw: !!m.mustChangePw
       };
     });
     state.requests = (st.pending || []).map(function (r) {
@@ -4315,6 +4383,77 @@ body{
     $("loginBtn").textContent = tab === "guest" ? "게스트 입장" : "로그인";
     var remEl = $("inRemember");
     if (remEl) remEl.checked = state.remember !== false;
+    var frow = $("forgotRow");
+    if (frow) frow.hidden = tab !== "login";
+    renderPwReset();
+  }
+
+  /* ── v2.13 비밀번호 찾기 시트 ([막달러] 탭 '비번을 잊으셨나요?') ──
+     아이디 + 등록 이메일 → 서버(requestPwReset)가 임시 비번을 메일로 보냄.
+     응답 문구는 일치 여부와 관계없이 항상 같습니다. 구서버(2.12 이하)면 code:"action" → 안내. */
+  var PW_RESET_NEUTRAL = "입력한 정보와 일치하는 계정이 있으면 임시 비밀번호를 이메일로 발송했습니다. (메일함·스팸함을 확인해 주세요.)";
+  var PW_RESET_OLD_SERVER = "아직 서버에 자동 발송 기능이 배포되지 않았어요. 운영진에게 임시 비밀번호를 요청해 주세요.";
+  function renderPwReset() {
+    var box = $("pwReset");
+    if (!box) return;
+    box.hidden = !ui.pwReset;
+    if (!ui.pwReset) return;
+    var done = !!ui.pwResetDone;
+    $("prForm").hidden = done;
+    $("prDone").hidden = !done;
+    if (done) $("prDoneMsg").textContent = ui.pwResetDone;
+  }
+  function clearPrErr() { var e = $("prErr"); if (e) e.classList.remove("on"); }
+  function showPrErr(msg) {
+    $("prErrTx").textContent = msg;
+    $("prErr").classList.add("on");
+    var f = $("prForm");
+    if (f) { f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+  }
+  function openPwReset() {
+    ui.pwReset = true;
+    ui.pwResetDone = null;
+    if ($("prId") && !$("prId").value) $("prId").value = ($("inId") && $("inId").value) || "";
+    clearPrErr();
+    renderPwReset();
+    setTimeout(function () {
+      try {
+        var el = $("prId"), em = $("prEmail");
+        if (el && !el.value) el.focus(); else if (em) em.focus();
+      } catch (e) {}
+    }, 60);
+  }
+  function closePwReset() {
+    ui.pwReset = false;
+    ui.pwResetDone = null;
+    renderPwReset();
+  }
+  function requestPwResetSubmit() {
+    var id = String(($("prId") && $("prId").value) || "").trim();
+    var em = normEmail($("prEmail") && $("prEmail").value);
+    if (!normId(id)) { showPrErr("아이디(ID)를 입력해 주세요."); try { $("prId").focus(); } catch (e) {} return Promise.resolve(); }
+    if (!em) { showPrErr("등록한 이메일을 입력해 주세요."); try { $("prEmail").focus(); } catch (e2) {} return Promise.resolve(); }
+    if (!emailValid(em)) { showPrErr("이메일 형식이 올바르지 않습니다 · 예: name@example.com"); try { $("prEmail").focus(); } catch (e3) {} return Promise.resolve(); }
+    if (!api.url) { showPrErr("서버에 연결된 상태에서만 임시 비밀번호를 메일로 받을 수 있어요. 운영진에게 문의해 주세요."); return Promise.resolve(); }
+    var btn = $("prBtn");
+    if (btn && btn.disabled) return Promise.resolve();
+    if (btn) { btn.disabled = true; btn.textContent = "보내는 중…"; }
+    var doneBtn = function () { if (btn) { btn.disabled = false; btn.textContent = "임시 비밀번호 받기"; } };
+    return apiPost("requestPwReset", { id: id, email: em }).then(function (res) {
+      doneBtn();
+      if (res && res.ok) {
+        clearPrErr();
+        ui.pwResetDone = res.message || PW_RESET_NEUTRAL;
+        renderPwReset();
+        return;
+      }
+      /* 구서버(v2.12 이하)는 이 동작을 모릅니다 — code:"action" (unknown action) → 안내 */
+      if (res && (res.code === "action" || /unknown action/i.test(String(res.error || "")))) { showPrErr(PW_RESET_OLD_SERVER); return; }
+      showPrErr((res && res.error) || "요청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }, function () {
+      doneBtn();
+      showPrErr("서버에 연결하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.");
+    });
   }
 
   /* ── 삼선 메뉴 · 전체 화면 오버레이 ──
@@ -4323,7 +4462,7 @@ body{
      보던 화면을 잃지 않고 닫기(←)로 돌아옵니다.                     */
   function setLock() {
     /* v1.4 — 날짜 미니 팝오버는 배경 조작을 막지 않는 말풍선이라 스크롤 잠금에서 빠집니다. */
-    if (ui.ovl || ui.menu) document.body.classList.add("locked");
+    if (ui.ovl || ui.menu || ui.pwReset) document.body.classList.add("locked");
     else document.body.classList.remove("locked");
   }
   function renderMenu() {
@@ -4372,8 +4511,8 @@ body{
     var isAcct = o === "account";
     $("ovlTitle").textContent = isReq ? "막달러 등록" : (isAcct ? "계정 설정" : "운영자 설정");
     $("ovlLead").innerHTML = isReq
-      ? '<b>아이디(ID) → 이름 → 비밀번호</b> 순서로 보내 주세요. 운영진이 승인하면 [막달러] 탭에서 <b>아이디·비밀번호</b>로 로그인합니다. 비밀번호는 평문이 아니라 <b>SHA-256 해시</b>로만 저장됩니다.'
-      : (isAcct ? '프로필 사진 · 아이디(ID) · 이름 · 비밀번호를 이 화면에서 바꿉니다.' : '운영자 <b>아이디(ID)</b>와 <b>운영자 코드</b>를 입력하세요. 승인되면 운영 콘솔의 설정 영역으로 이동합니다.');
+      ? '<b>아이디(ID) → 이름 → 이메일 → 비밀번호</b> 순서로 보내 주세요. 운영진이 승인하면 [막달러] 탭에서 <b>아이디·비밀번호</b>로 로그인합니다. 이메일은 비밀번호를 잊었을 때 <b>임시 비밀번호</b>를 받을 주소이고, 비밀번호는 평문이 아니라 <b>SHA-256 해시</b>로만 저장됩니다.'
+      : (isAcct ? '프로필 사진 · 아이디(ID) · 이름 · 이메일 · 비밀번호를 이 화면에서 바꿉니다.' : '운영자 <b>아이디(ID)</b>와 <b>운영자 코드</b>를 입력하세요. 승인되면 운영 콘솔의 설정 영역으로 이동합니다.');
     $("reqForm").hidden = !isReq || !!ui.reqDone;
     $("reqDone").hidden = !isReq || !ui.reqDone;
     $("admForm").hidden = isReq || isAcct;
@@ -4431,6 +4570,19 @@ body{
   }
 
   /* ────────────────────────────  상단바  ──────────────────────────── */
+  /* v2.13 — 임시 비밀번호로 로그인한 사람에게 보여 주는 계정 설정 안내 배너 */
+  function renderTempBanner(s) {
+    var el = $("tempBanner");
+    if (!el) return;
+    if (!s || !s.mustChangePw || ui.tempBannerOff) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    el.innerHTML = '<div class="tb-in">' +
+      '<span class="tb-ico" aria-hidden="true">🔐</span>' +
+      '<span class="tb-tx"><b>임시 비밀번호로 로그인했어요.</b> ☰ → 계정 설정에서 새 비밀번호로 바꿔 주세요.</span>' +
+      '<button type="button" class="mini-btn primary tb-go" data-act="menu-account">비밀번호 변경</button>' +
+      '<button type="button" class="tb-x" data-act="temp-banner-close" aria-label="안내 닫기">✕</button>' +
+      '</div>';
+  }
   function renderTop() {
     var s = session();
     if (!s) return;
@@ -4522,6 +4674,14 @@ body{
             '<button class="mini-btn primary" data-act="save-id">변경</button></div>' +
           '<p class="hint">로그인 아이디와 명단 표시(<b>' + esc(displayName(m)) + '</b>)가 함께 바뀝니다 · 중복 불가 · 2~16자.</p>' +
         '</div>' +
+        /* v2.13 — 등록 이메일 (비번 분실 시 임시 비번 발송) */
+        '<div class="set-block">' +
+          '<label for="setEmail">등록 이메일 · EMAIL <span>비번 분실 시 임시 비번 발송용</span></label>' +
+          '<div class="set-line"><input id="setEmail" type="email" inputmode="email" maxlength="100" value="' + esc(m.email || "") + '" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="name@example.com" autocomplete="email">' +
+            '<button class="mini-btn primary" data-act="save-email">저장</button></div>' +
+          '<p class="hint">' + ((m.email || m.hasEmail) ? '등록됨 · 비밀번호를 잊으면 이 이메일로 <b>임시 비밀번호</b>를 보내 드려요.' : '미등록 · 이메일을 저장해 두면 비밀번호 분실 시 <b>임시 비밀번호</b>를 메일로 받을 수 있어요.') + '</p>' +
+        '</div>' +
+        (m.mustChangePw ? '<p class="pw-temp-note">🔐 임시 비밀번호로 로그인했어요. 아래에서 새 비밀번호로 바꿔 주세요.</p>' : '') +
         (pass
           ? (isAdmin
             ? '<div class="set-block">' +
@@ -6113,6 +6273,7 @@ body{
       $("app").hidden = true;
       $("tabbar").hidden = true;
       renderGate();
+      renderPwReset();
       renderMenu();
       renderOvl();
       return;
@@ -6120,6 +6281,7 @@ body{
     $("gate").hidden = true;
     $("app").hidden = false;
     renderTop();
+    renderTempBanner(s);
 
     var isAdmin = !!s.isAdmin, isCap = isCaptainSession();
     /* v1.5 — 출석 체크 화면은 운영자·임시 캡틴, 그리고 자기 방을 연 이벤트 개설자도
@@ -6235,10 +6397,18 @@ body{
     ui.mtKey = null;
     ui.checkFrom = null;
     ui.reqDone = null;
+    ui.pwReset = false;
+    ui.pwResetDone = null;
+    ui.tempBannerOff = false;
     $("sheet").hidden = true;
     $("mdetail").hidden = true;
     window.scrollTo(0, 0);
     render();
+    /* v2.13 — 임시 비번으로 로그인하면 계정 설정에서 바꾸도록 안내(배너도 render 가 띄웁니다) */
+    var meRow = byId(id);
+    if (meRow && meRow.mustChangePw) {
+      setTimeout(function () { toast("임시 비밀번호로 로그인했어요. ☰ → 계정 설정에서 새 비밀번호로 바꿔 주세요."); }, 260);
+    }
   }
 
   /* ── 입장 탭 · 단일 링크 URL ──
@@ -6273,6 +6443,12 @@ body{
   function normName(s) { return String(s == null ? "" : s).replace(/\s+/g, ""); }
   /* 아이디는 대소문자·앞뒤 공백을 구분하지 않습니다. */
   function normId(s) { return String(s == null ? "" : s).replace(/\s+/g, "").toLowerCase(); }
+  /* v2.13 — 등록 이메일 검증(서버 emailValid_ 와 같은 규칙) */
+  function normEmail(s) { return String(s == null ? "" : s).trim().toLowerCase(); }
+  function emailValid(raw) {
+    var v = normEmail(raw);
+    return v.length > 0 && v.length <= 100 && /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(v);
+  }
   function normCode(s) { return String(s == null ? "" : s).replace(/\s+/g, "").toUpperCase(); }
   function idValid(raw) {
     var v = String(raw == null ? "" : raw).trim();
@@ -6730,6 +6906,27 @@ body{
     toast(idMsg);
   }
 
+  /* ── v2.13 계정 설정: 등록 이메일 저장 (비번 분실 시 임시 비번 발송용) ── */
+  function saveMyEmail() {
+    var s = session();
+    if (!s) return;
+    var m = byId(s.id);
+    if (!m) return;
+    var el = $("setEmail");
+    if (!el) return;
+    var v = normEmail(el.value);
+    if (!v) { toast("이메일을 입력해 주세요"); try { el.focus(); } catch (e) {} return; }
+    if (!emailValid(v)) { toast("이메일 형식이 올바르지 않습니다 · 예: name@example.com"); try { el.focus(); } catch (e2) {} return; }
+    if (v === normEmail(m.email)) { toast("바뀐 내용이 없습니다"); return; }
+    m.email = v;
+    m.hasEmail = true;
+    save();
+    render();
+    var emMsg = "✓ 이메일 저장 · " + v + " (비번 분실 시 임시 비번 발송)";
+    if (api.url && state.token) { syncPush("updateProfile", { memberId: m.id, email: v }, emMsg); return; }
+    toast(emMsg);
+  }
+
   /* ── 운영 콘솔: 운영자 아이디(ID) 변경 ── */
   function saveAdminId() {
     var a = adminMe();
@@ -6762,6 +6959,7 @@ body{
     return verifyPw(a, cur).then(function (okp) {
       if (!okp) { toast("현재 운영자 코드가 맞지 않아요"); try { curEl.focus(); } catch (e) {} return; }
       return setPw(a, nw).then(function () {
+        a.mustChangePw = false;
         save();
         render();
         var codeMsg = "✓ 운영자 코드 변경 완료 · SHA-256 해시로만 저장됩니다";
@@ -6784,6 +6982,9 @@ body{
     ui.calPop = null;
     ui.reqDone = null;
     ui.gateTab = "login";
+    ui.pwReset = false;
+    ui.pwResetDone = null;
+    ui.tempBannerOff = false;
     ui.menu = false;
     ui.ovl = null;
     $("sheet").hidden = true;
@@ -7168,6 +7369,8 @@ body{
     if (nw.length < PW_MIN) { toast("새 비밀번호는 " + PW_MIN + "자 이상으로 정해 주세요"); return; }
     if (nw !== nw2) { toast("새 비밀번호 확인이 일치하지 않아요"); return; }
     return setPw(m, nw).then(function () {
+      /* v2.13 — 새 비번으로 바꿨으면 임시 비번 안내 해제(서버 updateProfile 도 mustChangePw=FALSE) */
+      m.mustChangePw = false;
       save();
       render();
       var pwMsg = "✓ 비밀번호 " + (firstSet ? "설정" : "변경") + " 완료 · SHA-256 해시로만 저장됩니다";
@@ -7176,17 +7379,21 @@ body{
     });
   }
 
-  /* ── 막달러 등록 제출 (아이디 → 이름 → 비밀번호 순서) ── */
-  function submitRequest(rawId, rawName, pw, pw2) {
+  /* ── 막달러 등록 제출 (아이디 → 이름 → 이메일 → 비밀번호 순서) ── */
+  function submitRequest(rawId, rawName, rawEmail, pw, pw2) {
     var id = String(rawId == null ? "" : rawId).trim();
     var name = String(rawName == null ? "" : rawName).replace(/\s+/g, " ").trim();
     var nm = normName(name);
+    var email = normEmail(rawEmail);
     pw = String(pw == null ? "" : pw);
     pw2 = String(pw2 == null ? "" : pw2);
     if (!id) { showReqErr("아이디(ID)를 입력해 주세요."); return; }
     if (!idValid(id)) { showReqErr("아이디는 2~16자의 영문·숫자·한글·_ . - 만 쓸 수 있어요."); return; }
     if (nicknameTaken(id)) { showReqErr("이미 사용 중인 아이디(ID)예요. 다른 아이디를 입력해 주세요."); return; }
     if (!nm) { showReqErr("이름을 입력해 주세요."); return; }
+    /* v2.13 — 이메일은 새 등록에서 필수(비번 분실 시 임시 비번을 받을 주소) */
+    if (!email) { showReqErr("이메일을 입력해 주세요. 비밀번호를 잊었을 때 임시 비번을 받을 주소예요."); return; }
+    if (!emailValid(email)) { showReqErr("이메일 형식이 올바르지 않습니다 · 예: name@example.com"); return; }
     if (pw.length < PW_MIN) { showReqErr("비밀번호는 " + PW_MIN + "자 이상으로 정해 주세요."); return; }
     if (pw !== pw2) { showReqErr("비밀번호 확인이 일치하지 않아요. 다시 확인해 주세요."); return; }
 
@@ -7204,7 +7411,7 @@ body{
     var at = nowStamp();
     var r = {
       id: "q" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
-      nickname: id, name: name, at: at, memberId: m ? m.id : null,
+      nickname: id, name: name, email: email, at: at, memberId: m ? m.id : null,
       pwHash: null, pwSalt: null, pwAlgo: null
     };
     return setPw(r, pw).then(function () {
@@ -7214,6 +7421,7 @@ body{
       ui.reqDone = { nickname: id, name: name, at: at };
       $("reqId").value = "";
       $("reqName").value = "";
+      if ($("reqEmail")) $("reqEmail").value = "";
       $("reqPw").value = "";
       $("reqPw2").value = "";
       renderOvl();
@@ -7221,24 +7429,24 @@ body{
       /* 막달러 등록은 로그인 전(게이트)에서도 하는 신청이라 세션 토큰이 없습니다.
          syncPush 는 토큰을 요구하므로 여기서는 apiPost 로 직접 보냅니다(서버 actRegisterPending_ 는 토큰 불필요). */
       if (!api.url) { toast(reqMsg); return; }
-      return apiPost("registerPending", { id: id, name: name, pwHash: r.pwHash, salt: r.pwSalt, requestedAt: at }).then(function (res) {
+      return apiPost("registerPending", { id: id, name: name, email: email, pwHash: r.pwHash, salt: r.pwSalt, requestedAt: at }).then(function (res) {
         if (res && res.ok) {
           api.online = true;
           api.error = null;
           toast(reqMsg);
           return;
         }
-        rollbackRequest(r.id, id, name, pw, pw2);
+        rollbackRequest(r.id, id, name, email, pw, pw2);
         showReqErr((res && res.error) || "등록 요청을 서버로 보내지 못했어요. 잠시 후 다시 시도해 주세요.");
       }, function () {
-        rollbackRequest(r.id, id, name, pw, pw2);
+        rollbackRequest(r.id, id, name, email, pw, pw2);
         showReqErr("서버에 연결하지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.");
       });
     });
   }
 
   /* ── 서버 전송 실패 시 방금 로컬에 넣은 등록 요청을 되돌리고 입력 화면으로 복귀 ── */
-  function rollbackRequest(rid, id, name, pw, pw2) {
+  function rollbackRequest(rid, id, name, email, pw, pw2) {
     for (var i = state.requests.length - 1; i >= 0; i--) {
       if (state.requests[i].id === rid) { state.requests.splice(i, 1); break; }
     }
@@ -7247,6 +7455,7 @@ body{
     renderOvl();
     if ($("reqId")) $("reqId").value = id || "";
     if ($("reqName")) $("reqName").value = name || "";
+    if ($("reqEmail")) $("reqEmail").value = email || "";
     if ($("reqPw")) $("reqPw").value = pw || "";
     if ($("reqPw2")) $("reqPw2").value = pw2 || "";
   }
@@ -7276,6 +7485,7 @@ body{
       m.pwSalt = r.pwSalt;
       m.pwAlgo = r.pwAlgo;
       m.pw = null;
+      if (r.email) { m.email = r.email; m.hasEmail = true; }
       if (!m.nickname) m.nickname = r.nickname;
       /* v2.5 — 게스트였던 사람이 승인되면 role 도 막달러로 올려야 막달러 탭에서 로그인됩니다. */
       if (!m.isAdmin && m.role !== "member") {
@@ -7288,7 +7498,8 @@ body{
         nickname: r.nickname, name: r.name, code: nextMemberCode(),
         pwHash: r.pwHash, pwSalt: r.pwSalt, pwAlgo: r.pwAlgo, role: "member", avatar: null,
         memberSince: TODAY, approvals: { heman: false, ahn: false },
-        visits: [], rsvps: [], expiredAt: null, captain: false
+        visits: [], rsvps: [], expiredAt: null, captain: false,
+        email: r.email || "", hasEmail: !!r.email, mustChangePw: false
       };
       state.members.push(m);
       created = true;
@@ -7972,6 +8183,9 @@ body{
     else if (act === "menu-close") { ui.menu = false; renderMenu(); }
     else if (act === "menu-roster") { ui.menu = false; renderMenu(); goRoster(); }
     else if (act === "menu-request") { ui.reqDone = null; clearReqErr(); openOvl("request"); }
+    else if (act === "pw-forgot-open") { openPwReset(); }
+    else if (act === "pw-forgot-close") { closePwReset(); }
+    else if (act === "temp-banner-close") { ui.tempBannerOff = true; render(); }
     else if (act === "menu-admin") {
       if (isAdminSession()) { ui.menu = false; ui.screen = "console"; renderMenu(); window.scrollTo(0, 0); render(); goAdminSettings(); }
       else { clearAdmErr(); openOvl("admlogin"); }
@@ -8066,6 +8280,7 @@ body{
     }
     else if (act === "run-cat") { ui.runCat = el.getAttribute("data-c") || "all"; render(); }
     else if (act === "save-name") { saveMyName(); }
+    else if (act === "save-email") { saveMyEmail(); }
     else if (act === "save-pw") { changeMyPw(); }
     else if (act === "me-tab") { ui.meTab = el.getAttribute("data-tab") === "captain" ? "captain" : "me"; render(); }
     else if (act === "captain-toggle") { toggleCaptain(id); }
@@ -8245,10 +8460,12 @@ body{
     inId:   function () { return ui.gateTab === "guest" ? "inName" : "inPw"; },
     inName: function () { return "inCode"; },
     reqId:  function () { return "reqName"; },
-    reqName: function () { return "reqPw"; },
-    reqPw:  function () { return "reqPw2"; }
+    reqName: function () { return "reqEmail"; },
+    reqEmail: function () { return "reqPw"; },
+    reqPw:  function () { return "reqPw2"; },
+    prId:   function () { return "prEmail"; }
   };
-  var ENTER_GO = { inPw: "loginForm", inCode: "loginForm", reqPw2: "reqForm" };
+  var ENTER_GO = { inPw: "loginForm", inCode: "loginForm", reqPw2: "reqForm", prEmail: "prForm" };
   function submitForm(id) {
     var f = $(id);
     if (!f || f.hidden || !f.offsetParent) return;
@@ -8291,6 +8508,7 @@ body{
       if (ui.courseFs) { closeCourseFs(false); return; }
       if (!$("lbx").hidden) { closePhotoZoom(); return; }
       if (ui.calPop) { closeCalPop(); return; }
+      if (ui.pwReset) { closePwReset(); return; }
       if (ui.menu) { ui.menu = false; renderMenu(); return; }
       if (ui.ovl) { closeOvl(); return; }
       if (ui.kpiPop) { closeKpiPop(); return; }
@@ -8361,8 +8579,14 @@ body{
     if (btn && btn.disabled) return;
     if (btn) { btn.disabled = true; btn.textContent = "보내는 중…"; }
     var done = function () { if (btn) { btn.disabled = false; btn.textContent = "막달러 등록"; } };
-    var p = submitRequest($("reqId").value, $("reqName").value, $("reqPw").value, $("reqPw2").value);
+    var p = submitRequest($("reqId").value, $("reqName").value, $("reqEmail") ? $("reqEmail").value : "", $("reqPw").value, $("reqPw2").value);
     if (p && p.then) p.then(done, done); else done();
+  });
+
+  /* v2.13 — 비밀번호 찾기 폼 제출 */
+  $("prForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    requestPwResetSubmit();
   });
 
   $("admForm").addEventListener("submit", function (e) {
