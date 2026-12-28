@@ -17,10 +17,10 @@
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Gothic+A1:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
-<!-- 코스 지도 (Leaflet · OpenStreetMap/CARTO 타일) — v2.8 -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Gothic+A1:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Gothic+A1:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<!-- v2.12 — 웹폰트 CSS(한글 서브셋 ~137KB)를 화면을 막지 않게 비동기로 받고, 로드되면 적용(display=swap).
+     v2.12 — 코스 지도 Leaflet(JS 147KB + CSS 15KB)은 첫 화면에서 내려받지 않고, 코스 지도가 실제로 그려질 때만 불러옵니다(ensureLeaflet). -->
 <style>
 :root{
   --bg:#F4EFE6;
@@ -2199,7 +2199,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.11";
+  var APP_VER = "v2.12";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -2982,7 +2982,7 @@ body{
   }
   function commentAvatar(c) {
     var m = byId(c.authorId);
-    if (m && m.avatar) return '<span class="cmt-av has-img"><img src="' + m.avatar + '" alt=""></span>';
+    if (m && m.avatar) return '<span class="cmt-av has-img"><img src="' + m.avatar + '" alt="" decoding="async"></span>';
     var n = String((m && m.name) || c.authorName || "?");
     return '<span class="cmt-av">' + esc(n.charAt(0)) + '</span>';
   }
@@ -3064,7 +3064,7 @@ body{
         '</div>';
     } else if (ph) {
       body = '<button type="button" class="ph-frame" data-act="photo-zoom" data-key="' + esc(mt.key) + '" aria-label="단체사진 크게 보기">' +
-          '<img src="' + esc(ph.imageUrl) + '" alt="' + esc(mt.title) + ' 단체사진" loading="lazy">' +
+          '<img src="' + esc(ph.imageUrl) + '" alt="' + esc(mt.title) + ' 단체사진" loading="lazy" decoding="async">' +
           '<span class="ph-zoom">🔍 크게 보기</span>' +
         '</button>' +
         '<div class="ph-meta">' +
@@ -3168,6 +3168,34 @@ body{
     return [c.fileName, c.pts.length, c.distKm, a && a[0], a && a[1], z && z[0], z && z[1]].join("|");
   }
   function leafletReady() { return typeof window.L !== "undefined" && window.L && typeof window.L.map === "function"; }
+  /* v2.12 — Leaflet 은 코스 지도가 실제로 그려질 때만 불러옵니다.
+     첫 화면 로드에서 147KB JS + 15KB CSS(막는 요청 2개)을 빼고, 같은 시점에 여러 번 불려도 한 번만 내려받습니다. */
+  var LEAFLET_CSS_URL = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+  var LEAFLET_JS_URL = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  var leafletLoad = { state: "idle", cbs: [] };
+  function ensureLeaflet(cb) {
+    if (leafletReady()) { if (cb) { try { cb(true); } catch (e) {} } return; }
+    if (cb) leafletLoad.cbs.push(cb);
+    if (leafletLoad.state === "loading") return;
+    leafletLoad.state = "loading";
+    try {
+      if (!document.getElementById("leafletCss")) {
+        var lk = document.createElement("link");
+        lk.id = "leafletCss"; lk.rel = "stylesheet"; lk.href = LEAFLET_CSS_URL; lk.crossOrigin = "";
+        document.head.appendChild(lk);
+      }
+    } catch (e) {}
+    var sc = document.createElement("script");
+    sc.async = true; sc.crossOrigin = ""; sc.src = LEAFLET_JS_URL;
+    function done(ok) {
+      leafletLoad.state = ok ? "ready" : "failed";
+      var cbs = leafletLoad.cbs; leafletLoad.cbs = [];
+      cbs.forEach(function (f) { try { f(ok); } catch (e) {} });
+    }
+    sc.onload = function () { done(leafletReady()); };
+    sc.onerror = function () { done(false); };
+    document.head.appendChild(sc);
+  }
   function drawCourseMap(el, c, isFs) {
     var map = L.map(el, {
       zoomControl: false,
@@ -3221,7 +3249,22 @@ body{
     if (!c) return;
     if (!leafletReady()) {
       host.className = "cr-map plain";
-      host.innerHTML = "지도를 불러오지 못했어요 (지도 라이브러리 연결 실패).<br>거리·상승고도는 위 배지에서 볼 수 있어요.";
+      host.innerHTML = plainMapMsg("지도를 불러오는 중…");
+      ensureLeaflet(function (ok) {
+        /* 그 사이 상세가 닫혔거나 다른 모임으로 바뀌었으면 버립니다. */
+        if (!ui.mtKey || ui.mtKey !== mt.key) return;
+        var h = $("mdCourseMap");
+        if (!h) return;
+        if (!ok) {
+          h.className = "cr-map plain";
+          h.innerHTML = "지도를 불러오지 못했어요 (지도 라이브러리 연결 실패).<br>거리·상승고도는 위 배지에서 볼 수 있어요.";
+          return;
+        }
+        if (courseMaps.inline) { try { courseMaps.inline.remove(); } catch (e0) {} courseMaps.inline = null; }
+        h.className = "cr-map"; h.innerHTML = "";
+        try { courseMaps.inline = drawCourseMap(h, c, false); } catch (e) { courseMaps.inline = null; }
+        if (!courseMaps.inline) { h.className = "cr-map plain"; h.innerHTML = "지도를 그리지 못했어요."; }
+      });
       return;
     }
     host.className = "cr-map";
@@ -3246,25 +3289,36 @@ body{
     window.requestAnimationFrame(function () {
       var host = $("courseFsMap");
       if (!host) return;
-      if (!leafletReady()) {
-        host.innerHTML = plainMapMsg("지도를 불러오지 못했어요 (지도 라이브러리 연결 실패).<br>거리 " + esc(kmText(c.distKm)) + " · 상승 " + esc(gainText(c.gainM)));
-        return;
-      }
-      host.innerHTML = "";
-      if (courseMaps.fs) { try { courseMaps.fs.remove(); } catch (e2) {} courseMaps.fs = null; }
-      try {
-        courseMaps.fs = drawCourseMap(host, c, true);
-        /* 전체화면으로 자리를 옮긴 뒤에는 크기를 다시 알려 줘야 타일과 줌이 정상입니다. */
-        window.setTimeout(function () {
-          try {
-            courseMaps.fs.invalidateSize();
-            var b = null;
-            courseMaps.fs.eachLayer(function (ly) { if (ly instanceof L.Polyline && !b) b = ly.getBounds(); });
-            if (b && b.isValid()) courseMaps.fs.fitBounds(b, { padding: [24, 24] });
-          } catch (e3) {}
-        }, 90);
-      } catch (e4) { courseMaps.fs = null; }
+      if (leafletReady()) { drawFsCourse(host, c); return; }
+      host.innerHTML = plainMapMsg("지도를 불러오는 중…");
+      ensureLeaflet(function (ok) {
+        if (!ui.courseFs) return;
+        var h = $("courseFsMap");
+        if (!h) return;
+        if (!ok) {
+          h.innerHTML = plainMapMsg("지도를 불러오지 못했어요 (지도 라이브러리 연결 실패).<br>거리 " + esc(kmText(c.distKm)) + " · 상승 " + esc(gainText(c.gainM)));
+          return;
+        }
+        drawFsCourse(h, c);
+      });
     });
+  }
+  function drawFsCourse(host, c) {
+    if (!host || !leafletReady()) return;
+    host.innerHTML = "";
+    if (courseMaps.fs) { try { courseMaps.fs.remove(); } catch (e2) {} courseMaps.fs = null; }
+    try {
+      courseMaps.fs = drawCourseMap(host, c, true);
+      /* 전체화면으로 자리를 옮긴 뒤에는 크기를 다시 알려 줘야 타일과 줌이 정상입니다. */
+      window.setTimeout(function () {
+        try {
+          courseMaps.fs.invalidateSize();
+          var b = null;
+          courseMaps.fs.eachLayer(function (ly) { if (ly instanceof L.Polyline && !b) b = ly.getBounds(); });
+          if (b && b.isValid()) courseMaps.fs.fitBounds(b, { padding: [24, 24] });
+        } catch (e3) {}
+      }, 90);
+    } catch (e4) { courseMaps.fs = null; }
   }
   function closeCourseFs(pop) {
     if (!ui.courseFs) return;
@@ -3838,12 +3892,12 @@ body{
   /* ── 아바타 렌더 (사진이 있으면 원형 사진, 없으면 성씨 첫 글자) ── */
   function avatarHtml(m, cls) {
     var st = cls ? " " + cls : "";
-    if (m && m.avatar) return '<span class="av' + st + ' has-img"><img src="' + m.avatar + '" alt=""></span>';
+    if (m && m.avatar) return '<span class="av' + st + ' has-img"><img src="' + m.avatar + '" alt="" decoding="async"></span>';
     var n = m && m.name ? String(m.name) : "?";
     return '<span class="av' + st + '">' + esc(n.charAt(0)) + '</span>';
   }
   function rankAvatarHtml(m) {
-    if (m && m.avatar) return '<span class="rk-av"><img src="' + m.avatar + '" alt=""></span>';
+    if (m && m.avatar) return '<span class="rk-av"><img src="' + m.avatar + '" alt="" decoding="async"></span>';
     return '<span class="rk-av">' + esc(String(m && m.name ? m.name : "?").charAt(0)) + '</span>';
   }
   function ddayText(d) {
@@ -3955,7 +4009,7 @@ body{
        · 모든 변경(등록·승인·신청·출석·일정·프로필·설정)을 서버로 보내고,
          응답으로 받은 전체 상태로 화면을 다시 그립니다(여러 기기가 같은 데이터를 봅니다).
        · 주소가 비어 있는 과도기에는 이 기기(localStorage)에만 저장하는 로컬 모드로 동작합니다. */
-  var api = { url: "", online: false, lastSync: null, error: null, testing: false };
+  var api = { url: "", online: false, lastSync: null, error: null, testing: false, inflight: null, lastAttemptAt: 0 };
 
   function apiResolveUrl() {
     var u = "";
@@ -4087,8 +4141,13 @@ body{
   function syncNow(opts) {
     opts = opts || {};
     if (!api.url || !state.token) return Promise.resolve(false);
+    /* v2.12 — 동시 호출 합치기(부팅 직후 + 화면 복귀가 겹쳐도 요청 1번) ·
+       opts.throttleMs 를 주면(화면 복귀 같은 수동 트리거) 직전 시도에서 그 시간이 안 지났으면 건너뜁니다. */
+    if (api.inflight) return api.inflight;
+    if (opts.throttleMs && api.lastAttemptAt && (Date.now() - api.lastAttemptAt) < opts.throttleMs) return Promise.resolve(false);
+    api.lastAttemptAt = Date.now();
     if (opts.bar) setSyncBar("☁ 서버에서 불러오는 중…");
-    return apiGetSync().then(function (res) {
+    var p = apiGetSync().then(function (res) {
       if (opts.bar) setSyncBar(false);
       if (!res || !res.ok) {
         if (res && res.code === "auth") { authLost(res.error || "세션이 만료되었습니다."); return false; }
@@ -4113,6 +4172,9 @@ body{
       if (!activeMeetFormKey()) render();
       return false;
     });
+    api.inflight = p;
+    p.then(function () { if (api.inflight === p) api.inflight = null; }, function () { if (api.inflight === p) api.inflight = null; });
+    return p;
   }
 
   /* ── 변경 사항을 서버로 저장 (응답의 전체 상태로 화면 갱신) ── */
@@ -4441,7 +4503,7 @@ body{
       '<section class="hud set-card">' +
         '<div class="sec-h"><h2>⚙️ 계정 설정</h2><em>ACCOUNT</em><span class="right">' + esc(m.nickname) + '</span></div>' +
         '<div class="set-row">' +
-          '<div class="set-av">' + (m.avatar ? '<img src="' + m.avatar + '" alt="">' : esc(initial)) + '</div>' +
+          '<div class="set-av">' + (m.avatar ? '<img src="' + m.avatar + '" alt="" decoding="async">' : esc(initial)) + '</div>' +
           '<div class="set-m"><b>프로필 사진</b><span>' + (m.avatar ? "등록됨 · 명단·랭킹에 표시" : "미등록 · 이니셜로 표시") + '</span></div>' +
           '<div class="set-btns">' +
             '<button class="mini-btn primary" data-act="avatar-pick">📷 ' + (m.avatar ? "변경" : "등록") + '</button>' +
@@ -8326,7 +8388,7 @@ body{
 
   /* 다른 기기에서 바뀐 내용 — 화면으로 돌아올 때 조용히 한 번 맞춥니다. */
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && api.url && state.token) syncNow();
+    if (!document.hidden && api.url && state.token) syncNow({ throttleMs: 15000 });
   });
 
   window.addEventListener("popstate", function () {
