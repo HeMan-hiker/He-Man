@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- *  남산 막달리기 · 출결 DB API  v2.10
+ *  남산 막달리기 · 출결 DB API  v2.11
  *  Google Apps Script 웹앱 (doGet / doPost)
  * ----------------------------------------------------------------------------
  *  [설치 방법]
@@ -41,6 +41,12 @@
  *           최상위 댓글). addComment 의 선택 파라미터 parentId 는 같은 일정의 실제 댓글인지 확인하고,
  *           깊이 1단계로 제한합니다(답글에 답글을 달면 최상위 부모에 붙임).
  *           deleteComment 는 최상위 댓글을 지울 때 그 답글과 좋아요까지 함께 지웁니다.)
+ *   (v2.11 — 댓글 시각: comments.createdAt 칸이 일반 서식이라 시트가 날짜값(Date)으로 바꿔 저장,
+ *           읽을 때("Mon Dec 28 2026 08:15:00 GMT+0900 …") 스크립트 시간대(Asia/Seoul)와 시트
+ *           시간대(Etc/GMT) 차이 +9시간이 밀려 나오던 문제. stampStr_ 로 시트 시간대 기준
+ *           "YYYY-MM-DD HH:mm" 으로 돌려주고, 쓰기 시 그런 시각 칸을 텍스트 서식(@)으로 고정합니다.
+ *           (기존 행은 그대로 두어도 읽기에서 바로 보정됩니다. 화면(v2.11)은 새 서버 없이도
+ *           같은 보정을 직접 합니다. → 서버 재배포는 필수가 아닙니다.)
  *
  *  [v2.3 배포 시]  DriveApp 권한(내 드라이브의 파일 만들기·공유) 승인이 새로 필요합니다.
  *   배포 → 새 버전 → 승인 화면에서 '고급 → 안전하지 않음으로 이동 → 허용'을 한 번 눌러 주세요.
@@ -53,13 +59,14 @@
  */
 
 var SPREADSHEET_ID = "1yU9cbwZiFUgHrGobvP5lAAPqJ7lQTNilumEs8AYTCN4";
-var API_VERSION = "2.10";  // 2.10 — 댓글 대댓글(parentId) · 2.9 코스 수정 권한 · 2.8 일정 코스 · 2.7 정기런 19:30
+var API_VERSION = "2.11";  // 2.11 댓글 시각(Date 셀) 보정·텍스트 서식 · 2.10 댓글 대댓글 · 2.9 코스 수정 권한 · 2.8 일정 코스
 var PHOTO_FOLDER_NAME = "막달리기 단체사진";   // 구글 드라이브 루트의 사진 폴더
 var PHOTO_MAX_BASE64 = 4000000;               // 이미지 base64 최대 길이(약 3MB 원본) — 화면은 1200px·JPEG 0.82로 줄여 보냅니다
 var TOKEN_DAYS = 30;
 var SESSION_PROP = "MAKDAL_SESSIONS_V2";
 var TZ = "Asia/Seoul";
 var AVATAR_MAX_CHARS = 45000;          // 셀 1개 한도(50,000자) 안전 여유
+var STAMP_RE_ = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;   // v2.11 — 'YYYY-MM-DD HH:mm' 시각 문자열 → 텍스트 서식(@)으로 저장
 
 var SHEETS = {
   members:    ["id", "name", "role", "pwHash", "salt", "isAdmin", "isCaptain", "joinedAt", "avatar", "visitsJson", "updatedAt"],
@@ -287,6 +294,9 @@ function writeRow_(name, obj, rowNo) {
   var textCols = [];
   if (name === "events") textCols.push("time");
   else if (name === "config" && str_(obj.key) === "regularTime") textCols.push("value");
+  /* v2.11 — 'YYYY-MM-DD HH:mm' 시각 문자열(댓글·좋아요·사진 등의 createdAt/updatedAt)도 텍스트 서식(@)으로
+     저장합니다. 일반 서식 칸이면 시트가 날짜값(Date)으로 바꿔, 읽을 때 Date 문자열로 나오고 시트 시간대
+     (Etc/GMT)와 스크립트 시간대(Asia/Seoul) 차이(+9h)만큼 밀려 보였습니다. */
   var rowN = rowNo || (sh.getLastRow() + 1);
   for (var t = 0; t < textCols.length; t++) {
     var ci = hs.indexOf(textCols[t]);
@@ -296,6 +306,12 @@ function writeRow_(name, obj, rowNo) {
   }
   if (rowNo) sh.getRange(rowNo, 1, 1, hs.length).setValues([vals]);
   else sh.getRange(rowN, 1, 1, hs.length).setValues([vals]);
+  for (var k = 0; k < hs.length; k++) {
+    if (!hs[k]) continue;
+    if (typeof vals[k] !== "string" || !STAMP_RE_.test(vals[k])) continue;
+    if (textCols.indexOf(hs[k]) >= 0) continue;   /* 위에서 이미 텍스트 서식으로 바꾼 칸 */
+    sh.getRange(rowN, k + 1).setNumberFormat("@");
+  }
 }
 
 function findRow_(name, col, val) {
@@ -419,6 +435,21 @@ function timeStr_(v, disp) {
 
 function now_() { return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm"); }
 function today_() { return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd"); }
+
+/* v2.11 — 시각 칸 → 'YYYY-MM-DD HH:mm' (한국 시각).
+   시트가 날짜값(Date)으로 바꿔 저장한 옛 행(comments.createdAt 등)은 시트 시간대(Etc/GMT) 벽시계가
+   곧 한국 시각이라, 스크립트 시간대(Asia/Seoul)로 찍으면 +9시간 밀립니다 → 시트 시간대 기준으로 표시. */
+function stampStr_(v) {
+  if (Object.prototype.toString.call(v) === "[object Date]") {
+    var tz = TZ;
+    try { tz = ss_().getSpreadsheetTimeZone() || TZ; } catch (e) {}
+    return Utilities.formatDate(v, tz, "yyyy-MM-dd HH:mm");
+  }
+  var s = str_(v);
+  var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s);
+  if (m) return m[1] + "-" + m[2] + "-" + m[3] + " " + m[4] + ":" + m[5];
+  return s;
+}
 
 function normId_(v) { return str_(v).replace(/\s+/g, "").toLowerCase(); }
 function normName_(v) { return str_(v).replace(/\s+/g, ""); }
@@ -573,7 +604,7 @@ function photoOut_(r) {
     imageUrl: url,
     uploaderId: str_(r.uploaderId),
     uploaderName: str_(r.uploaderName),
-    updatedAt: str_(r.updatedAt)
+    updatedAt: stampStr_(r.updatedAt)
   };
 }
 
@@ -743,7 +774,7 @@ function courseOut_(r) {
     pts: pts,
     uploaderId: str_(r.uploaderId),
     uploaderName: str_(r.uploaderName),
-    updatedAt: str_(r.updatedAt)
+    updatedAt: stampStr_(r.updatedAt)
   };
 }
 
@@ -838,7 +869,7 @@ function commentOut_(r) {
     authorName: str_(r.authorName),
     authorRole: role,
     body: String(r.body == null ? "" : r.body),
-    createdAt: str_(r.createdAt),
+    createdAt: stampStr_(r.createdAt),
     parentId: str_(r.parentId)
   };
 }

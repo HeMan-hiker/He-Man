@@ -1758,13 +1758,15 @@ body{
 .cmt-av{width:30px;height:30px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(110,90,115,.12);border:1px solid var(--line2);font-family:var(--f-head);font-size:12px;font-weight:800;color:#4A443C}
 .cmt-av img{width:100%;height:100%;object-fit:cover;display:block}
 .cmt-main{min-width:0;flex:1 1 auto}
-.cmt-top{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
-.cmt-top b{min-width:0;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800;color:#2B2825;letter-spacing:-.01em}
+/* v2.11 — 헤더(이름·배지·시각·좋아요·삭제)는 좁은 화면에서 줄바꿈으로 안전하게 흘려보내고,
+   이름은 절대 0폭으로 눌리지 않게(나머지는 고정폭, 이름만 말줄임) 합니다. */
+.cmt-top{display:flex;align-items:center;gap:3px 6px;flex-wrap:wrap;min-width:0}
+.cmt-top b{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800;color:#2B2825;letter-spacing:-.01em}
 .cmt-role{flex:0 0 auto;font-family:var(--f-disp);font-size:8.5px;font-weight:700;letter-spacing:.08em;padding:2px 5px;border-radius:5px;border:1px solid var(--line2);color:var(--muted);background:rgba(31,29,26,.03)}
 .cmt-role.admin{color:#7A5410;background:rgba(169,119,46,.12);border-color:rgba(169,119,46,.32)}
 .cmt-role.member{color:#2E4636;background:rgba(78,107,88,.12);border-color:rgba(63,93,73,.3)}
-.cmt-time{flex:0 0 auto;font-family:var(--f-disp);font-size:9.5px;color:var(--dim);margin-left:1px}
-.cmt-del{margin-left:auto;flex:0 0 auto;border:0;background:none;padding:2px 4px;font-family:inherit;font-size:10.5px;font-weight:700;color:#8E2F2A;cursor:pointer;border-radius:6px}
+.cmt-time{flex:0 0 auto;font-family:var(--f-disp);font-size:10px;color:var(--dim);margin-left:1px;white-space:nowrap}
+.cmt-del{flex:0 0 auto;border:0;background:none;padding:2px 4px;font-family:inherit;font-size:10.5px;font-weight:700;color:#8E2F2A;cursor:pointer;border-radius:6px}
 .cmt-del:hover{background:rgba(156,59,50,.08)}
 .cmt-del:active{transform:scale(.96)}
 .cmt-tx{margin:3px 0 0;font-size:13px;line-height:1.62;color:#2B2825;word-break:break-word;overflow-wrap:anywhere}
@@ -1783,7 +1785,6 @@ body{
 .cmt-replies > li{margin:0;padding:0;list-style:none}
 .cmt-reply{gap:7px;align-items:flex-start;padding:8px 9px 8px 8px;border-radius:12px;background:rgba(110,90,115,.045)}
 .cmt-reply .cmt-av{width:24px;height:24px;font-size:10.5px}
-.cmt-reply .cmt-top b{max-width:46%}
 .cmt-arw{flex:0 0 auto;margin-top:4px;font-family:var(--f-head);font-size:11px;font-weight:800;color:#6E5A73;opacity:.75;line-height:1}
 .cmt-replybar{display:flex;align-items:center;gap:6px;margin-top:12px;padding:6px 7px 6px 10px;border-radius:10px;background:rgba(110,90,115,.07);border:1px solid rgba(110,90,115,.16)}
 .cmt-replybar .rb-chip{flex:1 1 auto;min-width:0;font-size:11px;font-weight:700;color:#5B4A61;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2198,7 +2199,7 @@ body{
   /* v2.0 — 실서비스 키. 예전 v1.x 시안의 브라우저 저장본(샘플 멤버)은 이어받지 않고,
      서버(구글 시트) 또는 새 로컬 상태에서 시작합니다. */
   var STORE_KEY = "makdal.live.v20";      // v2.0 실서비스 저장 키 (v1.x 시안 데이터는 이어받지 않습니다)
-  var APP_VER = "v2.10";
+  var APP_VER = "v2.11";
   /* ── Apps Script 웹앱 주소 ────────────────────────────────────────────────
      배포 후 https://script.google.com/macros/s/…/exec 주소를 아래에 넣고 푸시하면
      서버 동기화 모드로 동작합니다. 비어 있으면 로컬 모드로 안전하게 동작하며,
@@ -2534,6 +2535,40 @@ body{
   }
 
   /* ────────────────────────────  모임 댓글 (v2.1)  ──────────────────────────── */
+  /* v2.11 — 시각 표기 → 'YYYY-MM-DD HH:mm' (한국 시각)으로 통일.
+     · '2026-12-28 17:33' · '2026-12-28T17:33:00+09:00' → 적힌 시각 그대로.
+     · 시트가 comments.createdAt 칸을 날짜값(Date)으로 바꿔 저장해서 Apps Script 가 Date.toString() 으로
+       내려보낸 문자열 "Tue Dec 29 2026 02:33:00 GMT+0900 (한국 표준시)":
+       시트 시간대(Etc/GMT=UTC)에 적힌 한국 시각을 스크립트 시간대(+09:00)로 한 번 더 찍은 것이라 +9시간 밀려 있습니다.
+       표시된 오프셋(+09:00)을 빼고 UTC 성분을 읽으면 시트에 적힌 실제 한국 시각이 그대로 나옵니다.
+       (12-27 23:15 → 'Mon Dec 28 2026 08:15:00 GMT+0900' → 12-27 23:15 로 복원)
+     · 끝에 Z 나 다른 오프셋이 붙은 ISO 문자열은 한국 시각(+9)으로 환산. */
+  function commentStamp(s) {
+    var t = String(s == null ? "" : s).trim();
+    if (!t) return "";
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(t);
+    if (m) {
+      var tail = /(Z|[+-]\d{2}:?\d{2})\s*$/i.exec(t);
+      if (tail && !/^\+09:?00$/i.test(tail[1])) {
+        var inst = Date.parse(t.replace(" ", "T").replace(/([+-]\d{2})(\d{2})$/, "$1:$2"));
+        if (!isNaN(inst)) {
+          var k = new Date(inst + 9 * 3600 * 1000);
+          return k.getUTCFullYear() + "-" + pad2(k.getUTCMonth() + 1) + "-" + pad2(k.getUTCDate()) + " " + pad2(k.getUTCHours()) + ":" + pad2(k.getUTCMinutes());
+        }
+      }
+      return m[1] + "-" + m[2] + "-" + m[3] + " " + m[4] + ":" + m[5];
+    }
+    var MON = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+    m = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*GMT([+-])(\d{2}):?(\d{2}))?/.exec(t);
+    if (m && MON[m[1]]) {
+      var off = m[7] ? (m[7] === "-" ? -1 : 1) * (parseInt(m[8], 10) * 60 + parseInt(m[9], 10)) : 0;
+      var d = new Date(Date.UTC(+m[3], MON[m[1]] - 1, +m[2], +m[4], +m[5], +(m[6] || 0)) - off * 60000);
+      if (!isNaN(d.getTime())) {
+        return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate()) + " " + pad2(d.getUTCHours()) + ":" + pad2(d.getUTCMinutes());
+      }
+    }
+    return t;
+  }
   function normalizeComment(c) {
     if (!c) return null;
     var id = String(c.id || "");
@@ -2543,7 +2578,7 @@ body{
     return {
       id: id, eventKey: key, authorId: String(c.authorId || ""),
       authorName: String(c.authorName || ""), authorRole: role,
-      body: String(c.body == null ? "" : c.body), createdAt: String(c.createdAt || ""),
+      body: String(c.body == null ? "" : c.body), createdAt: commentStamp(c.createdAt),
       parentId: String(c.parentId || "")
     };
   }
@@ -2930,7 +2965,7 @@ body{
     return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
   }
   function cmtTime(s) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ""));
+    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(commentStamp(s));
     if (!m) return esc(s || "");
     var head = m[1] === TODAY.slice(0, 4) ? m[2] + "." + m[3] : m[1] + "." + m[2] + "." + m[3];
     return head + " " + m[4] + ":" + m[5];
