@@ -1,22 +1,22 @@
 {
- "updatedAt": "2026-12-27 23:37",
- "latestActivityDate": "2026-12-27",
- "activityCount": 5424,
+ "updatedAt": "2026-12-28 23:38",
+ "latestActivityDate": "2026-12-28",
+ "activityCount": 5426,
  "periods": {
   "week": {
    "label": "이번 주",
-   "range": "12.21~12.27",
+   "range": "12.28~01.03",
    "run": {
-    "count": 3,
-    "distKm": 35.0,
-    "elevM": 823,
-    "timeMin": 255
+    "count": 1,
+    "distKm": 9.8,
+    "elevM": 226,
+    "timeMin": 69
    },
    "hike": {
-    "count": 5,
-    "distKm": 20.2,
-    "elevM": 954,
-    "timeMin": 566
+    "count": 0,
+    "distKm": 0.0,
+    "elevM": 0,
+    "timeMin": 0
    },
    "pullup": {
     "count": 1,
@@ -29,10 +29,10 @@
    "label": "이번 달",
    "range": "2026.12",
    "run": {
-    "count": 13,
-    "distKm": 133.9,
-    "elevM": 2631,
-    "timeMin": 959
+    "count": 14,
+    "distKm": 143.6,
+    "elevM": 2857,
+    "timeMin": 1028
    },
    "hike": {
     "count": 6,
@@ -41,20 +41,20 @@
     "timeMin": 730
    },
    "pullup": {
-    "count": 5,
-    "sets": 107,
-    "reps": 826,
-    "workouts": 5
+    "count": 6,
+    "sets": 137,
+    "reps": 1051,
+    "workouts": 6
    }
   },
   "year": {
    "label": "2026년",
    "range": "2026",
    "run": {
-    "count": 168,
-    "distKm": 1771.7,
-    "elevM": 51008,
-    "timeMin": 16294
+    "count": 169,
+    "distKm": 1781.4,
+    "elevM": 51234,
+    "timeMin": 16363
    },
    "hike": {
     "count": 79,
@@ -63,20 +63,20 @@
     "timeMin": 15998
    },
    "pullup": {
-    "count": 62,
-    "sets": 1580,
-    "reps": 12050,
-    "workouts": 63
+    "count": 63,
+    "sets": 1610,
+    "reps": 12275,
+    "workouts": 64
    }
   },
   "all": {
    "label": "전체 누적",
    "range": "2010~2026",
    "run": {
-    "count": 2022,
-    "distKm": 23884.9,
-    "elevM": 567846,
-    "timeMin": 191481
+    "count": 2023,
+    "distKm": 23894.6,
+    "elevM": 568072,
+    "timeMin": 191549
    },
    "hike": {
     "count": 854,
@@ -85,19 +85,19 @@
     "timeMin": 149912
    },
    "pullup": {
-    "count": 610,
-    "sets": 12380,
-    "reps": 100673,
-    "workouts": 617
+    "count": 611,
+    "sets": 12410,
+    "reps": 100898,
+    "workouts": 618
    }
   }
  },
  "recent": {
-  "date": "2026-12-27",
-  "title": "러닝",
+  "date": "2026-12-28",
+  "title": "남산 막달리기",
   "type": "run",
   "typeLabel": "러닝",
-  "distKm": 17.7,
-  "elevM": 126
+  "distKm": 9.8,
+  "elevM": 226
  }
 }
