@@ -290,11 +290,13 @@ function slideCover(ctx, X) {
   const wNum = tw(ctx, totalStr, { size, weight: 900, ls: -4 });
   T(ctx, 'KM', M + wNum + 16, base, { size: L.isStory ? 64 : 60, weight: 900, color: P.accent, ls: -1 });
 
-  T(ctx, `${state.name || '히맨'}의 액티비티 정산 · 2026`, M, base + 80, { size: L.isStory ? 48 : 44, weight: 800, color: P.ink, ls: -0.5 });
-  T(ctx, `${data.year.total.count}회 · +${fmtInt(data.year.total.elevM)}m · 풀업 ${fmtInt(data.year.pullup.reps)}회`, M, base + 140, { size: L.isStory ? 32 : 30, weight: 650, color: P.inkSoft, ls: 0.2 });
+  // big number then the text lines: glyph descent of the comma in Pretendard 900 at ~212px is ~44px,
+  // the next line's cap ascent ~36px — keep ≥ 20px of clear space between them (measured with measureText).
+  T(ctx, `${state.name || '히맨'}의 액티비티 정산 · 2026`, M, base + 104, { size: L.isStory ? 48 : 44, weight: 800, color: P.ink, ls: -0.5 });
+  T(ctx, `${data.year.total.count}회 · +${fmtInt(data.year.total.elevM)}m · 풀업 ${fmtInt(data.year.pullup.reps)}회`, M, base + 148, { size: L.isStory ? 32 : 30, weight: 650, color: P.inkSoft, ls: 0.2 });
 
   // cumulative distance stack (12 ridges, real monthly km)
-  const stackTop = base + 190;
+  const stackTop = base + 206;
   const stackBottom = L.contentBottom;
   const stackH = stackBottom - stackTop - 34;
   const monthly = data.monthly;
@@ -724,14 +726,14 @@ function slideType(ctx, X) {
     a0 = a1;
   });
   T(ctx, String(totalS), donutCx, donutCy + 12, { size: 50, weight: 900, color: P.ink, align: 'center', ls: -1 });
-  T(ctx, '세션', donutCx, donutCy + 42, { size: 19, weight: 600, color: P.muted, align: 'center' });
+  T(ctx, '기록', donutCx, donutCy + 42, { size: 19, weight: 600, color: P.muted, align: 'center' });
 
   const legX = donutCx - 118;
   let lyy = donutCy + R + 32;
   segs.forEach((s, i) => {
     circ(ctx, legX + 8, lyy - 6, 6, cols[i]);
     const tail = i < 2 ? `${fmt1(s.km)} km` : `${fmtInt(s.reps)}회`;
-    T(ctx, `${s.label} ${s.count}${i === 2 ? '세션' : '회'} · ${tail}`, legX + 24, lyy, { size: 18, weight: 600, color: P.inkSoft });
+    T(ctx, `${s.label} ${s.count}${i === 2 ? '일' : '회'} · ${tail}`, legX + 24, lyy, { size: 18, weight: 600, color: P.inkSoft });
     lyy += 27;
   });
   T(ctx, `트레일 러닝 ${fmt1(data.year.trail.km)} km · 러닝의 ${data.year.trail.sharePct}%`, legX, lyy + 2, { size: 17, weight: 700, color: P.accent });
@@ -776,14 +778,15 @@ function slidePullup(ctx, X) {
   const gw = tw(ctx, gstr, { size: gsize, weight: 900, ls: -5 });
   T(ctx, '회', M + gw + 18, base, { size: L.isStory ? 96 : 86, weight: 900, color: strong });
 
-  T(ctx, `${gstr}회. 그리고 누적 10만 돌파.`, M, base + 72, { size: L.isStory ? 42 : 38, weight: 850, color: P.ink, ls: -0.5 });
-  T(ctx, `${p.workouts}세션 · ${fmtInt(p.sets)}세트 · 누적 ${fmtInt(all.reps)}회 (2019.05 – 2026.12)`, M, base + 112, { size: L.isStory ? 28 : 25, weight: 600, color: soft });
+  // 큰 숫자 쉼표(,) 꼬리가 다음 줄과 닿지 않도록: descent(238px에서 50px) + 다음 줄 ascent(31px) + 여백.
+  T(ctx, `${gstr}회. 그리고 누적 10만 돌파.`, M, base + 104, { size: L.isStory ? 42 : 38, weight: 850, color: P.ink, ls: -0.5 });
+  T(ctx, `${p.workouts}일 · ${fmtInt(p.sets)}세트 · 누적 ${fmtInt(all.reps)}회 (2010.08 – 2026.12)`, M, base + 150, { size: L.isStory ? 28 : 25, weight: 600, color: soft });
 
   const curveBottom = L.contentBottom - 4;
-  const curveH = L.isStory ? 300 : 215;
+  const curveH = L.isStory ? 300 : 195;
   const curveTop = curveBottom - curveH;
   const barsBottom = curveTop - 74;
-  const barsTitle = base + 150;
+  const barsTitle = base + 190;
   const bTop = barsTitle + 36;
 
   const pm = data.pullMonthly;
@@ -792,6 +795,7 @@ function slidePullup(ctx, X) {
   T(ctx, '월별 풀업 (회)', M, barsTitle, { size: 22, weight: 700, color: P.ink });
   const twTitle = tw(ctx, '월별 풀업 (회)', { size: 22, weight: 700 });
   T(ctx, `· 최고 ${maxRepM.m}월 ${fmtInt(maxRep)}회`, M + twTitle + 10, barsTitle, { size: 19, weight: 600, color: soft });
+  T(ctx, data.meta.pullSource || '2010~2026.11 엑셀 정규화 + 2026.12 가민 임시', W - M, barsTitle, { size: 15, weight: 600, color: soft, align: 'right' });
   const slot = (W - 2 * M) / 12, barW = 46;
   pm.forEach((v, i) => {
     const bx = M + i * slot + (slot - barW) / 2;
@@ -801,21 +805,28 @@ function slidePullup(ctx, X) {
     T(ctx, `${v.m}월`, bx + barW / 2, barsBottom + 26, { size: 17, weight: 600, color: soft, align: 'center' });
   });
 
-  // cumulative all-time curve with 100,000 milestone
+  // cumulative all-time curve with 100,000 milestone (2010-08 ~ 2026-12, 197 months dense)
   const curve = data.pullCurve;
   const cx0 = M + 62, cx1 = W - M;
-  const yMax = 105000;
+  const yMax = Math.ceil(all.reps / 25000) * 25000;
   const yOf = (v) => curveBottom - (v / yMax) * curveH;
   const n = curve.length;
-  const prev = curve[n - 2].cum, last = curve[n - 1].cum;
-  const frac = (100000 - prev) / (last - prev);
-  const mx = cx0 + ((n - 2 + frac) / (n - 1)) * (cx1 - cx0);
+  let ci = curve.findIndex((pt) => pt.cum >= 100000);
+  if (ci < 0) ci = n - 1;
+  let frac = 0;
+  if (ci > 0) {
+    const cPrev = curve[ci - 1].cum, cCur = curve[ci].cum;
+    frac = cCur > cPrev ? (100000 - cPrev) / (cCur - cPrev) : 0;
+  }
+  const mx = cx0 + ((Math.max(0, ci - 1) + frac) / (n - 1)) * (cx1 - cx0);
   const my = yOf(100000);
 
   // caption row above the chart + milestone annotation at the right
-  T(ctx, '전체 누적 풀업 — 2019.05 → 2026.12', M, curveTop - 12, { size: 16, weight: 600, family: 'mono', color: soft, ls: 0.8 });
-  const noteSmall = 'PYRAMID 15 · 219회';
-  const noteMain = '2026.12.04 · 100,000 돌파';
+  T(ctx, '전체 누적 풀업 — 2010.08 → 2026.12', M, curveTop - 12, { size: 16, weight: 600, family: 'mono', color: soft, ls: 0.8 });
+  const hk = all.hundredK || {};
+  const hkDate = hk.date || '2025-07-15';
+  const noteSmall = `${fmtInt(hk.reps || 0)}회 · ${fmtInt(hk.sets || 0)}세트`;
+  const noteMain = `${hkDate.slice(0, 4)}.${hkDate.slice(5, 7)}.${hkDate.slice(8, 10)} · 100,000 돌파`;
   const wSmall = tw(ctx, noteSmall, { size: 15, weight: 600 });
   T(ctx, noteSmall, W - M, curveTop - 12, { size: 15, weight: 600, color: soft, align: 'right' });
   T(ctx, noteMain, W - M - wSmall - 14, curveTop - 12, { size: 19, weight: 800, color: P.ink, align: 'right' });
@@ -845,7 +856,7 @@ function slidePullup(ctx, X) {
   T(ctx, fmtInt(all.reps), cx1, curveBottom + 22, { size: 16, weight: 800, family: 'mono', color: P.ink, align: 'right' });
 
   // year ticks
-  ['2020-01', '2022-01', '2024-01', '2026-01'].forEach((ym) => {
+  ['2012-01', '2016-01', '2020-01', '2024-01'].forEach((ym) => {
     const i = curve.findIndex((pt) => pt.m === ym);
     if (i < 0) return;
     const px = cx0 + (i / (n - 1)) * (cx1 - cx0);
@@ -1019,7 +1030,7 @@ function slideMotion(ctx, X) {
     ['러닝 / 하이킹', `${fmt1(y.run.km)} / ${fmt1(y.hike.km)} km`],
     ['상승고도', `+${fmtInt(y.total.elevM)} m`],
     ['활동 / 활동일', `${y.total.count}회 / ${y.activeDays}일`],
-    ['풀업', `${fmtInt(y.pullup.reps)}회 · ${y.pullup.workouts}세션`],
+    ['풀업', `${fmtInt(y.pullup.reps)}회 · ${y.pullup.workouts}일`],
     ['대회', `${rt.count}회 · ${fmt1(rt.km)} km`],
     ['대표 대회', `${utnp.short} · ${utnp.distKm} km · ${utnp.hm}`],
     ['최장 활동', `${dnf.distKm} km · ${dnf.hm} · 장수 100M`],

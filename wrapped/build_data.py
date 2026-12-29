@@ -194,15 +194,34 @@ makdalgi = dict(count=len(MAK), km=round(sum(a["km"] for a in MAK), 1),
                 allMonday=all(datetime.date.fromisoformat(a["d"]).weekday() == 0 for a in MAK))
 
 # ---------------------------------------------------------------- all-time pull-up curve
+# 확정 기준(2026-12-29): 2010-08-29~2026-11-30 엑셀 WEIGHT_DATA(PULL UP 13,773세트) + 2026-12 가민 6건
+# pullCurve는 2010-08 ~ 2026-12 구간을 빠진 달 0으로 채운 월별 누적 곡선(197개월)
 by_month = PULL["by_month"]
-cum = 0
-pull_curve = []
-for k in sorted(by_month):
-    cum += by_month[k]["reps"]
-    pull_curve.append({"m": k, "reps": by_month[k]["reps"], "cum": cum})
-assert cum == PULL["totals"]["reps"] == 100898, cum
 
-# exact 100k crossing inside the Dec 2026 workout log
+def _month_span(start, end):
+    y, m = map(int, start.split("-"))
+    ey, em = map(int, end.split("-"))
+    out = []
+    while (y, m) <= (ey, em):
+        out.append(f"{y:04d}-{m:02d}")
+        m += 1
+        if m == 13:
+            y += 1
+            m = 1
+    return out
+
+CURVE_START, CURVE_END = "2010-08", "2026-12"
+pull_curve = []
+cum = 0
+for k in _month_span(CURVE_START, CURVE_END):
+    r = by_month.get(k, {}).get("reps", 0)
+    cum += r
+    pull_curve.append({"m": k, "reps": r, "cum": cum})
+assert all(k in [p["m"] for p in pull_curve] for k in by_month), "by_month month outside curve span"
+assert cum == PULL["totals"]["reps"] == 118567, cum
+assert pull_curve[0]["m"] == CURVE_START and pull_curve[-1]["m"] == CURVE_END
+
+# exact 100k crossing inside the day log (엑셀 일별 기록 → 2025-07-15)
 ws_sorted = sorted(PULL["workouts"], key=lambda w: (w["d"], w["id"]))
 c = 0
 cross = None
@@ -210,9 +229,10 @@ for w in ws_sorted:
     before = c
     c += w["reps"]
     if before < 100000 <= c:
-        cross = dict(date=w["d"], name=w["n"], before=before, after=c, reps=w["reps"])
+        cross = dict(date=w["d"], name=w["n"], before=before, after=c, reps=w["reps"], sets=w["sets"])
         break
-assert cross and cross["date"] == "2026-12-04", cross
+assert cross and cross["date"] == "2025-07-15", cross
+assert cross["before"] == 99916 and cross["after"] == 100141, cross
 
 # 2026 monthly pull-up
 pull_monthly = [{"m": m, "label": MONTH_LABELS[m - 1], "reps": mo[m]["pullReps"],
@@ -330,7 +350,8 @@ data = {
         "allTimeActivities": SUMMARY["activityCount"],
         "activities2026": len(Y26),
         "source": "He-Man Garmin Dashboard nightly sync (work/gh-heman/garmin/index.html, PULL workouts)",
-        "note": "모든 거리·상승고도·시간은 가민 기록 기준. 대회 순위/공식 기록이 있는 항목은 공식값을 별도 표기.",
+        "pullSource": "풀업 2010~2026.11 엑셀 정규화(WEIGHT_DATA) + 2026.12 가민 임시",
+        "note": "모든 거리·상승고도·시간은 가민 기록 기준. 대회 순위/공식 기록이 있는 항목은 공식값을 별도 표기. 풀업은 2010-08-29~2026-11-30 엑셀 정규화(WEIGHT_DATA, PULL UP 13,773세트) + 2026-12-01~12-28 가민 기록 6건 기준.",
     },
     "defaults": {
         "name": "히맨",
@@ -349,7 +370,8 @@ data = {
         "pullup": {"workouts": len(PULLW26), "dates": len(set(w["d"] for w in PULLW26)),
                    "sets": sum(w["sets"] for w in PULLW26), "reps": sum(w["reps"] for w in PULLW26)},
         "pullupAllTime": {
-            "workouts": PULL["totals"]["n"], "sets": PULL["totals"]["sets"], "reps": PULL["totals"]["reps"],
+            "workouts": PULL["totals"]["n"], "days": PULL["totals"]["n"],
+            "sets": PULL["totals"]["sets"], "reps": PULL["totals"]["reps"],
             "firstDate": PULL["totals"]["first"], "lastDate": PULL["totals"]["last"],
             "best": PULL["totals"]["best"], "bestDate": PULL["totals"]["best_d"],
             "hundredK": cross,

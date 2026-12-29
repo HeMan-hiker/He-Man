@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28 23:38",
+ "updatedAt": "2026-12-29 18:05",
  "latestActivityDate": "2026-12-28",
  "activityCount": 5426,
  "periods": {
@@ -63,10 +63,10 @@
     "timeMin": 15998
    },
    "pullup": {
-    "count": 63,
-    "sets": 1610,
-    "reps": 12275,
-    "workouts": 64
+    "count": 66,
+    "sets": 1571,
+    "reps": 12273,
+    "workouts": 66
    }
   },
   "all": {
@@ -85,10 +85,10 @@
     "timeMin": 149912
    },
    "pullup": {
-    "count": 611,
-    "sets": 12410,
-    "reps": 100898,
-    "workouts": 618
+    "count": 758,
+    "sets": 13910,
+    "reps": 118567,
+    "workouts": 758
    }
   }
  },
