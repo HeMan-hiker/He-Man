@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050805">
+<title>HE-MAN WRAPPED 2026 — 인스타 캐러셀 · 스토리 생성기</title>
+<meta name="description" content="히맨의 2026 가민 기록으로 만드는 8장 인스타 Wrapped 캐러셀 · 스토리 이미지 생성기 (4:5 / 9:16, PNG · ZIP 저장)">
+<style>
+@font-face{font-family:'Pretendard';src:url('fonts/PretendardVariable.woff2') format('woff2');font-weight:45 920;font-style:normal;font-display:block}
+@font-face{font-family:'JetBrains Mono';src:url('fonts/JetBrainsMono.woff2') format('woff2');font-weight:100 800;font-style:normal;font-display:block}
+:root{
+  --bg:#050805; --bg2:#0A0F0A; --panel:#0A0F0A; --line:#132618; --line2:#1C3A26;
+  --ink:#E8FFF0; --ink2:#B4D6C0; --muted:#7AA88A;
+  --acc:#00FF41; --acc2:#10B981; --accSoft:rgba(0,255,65,.12); --deep:#003B0F;
+  --mono:'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --sans:'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background-image:radial-gradient(900px 460px at 82% -8%, rgba(0,255,65,.13), transparent 70%), radial-gradient(700px 420px at -10% 108%, rgba(0,255,65,.07), transparent 70%)}
+button,input{font-family:inherit}
+button{cursor:pointer}
+::selection{background:rgba(0,255,65,.35);color:#fff}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;background:rgba(5,8,5,.88);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .sig{width:11px;height:11px;border-radius:3px;background:var(--acc);box-shadow:0 0 14px rgba(0,255,65,.85);flex:0 0 11px}
+.brand b{font-family:var(--mono);font-size:15px;letter-spacing:.14em;color:var(--ink);white-space:nowrap}
+.brand .sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topMeta{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+@media (max-width:720px){ .brand .sub{display:none} .topMeta{display:none} }
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:26px;max-width:1320px;margin:0 auto;padding:22px 20px 48px;align-items:start}
+@media (max-width:980px){ .layout{grid-template-columns:1fr;gap:18px;padding:14px 12px 40px} }
+
+.stageCol{min-width:0}
+.stageBox{display:flex;justify-content:center;align-items:center;padding:12px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#070B08,#050805);min-height:320px}
+#stage{display:block;max-width:100%;max-height:74vh;width:auto;height:auto;border-radius:10px;box-shadow:0 24px 70px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(0,255,65,.08);touch-action:pan-y}
+@media (max-width:980px){ #stage{max-height:64vh} }
+
+.navBar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 2px 10px}
+.navBtn{flex:0 0 auto;border:1px solid var(--line2);background:transparent;color:var(--ink);font-size:14px;font-weight:600;padding:9px 14px;border-radius:11px;transition:background .15s,border-color .15s}
+.navBtn:hover{background:var(--accSoft);border-color:rgba(0,255,65,.45)}
+.navMid{display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:0}
+#counter{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--acc)}
+#slideName{font-size:15px;font-weight:700;color:var(--ink);margin-top:2px}
+
+.thumbs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+@media (max-width:560px){ .thumbs{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.thumb{position:relative;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#000;line-height:0;transition:border-color .15s, transform .15s, box-shadow .15s}
+.thumb canvas{display:block;width:100%;height:auto}
+.thumb span{position:absolute;left:5px;bottom:4px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:#E8FFF0;background:rgba(5,8,5,.72);padding:1px 4px;border-radius:4px;line-height:1.4}
+.thumb.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc), 0 0 18px -4px rgba(0,255,65,.55);transform:translateY(-1px)}
+.thumb:hover{border-color:rgba(0,255,65,.5)}
+
+.panelCol{display:flex;flex-direction:column;gap:14px;position:sticky;top:70px}
+@media (max-width:980px){ .panelCol{position:static} }
+.panel{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px 14px 15px}
+.panel h2{margin:0 0 10px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted);font-weight:600;text-transform:uppercase}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg.col{grid-template-columns:1fr}
+.seg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line2);background:transparent;color:var(--ink2);font-size:13.5px;font-weight:650;padding:10px 11px;border-radius:11px;text-align:left;line-height:1.25;transition:background .15s,border-color .15s,color .15s}
+.seg button small{font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.01em}
+.seg button:hover{border-color:rgba(0,255,65,.4)}
+.seg button.on{background:var(--accSoft);border-color:var(--acc);color:var(--ink)}
+.seg button.on small{color:var(--ink2)}
+
+.field{display:flex;flex-direction:column;gap:5px;margin:0 0 9px}
+.field:last-child{margin-bottom:0}
+.field span{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.field input{width:100%;border:1px solid var(--line2);border-radius:10px;background:#070B08;color:var(--ink);font-size:15px;font-weight:600;padding:10px 11px;outline:none}
+.field input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(0,255,65,.14)}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px solid var(--line2);background:transparent;color:var(--ink);font-size:14px;font-weight:700;padding:12px 12px;border-radius:12px;margin-bottom:8px;transition:background .15s,border-color .15s}
+.btn:last-of-type{margin-bottom:0}
+.btn small{font-family:var(--mono);font-weight:500;font-size:11px;color:var(--muted)}
+.btn:hover{background:var(--accSoft);border-color:rgba(0,255,65,.5)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#050805}
+.btn.primary small{color:#003B0F}
+.btn.primary:hover{background:#3BFF6E}
+.btn:disabled{opacity:.55;cursor:progress}
+.hint{margin:11px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+.hint b{color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="sig"></span>
+    <b>HE-MAN WRAPPED 2026</b>
+    <span class="sub">인스타 캐러셀 · 스토리 생성기</span>
+  </div>
+  <div class="topMeta">GARMIN · 2026.01.01 — 12.28</div>
+</header>
+
+<main class="layout">
+  <section class="stageCol">
+    <div class="stageBox">
+      <canvas id="stage" aria-label="현재 슬라이드 미리보기"></canvas>
+    </div>
+    <div class="navBar">
+      <button class="navBtn" id="prevBtn" type="button" aria-label="이전 슬라이드">← 이전</button>
+      <div class="navMid"><span id="counter">01 / 08</span><span id="slideName">표지</span></div>
+      <button class="navBtn" id="nextBtn" type="button" aria-label="다음 슬라이드">다음 →</button>
+    </div>
+    <div class="thumbs" id="thumbs" role="tablist" aria-label="슬라이드 01–08 선택"></div>
+  </section>
+
+  <aside class="panelCol">
+    <section class="panel">
+      <h2>비율</h2>
+      <div class="seg" id="ratioSeg">
+        <button type="button" data-ratio="feed" class="on">피드 4:5<small>1080×1350</small></button>
+        <button type="button" data-ratio="story">스토리 9:16<small>1080×1920</small></button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>테마</h2>
+      <div class="seg col" id="themeSeg">
+        <button type="button" data-theme="editorial" class="on">매트릭스 에디토리얼 <small>기본 · 옵시디언 + 페일민트 + 풀블리드 그린</small></button>
+        <button type="button" data-theme="dark">올 다크 (터미널) <small>8장 전부 옵시디언 + 네온 그린</small></button>
+        <button type="button" data-theme="light">라이트 (모노 그린) <small>8장 전부 #F2F7F3 + 딥 그린</small></button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>문구</h2>
+      <label class="field"><span>이름 (표지·타입 슬라이드)</span><input id="fName" type="text" maxlength="16" value="히맨" autocomplete="off"></label>
+      <label class="field"><span>핸들 (하단 크레딧)</span><input id="fHandle" type="text" maxlength="24" value="@he_man_hiker" autocomplete="off"></label>
+      <label class="field"><span>마무리 문구 (08장)</span><input id="fTag" type="text" maxlength="30" value="2027, KEEP GOING." autocomplete="off"></label>
+    </section>
+
+    <section class="panel">
+      <h2>저장</h2>
+      <button class="btn primary" id="btnOne" type="button">이 장 PNG 저장 <small id="oneSize">1080×1350</small></button>
+      <button class="btn" id="btnZipFeed" type="button">전체 8장 ZIP <small>4:5 · 1080×1350</small></button>
+      <button class="btn" id="btnZipStory" type="button">전체 8장 ZIP <small>9:16 · 1080×1920</small></button>
+      <p class="hint" id="status">이미지는 이 기기 안에서만 만들어집니다. 인스타 캐러셀은 4:5 순서대로 올리면 돼요. <b>← →</b> 키나 스와이프로도 장을 넘길 수 있어요.</p>
+    </section>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

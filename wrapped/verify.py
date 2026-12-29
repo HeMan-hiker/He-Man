@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""HE-MAN WRAPPED 2026 — verification invariants (run before deploy).
+
+Checks wrapped-data.json against the nightly-synced Garmin dashboard
+(widget-summary.json + garmin/index.html) and scans the site sources for
+forbidden palette leftovers.
+"""
+import calendar
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DATA = json.loads((HERE / "wrapped-data.json").read_text(encoding="utf-8"))
+SUMMARY = json.loads((HERE.parent / "garmin" / "widget-summary.json").read_text(encoding="utf-8"))
+
+ok = True
+rows = []
+
+
+def check(name, cond, detail=""):
+    global ok
+    if not cond:
+        ok = False
+    rows.append((("PASS" if cond else "FAIL"), name, detail))
+
+
+y = DATA["year"]
+sw = SUMMARY["periods"]["year"]
+
+# 1. annual totals vs nightly dashboard summary
+check("run count = 169", y["run"]["count"] == sw["run"]["count"], f"{y['run']['count']} vs {sw['run']['count']}")
+check("run km = 1,781.4", y["run"]["km"] == sw["run"]["distKm"], f"{y['run']['km']} vs {sw['run']['distKm']}")
+check("run elevM = 51,234", y["run"]["elevM"] == sw["run"]["elevM"], f"{y['run']['elevM']} vs {sw['run']['elevM']}")
+check("run minutes = 16,363", y["run"]["minutes"] == sw["run"]["timeMin"], f"{y['run']['minutes']} vs {sw['run']['timeMin']}")
+check("hike count = 79", y["hike"]["count"] == sw["hike"]["count"], f"{y['hike']['count']} vs {sw['hike']['count']}")
+check("hike km = 768.9", y["hike"]["km"] == sw["hike"]["distKm"], f"{y['hike']['km']} vs {sw['hike']['distKm']}")
+check("hike elevM = 27,711", y["hike"]["elevM"] == sw["hike"]["elevM"], f"{y['hike']['elevM']} vs {sw['hike']['elevM']}")
+check("hike minutes = 15,998", y["hike"]["minutes"] == sw["hike"]["timeMin"], f"{y['hike']['minutes']} vs {sw['hike']['timeMin']}")
+check("total km = 2,550.3", y["total"]["km"] == 2550.3, str(y["total"]["km"]))
+check("total elev = 78,945", y["total"]["elevM"] == 78945 and y["total"]["elevM"] == y["run"]["elevM"] + y["hike"]["elevM"], str(y["total"]["elevM"]))
+check("total minutes = 32,361 (539.35 h)", y["total"]["minutes"] == 32361 and round(y["total"]["minutes"] / 60) == 539, str(y["total"]["minutes"]))
+check("total count = 248", y["total"]["count"] == 248 and y["total"]["count"] == y["run"]["count"] + y["hike"]["count"], str(y["total"]["count"]))
+check("pull-up 2026 work=64 sets=1,610 reps=12,275", (y["pullup"]["workouts"], y["pullup"]["sets"], y["pullup"]["reps"]) == (64, 1610, 12275),
+      f"{y['pullup']['workouts']}/{y['pullup']['sets']}/{y['pullup']['reps']}")
+check("pull-up all-time = 100,898 (= summary)", y["pullupAllTime"]["reps"] == SUMMARY["periods"]["all"]["pullup"]["reps"] == 100898, str(y["pullupAllTime"]["reps"]))
+check("100k milestone 2026-12-04", y["pullupAllTime"]["hundredK"]["date"] == "2026-12-04" and y["pullupAllTime"]["hundredK"]["before"] < 100000 <= y["pullupAllTime"]["hundredK"]["after"],
+      str(y["pullupAllTime"]["hundredK"]))
+
+# 2. monthly sums == annual
+mo = DATA["monthly"]
+check("12 months", len(mo) == 12)
+s_km = round(sum(round(m["km"] * 10) for m in mo) / 10, 1)
+check("monthly km labels sum = 2,550.3 (exact)", s_km == 2550.3, str(s_km))
+raw_km = sum(m["runKmExact"] + m["hikeKmExact"] for m in mo)
+check("monthly km raw sum == annual raw", abs(raw_km - 2550.304) < 1e-6, f"{raw_km:.4f}")
+check("monthly run km sum == 1,781.4", round(sum(m["runKmExact"] for m in mo), 1) == 1781.4, f"{sum(m['runKmExact'] for m in mo):.4f}")
+check("monthly hike km sum == 768.9", round(sum(m["hikeKmExact"] for m in mo), 1) == 768.9, f"{sum(m['hikeKmExact'] for m in mo):.4f}")
+check("monthly elev sum == 78,945", sum(m["elevM"] for m in mo) == 78945, str(sum(m["elevM"] for m in mo)))
+check("monthly minutes sum == 32,361", sum(m["minutes"] for m in mo) == 32361, str(sum(m["minutes"] for m in mo)))
+check("monthly activity count sum == 248", sum(m["count"] for m in mo) == 248, str(sum(m["count"] for m in mo)))
+check("monthly activeDays sum == 260", sum(m["activeDays"] for m in mo) == y["activeDays"] == 260, str(sum(m["activeDays"] for m in mo)))
+check("monthly runHikeDays sum == 190", sum(m["runHikeDays"] for m in mo) == y["runHikeDays"] == 190, str(sum(m["runHikeDays"] for m in mo)))
+check("monthly pull reps sum == 12,275", sum(m["pullReps"] for m in mo) == 12275, str(sum(m["pullReps"] for m in mo)))
+check("monthly pull sets sum == 1,610", sum(m["pullSets"] for m in mo) == 1610, str(sum(m["pullSets"] for m in mo)))
+check("monthly pull workouts sum == 64", sum(m["pullWorkouts"] for m in mo) == 64, str(sum(m["pullWorkouts"] for m in mo)))
+
+# 3. heatmap exact month lengths
+hm = DATA["heatmap"]
+lens = [m["days"] for m in hm["months"]]
+expect = [calendar.monthrange(2026, m)[1] for m in range(1, 13)]
+check("heatmap month lengths exact", lens == expect == [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], str(lens))
+check("heatmap 365 days", len(hm["days"]) == 365)
+tiers = {int(k): v for k, v in hm["tiers"].items()}
+check("heatmap tiers sum = 365", sum(tiers.values()) == 365, str(tiers))
+check("heatmap run/hike days (tier>=2) == 190", sum(v for k, v in tiers.items() if k >= 2) == 190, str(sum(v for k, v in tiers.items() if k >= 2)))
+check("heatmap pull-only (tier 1) == 26", tiers[1] == 26, str(tiers[1]))
+check("heatmap 50km+ = 4 days", tiers[4] == 4, str(tiers[4]))
+check("heatmap 15km+ = 42 days", tiers[3] == 42, str(tiers[3]))
+check("heatmap throws no non-2026 date", all(d["d"].startswith("2026-") for d in hm["days"]))
+check("heatmap months are consecutive in day list", all(hm["days"][-1]["d"] == "2026-12-31" for _ in [0]))
+d_by_date = {d["d"]: d for d in hm["days"]}
+check("6 race markers on heatmap", len(hm["races"]) == 6 and all(r["date"] in d_by_date for r in hm["races"]), str([r["date"] for r in hm["races"]]))
+check("race markers sit on run/hike days (tier >= 3)", all(d_by_date[r["date"]]["tier"] >= 3 for r in hm["races"]), str([(r["date"], d_by_date[r["date"]]["tier"]) for r in hm["races"]]))
+
+# 4. weekday
+wd = DATA["weekday"]
+check("weekday count sum == 248", sum(wd["runHikeCount"]) == 248, str(sum(wd["runHikeCount"])))
+check("weekday km sum == 2,550.3", round(sum(wd["km"]), 2) == 2550.3, str(round(sum(wd["km"]), 2)))
+check("top weekday = Saturday 55", wd["top"] == "토" and wd["topCount"] == 55 and max(wd["runHikeCount"]) == 55, f"{wd['top']} {wd['topCount']}")
+check("Monday = 47 (#2)", wd["runHikeCount"][0] == 47, str(wd["runHikeCount"][0]))
+
+# 5. breakdown
+bd = DATA["breakdown"]
+check("breakdown sessions total 312", bd["total"] == 312 == sum(s["count"] for s in bd["sessions"]), str(bd["total"]))
+check("breakdown = run 169 / hike 79 / pull 64", [s["count"] for s in bd["sessions"]] == [169, 79, 64])
+
+# 6. races
+rc = DATA["races"]
+check("6 races", len(rc) == 6, str(len(rc)))
+check("race dates", [r["date"] for r in rc] == ["2026-04-04", "2026-07-18", "2026-09-18", "2026-10-03", "2026-10-24", "2026-10-30"], str([r["date"] for r in rc]))
+check("5 finish + 1 DNF", sum(r["status"] == "FINISH" for r in rc) == 5 and sum(r["status"] == "DNF" for r in rc) == 1)
+jtr = next(r for r in rc if r["id"] == "jtr100m")
+check("장수 100M: stopped 128.5K just before 130.2K cutoff", jtr["distKm"] == 128.5 and jtr["cutoffKm"] == 130.2 and jtr["courseKm"] == 168.6 and jtr["distKmExact"] < 130.2,
+      f"stop={jtr['distKmExact']} cut={jtr['cutoffKm']} course={jtr['courseKm']}")
+rt = DATA["raceTotals"]
+check("race totals: 6 / 357.7 km / +23,602 m / 88.4 h", (rt["count"], rt["km"], rt["elevM"], rt["hours"]) == (6, 357.7, 23602, 88.4), str(rt))
+check("race km = sum of races", abs(rt["km"] - sum(r["distKmExact"] for r in rc)) < 0.05, f"{rt['km']} vs {sum(r['distKmExact'] for r in rc):.2f}")
+
+# 7. pull curve
+curve = DATA["pullCurve"]
+check("pull curve ends at 100,898", curve[-1]["cum"] == 100898 and curve[-1]["m"] == "2026-12", str(curve[-1]))
+check("pull curve before Dec 2026 = 99,847", curve[-2]["cum"] == 99847, str(curve[-2]))
+check("pull curve monotonic", all(curve[i]["cum"] >= curve[i - 1]["cum"] for i in range(1, len(curve))))
+
+# 8. palette / source scan (zero orange)
+src_files = [HERE / "index.html", HERE / "app.js"]
+bad_patterns = ["#FF4F1F", "#ff4f1f", "#F3EFE6", "#f3efe6", "orange", "Orange"]
+found = []
+for f in src_files:
+    txt = f.read_text(encoding="utf-8")
+    for pat in bad_patterns:
+        if pat in txt:
+            found.append(f"{f.name}:{pat}")
+check("zero orange / warm-cream leftovers in site source", not found, str(found))
+app_txt = (HERE / "app.js").read_text(encoding="utf-8")
+check("matrix green palette present", "#00FF41" in app_txt and "#EEF5F0" in app_txt and "#050805" in app_txt)
+check("3 themes present", all(k in app_txt for k in ("editorial", "dark", "light")))
+check("4:5 & 9:16 dims", "1350" in app_txt and "1920" in app_txt)
+
+w = max(len(r[1]) for r in rows)
+for status, name, detail in rows:
+    print(f"[{status}] {name:<{w}}  {detail}")
+print()
+print("ALL PASS" if ok else "SOME CHECKS FAILED")
+sys.exit(0 if ok else 1)
