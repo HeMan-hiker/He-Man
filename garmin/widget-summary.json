@@ -1,7 +1,7 @@
 {
- "updatedAt": "2026-12-29 18:05",
- "latestActivityDate": "2026-12-28",
- "activityCount": 5426,
+ "updatedAt": "2026-12-29 23:42",
+ "latestActivityDate": "2026-12-29",
+ "activityCount": 5430,
  "periods": {
   "week": {
    "label": "이번 주",
@@ -93,11 +93,11 @@
   }
  },
  "recent": {
-  "date": "2026-12-28",
-  "title": "남산 막달리기",
-  "type": "run",
-  "typeLabel": "러닝",
-  "distKm": 9.8,
-  "elevM": 226
+  "date": "2026-12-29",
+  "title": "Reverse nordic Curl",
+  "type": "other",
+  "typeLabel": "근력",
+  "distKm": 0.0,
+  "elevM": 0
  }
 }
