@@ -202,6 +202,11 @@ select{max-width:100%}
 }
 .ghost-btn:hover{border-color:var(--trail);color:var(--trail);background:rgba(123,216,143,.08)}
 .ghost-btn svg{width:14px;height:14px}
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:11px;background:#101815;flex-shrink:0}
+.lang-toggle button{border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:750;letter-spacing:.04em;line-height:1;padding:9px 9px;border-radius:8px;cursor:pointer;transition:.15s ease}
+.lang-toggle button:hover{color:var(--ink)}
+.lang-toggle button.on{background:var(--trail);color:var(--trail-ink)}
+.lang-toggle button:focus-visible{outline:2px solid var(--trail);outline-offset:1px}
 .share-btn{
   display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
   border:1px solid var(--line);background:#101815;color:var(--muted);
@@ -327,6 +332,13 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
   .grid{grid-template-columns:1fr}
 }
 @media (max-width:760px){
+  /* 모바일: 헤더 첫 줄에 메뉴·언어 토글·검색, 둘째 줄에 정렬·보기·공유 */
+  .searchrow #menu-btn{order:0}
+  .searchrow #lang-toggle{order:1}
+  .searchrow .search{order:2;flex:1 1 160px}
+  .searchrow #sort{order:3}
+  .searchrow #viewbtn{order:4}
+  .searchrow #share-archive{order:5}
   .card>.hit{grid-template-columns:118px minmax(0,1fr);gap:5px 11px;padding:10px 12px}
   .card .thumb{aspect-ratio:16 / 9}
   .card .thumb-info{font-size:10.5px}
@@ -371,22 +383,22 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
     <p class="note" id="cfg-v-note">치앙마이·도이 인타논은 ‘by UTMB’ 월드시리즈 대회라 UTMB 섹션에도 함께 나옵니다. 섹션을 고르면 아래 ‘묶음’ 칩으로 다시 좁힐 수 있습니다.</p>
 
     <div class="side-filters">
-      <div class="label">영상 유형</div>
+      <div class="label" id="lbl-type">영상 유형</div>
       <div class="chiprow" id="types"></div>
 
-      <div class="label">재생목록<span class="sub2">내 영상이 담긴 재생목록 25개</span></div>
+      <div class="label" id="lbl-pl">재생목록<span class="sub2" id="lbl-pl-sub">내 영상이 담긴 재생목록 25개</span></div>
       <div class="chiprow">
         <select id="pl" aria-label="재생목록 선택" style="width:100%"></select>
       </div>
 
-      <div class="label">섹션 · 묶음</div>
+      <div class="label" id="lbl-sect">섹션 · 묶음</div>
       <div class="chiprow" id="sects"></div>
       <div class="chiprow small" id="grps"></div>
 
-      <div class="label">카테고리</div>
+      <div class="label" id="lbl-cat">카테고리</div>
       <div class="chiprow" id="cats"></div>
 
-      <div class="label">거리 구간</div>
+      <div class="label" id="lbl-seg">거리 구간</div>
       <div class="chiprow small" id="segs"></div>
     </div>
 
@@ -430,8 +442,12 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
         <button class="toggle" id="viewbtn" type="button">카드 보기</button>
         <button class="ghost-btn" id="share-archive" type="button" title="이 아카이브 페이지 링크 공유">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
-          <span>공유</span>
+          <span id="share-archive-txt">공유</span>
         </button>
+        <div class="lang-toggle" id="lang-toggle" role="group" aria-label="언어 / Language">
+          <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
       </div>
       <div class="status-bar">
         <div class="result" id="result"></div>
@@ -554,6 +570,53 @@ const GROUP = {mb:"몽블랑(샤모니)",ws:"트랜스제주 by UTMB",rel:"UTMB 
                cm:"치앙마이 by UTMB",di:"도이 인타논 by UTMB",tr:"태국 여행·라이브"};
 const SECT_GROUPS = {utmb:["mb","cm","di","ws","rel"], cm:["cm","di","tr"]};
 
+/* ── 언어 전환 (KO / EN) ── */
+const LANG_KEY = "heman_archive_lang";
+function detectLang(){
+  try{
+    const q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+    if(q === "ko" || q === "en") return q;
+  }catch(_){}
+  try{ const v = localStorage.getItem(LANG_KEY); if(v === "ko" || v === "en") return v; }catch(_){}
+  return "ko";
+}
+let lang = detectLang();
+const tx = (ko, en) => lang === "en" ? en : ko;
+/* 화면 표시용 값 번역 (데이터 키·필터 값은 원래 한국어 그대로 유지) */
+const EN = {
+  "전체": "All", "동영상": "Videos", "일반 영상": "Videos", "Shorts": "Shorts", "라이브": "Live",
+  "트레일러닝": "Trail Running", "장거리 하이킹": "Long-Distance Hiking", "로드러닝/마라톤": "Road Running / Marathon",
+  "장비/리뷰": "Gear / Reviews", "브이로그/기타": "Vlogs / Other",
+  "100K 이상": "100K+", "50K~99K": "50–99K", "20K~49K": "20–49K", "20K 미만": "Under 20K",
+  "다일/종주": "Multi-day / Thru-hike", "해당없음": "N/A",
+  "치앙마이": "Chiang Mai",
+  "몽블랑(샤모니)": "Mont Blanc (Chamonix)", "트랜스제주 by UTMB": "Trans Jeju by UTMB", "UTMB 관련": "UTMB related",
+  "치앙마이 by UTMB": "Chiang Mai by UTMB", "도이 인타논 by UTMB": "Doi Inthanon by UTMB", "태국 여행·라이브": "Thailand travel & live"
+};
+const tv = v => lang === "en" ? (EN[v] || v) : v;
+const SORT_KO = {
+  date_desc: "최신순", date_asc: "오래된순", km_desc: "거리 긴 순", km_asc: "거리 짧은 순",
+  views_desc: "조회수 많은 순", views_asc: "조회수 적은 순", len_desc: "영상 긴 순", len_asc: "영상 짧은 순",
+  title_asc: "제목 가나다순", title_desc: "제목 역순"
+};
+const SORT_EN = {
+  date_desc: "Newest first", date_asc: "Oldest first", km_desc: "Longest distance", km_asc: "Shortest distance",
+  views_desc: "Most views", views_asc: "Fewest views", len_desc: "Longest video", len_asc: "Shortest video",
+  title_asc: "Title A–Z", title_desc: "Title Z–A"
+};
+const EN_CONFIG = {
+  eyebrow: "He-Man Archives",
+  titleMain: "He-Man",
+  titleSub: "Video Archive",
+  subtitle: "Footage from years of trail running, long-distance hiking, and road running. Browse by video type and playlist, or view the UTMB and Chiang Mai collections all at once. Tap a card to open it on YouTube.",
+  utmbTitle: "UTMB",
+  utmbDesc: "Mont Blanc · by UTMB World Series",
+  cmTitle: "Chiang Mai",
+  cmDesc: "Chiang Mai · Doi Inthanon by UTMB & travel",
+  sectionNote: "Chiang Mai and Doi Inthanon are ‘by UTMB’ World Series races, so they also appear in the UTMB section. Pick a section, then narrow it down with the Group chips below.",
+  footerText: "He-Man · youtube.com/whi2hn channel archive"
+};
+
 const DEFAULT_CONFIG = {
   eyebrow: "He-Man Archives",
   titleMain: "히맨_He-Man",
@@ -570,10 +633,11 @@ const DEFAULT_CONFIG = {
 };
 const CFG_KEY = "heman_archive_config";
 let siteConfig = Object.assign({}, DEFAULT_CONFIG);
+let rawConfig = null;
 let state = {sect:"all", grp:"all", ty:"전체", pl:"all", cat:"전체", seg:"전체", race:"all", q:"", sort:"date_desc", view:"card", limit:60};
 
 const el = id => document.getElementById(id);
-const fmt = n => (n||0).toLocaleString("ko-KR");
+const fmt = n => (n||0).toLocaleString(lang === "en" ? "en-US" : "ko-KR");
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
 function ytWebUrl(id){ return "https://www.youtube.com/watch?v=" + encodeURIComponent(id); }
@@ -598,7 +662,15 @@ const raceCount = countBy(d => d.r || null);
 const RACES = Object.keys(raceCount).sort((a,b) => raceCount[b]-raceCount[a] || a.localeCompare(b,"ko"));
 
 function applyConfig(cfg){
+  rawConfig = cfg || null;
   siteConfig = Object.assign({}, DEFAULT_CONFIG, cfg || {});
+  Object.keys(EN_CONFIG).forEach(k => {
+    if(lang === "en"){
+      if(!cfg || cfg[k] == null || cfg[k] === DEFAULT_CONFIG[k]) siteConfig[k] = EN_CONFIG[k];
+    } else if(siteConfig[k] === EN_CONFIG[k]){
+      siteConfig[k] = DEFAULT_CONFIG[k];
+    }
+  });
   el("cfg-v-eyebrow").textContent = siteConfig.eyebrow;
   const tm = siteConfig.titleMain || "";
   const idx = tm.indexOf("_");
@@ -622,33 +694,33 @@ function inSect(d){
 function buildFilters(){
   el("types").innerHTML = TYPES.map(([v,label]) => {
     const n = v === "전체" ? META.total : (typeCount[v]||0);
-    return `<button class="chip${state.ty===v?" on":""}" data-ty="${v}">${label}<span class="n">${fmt(n)}</span></button>`;
+    return `<button class="chip${state.ty===v?" on":""}" data-ty="${v}">${esc(tv(label))}<span class="n">${fmt(n)}</span></button>`;
   }).join("");
 
   el("sects").innerHTML = SECTS.map(([v,label]) => {
     const n = v === "all" ? META.total : (META.sects[v]||0);
-    return `<button class="chip${state.sect===v?" on":""}${v!=="all"?" grp":""}" data-sectchip="${v}">${label}<span class="n">${fmt(n)}</span></button>`;
+    return `<button class="chip${state.sect===v?" on":""}${v!=="all"?" grp":""}" data-sectchip="${v}">${esc(tv(label))}<span class="n">${fmt(n)}</span></button>`;
   }).join("");
 
   const gs = state.sect === "all" ? [] : (SECT_GROUPS[state.sect] || []);
   const total = state.sect === "all" ? 0 : (META.sects[state.sect]||0);
   el("grps").innerHTML = state.sect === "all" ? "" :
-    [`<button class="chip${state.grp==="all"?" on":""}" data-grp="all">묶음 전체<span class="n">${fmt(total)}</span></button>`]
-      .concat(gs.map(g => `<button class="chip${state.grp===g?" on":""}" data-grp="${g}">${GROUP[g]}<span class="n">${fmt(grpCount[g]||0)}</span></button>`)).join("");
+    [`<button class="chip${state.grp==="all"?" on":""}" data-grp="all">${tx("묶음 전체","All groups")}<span class="n">${fmt(total)}</span></button>`]
+      .concat(gs.map(g => `<button class="chip${state.grp===g?" on":""}" data-grp="${g}">${esc(tv(GROUP[g]))}<span class="n">${fmt(grpCount[g]||0)}</span></button>`)).join("");
 
   el("cats").innerHTML = CATS.map(c => {
     const n = c === "전체" ? META.total : (catCount[c]||0);
-    return `<button class="chip${c==="트레일러닝"?" trail":""}${state.cat===c?" on":""}" data-cat="${c}">${c}<span class="n">${fmt(n)}</span></button>`;
+    return `<button class="chip${c==="트레일러닝"?" trail":""}${state.cat===c?" on":""}" data-cat="${c}">${esc(tv(c))}<span class="n">${fmt(n)}</span></button>`;
   }).join("");
 
   el("segs").innerHTML = SEGS.map(s => {
     const n = s === "전체" ? META.total : (segCount[s]||0);
-    return `<button class="chip${state.seg===s?" on":""}" data-seg="${s}">${s}<span class="n">${fmt(n)}</span></button>`;
+    return `<button class="chip${state.seg===s?" on":""}" data-seg="${s}">${esc(tv(s))}<span class="n">${fmt(n)}</span></button>`;
   }).join("");
 
-  el("pl").innerHTML = [`<option value="all">전체 재생목록 (${fmt(META.total)})</option>`]
+  el("pl").innerHTML = [`<option value="all">${tx("전체 재생목록","All playlists")} (${fmt(META.total)})</option>`]
     .concat(META.pls.map(([p,n]) => `<option value="${esc(p)}"${state.pl===p?" selected":""}>${esc(p)} (${fmt(n)})</option>`))
-    .concat([`<option value="__none"${state.pl==="__none"?" selected":""}>재생목록 없음 (${fmt(META.noPl)})</option>`]).join("");
+    .concat([`<option value="__none"${state.pl==="__none"?" selected":""}>${tx("재생목록 없음","No playlist")} (${fmt(META.noPl)})</option>`]).join("");
 }
 
 function kmNum(d){ return d.k==null ? -1 : d.k; }
@@ -693,14 +765,14 @@ function card(d){
   const evCls = d.sg.indexOf("cm") >= 0 ? " cm" : (d.sg.length ? " ev" : "");
   const pls = d.pl;
   const plTxt = pls.length ? (pls.length > 1 ? esc(pls[0]) + " +" + (pls.length-1) : esc(pls[0])) : "";
-  const grp = d.g && GROUP[d.g] ? `<span class="tag ${d.sg.indexOf("cm")>=0?"cmev":"ev"}">${GROUP[d.g]}</span>` : "";
-  const grpPick = d.g && GROUP[d.g] ? `<span class="tag pick ${d.sg.indexOf("cm")>=0?"cmev":"ev"}" data-pickgrp="${esc(d.g)}" title="이 묶음으로 필터">${GROUP[d.g]}</span>` : "";
+  const grp = d.g && GROUP[d.g] ? `<span class="tag ${d.sg.indexOf("cm")>=0?"cmev":"ev"}">${esc(tv(GROUP[d.g]))}</span>` : "";
+  const grpPick = d.g && GROUP[d.g] ? `<span class="tag pick ${d.sg.indexOf("cm")>=0?"cmev":"ev"}" data-pickgrp="${esc(d.g)}" title="${tx("이 묶음으로 필터","Filter by this group")}">${esc(tv(GROUP[d.g]))}</span>` : "";
   return `<article class="card${isTrail?" trail":""}${evCls}">
     <a class="hit" href="${ytUrl(d.id)}"${YT_LINK_ATTRS} aria-label="${esc(d.t)}">
     <div class="thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(d.id)}/mqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'"></div>
     <div class="thumb-info">
-      <div class="thumb-info-row"><span>${d.u||"날짜 미상"}</span>${d.d?`<span class="dot"></span><span>${esc(d.d)}</span>`:""}</div>
-      <div class="thumb-info-row"><span>조회 ${fmt(d.v)}</span></div>
+      <div class="thumb-info-row"><span>${d.u||tx("날짜 미상","Date unknown")}</span>${d.d?`<span class="dot"></span><span>${esc(d.d)}</span>`:""}</div>
+      <div class="thumb-info-row"><span>${tx("조회 " + fmt(d.v), fmt(d.v) + " views")}</span></div>
     </div>
     <div class="card-body">
       <div class="card-head">
@@ -708,15 +780,15 @@ function card(d){
         ${d.kl?`<span class="badge">${esc(d.kl)}</span>`:""}
       </div>
       <div class="meta">
-        <span class="tag pick cat" data-pickcat="${esc(d.c)}" title="이 카테고리로 필터">${esc(d.c)}</span>
-        ${d.r?`<span class="tag pick" data-pickrace="${esc(d.r)}" title="이 대회/코스로 필터">${esc(d.r)}</span>`:""}
+        <span class="tag pick cat" data-pickcat="${esc(d.c)}" title="${tx("이 카테고리로 필터","Filter by this category")}">${esc(tv(d.c))}</span>
+        ${d.r?`<span class="tag pick" data-pickrace="${esc(d.r)}" title="${tx("이 대회/코스로 필터","Filter by this race/course")}">${esc(d.r)}</span>`:""}
         ${grpPick}
-        ${d.ty!=="동영상"?`<span class="tag pick ty" data-pickty="${esc(d.ty)}" title="이 영상 유형으로 필터">${esc(d.ty)}</span>`:""}
-        ${plTxt?`<span class="tag pick pl" data-pickpl="${esc(pls[0])}" title="이 재생목록으로 필터">📁 ${plTxt}</span>`:""}
+        ${d.ty!=="동영상"?`<span class="tag pick ty" data-pickty="${esc(d.ty)}" title="${tx("이 영상 유형으로 필터","Filter by this type")}">${esc(tv(d.ty))}</span>`:""}
+        ${plTxt?`<span class="tag pick pl" data-pickpl="${esc(pls[0])}" title="${tx("이 재생목록으로 필터","Filter by this playlist")}">📁 ${plTxt}</span>`:""}
       </div>
     </div>
     </a>
-    <button type="button" class="share-btn" data-share="${d.id}" title="영상 링크 공유" aria-label="영상 링크 공유">${SHARE_ICON}<span>공유</span></button>
+    <button type="button" class="share-btn" data-share="${d.id}" title="${tx("영상 링크 공유","Share video link")}" aria-label="${tx("영상 링크 공유","Share video link")}">${SHARE_ICON}<span>${tx("공유","Share")}</span></button>
   </article>`;
 }
 
@@ -735,26 +807,26 @@ function table(rows){
     `<th class="act"><button type="button" class="th-btn${isActive?" on":""}" data-thfilter="${key}">${label}<span class="ico">▾</span></button></th>`;
 
   return `<div class="table-wrap"><table><thead><tr>
-    ${thFilt("카테고리","cat",state.cat!=="전체")}
-    ${thSort("거리","km_desc","km_asc")}
-    ${thFilt("대회/코스","race",state.race!=="all")}
-    ${thFilt("재생목록","pl",state.pl!=="all")}
-    ${thSort("제목","title_asc","title_desc")}
-    ${thSort("길이","len_desc","len_asc")}
-    ${thSort("업로드","date_desc","date_asc")}
-    ${thSort("조회수","views_desc","views_asc")}
-    <th class="sh">공유</th>
+    ${thFilt(tx("카테고리","Category"),"cat",state.cat!=="전체")}
+    ${thSort(tx("거리","Distance"),"km_desc","km_asc")}
+    ${thFilt(tx("대회/코스","Race/Course"),"race",state.race!=="all")}
+    ${thFilt(tx("재생목록","Playlist"),"pl",state.pl!=="all")}
+    ${thSort(tx("제목","Title"),"title_asc","title_desc")}
+    ${thSort(tx("길이","Length"),"len_desc","len_asc")}
+    ${thSort(tx("업로드","Uploaded"),"date_desc","date_asc")}
+    ${thSort(tx("조회수","Views"),"views_desc","views_asc")}
+    <th class="sh">${tx("공유","Share")}</th>
   </tr></thead><tbody>
   ${rows.map(d=>`<tr>
-    <td><button type="button" class="pill${d.c==="트레일러닝"?" trail":""}" data-pickcat="${esc(d.c)}" title="이 카테고리로 필터">${esc(d.c)}</button></td>
+    <td><button type="button" class="pill${d.c==="트레일러닝"?" trail":""}" data-pickcat="${esc(d.c)}" title="${tx("이 카테고리로 필터","Filter by this category")}">${esc(tv(d.c))}</button></td>
     <td class="num">${d.kl||"—"}</td>
-    <td class="dim">${d.r?`<button type="button" class="cell-filter" data-pickrace="${esc(d.r)}" title="이 대회/코스로 필터">${esc(d.r)}</button>`:"—"}</td>
-    <td class="dim pls">${d.pl.length?d.pl.map(p=>`<button type="button" class="cell-filter" data-pickpl="${esc(p)}" title="이 재생목록으로 필터">${esc(p)}</button>`).join(", "):"—"}</td>
+    <td class="dim">${d.r?`<button type="button" class="cell-filter" data-pickrace="${esc(d.r)}" title="${tx("이 대회/코스로 필터","Filter by this race/course")}">${esc(d.r)}</button>`:"—"}</td>
+    <td class="dim pls">${d.pl.length?d.pl.map(p=>`<button type="button" class="cell-filter" data-pickpl="${esc(p)}" title="${tx("이 재생목록으로 필터","Filter by this playlist")}">${esc(p)}</button>`).join(", "):"—"}</td>
     <td class="title"><a href="${ytUrl(d.id)}"${YT_LINK_ATTRS} style="color:inherit;text-decoration:none;display:block">${esc(d.t)}</a></td>
     <td class="dim">${d.d||"—"}</td>
     <td class="dim">${d.u||"—"}</td>
     <td class="num">${fmt(d.v)}</td>
-    <td class="sh"><button type="button" class="share-btn sm" data-share="${d.id}" title="영상 링크 공유" aria-label="영상 링크 공유">${SHARE_ICON}<span>공유</span></button></td>
+    <td class="sh"><button type="button" class="share-btn sm" data-share="${d.id}" title="${tx("영상 링크 공유","Share video link")}" aria-label="${tx("영상 링크 공유","Share video link")}">${SHARE_ICON}<span>${tx("공유","Share")}</span></button></td>
   </tr>`).join("")}
   </tbody></table></div>`;
 }
@@ -767,23 +839,23 @@ function syncStats(){
     b.classList.toggle("on", b.getAttribute("data-sect") === state.sect);
   });
   el("sort").value = state.sort;
-  el("viewbtn").textContent = state.view === "card" ? "카드 보기" : "표 보기";
+  el("viewbtn").textContent = state.view === "card" ? tx("카드 보기","Card view") : tx("표 보기","Table view");
 }
 
 function renderActivePills(){
   const pills = [];
-  if(state.ty !== "전체") pills.push(["ty", "유형: " + state.ty]);
-  if(state.sect !== "all") pills.push(["sect", "섹션: " + (state.sect==="utmb"?siteConfig.utmbTitle:siteConfig.cmTitle)]);
-  if(state.grp !== "all") pills.push(["grp", "묶음: " + (GROUP[state.grp]||state.grp)]);
-  if(state.cat !== "전체") pills.push(["cat", "카테고리: " + state.cat]);
-  if(state.seg !== "전체") pills.push(["seg", "거리: " + state.seg]);
-  if(state.race !== "all") pills.push(["race", "대회: " + state.race]);
-  if(state.pl !== "all") pills.push(["pl", "재생목록: " + (state.pl==="__none"?"없음":state.pl)]);
-  if(state.q.trim()) pills.push(["q", "검색: " + state.q.trim()]);
+  if(state.ty !== "전체") pills.push(["ty", tx("유형: ","Type: ") + tv(state.ty)]);
+  if(state.sect !== "all") pills.push(["sect", tx("섹션: ","Section: ") + (state.sect==="utmb"?siteConfig.utmbTitle:siteConfig.cmTitle)]);
+  if(state.grp !== "all") pills.push(["grp", tx("묶음: ","Group: ") + tv(GROUP[state.grp]||state.grp)]);
+  if(state.cat !== "전체") pills.push(["cat", tx("카테고리: ","Category: ") + tv(state.cat)]);
+  if(state.seg !== "전체") pills.push(["seg", tx("거리: ","Distance: ") + tv(state.seg)]);
+  if(state.race !== "all") pills.push(["race", tx("대회: ","Race: ") + state.race]);
+  if(state.pl !== "all") pills.push(["pl", tx("재생목록: ","Playlist: ") + (state.pl==="__none"?tx("없음","None"):state.pl)]);
+  if(state.q.trim()) pills.push(["q", tx("검색: ","Search: ") + state.q.trim()]);
 
   const box = el("active-pills");
   if(!pills.length){ box.innerHTML = ""; return; }
-  box.innerHTML = `<button type="button" class="reset-btn" data-clear="all">전체 초기화</button>`
+  box.innerHTML = `<button type="button" class="reset-btn" data-clear="all">${tx("전체 초기화","Clear all")}</button>`
     + pills.map(([k,txt]) => `<button type="button" class="active-pill" data-clear="${k}">${esc(txt)} ×</button>`).join("");
 }
 
@@ -792,14 +864,14 @@ function render(){
   renderActivePills();
   const rows = filtered();
   el("result").innerHTML = rows.length === DATA.length
-    ? `전체 <b>${fmt(rows.length)}</b>개`
-    : `<b>${fmt(rows.length)}</b>개 / 전체 ${fmt(DATA.length)}개`;
+    ? tx(`전체 <b>${fmt(rows.length)}</b>개`, `All <b>${fmt(rows.length)}</b> videos`)
+    : tx(`<b>${fmt(rows.length)}</b>개 / 전체 ${fmt(DATA.length)}개`, `<b>${fmt(rows.length)}</b> of ${fmt(DATA.length)} videos`);
   const shown = rows.slice(0, state.limit);
   el("list").className = state.view==="card" ? "grid" : "";
   el("list").innerHTML = shown.length ? (state.view==="card" ? shown.map(card).join("") : table(shown))
-    : `<div class="empty">조건에 맞는 영상이 없습니다.</div>`;
+    : `<div class="empty">${tx("조건에 맞는 영상이 없습니다.","No videos match these filters.")}</div>`;
   el("more").hidden = rows.length <= state.limit;
-  el("more").textContent = `더 보기 (${fmt(rows.length - state.limit)}개 남음)`;
+  el("more").textContent = tx(`더 보기 (${fmt(rows.length - state.limit)}개 남음)`, `Load more (${fmt(rows.length - state.limit)} remaining)`);
 }
 
 function pickSect(v){
@@ -836,14 +908,14 @@ function openThPop(key, anchor){
   thPopKey = key;
   let items = [];
   if(key === "cat"){
-    items = CATS.map(c => ({val:c, label:c, count: c==="전체"?META.total:(catCount[c]||0), on: state.cat===c}));
+    items = CATS.map(c => ({val:c, label:tv(c), count: c==="전체"?META.total:(catCount[c]||0), on: state.cat===c}));
   } else if(key === "race"){
-    items = [{val:"all", label:"전체 대회/코스", count:META.total, on: state.race==="all"}]
+    items = [{val:"all", label:tx("전체 대회/코스","All races/courses"), count:META.total, on: state.race==="all"}]
       .concat(RACES.map(r => ({val:r, label:r, count:raceCount[r], on: state.race===r})));
   } else if(key === "pl"){
-    items = [{val:"all", label:"전체 재생목록", count:META.total, on: state.pl==="all"}]
+    items = [{val:"all", label:tx("전체 재생목록","All playlists"), count:META.total, on: state.pl==="all"}]
       .concat(META.pls.map(([p,n]) => ({val:p, label:p, count:n, on: state.pl===p})))
-      .concat([{val:"__none", label:"재생목록 없음", count:META.noPl, on: state.pl==="__none"}]);
+      .concat([{val:"__none", label:tx("재생목록 없음","No playlist"), count:META.noPl, on: state.pl==="__none"}]);
   }
   thPop.innerHTML = items.map(it =>
     `<button type="button" class="th-opt${it.on?" on":""}" data-popkey="${key}" data-popval="${esc(it.val)}"><span>${esc(it.label)}</span><small>${fmt(it.count)}</small></button>`
@@ -1013,13 +1085,13 @@ function showSettingsStep(unlocked){
 }
 async function tryUnlockSettings(){
   const v = el("cfg-pw").value;
-  if(!v){ el("cfg-pw-err").textContent = "비밀번호를 입력해 주세요."; return; }
+  if(!v){ el("cfg-pw-err").textContent = tx("비밀번호를 입력해 주세요.","Please enter the password."); return; }
   const h = await sha256Hex(v);
   if(h === CFG_PW_HASH){
     try{ sessionStorage.setItem(CFG_AUTH_KEY, "1"); }catch(_){}
     showSettingsStep(true);
   } else {
-    el("cfg-pw-err").textContent = "비밀번호가 맞지 않아요.";
+    el("cfg-pw-err").textContent = tx("비밀번호가 맞지 않아요.","Incorrect password.");
     el("cfg-pw").select();
   }
 }
@@ -1045,11 +1117,11 @@ el("cfg-save").addEventListener("click", () => {
   state.view = next.defaultView; state.sort = next.defaultSort;
   render();
   closeSettings();
-  showToast("설정이 이 브라우저에 저장됐어요");
+  showToast(tx("설정이 이 브라우저에 저장됐어요","Settings saved to this browser"));
 });
 el("cfg-copy").addEventListener("click", () => {
   const txt = JSON.stringify(readSettingsForm(), null, 2);
-  copyLink(txt).then(ok => showToast(ok ? "config.json 내용이 복사됐어요" : "복사에 실패했어요"));
+  copyLink(txt).then(ok => showToast(ok ? tx("config.json 내용이 복사됐어요","config.json copied") : tx("복사에 실패했어요","Copy failed")));
 });
 el("cfg-reset").addEventListener("click", () => {
   try{ localStorage.removeItem(CFG_KEY); }catch(_){}
@@ -1057,7 +1129,7 @@ el("cfg-reset").addEventListener("click", () => {
   fillSettingsForm();
   state.view = DEFAULT_CONFIG.defaultView; state.sort = DEFAULT_CONFIG.defaultSort;
   render();
-  showToast("기본 설정으로 복원했어요");
+  showToast(tx("기본 설정으로 복원했어요","Restored default settings"));
 });
 
 /* 공유 */
@@ -1094,15 +1166,17 @@ function copyLink(text){
   return Promise.resolve(legacyCopy(text));
 }
 function shareLink(url, title){
+  const failT = () => showToast(tx("링크를 복사하지 못했어요","Couldn't copy the link"));
+  const okT = () => showToast(tx("링크가 복사됐어요","Link copied"));
   if(navigator.share){
     try{
       return navigator.share({ title: title, url: url }).then(() => true, err => {
         if(err && err.name === "AbortError") return false;
-        return copyLink(url).then(ok => { showToast(ok ? "링크가 복사됐어요" : "링크를 복사하지 못했어요"); return ok; });
+        return copyLink(url).then(ok => { ok ? okT() : failT(); return ok; });
       });
     }catch(_){}
   }
-  return copyLink(url).then(ok => { showToast(ok ? "링크가 복사됐어요" : "링크를 복사하지 못했어요"); return ok; });
+  return copyLink(url).then(ok => { ok ? okT() : failT(); return ok; });
 }
 document.addEventListener("click", e => {
   const btn = e.target && e.target.closest ? e.target.closest("[data-share]") : null;
@@ -1110,11 +1184,11 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation();
   const id = btn.getAttribute("data-share");
   const d = BY_ID[id];
-  shareLink(ytWebUrl(id), d ? d.t : "히맨_He-Man 영상");
+  shareLink(ytWebUrl(id), d ? d.t : tx("히맨_He-Man 영상","He-Man video"));
 });
 el("share-archive").addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation();
-  shareLink(ARCHIVE_URL, siteConfig.titleMain + " " + siteConfig.titleSub);
+  shareLink(lang === "en" ? ARCHIVE_URL + "?lang=en" : ARCHIVE_URL, siteConfig.titleMain + " " + siteConfig.titleSub);
 });
 if(IS_ANDROID){
   document.addEventListener("click", e => {
@@ -1140,23 +1214,123 @@ el("viewbtn").addEventListener("click", () => {
 });
 el("more").addEventListener("click", () => { state.limit += 120; render(); });
 
-el("s-total").textContent = fmt(META.total);
-el("s-video").textContent = fmt(META.types["동영상"]||0);
-el("s-shorts").textContent = fmt(META.types["Shorts"]||0);
-el("s-live").textContent = fmt(META.types["라이브"]||0);
-el("n-utmb").innerHTML = fmt(META.sects["utmb"]||0) + "<small>편</small>";
-el("n-cm").innerHTML = fmt(META.sects["cm"]||0) + "<small>편</small>";
-el("stamp").textContent = "수집 기준 " + META.collected + " · 재생목록 " + META.plCount + "개(내 영상 포함, 채널 전체 " + META.plTotal + "개)";
+/* ── 언어 전환: 정적 UI 문구 ── */
+function applyStaticLang(){
+  document.documentElement.lang = lang;
+  el("sidebar").setAttribute("aria-label", tx("대시보드 및 필터","Dashboard & filters"));
+  document.querySelector("#sidebar .sidebar-title").textContent = tx("대시보드 · 필터","Dashboard · Filters");
+  el("close-drawer").setAttribute("aria-label", tx("사이드바 닫기","Close sidebar"));
+  const statLabels = { "전체": ["전체 영상","All videos"], "동영상": ["일반 영상","Videos"], "Shorts": ["Shorts","Shorts"], "라이브": ["라이브","Live"] };
+  document.querySelectorAll("[data-stat]").forEach(b => {
+    const p = statLabels[b.getAttribute("data-stat")];
+    if(p){ const s = b.querySelector("small"); if(s) s.textContent = tx(p[0], p[1]); }
+  });
+  el("lbl-type").textContent = tx("영상 유형","Video type");
+  el("lbl-pl").innerHTML = tx("재생목록","Playlists") + '<span class="sub2" id="lbl-pl-sub">'
+    + tx("내 영상이 담긴 재생목록 " + META.plCount + "개", META.plCount + " playlists featuring my videos") + "</span>";
+  el("lbl-sect").textContent = tx("섹션 · 묶음","Sections · Groups");
+  el("lbl-cat").textContent = tx("카테고리","Category");
+  el("lbl-seg").textContent = tx("거리 구간","Distance");
+  el("pl").setAttribute("aria-label", tx("재생목록 선택","Select playlist"));
+  const sbtn = el("settings-btn");
+  sbtn.setAttribute("title", tx("문구 및 기본 설정","Wording & preferences"));
+  sbtn.setAttribute("aria-label", tx("문구 및 기본 설정","Wording & preferences"));
+  const sbtnTxt = sbtn.querySelector("span"); if(sbtnTxt) sbtnTxt.textContent = tx("설정","Settings");
+  const mb = el("menu-btn");
+  mb.setAttribute("title", tx("사이드바 숨기기/펼치기","Hide/show sidebar"));
+  mb.setAttribute("aria-label", tx("사이드바 숨기기/펼치기","Hide/show sidebar"));
+  el("q").setAttribute("placeholder", tx("제목·대회명·재생목록 검색 (예: 장수, UTMB, 치앙마이, PCT)","Search titles, races, playlists (e.g. UTMB, PCT)"));
+  el("sort").setAttribute("aria-label", tx("정렬","Sort"));
+  el("sort").querySelectorAll("option").forEach(o => { const k = o.value; if(SORT_KO[k] && SORT_EN[k]) o.textContent = tx(SORT_KO[k], SORT_EN[k]); });
+  const sa = el("share-archive");
+  sa.setAttribute("title", tx("이 아카이브 페이지 링크 공유","Share this archive page link"));
+  el("share-archive-txt").textContent = tx("공유","Share");
+  /* 설정 모달 */
+  el("settings-title").textContent = tx("아카이브 설정","Archive settings");
+  el("settings-close").setAttribute("aria-label", tx("설정 닫기","Close settings"));
+  document.querySelector("#cfg-auth .modal-desc").textContent = tx("설정에 접근하려면 비밀번호를 입력해 주세요.","Enter the password to access settings.");
+  document.querySelector('label[for="cfg-pw"]').textContent = tx("비밀번호","Password");
+  el("cfg-pw").setAttribute("placeholder", tx("비밀번호 입력","Enter password"));
+  el("cfg-unlock").textContent = tx("확인","OK");
+  document.querySelector("#cfg-body .modal-desc").innerHTML = tx(
+    "문구와 기본 보기를 바로 바꿀 수 있어요. <b>이 브라우저에 저장</b>하면 지금 화면에 즉시 반영되고, <b>config.json 복사</b> 후 GitHub에 붙여넣으면 모든 방문자에게도 영구 반영됩니다.",
+    "Change the wording and default view right away. <b>Save to this browser</b> applies it here instantly; <b>Copy config.json</b> and paste it into GitHub to make it permanent for every visitor.");
+  const fieldLabels = {
+    "f-eyebrow": ["상단 배지","Top badge"], "f-titleMain": ["메인 제목","Main title"], "f-titleSub": ["부제목","Subtitle"],
+    "f-footerText": ["푸터 문구","Footer text"], "f-subtitle": ["소개 문구","Intro text"],
+    "f-utmbTitle": ["섹션 1 제목","Section 1 title"], "f-utmbDesc": ["섹션 1 설명","Section 1 description"],
+    "f-cmTitle": ["섹션 2 제목","Section 2 title"], "f-cmDesc": ["섹션 2 설명","Section 2 description"],
+    "f-sectionNote": ["섹션 안내 문구","Section note"], "f-defaultView": ["기본 보기","Default view"], "f-defaultSort": ["기본 정렬","Default sort"]
+  };
+  Object.keys(fieldLabels).forEach(id => { const l = document.querySelector('label[for="' + id + '"]'); if(l) l.textContent = tx(fieldLabels[id][0], fieldLabels[id][1]); });
+  el("f-defaultView").querySelectorAll("option").forEach(o => { o.textContent = o.value === "card" ? tx("카드 보기","Card view") : tx("표 보기","Table view"); });
+  el("f-defaultSort").querySelectorAll("option").forEach(o => { const k = o.value; if(SORT_KO[k] && SORT_EN[k]) o.textContent = tx(SORT_KO[k], SORT_EN[k]); });
+  el("cfg-reset").textContent = tx("기본값 복원","Restore defaults");
+  el("cfg-copy").textContent = tx("config.json 복사","Copy config.json");
+  const gh = document.querySelector("#settings-modal a.btn-sec");
+  if(gh) gh.textContent = tx("GitHub에서 수정 ↗","Edit on GitHub ↗");
+  el("cfg-save").textContent = tx("이 브라우저에 저장","Save to this browser");
+}
+
+function applyCounts(){
+  el("s-total").textContent = fmt(META.total);
+  el("s-video").textContent = fmt(META.types["동영상"]||0);
+  el("s-shorts").textContent = fmt(META.types["Shorts"]||0);
+  el("s-live").textContent = fmt(META.types["라이브"]||0);
+  el("n-utmb").innerHTML = fmt(META.sects["utmb"]||0) + "<small>" + tx("편"," videos") + "</small>";
+  el("n-cm").innerHTML = fmt(META.sects["cm"]||0) + "<small>" + tx("편"," videos") + "</small>";
+  el("stamp").textContent = tx(
+    "수집 기준 " + META.collected + " · 재생목록 " + META.plCount + "개(내 영상 포함, 채널 전체 " + META.plTotal + "개)",
+    "Collected " + META.collected + " · " + META.plCount + " playlists (incl. my videos; " + META.plTotal + " total on the channel)");
+}
+
+function syncLangToggle(){
+  document.querySelectorAll("#lang-toggle [data-lang]").forEach(b => {
+    const on = b.getAttribute("data-lang") === lang;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function applyLangAll(){
+  applyStaticLang();
+  applyConfig(rawConfig);
+  applyCounts();
+  syncLangToggle();
+}
+function setLang(next){
+  if(next !== "ko" && next !== "en") return;
+  if(next === lang) return;
+  lang = next;
+  try{ localStorage.setItem(LANG_KEY, lang); }catch(_){}
+  try{
+    const u = new URL(location.href);
+    if(u.searchParams.has("lang")){
+      u.searchParams.set("lang", lang);
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    }
+  }catch(_){}
+  applyLangAll();
+  buildFilters(); render();
+  if(el("settings-modal").classList.contains("on")){
+    if(el("cfg-body").hidden) showSettingsStep(false); else fillSettingsForm();
+  }
+}
+el("lang-toggle").addEventListener("click", e => {
+  const b = e.target.closest("[data-lang]");
+  if(b) setLang(b.getAttribute("data-lang"));
+});
 
 (function init(){
   let saved = null;
   try{ saved = JSON.parse(localStorage.getItem(CFG_KEY) || "null"); }catch(_){}
+  applyStaticLang();
   if(saved){
     applyConfig(saved);
     state.view = siteConfig.defaultView; state.sort = siteConfig.defaultSort;
   } else {
     applyConfig(DEFAULT_CONFIG);
   }
+  applyCounts(); syncLangToggle();
   buildFilters(); render();
   if(typeof fetch === "function" && location.protocol.indexOf("http") === 0){
     fetch("./config.json?_=" + Date.now()).then(r => r.ok ? r.json() : null).then(remote => {
