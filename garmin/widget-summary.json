@@ -1,16 +1,16 @@
 {
- "updatedAt": "2026-12-29 23:42",
- "latestActivityDate": "2026-12-29",
- "activityCount": 5430,
+ "updatedAt": "2026-12-30 23:37",
+ "latestActivityDate": "2026-12-30",
+ "activityCount": 5433,
  "periods": {
   "week": {
    "label": "이번 주",
    "range": "12.28~01.03",
    "run": {
-    "count": 1,
-    "distKm": 9.8,
-    "elevM": 226,
-    "timeMin": 69
+    "count": 2,
+    "distKm": 18.0,
+    "elevM": 331,
+    "timeMin": 121
    },
    "hike": {
     "count": 0,
@@ -29,10 +29,10 @@
    "label": "이번 달",
    "range": "2026.12",
    "run": {
-    "count": 14,
-    "distKm": 143.6,
-    "elevM": 2857,
-    "timeMin": 1028
+    "count": 15,
+    "distKm": 151.8,
+    "elevM": 2962,
+    "timeMin": 1080
    },
    "hike": {
     "count": 6,
@@ -51,10 +51,10 @@
    "label": "2026년",
    "range": "2026",
    "run": {
-    "count": 169,
-    "distKm": 1781.4,
-    "elevM": 51234,
-    "timeMin": 16363
+    "count": 170,
+    "distKm": 1789.6,
+    "elevM": 51339,
+    "timeMin": 16415
    },
    "hike": {
     "count": 79,
@@ -73,10 +73,10 @@
    "label": "전체 누적",
    "range": "2010~2026",
    "run": {
-    "count": 2023,
-    "distKm": 23894.6,
-    "elevM": 568072,
-    "timeMin": 191549
+    "count": 2024,
+    "distKm": 23902.8,
+    "elevM": 568177,
+    "timeMin": 191602
    },
    "hike": {
     "count": 854,
@@ -93,11 +93,11 @@
   }
  },
  "recent": {
-  "date": "2026-12-29",
-  "title": "Reverse nordic Curl",
-  "type": "other",
-  "typeLabel": "근력",
-  "distKm": 0.0,
-  "elevM": 0
+  "date": "2026-12-30",
+  "title": "러닝",
+  "type": "run",
+  "typeLabel": "러닝",
+  "distKm": 8.2,
+  "elevM": 105
  }
 }
