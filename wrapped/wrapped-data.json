@@ -2,14 +2,14 @@
  "meta": {
   "title": "HE-MAN WRAPPED 2026",
   "year": 2026,
-  "generatedAt": "2026-12-29",
-  "sourceUpdatedAt": "2026-12-29 18:05",
-  "latestActivityDate": "2026-12-28",
-  "asOfLabel": "12/28",
-  "allTimeActivities": 5426,
-  "activities2026": 625,
+  "generatedAt": "2026-12-31",
+  "sourceUpdatedAt": "2026-12-31 23:19",
+  "latestActivityDate": "2026-12-31",
+  "asOfLabel": "12/31",
+  "allTimeActivities": 5434,
+  "activities2026": 633,
   "source": "He-Man Garmin Dashboard nightly sync (work/gh-heman/garmin/index.html, PULL workouts)",
-  "pullSource": "풀업 2010~2026.11 엑셀 정규화(WEIGHT_DATA) + 2026.12 가민 임시",
+  "pullSource": "풀업 2010~2026.11 엑셀 정규화(WEIGHT_DATA) + 2026.12 가민 6회",
   "note": "모든 거리·상승고도·시간은 가민 기록 기준. 대회 순위/공식 기록이 있는 항목은 공식값을 별도 표기. 풀업은 2010-08-29~2026-11-30 엑셀 정규화(WEIGHT_DATA, PULL UP 13,773세트) + 2026-12-01~12-28 가민 기록 6건 기준."
  },
  "defaults": {
@@ -20,11 +20,11 @@
  },
  "year": {
   "run": {
-   "count": 169,
-   "km": 1781.4,
-   "elevM": 51234,
-   "minutes": 16363,
-   "hours": 272.7
+   "count": 171,
+   "km": 1807.3,
+   "elevM": 52487,
+   "minutes": 16637,
+   "hours": 277.3
   },
   "hike": {
    "count": 79,
@@ -34,12 +34,12 @@
    "hours": 266.6
   },
   "total": {
-   "count": 248,
-   "km": 2550.3,
-   "elevM": 78945,
-   "minutes": 32361,
-   "hours": 539.35,
-   "hoursLabel": "539시간 21분"
+   "count": 250,
+   "km": 2576.2,
+   "elevM": 80198,
+   "minutes": 32635,
+   "hours": 543.92,
+   "hoursLabel": "543시간 55분"
   },
   "pullup": {
    "workouts": 66,
@@ -65,10 +65,10 @@
     "sets": 29
    }
   },
-  "activeDays": 260,
-  "runHikeDays": 190,
-  "activeDaysPct": 71.2,
-  "runHikeDaysPct": 52.1,
+  "activeDays": 263,
+  "runHikeDays": 192,
+  "activeDaysPct": 72.1,
+  "runHikeDaysPct": 52.6,
   "streakRunHike": {
    "days": 8,
    "end": "2026-12-28",
@@ -80,10 +80,10 @@
    "start": "2026-07-20"
   },
   "trail": {
-   "count": 28,
-   "km": 630.2,
-   "elevM": 37812,
-   "sharePct": 35.4
+   "count": 29,
+   "km": 648.0,
+   "elevM": 38960,
+   "sharePct": 35.9
   },
   "makdalgi": {
    "count": 35,
@@ -92,22 +92,22 @@
    "allMonday": true
   },
   "others": {
-   "count": 344
+   "count": 350
   },
   "excluded2026": 33
  },
  "analogies": {
   "seoulBusanKm": 395,
-  "seoulBusanTrips": 3.2,
+  "seoulBusanTrips": 3.3,
   "lotteTowerM": 555,
-  "lotteTowerTimes": 142,
+  "lotteTowerTimes": 145,
   "movieMin": 120,
-  "movieCount": 270
+  "movieCount": 272
  },
  "yearSummary": {
-  "monthlyAvgKm": 212.5,
-  "h2SharePct": 56.7,
-  "h2Km": 1445.3,
+  "monthlyAvgKm": 214.7,
+  "h2SharePct": 57.1,
+  "h2Km": 1471.2,
   "bestMonth": {
    "m": 10,
    "label": "OCT",
@@ -403,26 +403,26 @@
    "m": 12,
    "label": "DEC",
    "ko": "12월",
-   "runKmExact": 143.65,
+   "runKmExact": 169.54,
    "hikeKmExact": 28.25,
-   "runElevExact": 2857.0,
+   "runElevExact": 4110.0,
    "hikeElevExact": 1466.0,
-   "minutesExact": 1757.34,
-   "count": 20,
-   "runCount": 14,
+   "minutesExact": 2031.42,
+   "count": 22,
+   "runCount": 16,
    "hikeCount": 6,
-   "activeDays": 26,
-   "runHikeDays": 18,
+   "activeDays": 29,
+   "runHikeDays": 20,
    "pullDays": 6,
    "pullWorkouts": 6,
    "pullSets": 137,
    "pullReps": 1051,
-   "km": 171.9,
-   "kmRawRounded": 171.9,
-   "runKm": 143.7,
+   "km": 197.8,
+   "kmRawRounded": 197.8,
+   "runKm": 169.5,
    "hikeKm": 28.25,
-   "elevM": 4323,
-   "minutes": 1757
+   "elevM": 5576,
+   "minutes": 2031
   }
  ],
  "heatmap": {
@@ -2669,23 +2669,23 @@
    },
    {
     "d": "2026-12-30",
-    "km": 0.0,
-    "kmExact": 0.0,
-    "tier": 0
+    "km": 8.2,
+    "kmExact": 8.17,
+    "tier": 2
    },
    {
     "d": "2026-12-31",
-    "km": 0.0,
-    "kmExact": 0.0,
-    "tier": 0
+    "km": 17.7,
+    "kmExact": 17.72,
+    "tier": 3
    }
   ],
   "tiers": {
    "4": 4,
-   "3": 42,
-   "2": 144,
+   "3": 43,
+   "2": 145,
    "1": 27,
-   "0": 148
+   "0": 146
   },
   "races": [
    {
@@ -2739,8 +2739,8 @@
   "runHikeCount": [
    47,
    31,
-   30,
-   33,
+   31,
+   34,
    27,
    55,
    25
@@ -2748,8 +2748,8 @@
   "km": [
    434.03,
    235.93,
-   309.43,
-   304.64,
+   317.6,
+   322.36,
    468.23,
    504.73,
    293.31
@@ -2757,8 +2757,8 @@
   "hours": [
    68.7,
    42.4,
-   48.8,
-   61.4,
+   49.6,
+   65.1,
    135.6,
    109.4,
    73.1
@@ -2780,8 +2780,8 @@
    {
     "key": "run",
     "label": "러닝",
-    "count": 169,
-    "km": 1781.4
+    "count": 171,
+    "km": 1807.3
    },
    {
     "key": "hike",
@@ -2796,7 +2796,7 @@
     "reps": 12273
    }
   ],
-  "total": 314
+  "total": 316
  },
  "races": [
   {

@@ -343,14 +343,14 @@ data = {
     "meta": {
         "title": "HE-MAN WRAPPED 2026",
         "year": 2026,
-        "generatedAt": "2026-12-29",
+        "generatedAt": "2026-12-31",
         "sourceUpdatedAt": SUMMARY["updatedAt"],
         "latestActivityDate": SUMMARY["latestActivityDate"],
-        "asOfLabel": "12/28",
+        "asOfLabel": "12/31",
         "allTimeActivities": SUMMARY["activityCount"],
         "activities2026": len(Y26),
         "source": "He-Man Garmin Dashboard nightly sync (work/gh-heman/garmin/index.html, PULL workouts)",
-        "pullSource": "풀업 2010~2026.11 엑셀 정규화(WEIGHT_DATA) + 2026.12 가민 임시",
+        "pullSource": "풀업 2010~2026.11 엑셀 정규화(WEIGHT_DATA) + 2026.12 가민 6회",
         "note": "모든 거리·상승고도·시간은 가민 기록 기준. 대회 순위/공식 기록이 있는 항목은 공식값을 별도 표기. 풀업은 2010-08-29~2026-11-30 엑셀 정규화(WEIGHT_DATA, PULL UP 13,773세트) + 2026-12-01~12-28 가민 기록 6건 기준.",
     },
     "defaults": {

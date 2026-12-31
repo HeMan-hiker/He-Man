@@ -7,7 +7,7 @@
 const DATA_URL = 'wrapped-data.json';
 
 const SLIDES = [
-  { id: 'cover',   file: '01-cover',   label: '표지 · 2,550.3 KM' },
+  { id: 'cover',   file: '01-cover',   label: '표지 · 2,576.2 KM' },
   { id: 'numbers', file: '02-numbers', label: '숫자로 보는 한 해' },
   { id: 'monthly', file: '03-monthly', label: '월별 마일리지' },
   { id: 'map',     file: '04-map',     label: '꾸준함의 지도' },
@@ -380,15 +380,15 @@ function gDistance(ctx, b, P) {
     T(ctx, `SEOUL ↔ BUSAN  #${k + 1}`, x + 14, yy + pillH / 2 + 5, { size: 14, weight: 700, family: 'mono', color: P.ink, ls: 1.1 });
   }
   const yy = start + 3 * (pillH + gap);
-  fillRR(ctx, x, yy, pw * 0.2, pillH, 10, P.accent);
-  T(ctx, '0.2', x + pw * 0.2 + 10, yy + pillH / 2 + 5, { size: 14, weight: 700, family: 'mono', color: P.accent });
-  T(ctx, '= 2,528 km ≈ 2,550.3', x + pw, yy + pillH / 2 + 5, { size: 13, weight: 600, family: 'mono', color: P.muted, align: 'right' });
+  fillRR(ctx, x, yy, pw * 0.3, pillH, 10, P.accent);
+  T(ctx, '0.3', x + pw * 0.3 + 10, yy + pillH / 2 + 5, { size: 14, weight: 700, family: 'mono', color: P.accent });
+  T(ctx, '= 2,607 km ≈ 2,576.2', x + pw, yy + pillH / 2 + 5, { size: 13, weight: 600, family: 'mono', color: P.muted, align: 'right' });
 }
 
 function gElevation(ctx, b, P) {
   const { x, y, w, h } = b;
   T(ctx, 'LOTTE WORLD TOWER', x, y + 14, { size: 13, weight: 600, family: 'mono', color: P.muted, ls: 1 });
-  T(ctx, '555 m × 142', x + w, y + 14, { size: 15, weight: 700, family: 'mono', color: P.accent, align: 'right' });
+  T(ctx, '555 m × 145', x + w, y + 14, { size: 15, weight: 700, family: 'mono', color: P.accent, align: 'right' });
   const baseY = y + h - 4;
   const cx = x + w * 0.5;
   const th = Math.max(120, Math.min(h - 44, 236));
@@ -452,7 +452,7 @@ function gTime(ctx, b, P, data) {
   ctx.restore();
   line(ctx, cx0, cy0, cx1, cy0, P.line, 1.5);
   circ(ctx, cx1, cy0 - chartH, 5.5, P.accent);
-  T(ctx, '2,550.3', cx1, cy0 - chartH - 12, { size: 14, weight: 700, family: 'mono', color: P.accent, align: 'right' });
+  T(ctx, '2,576.2', cx1, cy0 - chartH - 12, { size: 14, weight: 700, family: 'mono', color: P.accent, align: 'right' });
   T(ctx, 'JAN', cx0, cy0 + 18, { size: 13, weight: 600, family: 'mono', color: P.muted });
   T(ctx, 'DEC', cx1, cy0 + 18, { size: 13, weight: 600, family: 'mono', color: P.muted, align: 'right' });
   // film strip
@@ -460,7 +460,7 @@ function gTime(ctx, b, P, data) {
   const fw = w, fh = 16;
   fillRR(ctx, cx0, fy, fw, fh, 5, withAlpha(P.accent, 0.20));
   for (let k = 0; k <= 9; k++) line(ctx, cx0 + (fw * k) / 9, fy, cx0 + (fw * k) / 9, fy + fh, P.kind === 'light' ? '#EEF5F0' : P.bg, 2);
-  T(ctx, '2시간 영화 270편 = 540시간', cx0, fy + fh + 24, { size: 15, weight: 600, color: P.muted });
+  T(ctx, '2시간 영화 272편 = 544시간', cx0, fy + fh + 24, { size: 15, weight: 600, color: P.muted });
 }
 
 function slideNumbers(ctx, X) {
@@ -469,15 +469,15 @@ function slideNumbers(ctx, X) {
 
   T(ctx, '02 — THE NUMBERS', M, T0 + 28, { size: 22, weight: 700, family: 'mono', color: P.accent, ls: 2.8 });
   T(ctx, '숫자로 보는 한 해', M, T0 + 112, { size: L.isStory ? 76 : 70, weight: 880, color: P.ink, ls: -1.5 });
-  T(ctx, '2,550.3 km를 다른 숫자로 번역하면', M, T0 + 162, { size: 27, weight: 600, color: P.muted });
+  T(ctx, '2,576.2 km를 다른 숫자로 번역하면', M, T0 + 162, { size: 27, weight: 600, color: P.muted });
 
   const top = T0 + 196;
   const bottom = L.contentBottom;
   const bh = (bottom - top) / 3;
   const blocks = [
-    { tag: '01 · DISTANCE', num: '2,550.3', unit: 'km', label: '총 이동 거리 — 러닝 1,781.4 + 하이킹 768.9', analogy: '서울–부산 약 3.2왕복', note: '편도 395 km × 2 × 3.2' },
-    { tag: '02 · ELEVATION', num: '+78,945', unit: 'm', label: '누적 상승고도 — 러닝 51,234 + 하이킹 27,711', analogy: '롯데월드타워 142번', note: '555 m × 142 = 78,810 m' },
-    { tag: '03 · TIME', num: '539', unit: '시간', label: '움직인 시간 — 32,361분 · 러닝 273h + 하이킹 267h', analogy: '영화 270편', note: '2시간짜리 영화 270편 = 540시간' },
+    { tag: '01 · DISTANCE', num: '2,576.2', unit: 'km', label: '총 이동 거리 — 러닝 1,807.3 + 하이킹 768.9', analogy: '서울–부산 약 3.3왕복', note: '편도 395 km × 2 × 3.3' },
+    { tag: '02 · ELEVATION', num: '+80,198', unit: 'm', label: '누적 상승고도 — 러닝 52,487 + 하이킹 27,711', analogy: '롯데월드타워 145번', note: '555 m × 145 = 80,475 m' },
+    { tag: '03 · TIME', num: '544', unit: '시간', label: '움직인 시간 — 32,635분 · 러닝 277h + 하이킹 267h', analogy: '영화 272편', note: '2시간짜리 영화 272편 = 544시간' },
   ];
 
   for (let i = 0; i < 3; i++) {
@@ -548,7 +548,7 @@ function slideMonthly(ctx, X) {
   const oct = data.monthly[9];
   const cards = [
     { label: 'BEST MONTH', value: `${fmt1(ys.bestMonth.km)} km`, sub: `${ys.bestMonth.m}월 · 하이킹 ${fmt1(oct.hikeKmExact)} km 포함` },
-    { label: 'MONTHLY AVG', value: `${fmt1(ys.monthlyAvgKm)} km`, sub: '12개월 평균 · 하루 7.0 km' },
+    { label: 'MONTHLY AVG', value: `${fmt1(ys.monthlyAvgKm)} km`, sub: '12개월 평균 · 하루 7.1 km' },
     { label: 'H2 SHARE', value: `${ys.h2SharePct}%`, sub: `7–12월 ${fmt1(ys.h2Km)} km` },
     { label: 'MAX ELEVATION', value: `+${fmtInt(ys.bestElevMonth.elevM)} m`, sub: `${ys.bestElevMonth.m}월 · 연 누적 ${fmtInt(data.year.total.elevM)} m` },
   ];

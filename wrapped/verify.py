@@ -30,18 +30,18 @@ y = DATA["year"]
 sw = SUMMARY["periods"]["year"]
 
 # 1. annual totals vs nightly dashboard summary
-check("run count = 169", y["run"]["count"] == sw["run"]["count"], f"{y['run']['count']} vs {sw['run']['count']}")
-check("run km = 1,781.4", y["run"]["km"] == sw["run"]["distKm"], f"{y['run']['km']} vs {sw['run']['distKm']}")
-check("run elevM = 51,234", y["run"]["elevM"] == sw["run"]["elevM"], f"{y['run']['elevM']} vs {sw['run']['elevM']}")
-check("run minutes = 16,363", y["run"]["minutes"] == sw["run"]["timeMin"], f"{y['run']['minutes']} vs {sw['run']['timeMin']}")
+check("run count = 171", y["run"]["count"] == sw["run"]["count"], f"{y['run']['count']} vs {sw['run']['count']}")
+check("run km = 1,807.3", y["run"]["km"] == sw["run"]["distKm"], f"{y['run']['km']} vs {sw['run']['distKm']}")
+check("run elevM = 52,487", y["run"]["elevM"] == sw["run"]["elevM"], f"{y['run']['elevM']} vs {sw['run']['elevM']}")
+check("run minutes = 16,637", y["run"]["minutes"] == sw["run"]["timeMin"], f"{y['run']['minutes']} vs {sw['run']['timeMin']}")
 check("hike count = 79", y["hike"]["count"] == sw["hike"]["count"], f"{y['hike']['count']} vs {sw['hike']['count']}")
 check("hike km = 768.9", y["hike"]["km"] == sw["hike"]["distKm"], f"{y['hike']['km']} vs {sw['hike']['distKm']}")
 check("hike elevM = 27,711", y["hike"]["elevM"] == sw["hike"]["elevM"], f"{y['hike']['elevM']} vs {sw['hike']['elevM']}")
 check("hike minutes = 15,998", y["hike"]["minutes"] == sw["hike"]["timeMin"], f"{y['hike']['minutes']} vs {sw['hike']['timeMin']}")
-check("total km = 2,550.3", y["total"]["km"] == 2550.3, str(y["total"]["km"]))
-check("total elev = 78,945", y["total"]["elevM"] == 78945 and y["total"]["elevM"] == y["run"]["elevM"] + y["hike"]["elevM"], str(y["total"]["elevM"]))
-check("total minutes = 32,361 (539.35 h)", y["total"]["minutes"] == 32361 and round(y["total"]["minutes"] / 60) == 539, str(y["total"]["minutes"]))
-check("total count = 248", y["total"]["count"] == 248 and y["total"]["count"] == y["run"]["count"] + y["hike"]["count"], str(y["total"]["count"]))
+check("total km = 2,576.2", y["total"]["km"] == 2576.2, str(y["total"]["km"]))
+check("total elev = 80,198", y["total"]["elevM"] == 80198 and y["total"]["elevM"] == y["run"]["elevM"] + y["hike"]["elevM"], str(y["total"]["elevM"]))
+check("total minutes = 32,635 (543.92 h)", y["total"]["minutes"] == 32635 and round(y["total"]["minutes"] / 60) == 544, str(y["total"]["minutes"]))
+check("total count = 250", y["total"]["count"] == 250 and y["total"]["count"] == y["run"]["count"] + y["hike"]["count"], str(y["total"]["count"]))
 check("pull-up 2026 days=66 sets=1,571 reps=12,273", (y["pullup"]["workouts"], y["pullup"]["sets"], y["pullup"]["reps"]) == (66, 1571, 12273),
       f"{y['pullup']['workouts']}/{y['pullup']['sets']}/{y['pullup']['reps']}")
 check("pull-up 2026 days == distinct dates", y["pullup"]["dates"] == y["pullup"]["workouts"] == 66, str(y["pullup"]["dates"]))
@@ -61,16 +61,16 @@ check("100k milestone 2025-07-15 (99,916 -> 100,141)",
 mo = DATA["monthly"]
 check("12 months", len(mo) == 12)
 s_km = round(sum(round(m["km"] * 10) for m in mo) / 10, 1)
-check("monthly km labels sum = 2,550.3 (exact)", s_km == 2550.3, str(s_km))
+check("monthly km labels sum = 2,576.2 (exact)", s_km == 2576.2, str(s_km))
 raw_km = sum(m["runKmExact"] + m["hikeKmExact"] for m in mo)
-check("monthly km raw sum == annual raw", abs(raw_km - 2550.304) < 1e-6, f"{raw_km:.4f}")
-check("monthly run km sum == 1,781.4", round(sum(m["runKmExact"] for m in mo), 1) == 1781.4, f"{sum(m['runKmExact'] for m in mo):.4f}")
+check("monthly km raw sum == annual raw", abs(raw_km - 2576.194) < 1e-6, f"{raw_km:.4f}")
+check("monthly run km sum == 1,807.3", round(sum(m["runKmExact"] for m in mo), 1) == 1807.3, f"{sum(m['runKmExact'] for m in mo):.4f}")
 check("monthly hike km sum == 768.9", round(sum(m["hikeKmExact"] for m in mo), 1) == 768.9, f"{sum(m['hikeKmExact'] for m in mo):.4f}")
-check("monthly elev sum == 78,945", sum(m["elevM"] for m in mo) == 78945, str(sum(m["elevM"] for m in mo)))
-check("monthly minutes sum == 32,361", sum(m["minutes"] for m in mo) == 32361, str(sum(m["minutes"] for m in mo)))
-check("monthly activity count sum == 248", sum(m["count"] for m in mo) == 248, str(sum(m["count"] for m in mo)))
-check("monthly activeDays sum == 260", sum(m["activeDays"] for m in mo) == y["activeDays"] == 260, str(sum(m["activeDays"] for m in mo)))
-check("monthly runHikeDays sum == 190", sum(m["runHikeDays"] for m in mo) == y["runHikeDays"] == 190, str(sum(m["runHikeDays"] for m in mo)))
+check("monthly elev sum == 80,198", sum(m["elevM"] for m in mo) == 80198, str(sum(m["elevM"] for m in mo)))
+check("monthly minutes sum == 32,635", sum(m["minutes"] for m in mo) == 32635, str(sum(m["minutes"] for m in mo)))
+check("monthly activity count sum == 250", sum(m["count"] for m in mo) == 250, str(sum(m["count"] for m in mo)))
+check("monthly activeDays sum == 263", sum(m["activeDays"] for m in mo) == y["activeDays"] == 263, str(sum(m["activeDays"] for m in mo)))
+check("monthly runHikeDays sum == 192", sum(m["runHikeDays"] for m in mo) == y["runHikeDays"] == 192, str(sum(m["runHikeDays"] for m in mo)))
 check("monthly pull reps sum == 12,273", sum(m["pullReps"] for m in mo) == 12273, str(sum(m["pullReps"] for m in mo)))
 check("monthly pull sets sum == 1,571", sum(m["pullSets"] for m in mo) == 1571, str(sum(m["pullSets"] for m in mo)))
 check("monthly pull workouts sum == 66", sum(m["pullWorkouts"] for m in mo) == 66, str(sum(m["pullWorkouts"] for m in mo)))
@@ -87,10 +87,10 @@ check("heatmap month lengths exact", lens == expect == [31, 28, 31, 30, 31, 30, 
 check("heatmap 365 days", len(hm["days"]) == 365)
 tiers = {int(k): v for k, v in hm["tiers"].items()}
 check("heatmap tiers sum = 365", sum(tiers.values()) == 365, str(tiers))
-check("heatmap run/hike days (tier>=2) == 190", sum(v for k, v in tiers.items() if k >= 2) == 190, str(sum(v for k, v in tiers.items() if k >= 2)))
+check("heatmap run/hike days (tier>=2) == 192", sum(v for k, v in tiers.items() if k >= 2) == 192, str(sum(v for k, v in tiers.items() if k >= 2)))
 check("heatmap pull-only (tier 1) == 27", tiers[1] == 27, str(tiers[1]))
 check("heatmap 50km+ = 4 days", tiers[4] == 4, str(tiers[4]))
-check("heatmap 15km+ = 42 days", tiers[3] == 42, str(tiers[3]))
+check("heatmap 15km+ = 43 days", tiers[3] == 43, str(tiers[3]))
 check("heatmap throws no non-2026 date", all(d["d"].startswith("2026-") for d in hm["days"]))
 check("heatmap months are consecutive in day list", all(hm["days"][-1]["d"] == "2026-12-31" for _ in [0]))
 d_by_date = {d["d"]: d for d in hm["days"]}
@@ -99,16 +99,16 @@ check("race markers sit on run/hike days (tier >= 3)", all(d_by_date[r["date"]][
 
 # 4. weekday
 wd = DATA["weekday"]
-check("weekday count sum == 248", sum(wd["runHikeCount"]) == 248, str(sum(wd["runHikeCount"])))
-check("weekday km sum == 2,550.3", round(sum(wd["km"]), 2) == 2550.3, str(round(sum(wd["km"]), 2)))
+check("weekday count sum == 250", sum(wd["runHikeCount"]) == 250, str(sum(wd["runHikeCount"])))
+check("weekday km sum == 2,576.19", round(sum(wd["km"]), 2) == 2576.19, str(round(sum(wd["km"]), 2)))
 check("top weekday = Saturday 55", wd["top"] == "토" and wd["topCount"] == 55 and max(wd["runHikeCount"]) == 55, f"{wd['top']} {wd['topCount']}")
 check("Monday = 47 (#2)", wd["runHikeCount"][0] == 47, str(wd["runHikeCount"][0]))
 check("weekday pull days sum == 66", sum(wd["pullWorkouts"]) == 66, str(sum(wd["pullWorkouts"])))
 
 # 5. breakdown
 bd = DATA["breakdown"]
-check("breakdown sessions total 314", bd["total"] == 314 == sum(s["count"] for s in bd["sessions"]), str(bd["total"]))
-check("breakdown = run 169 / hike 79 / pull 66", [s["count"] for s in bd["sessions"]] == [169, 79, 66])
+check("breakdown sessions total 316", bd["total"] == 316 == sum(s["count"] for s in bd["sessions"]), str(bd["total"]))
+check("breakdown = run 171 / hike 79 / pull 66", [s["count"] for s in bd["sessions"]] == [171, 79, 66])
 
 # 6. races
 rc = DATA["races"]

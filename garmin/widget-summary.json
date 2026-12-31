@@ -1,16 +1,16 @@
 {
- "updatedAt": "2026-12-30 23:37",
- "latestActivityDate": "2026-12-30",
- "activityCount": 5433,
+ "updatedAt": "2026-12-31 23:19",
+ "latestActivityDate": "2026-12-31",
+ "activityCount": 5434,
  "periods": {
   "week": {
    "label": "이번 주",
    "range": "12.28~01.03",
    "run": {
-    "count": 2,
-    "distKm": 18.0,
-    "elevM": 331,
-    "timeMin": 121
+    "count": 3,
+    "distKm": 35.7,
+    "elevM": 1479,
+    "timeMin": 343
    },
    "hike": {
     "count": 0,
@@ -29,10 +29,10 @@
    "label": "이번 달",
    "range": "2026.12",
    "run": {
-    "count": 15,
-    "distKm": 151.8,
-    "elevM": 2962,
-    "timeMin": 1080
+    "count": 16,
+    "distKm": 169.5,
+    "elevM": 4110,
+    "timeMin": 1302
    },
    "hike": {
     "count": 6,
@@ -51,10 +51,10 @@
    "label": "2026년",
    "range": "2026",
    "run": {
-    "count": 170,
-    "distKm": 1789.6,
-    "elevM": 51339,
-    "timeMin": 16415
+    "count": 171,
+    "distKm": 1807.3,
+    "elevM": 52487,
+    "timeMin": 16637
    },
    "hike": {
     "count": 79,
@@ -73,10 +73,10 @@
    "label": "전체 누적",
    "range": "2010~2026",
    "run": {
-    "count": 2024,
-    "distKm": 23902.8,
-    "elevM": 568177,
-    "timeMin": 191602
+    "count": 2025,
+    "distKm": 23920.5,
+    "elevM": 569325,
+    "timeMin": 191823
    },
    "hike": {
     "count": 854,
@@ -93,11 +93,11 @@
   }
  },
  "recent": {
-  "date": "2026-12-30",
-  "title": "러닝",
+  "date": "2026-12-31",
+  "title": "트레일 러닝",
   "type": "run",
-  "typeLabel": "러닝",
-  "distKm": 8.2,
-  "elevM": 105
+  "typeLabel": "트레일 러닝",
+  "distKm": 17.7,
+  "elevM": 1148
  }
 }
