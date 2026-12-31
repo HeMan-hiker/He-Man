@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f5ef">
-<title>월간 리포트 · 2026.02–2026.10</title>
+<title>월간 리포트 · 2026.01–2026.12</title>
 <style>
   :root{
     --paper:#f8f5ef;
@@ -177,6 +177,30 @@
       linear-gradient(180deg, rgba(12,9,7,.46) 0%, rgba(12,9,7,.12) 12%, rgba(12,9,7,0) 22%),
       linear-gradient(0deg, rgba(12,9,7,.46) 0%, rgba(12,9,7,.12) 12%, rgba(12,9,7,0) 22%);
   }
+  /* 카드 위 초안 표식 — 스택 상태에서도 초안임을 알 수 있게 */
+  .card .flag{
+    position:absolute;
+    right:12px;top:12px;
+    z-index:3;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    padding:5px 9px;
+    border-radius:999px;
+    background:rgba(16,12,9,.44);
+    border:1px solid rgba(255,255,255,.20);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+    color:#fbf8f3;
+    font-size:9.5px;font-weight:700;letter-spacing:.03em;
+    white-space:nowrap;
+    pointer-events:none;
+  }
+  .card .flag i{
+    display:block;flex:0 0 auto;
+    width:5px;height:5px;border-radius:50%;
+    background:var(--accent);
+  }
   .card img{
     position:relative;
     display:block;width:100%;height:100%;
@@ -203,11 +227,37 @@
   .p-row{opacity:0;will-change:opacity,transform}
   .p-title{
     display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:7px;
+    margin-bottom:12px;
+  }
+  .p-tmain{
+    display:flex;
     align-items:baseline;
     justify-content:center;
     gap:10px;
-    margin-bottom:12px;
   }
+  /* 초안 카드 안내 배지 (12월처럼 아직 사진 교체 전인 달에만 표시) */
+  .p-sub{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:4px 11px 4px 9px;
+    border-radius:999px;
+    background:rgba(226,99,42,.10);
+    font-size:9.5px;
+    font-weight:700;
+    letter-spacing:.005em;
+    color:var(--accent);
+    white-space:nowrap;
+  }
+  .p-sub i{
+    display:block;flex:0 0 auto;
+    width:5px;height:5px;border-radius:50%;
+    background:currentColor;
+  }
+  .p-sub[hidden]{display:none}
   .p-title h2{
     margin:0;
     font-family:var(--serif);
@@ -425,7 +475,7 @@
   <header class="topbar" id="topbar">
     <span class="brand">HE-MAN</span>
     <span class="ttl">월간 리포트</span>
-    <span class="range" id="range">2026.02 – 2026.10</span>
+    <span class="range" id="range">2026.01 – 2026.12</span>
   </header>
 
   <main class="stage" id="stage">
@@ -434,32 +484,35 @@
 
     <section class="panel" id="panel">
       <div class="p-row p-title" id="rowTitle">
-        <h2 id="pMonthKo">2026년 10월</h2>
-        <span class="p-badge" id="pBadge">OCT 2026</span>
+        <div class="p-tmain">
+          <h2 id="pMonthKo">2026년 12월</h2>
+          <span class="p-badge" id="pBadge">DEC 2026</span>
+        </div>
+        <span class="p-sub" id="pSub"><i></i>사진 교체 전 초안 카드 · 수치는 12-31 확정치</span>
       </div>
       <div class="p-row p-kpis" id="rowStats">
         <div class="k">
           <div class="kl">RUNNING</div>
-          <div class="kv"><b id="pRun">188.5</b><small>km</small></div>
-          <div class="kd" id="dRun">▼ 14.7km 전월</div>
+          <div class="kv"><b id="pRun">169.5</b><small>km</small></div>
+          <div class="kd up" id="dRun">▲ 94.1km 전월</div>
         </div>
         <div class="k">
           <div class="kl">HIKING</div>
-          <div class="kv"><b id="pHike">226.9</b><small>km</small></div>
-          <div class="kd" id="dHike">▲ 168.0km 전월</div>
+          <div class="kv"><b id="pHike">28.2</b><small>km</small></div>
+          <div class="kd down" id="dHike">▼ 3.4km 전월</div>
         </div>
         <div class="k">
           <div class="kl">PULL UP</div>
-          <div class="kv"><b id="pPull">677</b><small>회</small></div>
-          <div class="kd" id="dPull">▼ 223회 전월</div>
+          <div class="kv"><b id="pPull">1,051</b><small>회</small></div>
+          <div class="kd down" id="dPull">▼ 397회 전월</div>
         </div>
       </div>
       <div class="p-row p-cta-row" id="rowCta">
-        <a class="cta" id="pCta" href="../?year=2026&amp;month=10" rel="noopener">
+        <a class="cta" id="pCta" href="../?year=2026&amp;month=12" rel="noopener">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M2.5 13.5V9.2M6.2 13.5V5.6M9.8 13.5V8.1M13.5 13.5V2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
           </svg>
-          <span id="pCtaLabel">2026년 10월 대시보드 보기</span>
+          <span id="pCtaLabel">2026년 12월 대시보드 보기</span>
         </a>
       </div>
     </section>
@@ -473,7 +526,7 @@
     <div class="navrow" id="navrow">
       <button class="navbtn" id="prevBtn" type="button" aria-label="이전 달">←</button>
       <div class="navmid">
-        <div class="count"><b id="cur">1</b><span id="tot">/ 7</span></div>
+        <div class="count"><b id="cur">1</b><span id="tot">/ 12</span></div>
         <div class="track"><i id="fill"></i></div>
       </div>
       <button class="navbtn" id="nextBtn" type="button" aria-label="다음 달">→</button>
@@ -485,7 +538,7 @@
         <span class="chint">막대를 눌러 이동</span>
       </div>
       <div class="bars" id="bars"></div>
-      <div class="baxis"><span id="axNew">2026.10</span><span id="axOld">2026.02</span></div>
+      <div class="baxis"><span id="axNew">2026.12</span><span id="axOld">2026.01</span></div>
     </div>
 
     <div class="hint" id="hint">옆으로 넘기고, 위로 뽑아 올려 보세요</div>
@@ -497,17 +550,24 @@
 (function () {
   "use strict";
 
-  /* 가민 대시보드(garmin/index.html)의 A·PULL.by_month에서 뽑은 월별 실제 값.
-     run·hike = 해당 월 러닝/하이킹 거리 합(km), pull = 해당 월 풀업 총 반복,
-     p* = 전월 값. 증감은 화면에 보이는 값(소수 1자리)끼리의 차이로 계산한다. */
+  /* 2026년 1~12월 12-31 확정치 (wrapped/wrapped-data.json, 2026-12-31 기준).
+     run·hike = 해당 월 러닝/하이킹 거리 합(km, 가민 기록), pull = 해당 월 풀업 총 반복
+     (2010~2026.11 엑셀 정규화 + 2026.12 가민 기록), p* = 전월 값.
+     증감은 화면에 보이는 값(소수 1자리)끼리의 차이로 계산한다. 최신 달이 앞(인덱스 0).
+     1월은 전월(2025.12) 비교값이 없어 p*를 null로 둔다. */
   var REPORTS = [
+    { y:2026, m:12, run:169.5, hike:28.2,  pull:1051, prun:75.4,  phike:31.6,  ppull:1448, img:"assets/report-2026-12.jpg", draft:true },
+    { y:2026, m:11, run:75.4,  hike:31.6,  pull:1448, prun:188.5, phike:226.9, ppull:677,  img:"assets/report-2026-11.jpg" },
     { y:2026, m:10, run:188.5, hike:226.9, pull:677,  prun:203.2, phike:58.9,  ppull:900,  img:"assets/report-2026-10.jpg" },
-    { y:2026, m:7,  run:272.9, hike:39.1,  pull:1327, prun:62.0,  phike:46.0,  ppull:1259, img:"assets/report-2026-07.jpg" },
-    { y:2026, m:6,  run:62.0,  hike:46.0,  pull:1259, prun:35.4,  phike:71.1,  ppull:921,  img:"assets/report-2026-06.jpg" },
+    { y:2026, m:9,  run:203.2, hike:58.9,  pull:900,  prun:141.8, phike:35.3,  ppull:1020, img:"assets/report-2026-09.jpg" },
+    { y:2026, m:8,  run:141.8, hike:35.3,  pull:1020, prun:272.9, phike:39.1,  ppull:1326, img:"assets/report-2026-08.jpg" },
+    { y:2026, m:7,  run:272.9, hike:39.1,  pull:1326, prun:62.0,  phike:46.0,  ppull:1115, img:"assets/report-2026-07.jpg" },
+    { y:2026, m:6,  run:62.0,  hike:46.0,  pull:1115, prun:35.4,  phike:71.1,  ppull:921,  img:"assets/report-2026-06.jpg" },
     { y:2026, m:5,  run:35.4,  hike:71.1,  pull:921,  prun:124.8, phike:64.0,  ppull:450,  img:"assets/report-2026-05.jpg" },
-    { y:2026, m:4,  run:124.8, hike:64.0,  pull:450,  prun:156.5, phike:132.2, ppull:1449, img:"assets/report-2026-04.jpg" },
-    { y:2026, m:3,  run:156.5, hike:132.2, pull:1449, prun:197.0, phike:24.6,  ppull:1072, img:"assets/report-2026-03.jpg" },
-    { y:2026, m:2,  run:197.0, hike:24.6,  pull:1072, prun:180.3, phike:11.0,  ppull:946,  img:"assets/report-2026-02.jpg" }
+    { y:2026, m:4,  run:124.8, hike:64.0,  pull:450,  prun:156.5, phike:132.2, ppull:1191, img:"assets/report-2026-04.jpg" },
+    { y:2026, m:3,  run:156.5, hike:132.2, pull:1191, prun:197.0, phike:24.6,  ppull:1160, img:"assets/report-2026-03.jpg" },
+    { y:2026, m:2,  run:197.0, hike:24.6,  pull:1160, prun:180.3, phike:11.0,  ppull:1014, img:"assets/report-2026-02.jpg" },
+    { y:2026, m:1,  run:180.3, hike:11.0,  pull:1014, prun:null,  phike:null,  ppull:null, img:"assets/report-2026-01.jpg" }
   ];
 
   var N = REPORTS.length;
@@ -567,9 +627,11 @@
     el.dataset.i = String(i);
     el.innerHTML =
       '<div class="fill" style="background-image:url(' + r.img + ')"></div>' +
-      '<img src="' + r.img + '" alt="' + r.y + '년 ' + r.m + '월 가민 액티비티 리포트"' +
+      '<img src="' + r.img + '" alt="' + r.y + '년 ' + r.m + '월 가민 액티비티 리포트' +
+        (r.draft ? ' (사진 교체 전 초안)' : '') + '"' +
         (i < 3 ? "" : ' loading="lazy"') + ' decoding="async">' +
-      '<div class="veil"></div>';
+      '<div class="veil"></div>' +
+      (r.draft ? '<div class="flag"><i></i>초안</div>' : '');
 
     slot.appendChild(el);
     deck.appendChild(slot);
@@ -662,6 +724,11 @@
   }
 
   function setDelta(el, cur, prev, unit) {
+    if (prev === null || prev === undefined) {
+      el.className = "kd";
+      el.innerHTML = "<i>—</i>전월 없음";
+      return;
+    }
     var d = deltaText(cur, prev, unit);
     el.className = "kd " + (d.up ? "up" : "down");
     el.innerHTML = d.html;
@@ -673,6 +740,8 @@
     var r = REPORTS[i];
     document.getElementById("pMonthKo").textContent = r.y + "년 " + r.m + "월";
     document.getElementById("pBadge").textContent = MON3[r.m - 1] + " " + r.y;
+    var subEl = document.getElementById("pSub");
+    if (r.draft) subEl.removeAttribute("hidden"); else subEl.setAttribute("hidden", "");
     document.getElementById("pRun").textContent = fmt1(r.run);
     document.getElementById("pHike").textContent = fmt1(r.hike);
     document.getElementById("pPull").textContent = fmtInt(r.pull);
