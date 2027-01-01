@@ -250,7 +250,10 @@
     font-weight:700;
     letter-spacing:.005em;
     color:var(--accent);
-    white-space:nowrap;
+    white-space:normal;
+    max-width:100%;
+    text-align:center;
+    line-height:1.4;
   }
   .p-sub i{
     display:block;flex:0 0 auto;
@@ -488,7 +491,7 @@
           <h2 id="pMonthKo">2026년 12월</h2>
           <span class="p-badge" id="pBadge">DEC 2026</span>
         </div>
-        <span class="p-sub" id="pSub"><i></i>사진 교체 전 초안 카드 · 수치는 12-31 확정치</span>
+        <span class="p-sub" id="pSub"><i></i>사진 교체 전 초안 카드 · 이미지 1,051은 구값, 수치는 1,111회(SEATED ROW +60 반영)</span>
       </div>
       <div class="p-row p-kpis" id="rowStats">
         <div class="k">
@@ -503,8 +506,8 @@
         </div>
         <div class="k">
           <div class="kl">PULL UP</div>
-          <div class="kv"><b id="pPull">1,051</b><small>회</small></div>
-          <div class="kd down" id="dPull">▼ 397회 전월</div>
+          <div class="kv"><b id="pPull">1,111</b><small>회</small></div>
+          <div class="kd down" id="dPull">▼ 337회 전월</div>
         </div>
       </div>
       <div class="p-row p-cta-row" id="rowCta">
@@ -550,13 +553,13 @@
 (function () {
   "use strict";
 
-  /* 2026년 1~12월 12-31 확정치 (wrapped/wrapped-data.json, 2026-12-31 기준).
+  /* 2026년 1~12월 12-31 확정치 (wrapped/wrapped-data.json 기준, 2027-01-01 SEATED ROW 60회 반영).
      run·hike = 해당 월 러닝/하이킹 거리 합(km, 가민 기록), pull = 해당 월 풀업 총 반복
-     (2010~2026.11 엑셀 정규화 + 2026.12 가민 기록), p* = 전월 값.
+     (2010~2026.11 엑셀 정규화 + 2026.12 가민 7건·6일, 12월에 SEATED ROW 60회 포함), p* = 전월 값.
      증감은 화면에 보이는 값(소수 1자리)끼리의 차이로 계산한다. 최신 달이 앞(인덱스 0).
      1월은 전월(2025.12) 비교값이 없어 p*를 null로 둔다. */
   var REPORTS = [
-    { y:2026, m:12, run:169.5, hike:28.2,  pull:1051, prun:75.4,  phike:31.6,  ppull:1448, img:"assets/report-2026-12.jpg", draft:true },
+    { y:2026, m:12, run:169.5, hike:28.2,  pull:1111, prun:75.4,  phike:31.6,  ppull:1448, img:"assets/report-2026-12.jpg", draft:true },
     { y:2026, m:11, run:75.4,  hike:31.6,  pull:1448, prun:188.5, phike:226.9, ppull:677,  img:"assets/report-2026-11.jpg" },
     { y:2026, m:10, run:188.5, hike:226.9, pull:677,  prun:203.2, phike:58.9,  ppull:900,  img:"assets/report-2026-10.jpg" },
     { y:2026, m:9,  run:203.2, hike:58.9,  pull:900,  prun:141.8, phike:35.3,  ppull:1020, img:"assets/report-2026-09.jpg" },

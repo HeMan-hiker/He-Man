@@ -112,7 +112,7 @@ for m in range(1, 13):
         activeDays=sum(1 for d in active_days if int(d[5:7]) == m),
         runHikeDays=sum(1 for d in runhike_days if int(d[5:7]) == m),
         pullDays=sum(1 for d in pull_days if int(d[5:7]) == m),
-        pullWorkouts=pm["n"], pullSets=pm["sets"], pullReps=pm["reps"],
+        pullWorkouts=pm.get("sessions", pm["n"]), pullSets=pm["sets"], pullReps=pm["reps"],
     )
 
 # largest-remainder rounding of monthly total km so the displayed labels sum EXACTLY to 2,550.3
@@ -160,8 +160,8 @@ for a in RUN + HIKE:
     wd_cnt[w] += 1
     wd_km[w] += a["km"]
     wd_hours[w] += a["h"]
-for w in PULLW26:
-    wd_pull[datetime.date.fromisoformat(w["d"]).weekday()] += 1
+for d in pull_days:
+    wd_pull[datetime.date.fromisoformat(d).weekday()] += 1
 
 # ---------------------------------------------------------------- streaks
 def longest_streak(dates):
@@ -194,7 +194,7 @@ makdalgi = dict(count=len(MAK), km=round(sum(a["km"] for a in MAK), 1),
                 allMonday=all(datetime.date.fromisoformat(a["d"]).weekday() == 0 for a in MAK))
 
 # ---------------------------------------------------------------- all-time pull-up curve
-# 확정 기준(2026-12-29): 2010-08-29~2026-11-30 엑셀 WEIGHT_DATA(PULL UP 13,773세트) + 2026-12 가민 6건
+# 확정 기준(2026-12-29): 2010-08-29~2026-11-30 엑셀 WEIGHT_DATA(PULL UP 13,773세트) + 2026-12 가민 7건(6일, SEATED ROW 60회 포함)
 # pullCurve는 2010-08 ~ 2026-12 구간을 빠진 달 0으로 채운 월별 누적 곡선(197개월)
 by_month = PULL["by_month"]
 
@@ -218,7 +218,7 @@ for k in _month_span(CURVE_START, CURVE_END):
     cum += r
     pull_curve.append({"m": k, "reps": r, "cum": cum})
 assert all(k in [p["m"] for p in pull_curve] for k in by_month), "by_month month outside curve span"
-assert cum == PULL["totals"]["reps"] == 118567, cum
+assert cum == PULL["totals"]["reps"] == 118627, cum
 assert pull_curve[0]["m"] == CURVE_START and pull_curve[-1]["m"] == CURVE_END
 
 # exact 100k crossing inside the day log (엑셀 일별 기록 → 2025-07-15)
@@ -350,8 +350,8 @@ data = {
         "allTimeActivities": SUMMARY["activityCount"],
         "activities2026": len(Y26),
         "source": "He-Man Garmin Dashboard nightly sync (work/gh-heman/garmin/index.html, PULL workouts)",
-        "pullSource": "풀업 2010~2026.11 엑셀 정규화(WEIGHT_DATA) + 2026.12 가민 6회",
-        "note": "모든 거리·상승고도·시간은 가민 기록 기준. 대회 순위/공식 기록이 있는 항목은 공식값을 별도 표기. 풀업은 2010-08-29~2026-11-30 엑셀 정규화(WEIGHT_DATA, PULL UP 13,773세트) + 2026-12-01~12-28 가민 기록 6건 기준.",
+        "pullSource": "풀업 2010~2026.11 엑셀 정규화(WEIGHT_DATA) + 2026.12 가민 7건(6일)",
+        "note": "모든 거리·상승고도·시간은 가민 기록 기준. 대회 순위/공식 기록이 있는 항목은 공식값을 별도 표기. 풀업은 2010-08-29~2026-11-30 엑셀 정규화(WEIGHT_DATA, PULL UP 13,773세트) + 2026-12-01~12-28 가민 기록 7건(6일, SEATED ROW 포함) 기준.",
     },
     "defaults": {
         "name": "히맨",
@@ -370,7 +370,7 @@ data = {
         "pullup": {"workouts": len(PULLW26), "dates": len(set(w["d"] for w in PULLW26)),
                    "sets": sum(w["sets"] for w in PULLW26), "reps": sum(w["reps"] for w in PULLW26)},
         "pullupAllTime": {
-            "workouts": PULL["totals"]["n"], "days": PULL["totals"]["n"],
+            "workouts": PULL["totals"].get("sessions", PULL["totals"]["n"]), "days": PULL["totals"]["n"],
             "sets": PULL["totals"]["sets"], "reps": PULL["totals"]["reps"],
             "firstDate": PULL["totals"]["first"], "lastDate": PULL["totals"]["last"],
             "best": PULL["totals"]["best"], "bestDate": PULL["totals"]["best_d"],
@@ -415,9 +415,9 @@ data = {
         "sessions": [
             {"key": "run", "label": "러닝", "count": len(RUN), "km": run_km},
             {"key": "hike", "label": "하이킹", "count": len(HIKE), "km": hike_km},
-            {"key": "pullup", "label": "풀업", "count": len(PULLW26), "reps": sum(w["reps"] for w in PULLW26)},
+            {"key": "pullup", "label": "풀업", "count": len(pull_days), "reps": sum(w["reps"] for w in PULLW26)},
         ],
-        "total": len(RUN) + len(HIKE) + len(PULLW26),
+        "total": len(RUN) + len(HIKE) + len(pull_days),
     },
     "races": races,
     "raceTotals": race_totals,
@@ -431,7 +431,7 @@ out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote", out, len(out.read_text(encoding="utf-8")), "bytes")
 print(json.dumps({
     "run": data["year"]["run"], "hike": data["year"]["hike"], "total": data["year"]["total"],
-    "pullup": data["year"]["pullup"], "pullAll": {k: data["year"]["pullupAllTime"][k] for k in ("workouts","sets","reps")},
+    "pullup": data["year"]["pullup"], "pullAll": {k: data["year"]["pullupAllTime"][k] for k in ("days","workouts","sets","reps")},
     "activeDays": data["year"]["activeDays"], "runHikeDays": data["year"]["runHikeDays"],
     "streakRH": data["year"]["streakRunHike"], "streakAny": data["year"]["streakAny"],
     "yearSummary": data["yearSummary"], "analogies": data["analogies"],

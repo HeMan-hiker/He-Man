@@ -9,8 +9,8 @@
   "allTimeActivities": 5434,
   "activities2026": 633,
   "source": "He-Man Garmin Dashboard nightly sync (work/gh-heman/garmin/index.html, PULL workouts)",
-  "pullSource": "풀업 2010~2026.11 엑셀 정규화(WEIGHT_DATA) + 2026.12 가민 6회",
-  "note": "모든 거리·상승고도·시간은 가민 기록 기준. 대회 순위/공식 기록이 있는 항목은 공식값을 별도 표기. 풀업은 2010-08-29~2026-11-30 엑셀 정규화(WEIGHT_DATA, PULL UP 13,773세트) + 2026-12-01~12-28 가민 기록 6건 기준."
+  "pullSource": "풀업 2010~2026.11 엑셀 정규화(WEIGHT_DATA) + 2026.12 가민 7건(6일)",
+  "note": "모든 거리·상승고도·시간은 가민 기록 기준. 대회 순위/공식 기록이 있는 항목은 공식값을 별도 표기. 풀업은 2010-08-29~2026-11-30 엑셀 정규화(WEIGHT_DATA, PULL UP 13,773세트) + 2026-12-01~12-28 가민 기록 7건(6일, SEATED ROW 포함) 기준."
  },
  "defaults": {
   "name": "히맨",
@@ -42,16 +42,16 @@
    "hoursLabel": "543시간 55분"
   },
   "pullup": {
-   "workouts": 66,
+   "workouts": 67,
    "dates": 66,
-   "sets": 1571,
-   "reps": 12273
+   "sets": 1576,
+   "reps": 12333
   },
   "pullupAllTime": {
-   "workouts": 758,
+   "workouts": 759,
    "days": 758,
-   "sets": 13910,
-   "reps": 118567,
+   "sets": 13915,
+   "reps": 118627,
    "firstDate": "2010-08-29",
    "lastDate": "2026-12-28",
    "best": 282,
@@ -414,9 +414,9 @@
    "activeDays": 29,
    "runHikeDays": 20,
    "pullDays": 6,
-   "pullWorkouts": 6,
-   "pullSets": 137,
-   "pullReps": 1051,
+   "pullWorkouts": 7,
+   "pullSets": 142,
+   "pullReps": 1111,
    "km": 197.8,
    "kmRawRounded": 197.8,
    "runKm": 169.5,
@@ -2793,7 +2793,7 @@
     "key": "pullup",
     "label": "풀업",
     "count": 66,
-    "reps": 12273
+    "reps": 12333
    }
   ],
   "total": 316
@@ -3342,9 +3342,9 @@
   {
    "m": 12,
    "label": "DEC",
-   "reps": 1051,
-   "sets": 137,
-   "workouts": 6,
+   "reps": 1111,
+   "sets": 142,
+   "workouts": 7,
    "days": 6
   }
  ],
@@ -4331,13 +4331,13 @@
   },
   {
    "m": "2026-12",
-   "reps": 1051,
-   "cum": 118567
+   "reps": 1111,
+   "cum": 118627
   }
  ],
  "pullMonth2026": {
-  "reps": 1051,
-  "sets": 137,
-  "workouts": 6
+  "reps": 1111,
+  "sets": 142,
+  "workouts": 7
  }
 }

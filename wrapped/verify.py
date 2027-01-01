@@ -42,14 +42,18 @@ check("total km = 2,576.2", y["total"]["km"] == 2576.2, str(y["total"]["km"]))
 check("total elev = 80,198", y["total"]["elevM"] == 80198 and y["total"]["elevM"] == y["run"]["elevM"] + y["hike"]["elevM"], str(y["total"]["elevM"]))
 check("total minutes = 32,635 (543.92 h)", y["total"]["minutes"] == 32635 and round(y["total"]["minutes"] / 60) == 544, str(y["total"]["minutes"]))
 check("total count = 250", y["total"]["count"] == 250 and y["total"]["count"] == y["run"]["count"] + y["hike"]["count"], str(y["total"]["count"]))
-check("pull-up 2026 days=66 sets=1,571 reps=12,273", (y["pullup"]["workouts"], y["pullup"]["sets"], y["pullup"]["reps"]) == (66, 1571, 12273),
-      f"{y['pullup']['workouts']}/{y['pullup']['sets']}/{y['pullup']['reps']}")
-check("pull-up 2026 days == distinct dates", y["pullup"]["dates"] == y["pullup"]["workouts"] == 66, str(y["pullup"]["dates"]))
-check("pull-up all-time = 758일 / 13,910세트 / 118,567회 (= summary)",
-      (y["pullupAllTime"]["workouts"], y["pullupAllTime"]["sets"], y["pullupAllTime"]["reps"]) == (758, 13910, 118567)
-      and SUMMARY["periods"]["all"]["pullup"]["sets"] == 13910
-      and SUMMARY["periods"]["all"]["pullup"]["reps"] == 118567,
-      str((y["pullupAllTime"]["workouts"], y["pullupAllTime"]["sets"], y["pullupAllTime"]["reps"])))
+check("pull-up 2026 days=66 sets=1,576 reps=12,333 (67 sessions)", (y["pullup"]["dates"], y["pullup"]["sets"], y["pullup"]["reps"]) == (66, 1576, 12333)
+      and y["pullup"]["workouts"] == 67,
+      f"{y['pullup']['dates']}/{y['pullup']['workouts']}/{y['pullup']['sets']}/{y['pullup']['reps']}")
+check("pull-up 2026 days == distinct dates (12-10 has PULL UP PYRAMID 15 + SEATED ROW)", y["pullup"]["dates"] == 66 and y["pullup"]["workouts"] == 67, str((y["pullup"]["dates"], y["pullup"]["workouts"])))
+check("pull-up all-time = 758일 / 13,915세트 / 118,627회 (759 sessions) (= summary)",
+      (y["pullupAllTime"]["days"], y["pullupAllTime"]["sets"], y["pullupAllTime"]["reps"]) == (758, 13915, 118627)
+      and y["pullupAllTime"]["workouts"] == 759
+      and SUMMARY["periods"]["all"]["pullup"]["sets"] == 13915
+      and SUMMARY["periods"]["all"]["pullup"]["reps"] == 118627
+      and SUMMARY["periods"]["all"]["pullup"]["count"] == 758
+      and SUMMARY["periods"]["all"]["pullup"]["workouts"] == 759,
+      str((y["pullupAllTime"]["days"], y["pullupAllTime"]["workouts"], y["pullupAllTime"]["sets"], y["pullupAllTime"]["reps"])))
 check("pull-up span 2010-08-29 ~ 2026-12-28", (y["pullupAllTime"]["firstDate"], y["pullupAllTime"]["lastDate"]) == ("2010-08-29", "2026-12-28"),
       str((y["pullupAllTime"]["firstDate"], y["pullupAllTime"]["lastDate"])))
 check("100k milestone 2025-07-15 (99,916 -> 100,141)",
@@ -71,10 +75,12 @@ check("monthly minutes sum == 32,635", sum(m["minutes"] for m in mo) == 32635, s
 check("monthly activity count sum == 250", sum(m["count"] for m in mo) == 250, str(sum(m["count"] for m in mo)))
 check("monthly activeDays sum == 263", sum(m["activeDays"] for m in mo) == y["activeDays"] == 263, str(sum(m["activeDays"] for m in mo)))
 check("monthly runHikeDays sum == 192", sum(m["runHikeDays"] for m in mo) == y["runHikeDays"] == 192, str(sum(m["runHikeDays"] for m in mo)))
-check("monthly pull reps sum == 12,273", sum(m["pullReps"] for m in mo) == 12273, str(sum(m["pullReps"] for m in mo)))
-check("monthly pull sets sum == 1,571", sum(m["pullSets"] for m in mo) == 1571, str(sum(m["pullSets"] for m in mo)))
-check("monthly pull workouts sum == 66", sum(m["pullWorkouts"] for m in mo) == 66, str(sum(m["pullWorkouts"] for m in mo)))
-check("monthly pull days sum == 66", sum(m["pullDays"] for m in mo) == 66, str(sum(m["pullDays"] for m in mo)))
+check("monthly pull reps sum == 12,333", sum(m["pullReps"] for m in mo) == 12333, str(sum(m["pullReps"] for m in mo)))
+check("monthly pull sets sum == 1,576", sum(m["pullSets"] for m in mo) == 1576, str(sum(m["pullSets"] for m in mo)))
+check("monthly pull workouts sum == 67 (Dec has 7)", sum(m["pullWorkouts"] for m in mo) == 67 and mo[11]["pullWorkouts"] == 7, str(sum(m["pullWorkouts"] for m in mo)))
+check("monthly pull days sum == 66 (Dec has 6)", sum(m["pullDays"] for m in mo) == 66 and mo[11]["pullDays"] == 6, str(sum(m["pullDays"] for m in mo)))
+check("Dec 2026 pull = 6일 / 7건 / 142세트 / 1,111회", (mo[11]["pullDays"], mo[11]["pullWorkouts"], mo[11]["pullSets"], mo[11]["pullReps"]) == (6, 7, 142, 1111),
+      str((mo[11]["pullDays"], mo[11]["pullWorkouts"], mo[11]["pullSets"], mo[11]["pullReps"])))
 check("pullMonthly = 12 months, max Nov 1,448", len(DATA["pullMonthly"]) == 12 and max(DATA["pullMonthly"], key=lambda v: v["reps"])["reps"] == 1448
       and max(DATA["pullMonthly"], key=lambda v: v["reps"])["m"] == 11,
       str(max(DATA["pullMonthly"], key=lambda v: v["reps"])))
@@ -124,7 +130,7 @@ check("race km = sum of races", abs(rt["km"] - sum(r["distKmExact"] for r in rc)
 
 # 7. pull curve
 curve = DATA["pullCurve"]
-check("pull curve ends at 118,567 (2026-12)", curve[-1]["cum"] == 118567 and curve[-1]["m"] == "2026-12", str(curve[-1]))
+check("pull curve ends at 118,627 (2026-12)", curve[-1]["cum"] == 118627 and curve[-1]["m"] == "2026-12", str(curve[-1]))
 check("pull curve spans 2010-08 ~ 2026-12 (197 months dense)", len(curve) == 197 and curve[0]["m"] == "2010-08", f"{len(curve)} {curve[0]['m']}")
 check("pull curve before Dec 2026 = 117,516", curve[-2]["cum"] == 117516, str(curve[-2]))
 check("pull curve crosses 100,000 in 2025-07", [p for p in curve if p["cum"] >= 100000][0]["m"] == "2025-07"

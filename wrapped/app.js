@@ -780,7 +780,7 @@ function slidePullup(ctx, X) {
 
   // 큰 숫자 쉼표(,) 꼬리가 다음 줄과 닿지 않도록: descent(238px에서 50px) + 다음 줄 ascent(31px) + 여백.
   T(ctx, `${gstr}회. 그리고 누적 10만 돌파.`, M, base + 104, { size: L.isStory ? 42 : 38, weight: 850, color: P.ink, ls: -0.5 });
-  T(ctx, `${p.workouts}일 · ${fmtInt(p.sets)}세트 · 누적 ${fmtInt(all.reps)}회 (2010.08 – 2026.12)`, M, base + 150, { size: L.isStory ? 28 : 25, weight: 600, color: soft });
+  T(ctx, `${p.dates}일 · ${fmtInt(p.sets)}세트 · 누적 ${fmtInt(all.reps)}회 (2010.08 – 2026.12)`, M, base + 150, { size: L.isStory ? 28 : 25, weight: 600, color: soft });
 
   const curveBottom = L.contentBottom - 4;
   const curveH = L.isStory ? 300 : 195;
@@ -1030,7 +1030,7 @@ function slideMotion(ctx, X) {
     ['러닝 / 하이킹', `${fmt1(y.run.km)} / ${fmt1(y.hike.km)} km`],
     ['상승고도', `+${fmtInt(y.total.elevM)} m`],
     ['활동 / 활동일', `${y.total.count}회 / ${y.activeDays}일`],
-    ['풀업', `${fmtInt(y.pullup.reps)}회 · ${y.pullup.workouts}일`],
+    ['풀업', `${fmtInt(y.pullup.reps)}회 · ${y.pullup.dates}일`],
     ['대회', `${rt.count}회 · ${fmt1(rt.km)} km`],
     ['대표 대회', `${utnp.short} · ${utnp.distKm} km · ${utnp.hm}`],
     ['최장 활동', `${dnf.distKm} km · ${dnf.hm} · 장수 100M`],

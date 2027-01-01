@@ -42,9 +42,9 @@
    },
    "pullup": {
     "count": 6,
-    "sets": 137,
-    "reps": 1051,
-    "workouts": 6
+    "sets": 142,
+    "reps": 1111,
+    "workouts": 7
    }
   },
   "year": {
@@ -64,9 +64,9 @@
    },
    "pullup": {
     "count": 66,
-    "sets": 1571,
-    "reps": 12273,
-    "workouts": 66
+    "sets": 1576,
+    "reps": 12333,
+    "workouts": 67
    }
   },
   "all": {
@@ -86,9 +86,9 @@
    },
    "pullup": {
     "count": 758,
-    "sets": 13910,
-    "reps": 118567,
-    "workouts": 758
+    "sets": 13915,
+    "reps": 118627,
+    "workouts": 759
    }
   }
  },
