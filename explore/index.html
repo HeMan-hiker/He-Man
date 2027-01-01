@@ -121,6 +121,31 @@
       <button data-out="hide">숨김</button>
     </div>
 
+    <div class="sec-label row"><span>트림 라인</span><b id="lineWidthVal">6.0 px</b></div>
+    <div class="ls-row">
+      <button id="lineColorBtn" class="color-chip" type="button" aria-label="트림 라인 색상 선택" aria-haspopup="dialog" aria-expanded="false" title="트림 라인 색상 팔레트 열기">
+        <span class="cc-dot" id="lineColorDot"></span>
+      </button>
+      <input type="range" id="lineWidthRange" min="2" max="16" step="0.5" value="6" aria-label="트림 라인 굵기 (px)">
+    </div>
+    <div class="palette" id="palettePop" role="dialog" aria-label="트림 라인 색상 팔레트" hidden>
+      <div class="palette-title">라인 색상</div>
+      <div class="pal-grid" id="palGrid">
+        <button type="button" class="sw" data-color="#ff9a1f" style="--c:#ff9a1f" title="기본 오렌지" aria-label="기본 오렌지"></button>
+        <button type="button" class="sw" data-color="#ff7a2f" style="--c:#ff7a2f" title="오렌지" aria-label="오렌지"></button>
+        <button type="button" class="sw" data-color="#facc15" style="--c:#facc15" title="옐로" aria-label="옐로"></button>
+        <button type="button" class="sw" data-color="#4ade80" style="--c:#4ade80" title="그린" aria-label="그린"></button>
+        <button type="button" class="sw" data-color="#38bdf8" style="--c:#38bdf8" title="시안" aria-label="시안"></button>
+        <button type="button" class="sw" data-color="#60a5fa" style="--c:#60a5fa" title="블루" aria-label="블루"></button>
+        <button type="button" class="sw" data-color="#a855f7" style="--c:#a855f7" title="퍼플" aria-label="퍼플"></button>
+        <button type="button" class="sw" data-color="#fb7185" style="--c:#fb7185" title="핑크" aria-label="핑크"></button>
+        <button type="button" class="sw" data-color="#ef4444" style="--c:#ef4444" title="레드" aria-label="레드"></button>
+        <button type="button" class="sw" data-color="#f8fafc" style="--c:#f8fafc" title="화이트" aria-label="화이트"></button>
+      </div>
+      <label class="pal-custom"><input type="color" id="palCustom" value="#ff9a1f" aria-label="직접 색상 선택"><span>직접 선택</span><b id="palHex">#FF9A1F</b></label>
+    </div>
+    <label class="check"><input type="checkbox" id="hideUnreached"><span>미도달 구간 숨김</span></label>
+
     <div class="sec-label">재생 · 고정 카메라</div>
     <div class="play-row">
       <button id="btnPlay" class="btn-play"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 구간 재생</button>

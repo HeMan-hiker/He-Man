@@ -274,12 +274,36 @@
     style: 'base', basemap: 'sat', exag: 2.2, showWps: true, follow: false, view3d: true,
     clipStartKm: 0, clipEndKm: 0, clipI0: 0, clipI1: 0,
     outside: 'dim', dur: 15, loop: false, includeHud: true,
-    playing: false
+    playing: false,
+    // v1.2: 트림 라인 스타일 · 미도달 구간 숨김 (localStorage 저장)
+    lineWidth: 6, lineColor: '#ff9a1f', hideUnreached: false
   };
+  var LS_WIDTH = 'heman_explore_lineWidth', LS_COLOR = 'heman_explore_lineColor', LS_HIDE = 'heman_explore_hideUnreached';
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  function loadSavedStyle() {
+    var w = parseFloat(lsGet(LS_WIDTH));
+    if (isFinite(w)) st.lineWidth = clamp(Math.round(w * 2) / 2, 2, 16);
+    var c = lsGet(LS_COLOR);
+    if (c && /^#[0-9a-fA-F]{6}$/.test(c)) st.lineColor = c.toLowerCase();
+    var h = lsGet(LS_HIDE);
+    if (h === '1') st.hideUnreached = true; else if (h === '0') st.hideUnreached = false;
+  }
+  function hexToRgb(hex) {
+    var m = /^#?([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/.exec(hex || '');
+    if (!m) return [255, 154, 31];
+    return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+  }
+  function mixRgb(a, b, t) { return [Math.round(lerp(a[0], b[0], t)), Math.round(lerp(a[1], b[1], t)), Math.round(lerp(a[2], b[2], t))]; }
+  // 케이싱: 선택 색을 어둡게 물들인 톤 (기본 오렌지 → 기존 짙은 톤과 유사)
+  function trimCasingColor() { var m = mixRgb(hexToRgb(st.lineColor), [8, 11, 16], 0.8); return 'rgba(' + m[0] + ',' + m[1] + ',' + m[2] + ',0.8)'; }
+  function trimBeadGlowColor() { var m = mixRgb(hexToRgb(st.lineColor), [255, 255, 255], 0.6); return 'rgb(' + m[0] + ',' + m[1] + ',' + m[2] + ')'; }
   var PITCH_3D = 60;
   var play = {
-    active: false, rec: false, startFrac: 0, endFrac: 0, t0: 0, durMs: 0, raf: 0, lastGeom: 0,
-    exportCanvas: null, exportCtx: null, recorder: null, stream: null, chunks: [], mime: ''
+    active: false, rec: false, startFrac: 0, endFrac: 0, t0: 0, durMs: 0, raf: 0, lastGeom: 0, lastDraw: 0,
+    exportCanvas: null, exportCtx: null, recorder: null, stream: null, track: null, chunks: [], mime: '',
+    recStarted: false, fps: 30, totalFrames: 0, frameK: 0, pending: false, emitTimer: 0, kickTimer: 0,
+    warm: 0, overlayBase: null, recDpr: 0, stats: null, hold: false, stopRequested: false, endHoldMs: 2500
   };
   var map = null, mapReady = false;
   var allCourses = [];
@@ -325,7 +349,8 @@
       style: style,
       center: [129.0, 35.6], zoom: 9.6, pitch: PITCH_3D, bearing: -16,
       maxPitch: 85, minZoom: 2, maxZoom: 19,
-      antialias: true, preserveDrawingBuffer: true,
+      // v1.2: 프레임버퍼 보존(모바일 GPU 추가 복사) 생략 — 녹화 합성은 지도 'render' 이벤트 직후 같은 태스크에서 수행
+      antialias: true, preserveDrawingBuffer: false,
       attributionControl: { compact: true }
     });
     map.on('error', function (e) {
@@ -364,9 +389,22 @@
     return e;
   }
   var W_ALL = lineWidthExpr([7, 10, 13, 16], [2.8, 3.8, 5.0, 7.2]);
-  var W_SEL = lineWidthExpr([7, 10, 13, 16], [3.4, 4.6, 6.0, 8.6]);
-  var W_PLAY = lineWidthExpr([7, 10, 13, 16], [3.7, 4.9, 6.4, 9.2]);
-  var W_CAS = lineWidthExpr([7, 10, 13, 16], [5.8, 6.8, 8.2, 11.2]);
+  var W_CAS_ALL = lineWidthExpr([7, 10, 13, 16], [5.8, 6.8, 8.2, 11.2]);
+  // v1.2: 트림 라인(선택 구간·주행 선) 굵기 = 슬라이더 px(줌 13 기준) × 줌별 배율
+  //   v1.1 기본값(줌 13에서 선 6.4px · 케이싱 +2.0 · 글로우 ×2.6)과 자연스럽게 이어지는 배율
+  var TRIM_Z = [7, 10, 13, 16];
+  var TRIM_PROFILE = [0.578, 0.766, 1, 1.438];
+  var TRIM_CAS_PAD = 2.0, TRIM_GLOW_MULT = 2.6;
+  function trimWidthExpr(kind) {
+    var e = ['interpolate', ['linear'], ['zoom']];
+    for (var i = 0; i < TRIM_Z.length; i++) {
+      var v = st.lineWidth * TRIM_PROFILE[i];
+      if (kind === 'casing') v += TRIM_CAS_PAD;
+      else if (kind === 'glow') v *= TRIM_GLOW_MULT;
+      e.push(TRIM_Z[i], Math.round(v * 100) / 100);
+    }
+    return e;
+  }
   var CASING_COLOR = 'rgba(8, 11, 16, 0.74)';
 
   function addRouteLayers() {
@@ -392,29 +430,29 @@
       map.addLayer({
         id: prefix + '-casing', type: 'line', source: source,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': CASING_COLOR, 'line-width': idx === 0 ? W_CAS : lineWidthExpr([7, 10, 13, 16], [5.8, 6.8, 8.4, 11.2]), 'line-blur': 0.4, 'line-opacity': 0.75 }
+        paint: { 'line-color': idx === 0 ? CASING_COLOR : trimCasingColor(), 'line-width': idx === 0 ? W_CAS_ALL : trimWidthExpr('casing'), 'line-blur': 0.4, 'line-opacity': 0.75 }
       });
       if (idx === 2) {
         map.addLayer({
           id: 'glow-play', type: 'line', source: source,
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#ffc266', 'line-width': lineWidthExpr([7, 10, 13, 16], [10, 13, 17, 24]), 'line-blur': 7, 'line-opacity': 0.5 }
+          paint: { 'line-color': st.lineColor, 'line-width': trimWidthExpr('glow'), 'line-blur': 7, 'line-opacity': 0.5 }
         });
       }
       map.addLayer({
         id: 'base-' + prefix, type: 'line', source: source,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': BASE_COLOR, 'line-width': idx === 0 ? W_ALL : (idx === 1 ? W_SEL : W_PLAY), 'line-opacity': 0.95 }
+        paint: { 'line-color': idx === 0 ? BASE_COLOR : st.lineColor, 'line-width': idx === 0 ? W_ALL : trimWidthExpr('line'), 'line-opacity': 0.95 }
       });
       map.addLayer({
         id: 'grade-' + prefix, type: 'line', source: source,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': GRADE_COLOR_EXPR, 'line-width': idx === 0 ? W_ALL : (idx === 1 ? W_SEL : W_PLAY), 'line-opacity': 0.95 }
+        paint: { 'line-color': GRADE_COLOR_EXPR, 'line-width': idx === 0 ? W_ALL : trimWidthExpr('line'), 'line-opacity': 0.95 }
       });
       map.addLayer({
         id: 'vel-' + prefix, type: 'line', source: source,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': VEL_COLOR_EXPR, 'line-width': idx === 0 ? W_ALL : (idx === 1 ? W_SEL : W_PLAY), 'line-opacity': 0.95 }
+        paint: { 'line-color': VEL_COLOR_EXPR, 'line-width': idx === 0 ? W_ALL : trimWidthExpr('line'), 'line-opacity': 0.95 }
       });
     }
     parts('all', 'all', 0);
@@ -448,17 +486,17 @@
       }
     });
 
-    // 진행 마커 (지도 캔버스에 렌더 → 녹화에 포함)
+    // 진행 마커 (지도 캔버스에 렌더 → 녹화에 포함) — v1.2: 선택 색상이 비드 강조색에 반영
     map.addLayer({
       id: 'mk-glow', type: 'circle', source: 'marker',
       paint: {
-        'circle-color': '#ffe7c0', 'circle-blur': 1, 'circle-opacity': 0.55,
+        'circle-color': trimBeadGlowColor(), 'circle-blur': 1, 'circle-opacity': 0.55,
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 16, 12, 24, 16, 34]
       }
     });
     map.addLayer({
       id: 'mk-pulse', type: 'circle', source: 'marker',
-      paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': 14, 'circle-stroke-color': '#ffd28c', 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 }
+      paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': 14, 'circle-stroke-color': st.lineColor, 'circle-stroke-width': 2, 'circle-stroke-opacity': 0 }
     });
     map.addLayer({
       id: 'mk-ring', type: 'circle', source: 'marker',
@@ -466,13 +504,14 @@
     });
     map.addLayer({
       id: 'mk-core', type: 'circle', source: 'marker',
-      paint: { 'circle-color': '#ffffff', 'circle-radius': 6, 'circle-stroke-color': '#ff8a00', 'circle-stroke-width': 2.4 }
+      paint: { 'circle-color': '#ffffff', 'circle-radius': 6, 'circle-stroke-color': st.lineColor, 'circle-stroke-width': 2.4 }
     });
   }
 
   function onMapLoad() {
     mapReady = true;
     addRouteLayers();
+    applyTrimStyle();
     map.setTerrain({ source: 'dem', exaggeration: st.exag });
     map.once('idle', hideLoading);
     setTimeout(hideLoading, 14000);
@@ -496,7 +535,7 @@
   }
 
   /* ---------- 지도 레이어 상태 반영 ---------- */
-  var lineLayerIds = ['casing-all', 'base-all', 'grade-all', 'vel-all', 'casing-sel', 'base-sel', 'grade-sel', 'vel-sel', 'glow-play', 'casing-play', 'base-play', 'grade-play', 'vel-play'];
+  var lineLayerIds = ['all-casing', 'base-all', 'grade-all', 'vel-all', 'sel-casing', 'base-sel', 'grade-sel', 'vel-sel', 'glow-play', 'play-casing', 'base-play', 'grade-play', 'vel-play'];
   function vis(id, v) { try { if (mapReady && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'); } catch (e) { } }
   var WP_LAYERS = ['wp-symbol', 'wp-symbol-stack'];
   function setOp(id, v) { try { if (mapReady && map.getLayer(id)) map.setPaintProperty(id, 'line-opacity', v); } catch (e) { } }
@@ -513,34 +552,114 @@
   function refreshLayers() {
     if (!mapReady) return;
     var s = st.style, out = st.outside;
-    var showAll = out !== 'hide';
+    var hideUn = !!st.hideUnreached;
     var clipLen = st.clipEndKm - st.clipStartKm;
     var selOn = clipLen > 0.05 && st.course != null;
     var playing = st.playing;
-    var opAll = out === 'show' ? 0.92 : (out === 'dim' ? 0.2 : 0);
-    var opSel = playing ? 0.26 : 0.95;
-    var casAll = out === 'show' ? 0.78 : (out === 'dim' ? 0.16 : 0);
-    var casSel = playing ? 0.2 : 0.78;
 
-    vis('casing-all', showAll);
-    setOp('casing-all', casAll);
+    // v1.2: 미도달 구간 숨김 ON — 잔여 경로(전체 코스·선택 구간 안내선)와 그 케이싱을 전부 숨김
+    var showAll = out !== 'hide' && !hideUn;
+    var opAll = out === 'show' ? 0.92 : (out === 'dim' ? 0.2 : 0);
+    var casAll = out === 'show' ? 0.78 : (out === 'dim' ? 0.16 : 0);
+
+    vis('all-casing', showAll);
+    if (showAll) setOp('all-casing', casAll);
+
+    var selShow = selOn && !hideUn;
+    var opSel = playing ? 0.26 : 0.95;
+    var casSel = playing ? 0.2 : 0.78;
+    vis('sel-casing', selShow);
+    if (selShow) setOp('sel-casing', casSel);
+
+    // 진행선(도달 구간): 재생 중에는 항상, 정지 중에는 미도달 숨김 미리보기에서만
+    var playShow = selOn && (playing || hideUn);
+    vis('play-casing', playShow);
+    if (playShow) setOp('play-casing', 0.78);
+    vis('glow-play', playShow);
+
     ['base', 'grade', 'vel'].forEach(function (k) {
       var on = showAll && s === k;
       vis(k + '-all', on);
       if (on) setOp(k + '-all', opAll);
-      var selOnK = selOn && s === k;
+      var selOnK = selShow && s === k;
       vis(k + '-sel', selOnK);
       if (selOnK) setOp(k + '-sel', opSel);
-      var playOnK = playing && selOn && s === k;
+      var playOnK = playShow && s === k;
       vis(k + '-play', playOnK);
       if (playOnK) setOp(k + '-play', 1);
     });
-    vis('casing-sel', selOn);
-    if (selOn) setOp('casing-sel', casSel);
-    vis('casing-play', playing && selOn);
-    if (playing && selOn) setOp('casing-play', 0.78);
-    vis('glow-play', playing && selOn);
     WP_LAYERS.forEach(function (id) { vis(id, st.showWps); });
+  }
+
+  /** 상수 색상은 일부 레이어(라인)에서 setPaintProperty만으로 재버킷되지 않아 화면에 안 바뀜 →
+   *  기능(feature) 참조 표현식으로 감싸 색 변경 시 타일 재버킷을 유도 (값은 항상 같은 색) */
+  function featColor(c) { return ['case', ['to-boolean', ['get', '__explore_none']], c, c]; }
+
+  /** v1.2: 트림 라인 굵기·색상(선택 구간 · 주행 선 · 케이싱 · 글로우 · 진행 비드)을 지도와 UI에 반영 */
+  function applyTrimStyle() {
+    if (mapReady) {
+      var wLine = trimWidthExpr('line'), wCas = trimWidthExpr('casing'), wGlow = trimWidthExpr('glow');
+      ['base', 'grade', 'vel'].forEach(function (k) {
+        safePaint(k + '-sel', 'line-width', wLine);
+        safePaint(k + '-play', 'line-width', wLine);
+      });
+      safePaint('sel-casing', 'line-width', wCas);
+      safePaint('play-casing', 'line-width', wCas);
+      safePaint('glow-play', 'line-width', wGlow);
+      safePaint('base-sel', 'line-color', featColor(st.lineColor));
+      safePaint('base-play', 'line-color', featColor(st.lineColor));
+      safePaint('glow-play', 'line-color', featColor(st.lineColor));
+      safePaint('sel-casing', 'line-color', featColor(trimCasingColor()));
+      safePaint('play-casing', 'line-color', featColor(trimCasingColor()));
+      safePaint('mk-glow', 'circle-color', featColor(trimBeadGlowColor()));
+      safePaint('mk-pulse', 'circle-stroke-color', featColor(st.lineColor));
+      safePaint('mk-core', 'circle-stroke-color', featColor(st.lineColor));
+      try { map.triggerRepaint(); } catch (e) { }
+    }
+    syncTrimUI();
+  }
+
+  function syncTrimUI() {
+    var root = document.documentElement;
+    if (root && root.style) root.style.setProperty('--trim-color', st.lineColor);
+    var wv = $('lineWidthVal'); if (wv) wv.textContent = st.lineWidth.toFixed(1) + ' px';
+    var wr = $('lineWidthRange');
+    if (wr && document.activeElement !== wr) wr.value = String(st.lineWidth);
+    var hex = st.lineColor.toUpperCase();
+    var ph = $('palHex'); if (ph) ph.textContent = hex;
+    var pc = $('palCustom'); if (pc && pc.value.toLowerCase() !== st.lineColor.toLowerCase()) pc.value = st.lineColor;
+    var grid = $('palGrid');
+    if (grid) Array.prototype.forEach.call(grid.children, function (b) {
+      b.classList.toggle('on', (b.getAttribute('data-color') || '').toLowerCase() === st.lineColor.toLowerCase());
+    });
+  }
+
+  function paletteOpen() { var p = $('palettePop'); return !!p && !p.hidden; }
+  function openPalette(open) {
+    var p = $('palettePop'), btn = $('lineColorBtn');
+    if (!p || !btn) return;
+    p.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function setLineWidth(v, save) {
+    v = clamp(Math.round(v * 2) / 2, 2, 16);
+    st.lineWidth = v;
+    applyTrimStyle();
+    if (save !== false) lsSet(LS_WIDTH, String(v));
+  }
+  function setLineColor(hex, save) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex || '')) return;
+    st.lineColor = hex.toLowerCase();
+    applyTrimStyle();
+    if (save !== false) lsSet(LS_COLOR, st.lineColor);
+  }
+  function setHideUnreached(on, save) {
+    st.hideUnreached = !!on;
+    var cb = $('hideUnreached'); if (cb) cb.checked = st.hideUnreached;
+    refreshLayers();
+    if (!play.active) updateReachedGeometry();
+    if (save !== false) lsSet(LS_HIDE, st.hideUnreached ? '1' : '0');
   }
 
   function hillshadeExag() {
@@ -745,7 +864,7 @@
     resize: function () {
       var r = this.cv.getBoundingClientRect();
       var W = Math.max(60, Math.round(r.width)), H = Math.max(40, Math.round(r.height));
-      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (W === this.W && H === this.H && dpr === this.dpr) return;
       this.W = W; this.H = H; this.dpr = dpr;
       this.cv.width = Math.round(W * dpr); this.cv.height = Math.round(H * dpr);
@@ -972,6 +1091,7 @@
     st.p = clamp(frac, 0, 1);
     var s = sampleAt(st.course, st.p);
     updateMarker(s);
+    if (!play.active && st.hideUnreached) updateReachedGeometry();
     updateHud(s);
     updateProfileDyn(s);
     PF.draw();
@@ -1188,6 +1308,7 @@
     var c = st.course;
     safeSetData('sel', buildRuns(c, st.clipI0, st.clipI1));
     refreshLayers();
+    if (!play.active && st.hideUnreached) updateReachedGeometry();
     PF.draw();
   }
 
@@ -1259,9 +1380,16 @@
     syncPlayBar();
   }
 
-  function updatePlayGeometry(s) {
+  /** 도달 구간(클립 시작 ~ 현재 위치) 형상 — 재생 중 진행선, 정지 중 미도달 숨김 미리보기 공용 */
+  function updateReachedGeometry() {
+    if (!mapReady) return;
     var c = st.course;
     if (!c) return;
+    var totalKm = c.total / 1000;
+    var fa = clamp(st.clipStartKm / totalKm, 0, 1), fb = clamp(st.clipEndKm / totalKm, 0, 1);
+    var p = clamp(st.p, fa, fb);
+    if (p <= fa + 1e-9) { safeSetData('play', EMPTY_FC); return; }
+    var s = sampleAt(c, p);
     var i0 = st.clipI0;
     var cur = Math.max(i0, Math.min(c.n - 1, s.i));
     var fc = buildRuns(c, i0, cur);
@@ -1291,41 +1419,39 @@
     play.active = true; play.rec = !!record;
     play.startFrac = a; play.endFrac = b;
     play.durMs = st.dur * 1000;
-    play.t0 = 0; play.lastGeom = 0;
+    play.t0 = 0; play.lastGeom = 0; play.lastDraw = 0;
+    play.fps = REC_FPS;
+    play.totalFrames = Math.max(2, Math.round(st.dur * REC_FPS));
+    play.frameK = 0; play.pending = false;
+    clearTimeout(play.emitTimer); clearTimeout(play.kickTimer);
+    play.stats = { emitted: 0, skipped: 0, renders: 0, k: [], t: [] };
     st.playing = true;
     refreshLayers();
     updatePlayButtons();
     applyPlayProgress(a, true);
-    if (play.rec) drawExportComposite(0);
-    // 모바일: 재생/녹화를 시작하면 구간 설정 시트를 접어 지도를 바로 보이게
     if (window.innerWidth <= 980) closeClipSheet();
-    play.raf = requestAnimationFrame(playFrame);
+    if (play.rec) {
+      // 예열 렌더 2회 → 고정 30fps 타임라인 시작 (MediaRecorder 'start' 이벤트에 의존하지 않음)
+      map.on('render', onRecRender);
+      beginRecordingTimeline();
+    } else {
+      play.raf = requestAnimationFrame(playFrame);
+    }
   }
 
+  /** 미리보기 재생(녹화 아님): rAF · 실제 시각 기준 */
   function playFrame(now) {
-    if (!play.active) return;
-    if (!play.t0) {
-      // 녹화는 MediaRecorder 'start' 이벤트 이후부터 시간을 재서 첫 프레임이 잘리지 않게
-      if (play.rec && !play.recStarted) { play.raf = requestAnimationFrame(playFrame); return; }
-      play.t0 = now;
-    }
+    if (!play.active || play.rec) return;
+    if (!play.t0) play.t0 = now;
     var elapsed = now - play.t0;
     var frac;
-    if (play.loop && !play.rec) {
+    if (play.loop) {
       frac = play.startFrac + (play.endFrac - play.startFrac) * ((elapsed % play.durMs) / play.durMs);
     } else {
       frac = play.startFrac + (play.endFrac - play.startFrac) * Math.min(1, elapsed / play.durMs);
     }
     applyPlayProgress(frac, false);
-    if (play.rec) {
-      map.triggerRepaint();
-      drawExportComposite(elapsed);
-      updateRecBadge(elapsed);
-      if (elapsed >= play.durMs) {
-        endRecording();
-        return;
-      }
-    } else if (!play.loop && elapsed >= play.durMs) {
+    if (!play.loop && elapsed >= play.durMs) {
       applyPlayProgress(play.endFrac, true);
       stopPlayback(false);
       return;
@@ -1333,23 +1459,27 @@
     play.raf = requestAnimationFrame(playFrame);
   }
 
+  /** 미리보기 재생 프레임 적용 (DOM HUD·프로파일 포함) */
   function applyPlayProgress(frac, force) {
     var c = st.course;
     st.p = frac;
     var s = sampleAt(c, frac);
+    var now = performance.now();
     updateMarker(s);
     updateHud(s);
     updateProfileDyn(s);
-    PF.draw();
-    syncPlayBar();
-    var now = performance.now();
     if (force || now - play.lastGeom >= 30) {
       play.lastGeom = now;
-      updatePlayGeometry(s);
+      updateReachedGeometry();
       // 펄스 링
       var ph = (now % 1200) / 1200;
       safePaint('mk-pulse', 'circle-radius', 10 + 22 * ph);
       safePaint('mk-pulse', 'circle-stroke-opacity', (1 - ph) * 0.55);
+    }
+    if (force || now - play.lastDraw >= 33) {
+      play.lastDraw = now;
+      PF.draw();
+      syncPlayBar();
     }
     map.triggerRepaint();
   }
@@ -1359,26 +1489,55 @@
       if (!silent) { st.playing = false; refreshLayers(); updatePlayButtons(); }
       return;
     }
-    cancelAnimationFrame(play.raf);
-    if (play.rec) { // 녹화 중 정지 → 지금까지 저장
-      endRecording();
+    cancelAnimationFrame(play.raf); play.raf = 0;
+    clearTimeout(play.emitTimer); clearTimeout(play.kickTimer);
+    play.emitTimer = 0; play.kickTimer = 0;
+    if (play.rec) { // 녹화 중 정지 → 지금까지 저장 (방금 프레임 커밋 후 종료)
+      holdRecFrame();
       return;
     }
-    play.active = false; st.playing = false; play.rec = false;
+    map.off('render', onRecRender);
+    play.active = false; st.playing = false; play.rec = false; play.pending = false;
     safePaint('mk-pulse', 'circle-stroke-opacity', 0);
     safeSetData('play', EMPTY_FC);
     refreshLayers();
     updatePlayButtons();
     if (resetToStart !== false && st.course) {
-      setScrub(clamp(st.clipStartKm / (st.course.total / 1000), 0, 1), true);
+      var f = clamp(st.clipStartKm / (st.course.total / 1000), 0, 1);
+      st.p = f;
+      var s = sampleAt(st.course, f);
+      updateMarker(s);
+      if (st.hideUnreached) updateReachedGeometry();
+      updateHud(s); updateProfileDyn(s); PF.draw(); syncPlayBar();
+      if (!silent) requestFollow([s.lon, s.lat]);
+    } else if (st.hideUnreached) {
+      updateReachedGeometry();
     }
   }
 
-  /* ---------- 녹화 ---------- */
+  /* ---------- 녹화 (v1.2: 렌더 동기화 · 수동 프레임 · 고정 30fps 타임라인) ---------- */
+  var REC_FPS = 30;          // 출력 타임라인 (초당 프레임)
+  var REC_LEAD_MS = 18;      // 다음 슬롯보다 이만큼 먼저 렌더 요청 (다음 애니메이션 프레임에 렌더되도록)
+  var REC_MAX_SIDE = 1920;   // 녹화 중 캔버스 긴 변 상한 (px)
+  var REC_WARMUP = 2;        // 시작 전 예열 렌더 횟수
+
   function startRecorder() {
+    // 1) 녹화 중 해상도 상한 — 렌더·복사·인코딩 부하를 줄여 30fps 유지
+    try {
+      var cont = map.getContainer();
+      var cw = Math.max(1, cont.clientWidth), ch = Math.max(1, cont.clientHeight);
+      var baseDpr = window.devicePixelRatio || 1;
+      var recDpr = Math.max(0.75, Math.min(baseDpr, REC_MAX_SIDE / Math.max(cw, ch)));
+      play.recDpr = recDpr;
+      map.setPixelRatio(recDpr);
+      map.resize();
+    } catch (e) { play.recDpr = 0; }
+
     var glCanvas = map.getCanvas();
     var ex = document.createElement('canvas');
-    ex.width = glCanvas.width; ex.height = glCanvas.height;
+    // VP9/VP8 4:2:0 인코딩을 위해 짝수 크기로 맞춤
+    ex.width = Math.max(2, glCanvas.width - (glCanvas.width % 2));
+    ex.height = Math.max(2, glCanvas.height - (glCanvas.height % 2));
     play.exportCanvas = ex;
     play.exportCtx = ex.getContext('2d');
     var mime = '';
@@ -1386,16 +1545,21 @@
     for (var i = 0; i < cands.length; i++) {
       try { if (MediaRecorder.isTypeSupported(cands[i])) { mime = cands[i]; break; } } catch (e) { }
     }
-    if (!mime) { toast('이 브라우저는 WebM 녹화를 지원하지 않습니다', 'err'); return false; }
+    if (!mime) { restoreMapDpr(); toast('이 브라우저는 WebM 녹화를 지원하지 않습니다', 'err'); return false; }
     try {
-      play.stream = ex.captureStream(30);
-      var rec = new MediaRecorder(play.stream, { mimeType: mime, videoBitsPerSecond: 12000000 });
+      play.stream = ex.captureStream(0); // 수동 모드: requestFrame()으로만 새 프레임 전송 → 중복 프레임 0
+      play.track = play.stream.getVideoTracks()[0];
+      var bps = Math.round(clamp(ex.width * ex.height * REC_FPS * 0.09, 2500000, 10000000));
+      var rec = new MediaRecorder(play.stream, { mimeType: mime, videoBitsPerSecond: bps });
       play.chunks = []; play.mime = mime; play.recorder = rec; play.recStarted = false;
+      play.exportSize = [ex.width, ex.height];
       rec.ondataavailable = function (e) { if (e.data && e.data.size) play.chunks.push(e.data); };
       rec.onstart = function () { play.recStarted = true; };
+      rec.onerror = function (e) { play.recErr = 'recorder: ' + String((e && e.error) || e); };
       rec.onstop = function () { finalizeRecording(); };
       rec.start();
     } catch (err) {
+      restoreMapDpr();
       toast('녹화를 시작하지 못했습니다: ' + (err && err.message ? err.message : err), 'err');
       return false;
     }
@@ -1405,6 +1569,12 @@
     return true;
   }
 
+  function restoreMapDpr() {
+    if (!mapReady) return;
+    try { map.setPixelRatio(null); map.resize(); map.triggerRepaint(); } catch (e) { }
+    play.recDpr = 0;
+  }
+
   function fmtSecs(s) { s = Math.max(0, Math.round(s)); return (s < 10 ? '0' : '') + s; }
 
   function updateRecBadge(elapsed) {
@@ -1412,34 +1582,191 @@
     $('recTime').textContent = '00:' + fmtSecs(e) + ' / 00:' + fmtSecs(st.dur);
   }
 
+  /* 타임라인: 프레임 인덱스 k → 진행률, 30fps 슬롯 시각에 맞춰 지도 'render' 완료 뒤 합성·전송 */
+  function beginRecordingTimeline() {
+    if (!play.active || !play.rec) return;
+    // 정적 오버레이 캐시 (스크림·고도차트·코스명) — 매 프레임 재드로잉 제거
+    play.overlayBase = null;
+    if (st.includeHud) { try { buildOverlayBase(); } catch (e) { play.overlayBase = null; } }
+    play.t0 = 0; play.frameK = 0; play.pending = false; play.warm = REC_WARMUP;
+    applyProgressForFrame(0);
+    warmupStep();
+  }
+
+  function warmupStep() {
+    if (!play.active || !play.rec) return;
+    if (play.warm <= 0) {
+      play.t0 = performance.now();
+      play.frameK = 0;
+      var due = 0;
+      if (mapReady && map.areTilesLoaded && !map.areTilesLoaded()) {
+        // 해상도 변경 뒤 타일 로딩이 끝나기를 잠깐 기다림 (최대 1.2초)
+        var fired = false;
+        var go = function () { if (fired) return; fired = true; play.t0 = performance.now(); kickRecFrame(); };
+        map.once('idle', go);
+        setTimeout(go, 1200);
+      } else {
+        kickRecFrame();
+      }
+      return;
+    }
+    play.warm--;
+    map.once('render', function () {
+      if (!play.active || !play.rec) return;
+      try { drawRecComposite(); } catch (e) { }
+      warmupStep();
+    });
+    map.triggerRepaint();
+  }
+
+  function applyProgressForFrame(k) {
+    var c = st.course; if (!c) return;
+    var f = play.totalFrames > 1 ? k / (play.totalFrames - 1) : 1;
+    var frac = play.startFrac + (play.endFrac - play.startFrac) * f;
+    st.p = frac;
+    var s = sampleAt(c, frac);
+    updateReachedGeometry();
+    safeSetData('marker', { type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: {} });
+    var ph = ((k / play.fps) % 1.2) / 1.2;
+    safePaint('mk-pulse', 'circle-radius', 10 + 22 * ph);
+    safePaint('mk-pulse', 'circle-stroke-opacity', (1 - ph) * 0.55);
+  }
+
+  function kickRecFrame() {
+    if (!play.active || !play.rec || play.pending) return;
+    var now = performance.now();
+    var T = 1000 / play.fps;
+    var due = play.t0 + play.frameK * T;
+    if (now > due + T) {
+      // 렌더가 밀려 뒤처지면 프레임 인덱스를 현재 시각으로 재동기화(중복 대신 건너뛰기 → 실시간 속도 유지)
+      var nk = Math.round((now - play.t0) / T);
+      if (nk > play.frameK) {
+        if (nk > play.totalFrames - 1) nk = play.totalFrames - 1;
+        play.stats.skipped += nk - play.frameK;
+        play.frameK = nk;
+      }
+    }
+    applyProgressForFrame(play.frameK);
+    play.pending = true;
+    map.triggerRepaint();
+  }
+
+  function onRecRender() {
+    if (!play.active || !play.rec || !play.pending) return;
+    play.pending = false;
+    play.stats.renders++;
+    if (play.hold) {
+      // 종료 직전 hold: 마지막 프레임과 같은 내용을 렌더 경로로 한 번 더 방출 → 커밋 보장
+      play.hold = false;
+      drawRecComposite();
+      try { if (play.track && play.track.requestFrame) play.track.requestFrame(); } catch (e) { }
+      play.stats.holds = (play.stats.holds || 0) + 1;
+      // 마지막 hold 프레임이 캡처·인코더로 전달될 여유를 두고 종료 (느린 기기·소프트웨어 렌더에서 꼬리 프레임 유실 방지)
+      clearTimeout(play.kickTimer);
+      play.kickTimer = setTimeout(function () { if (play.active && play.rec) endRecording(); }, endHoldDelay());
+      return;
+    }
+    var k = play.frameK;
+    // 지도 'render' 직후 같은 태스크에서 합성 → 방금 그려진 GL 프레임을 그대로 복사
+    drawRecComposite();
+    var now = performance.now();
+    var slot = play.t0 + k * (1000 / play.fps);
+    if (now < slot - 1) {
+      clearTimeout(play.emitTimer);
+      play.emitTimer = setTimeout(function () { emitRecFrame(k); }, Math.ceil(slot - now));
+    } else {
+      emitRecFrame(k);
+    }
+    updateRecBadge(Math.min(play.durMs, (k * 1000) / play.fps));
+  }
+
+  /** 종료 전 hold 대기: 이 녹화의 실제 프레임 간격에 비례 (빠른 기기 ~0.4s · 느린 소프트웨어 렌더 ~2.6s) */
+  function endHoldDelay() {
+    var stt = play.stats;
+    var gap = 33;
+    if (stt && stt.t && stt.t.length > 1) gap = (stt.t[stt.t.length - 1] - stt.t[0]) / (stt.t.length - 1);
+    return Math.round(clamp(gap * 3.5, 380, 2600));
+  }
+
+  /** 마지막 프레임을 같은 내용으로 한 번 더 렌더·방출 (종료 전 커밋 보장용) */
+  function holdRecFrame() {
+    if (!play.active || !play.rec || play.hold) return;
+    play.hold = true;
+    play.pending = true;
+    map.triggerRepaint();
+  }
+
+  function emitRecFrame(k) {
+    if (!play.active || !play.rec) return;
+    if (play.track && play.track.requestFrame) {
+      try { play.track.requestFrame(); }
+      catch (e) { play.recErr = 'requestFrame: ' + (e && e.message ? e.message : e); }
+    }
+    play.stats.emitted++;
+    if (play.stats.k.length < 4000) { play.stats.k.push(k); play.stats.t.push(Math.round(performance.now() - play.t0)); }
+    var T = 1000 / play.fps;
+    if (k >= play.totalFrames - 1) {
+      // 마지막 프레임은 hold 렌더로 한 번 더 자연 방출(같은 내용) → 그 뒤 종료: 마지막 프레임 커밋 보장
+      clearTimeout(play.kickTimer);
+      play.kickTimer = setTimeout(holdRecFrame, Math.round(T));
+      return;
+    }
+    play.frameK = k + 1;
+    var nextSlot = play.t0 + (k + 1) * T;
+    var delay = Math.max(0, nextSlot - performance.now() - REC_LEAD_MS);
+    clearTimeout(play.kickTimer);
+    play.kickTimer = setTimeout(kickRecFrame, delay);
+  }
+
   function endRecording() {
-    cancelAnimationFrame(play.raf);
-    play.raf = 0;
+    cancelAnimationFrame(play.raf); play.raf = 0;
+    clearTimeout(play.emitTimer); clearTimeout(play.kickTimer);
+    play.emitTimer = 0; play.kickTimer = 0;
+    play.pending = false;
+    clearTimeout(play.stopFallback);
     var rec = play.recorder;
     if (!rec) { finishRecordingFallback(); return; }
     if (rec.state !== 'inactive') {
-      setTimeout(function () { try { rec.stop(); } catch (e) { } }, 280);
+      setTimeout(function () { try { rec.stop(); } catch (e) { } }, 120);
+    } else {
+      finalizeRecording();
     }
   }
 
-  function finishRecordingFallback() {
-    document.body.classList.remove('recording'); $('recBadge').hidden = true;
-    play.active = false; play.rec = false; st.playing = false;
+  function cleanupAfterRecord() {
+    map.off('render', onRecRender);
+    document.body.classList.remove('recording');
+    $('recBadge').hidden = true;
+    play.recorder = null; play.stream = null; play.track = null;
+    play.active = false; play.rec = false; st.playing = false; play.pending = false;
+    play.overlayBase = null; play.exportCanvas = null; play.exportCtx = null;
+    play.hold = false; play.stopRequested = false;
+    clearTimeout(play.emitTimer); clearTimeout(play.kickTimer); clearTimeout(play.stopFallback);
+    restoreMapDpr();
     safePaint('mk-pulse', 'circle-stroke-opacity', 0);
     safeSetData('play', EMPTY_FC);
     refreshLayers(); updatePlayButtons();
+    if (st.course) {
+      var f = clamp(st.clipStartKm / (st.course.total / 1000), 0, 1);
+      st.p = f;
+      var s = sampleAt(st.course, f);
+      updateMarker(s);
+      if (st.hideUnreached) updateReachedGeometry();
+      updateHud(s); updateProfileDyn(s);
+    }
+    PF.draw(); syncPlayBar();
+  }
+
+  function finishRecordingFallback() {
+    cleanupAfterRecord();
   }
 
   function finalizeRecording() {
     var blob = new Blob(play.chunks, { type: (play.mime || 'video/webm').split(';')[0] });
-    document.body.classList.remove('recording');
-    $('recBadge').hidden = true;
-    play.recorder = null; play.stream = null;
-    play.active = false; play.rec = false; st.playing = false;
-    safePaint('mk-pulse', 'circle-stroke-opacity', 0);
-    safeSetData('play', EMPTY_FC);
-    refreshLayers(); updatePlayButtons();
-    PF.draw();
+    var stats = play.stats || null;
+    var recInfo = { width: play.exportSize ? play.exportSize[0] : 0, height: play.exportSize ? play.exportSize[1] : 0, fps: play.fps, frames: play.totalFrames, stats: stats, mime: play.mime, err: play.recErr || null, trackState: play.track ? play.track.readyState : null, chunks: play.chunks.length, blobBytes: blob.size };
+    play.chunks = [];
+    cleanupAfterRecord();
     var c = st.course;
     if (!blob.size) { toast('녹화 파일이 비어 있습니다 (브라우저 녹화 미지원 가능)', 'err'); return; }
     var url = URL.createObjectURL(blob);
@@ -1451,7 +1778,7 @@
     stEl.hidden = false;
     stEl.innerHTML = '저장 완료 · <a href="' + url + '" download="' + esc(name) + '">' + esc(name) + '</a> (' + (blob.size / 1048576).toFixed(1) + ' MB)';
     toast('영상 저장 완료 · ' + name);
-    window.__lastRecording = { name: name, size: blob.size, url: url };
+    window.__lastRecording = { name: name, size: blob.size, url: url, info: recInfo };
   }
 
   function clipFileName() {
@@ -1461,21 +1788,59 @@
     return 'heman-explore-' + id + '-' + fmt1(st.clipStartKm) + '-' + fmt1(st.clipEndKm) + 'km-' + st.dur + 's.' + ext;
   }
 
-  /* ---------- 녹화 합성(선택: HUD·고도바 포함) ---------- */
-  function drawExportComposite(elapsed) {
+  /* ---------- 녹화 합성 (v1.2: 정적 오버레이 1회 캐시 + 동적 부분만 매 프레임) ---------- */
+  function overlayScale() {
+    var ex = play.exportCanvas;
+    var W = ex.width, H = ex.height;
+    var mw = map.getContainer().clientWidth || W;
+    var scale = W / mw;
+    return { W: W, H: H, scale: scale, Wc: W / scale, Hc: H / scale };
+  }
+
+  function buildOverlayBase() {
+    var s = overlayScale();
+    var cv = document.createElement('canvas');
+    cv.width = s.W; cv.height = s.H;
+    var x = cv.getContext('2d');
+    x.setTransform(s.scale, 0, 0, s.scale, 0, 0);
+    drawOverlayStatic(x, s.Wc, s.Hc);
+    play.overlayBase = cv;
+  }
+
+  function drawRecComposite() {
     var ex = play.exportCanvas, ctx = play.exportCtx;
+    if (!ex || !ctx) return;
     var W = ex.width, H = ex.height;
     var gl = map.getCanvas();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
     ctx.drawImage(gl, 0, 0, W, H);
     if (!st.includeHud) return;
-    var mw = map.getContainer().clientWidth || W;
-    var scale = W / mw;
-    var Wc = W / scale, Hc = H / scale;
-    ctx.save();
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    drawOverlay(ctx, Wc, Hc);
-    ctx.restore();
+    var s = overlayScale();
+    if (play.overlayBase) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(play.overlayBase, 0, 0);
+    }
+    ctx.setTransform(s.scale, 0, 0, s.scale, 0, 0);
+    drawOverlayDynamic(ctx, s.Wc, s.Hc);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  function drawExportComposite() {
+    // 호환용 (단발 합성): 정적+동적 전부 그리기
+    var ex = play.exportCanvas, ctx = play.exportCtx;
+    if (!ex || !ctx) return;
+    var W = ex.width, H = ex.height;
+    var gl = map.getCanvas();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(gl, 0, 0, W, H);
+    if (!st.includeHud) return;
+    var s = overlayScale();
+    ctx.setTransform(s.scale, 0, 0, s.scale, 0, 0);
+    drawOverlayStatic(ctx, s.Wc, s.Hc);
+    drawOverlayDynamic(ctx, s.Wc, s.Hc);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
   function profileH() {
@@ -1484,22 +1849,41 @@
     return isFinite(n) ? n : 152;
   }
 
-  function drawOverlay(ctx, Wc, Hc) {
+  function drawOverlay(ctx, Wc, Hc) { drawOverlayStatic(ctx, Wc, Hc); drawOverlayDynamic(ctx, Wc, Hc); }
+
+  /** 정적: 하단 스크림 · 고도 프로파일(기본 곡선·눈금·웨이포인트) · 코스명 */
+  function drawOverlayStatic(ctx, Wc, Hc) {
     var c = st.course; if (!c) return;
     var ph = profileH();
-    // 하단 스크림
     var g = ctx.createLinearGradient(0, Hc - 230, 0, Hc);
     g.addColorStop(0, 'rgba(5,8,13,0)');
     g.addColorStop(0.45, 'rgba(5,8,13,0.5)');
     g.addColorStop(1, 'rgba(5,8,13,0.88)');
     ctx.fillStyle = g; ctx.fillRect(0, Hc - 230, Wc, 230);
-    // 프로파일
     var chartH = ph - 4;
     var gy = Hc - chartH;
     ctx.save();
     ctx.translate(0, gy);
     var pg = chartGeom(Wc, chartH);
     PF.paintStatic(ctx, Wc, chartH, pg);
+    ctx.restore();
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 8;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.font = '800 22px ' + FONT; ctx.fillStyle = '#ffffff';
+    ctx.fillText(c.name, 20, 18);
+    ctx.restore();
+  }
+
+  /** 동적: 프로파일 커서·선택 구간 · HUD 카드 · 구간 설명 */
+  function drawOverlayDynamic(ctx, Wc, Hc) {
+    var c = st.course; if (!c) return;
+    var ph = profileH();
+    var chartH = ph - 4;
+    var gy = Hc - chartH;
+    ctx.save();
+    ctx.translate(0, gy);
+    var pg = chartGeom(Wc, chartH);
     PF.paintDynamic(ctx, Wc, chartH, pg);
     ctx.restore();
 
@@ -1527,12 +1911,10 @@
       if (i > 0) { ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.moveTo(ix - 12, cy + 10); ctx.lineTo(ix - 12, cy + cardH - 10); ctx.stroke(); }
     }
 
-    // 상단 타이틀
+    // 구간 설명 (동적)
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 8;
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.font = '800 22px ' + FONT; ctx.fillStyle = '#ffffff';
-    ctx.fillText(c.name, 20, 18);
     ctx.font = '600 12.5px ' + FONT; ctx.fillStyle = 'rgba(255,236,205,0.92)';
     var totalKm = c.total / 1000;
     var sa = sampleAt(c, clamp(st.clipStartKm / totalKm, 0, 1)), sb = sampleAt(c, clamp(st.clipEndKm / totalKm, 0, 1));
@@ -1691,6 +2073,11 @@
       down = null;
       if (dx * dx + dy * dy > 64) return; // 8px 넘게 움직였으면 드래그/스크롤
       var target = e.target;
+      // 색상 팔레트: 바이탈 영역(칩·팔레트) 바깥 탭 → 닫힘
+      if (paletteOpen()) {
+        var pop = $('palettePop'), chip = $('lineColorBtn');
+        if (!(pop && pop.contains(target)) && !(chip && chip.contains(target))) openPalette(false);
+      }
       // Layers
       var lp = $('layersPanel');
       if (lp && !lp.classList.contains('collapsed') && !lp.contains(target)) collapseLayers();
@@ -2040,6 +2427,23 @@
     // 웨이포인트
     $('wpCheck').addEventListener('change', function () { st.showWps = this.checked; refreshLayers(); });
 
+    // v1.2: 트림 라인 굵기 슬라이더 · 색상 팔레트 팝오버 · 미도달 구간 숨김
+    $('lineWidthRange').addEventListener('input', function () { setLineWidth(parseFloat(this.value)); });
+    $('lineWidthRange').addEventListener('change', function () { setLineWidth(parseFloat(this.value)); });
+    $('lineColorBtn').addEventListener('click', function (e) {
+      e.stopPropagation();
+      openPalette(!paletteOpen());
+    });
+    $('palGrid').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button.sw') : null;
+      if (!b) return;
+      setLineColor(b.getAttribute('data-color'));
+      openPalette(false);
+    });
+    $('palCustom').addEventListener('input', function () { setLineColor(this.value); });
+    $('palCustom').addEventListener('change', function () { setLineColor(this.value); openPalette(false); });
+    $('hideUnreached').addEventListener('change', function () { setHideUnreached(this.checked); });
+
     // 구간 밖 트랙
     $('outsideSeg').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -2132,6 +2536,7 @@
    * 13. 부트
    * ============================================================ */
   function boot() {
+    loadSavedStyle();
     var src = (window.EXPLORE_DATA && window.EXPLORE_DATA.courses) || [];
     src.forEach(function (raw) {
       try { allCourses.push(buildCourse(raw)); } catch (e) { mapErrors.push('course ' + raw.id + ': ' + e.message); }
@@ -2143,6 +2548,8 @@
     initPlayBar();
     initClipGrip();
     initOutsideDismiss();
+    if ($('hideUnreached')) $('hideUnreached').checked = st.hideUnreached;
+    syncTrimUI();
     initMap();
     updatePlayButtons();
   }
@@ -2160,6 +2567,8 @@
     setViewMode: setViewMode, openClipSheet: openClipSheet, closeClipSheet: closeClipSheet,
     sampleAt: function (p) { return st.course ? sampleAt(st.course, p) : null; },
     courses: allCourses,
-    PF: PF
+    PF: PF,
+    setLineWidth: setLineWidth, setLineColor: setLineColor, setHideUnreached: setHideUnreached,
+    openPalette: openPalette, paletteOpen: paletteOpen, applyTrimStyle: applyTrimStyle
   };
 })();
