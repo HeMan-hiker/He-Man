@@ -1,6 +1,7 @@
 /* He-Man Explore · 3D 위성 트랙 탐색 — 다크 글래스 UI */
 :root{
   --profile-h: 152px;
+  --playbar-h: 54px;
   --glass: rgba(13, 17, 24, .74);
   --glass-strong: rgba(11, 14, 20, .88);
   --line: rgba(255, 255, 255, .10);
@@ -24,7 +25,7 @@ button{cursor:pointer;border:none;background:none;padding:0}
 #map{position:absolute;inset:0}
 .maplibregl-ctrl-attrib{font-size:10px;background:rgba(8,10,14,.55) !important;color:rgba(255,255,255,.62)}
 .maplibregl-ctrl-attrib a{color:rgba(255,255,255,.72)}
-.maplibregl-ctrl-bottom-right{right:6px;bottom:calc(var(--profile-h) + 4px)}
+.maplibregl-ctrl-bottom-right{right:6px;bottom:calc(var(--profile-h) + var(--playbar-h) + 4px)}
 
 .glass{
   background:var(--glass);
@@ -101,10 +102,12 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .lg-note{font-size:10px;color:var(--dim);margin-top:4px;line-height:1.35}
 
 /* ---------- Layers 패널 ---------- */
-#layersPanel{top:14px;right:14px;width:262px;max-height:calc(100vh - var(--profile-h) - 30px)}
+#layersPanel{top:14px;right:14px;width:262px;max-height:calc(100vh - var(--profile-h) - var(--playbar-h) - 30px)}
 
 /* ---------- Clip 패널 ---------- */
-#clipPanel{left:14px;top:188px;width:304px;max-height:calc(100vh - 188px - var(--profile-h) - 22px)}
+#clipPanel{left:14px;top:188px;width:304px;max-height:calc(100vh - 188px - var(--profile-h) - var(--playbar-h) - 22px)}
+.sheet-grip{display:none}
+.sheet-close{display:none}
 .clip .panel-body{padding-bottom:14px}
 .clip .sec-label{margin-top:6px;margin-bottom:4px}
 .clip .panel-head{padding:7px 12px}
@@ -170,7 +173,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .hint b{color:#e6d2ae;font-weight:600}
 
 /* ---------- HUD ---------- */
-.hud{position:fixed;z-index:26;left:332px;bottom:calc(var(--profile-h) + 12px);display:flex;gap:0;border-radius:12px;padding:8px 4px}
+.hud{position:fixed;z-index:26;left:332px;bottom:calc(var(--profile-h) + var(--playbar-h) + 12px);display:flex;gap:0;border-radius:12px;padding:8px 4px}
 .hud-item{display:flex;flex-direction:column;align-items:flex-start;padding:0 13px;min-width:82px;border-right:1px solid var(--line)}
 .hud-item:last-child{border-right:none}
 .hud-item .k{font-size:9.5px;letter-spacing:.1em;color:var(--dim);font-weight:700}
@@ -181,6 +184,32 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 #hGrade.up{color:#ff7a4d}
 #hGrade.down{color:#5bc4ff}
 #hGrade.flat{color:#9be27a}
+
+/* ---------- 상시 재생 바 (지도 아래 · 고도 프로파일 위) ---------- */
+.playbar{position:fixed;z-index:29;left:0;right:0;bottom:var(--profile-h);height:var(--playbar-h);border-radius:0;border-left:none;border-right:none;border-bottom:none;background:rgba(9,12,18,.86);display:flex;align-items:center;gap:10px;padding:0 12px}
+.pb-play{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ffaf3d,#ff8600);color:#1a1206;box-shadow:0 3px 12px rgba(255,140,0,.4);transition:filter .15s,transform .1s}
+.pb-play:hover{filter:brightness(1.08)}
+.pb-play:active{transform:scale(.96)}
+.pb-play .ico-stop{display:none}
+.pb-play.playing{background:rgba(255,255,255,.12);border:1px solid var(--line-strong);color:#ffd9a8;box-shadow:none}
+.pb-play.playing .ico-play{display:none}
+.pb-play.playing .ico-stop{display:block}
+.pb-play:disabled{opacity:.4;cursor:default}
+.pb-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.pb-top{display:flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums;line-height:1}
+.pb-range{font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap}
+.pb-range b{font-weight:800}
+.pb-range i{font-style:normal;font-weight:600;color:var(--muted);margin:0 3px}
+.pb-now{margin-left:auto;font-size:10.5px;color:#ffd7a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-track{position:relative;height:18px;cursor:pointer;touch-action:none;user-select:none;outline:none}
+.pb-rail{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:rgba(255,255,255,.16)}
+.pb-fill{position:absolute;left:0;top:7px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent-2),var(--accent-deep));width:0%}
+.pb-thumb{position:absolute;top:2px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;border:2.5px solid var(--accent);box-shadow:0 1px 5px rgba(0,0,0,.5);left:0}
+.pb-track.drag .pb-thumb{box-shadow:0 0 0 5px rgba(255,154,31,.25)}
+.pb-track:focus-visible .pb-thumb{box-shadow:0 0 0 4px rgba(255,154,31,.45)}
+.pb-clipbtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid var(--line-strong);font-size:11.5px;font-weight:700;color:#dfe7f1;white-space:nowrap;transition:background .15s}
+.pb-clipbtn:hover{background:rgba(255,154,31,.2);border-color:rgba(255,154,31,.55);color:#ffd9a0}
+.pb-clipbtn.on{background:rgba(255,154,31,.24);border-color:rgba(255,154,31,.65);color:#ffd28c}
 
 /* ---------- 고도 프로파일 ---------- */
 .profile-panel{position:fixed;z-index:27;left:0;right:0;bottom:0;height:var(--profile-h);border-radius:0;border-left:none;border-right:none;border-bottom:none;background:rgba(10,13,19,.78);display:flex;flex-direction:column}
@@ -206,7 +235,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .rec-live i{width:8px;height:8px;border-radius:50%;background:#ff4b4b;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.15}}
 .rec-badge button{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.12);font-size:11px;font-weight:700;color:#fff}
-body.recording .coursebar,body.recording .ctl,body.recording .panel,body.recording .hud,body.recording .profile-panel{opacity:.0;pointer-events:none;transition:opacity .25s}
+body.recording .coursebar,body.recording .ctl,body.recording .panel,body.recording .hud,body.recording .profile-panel,body.recording .playbar{opacity:.0;pointer-events:none;transition:opacity .25s}
 body.recording #recBadge{display:flex}
 
 /* ---------- 스크럽/플레이 마커(지도 심볼용 아님, DOM 아님) ---------- */
@@ -232,15 +261,23 @@ body.recording #recBadge{display:flex}
   .cb-stats{font-size:10.5px;gap:4px}
   .ctl{left:10px;top:66px}
   .ctl button{width:36px;height:36px;font-size:19px}
-  #layersPanel{top:66px;right:10px;width:218px;max-height:calc(100vh - 66px - var(--profile-h) - 16px)}
+  #layersPanel{top:66px;right:10px;width:218px;max-height:calc(100vh - 66px - var(--profile-h) - var(--playbar-h) - 16px)}
   #layersPanel.collapsed{width:auto}
-  #clipPanel{left:8px;right:8px;top:80px;bottom:calc(var(--profile-h) + 8px);width:auto;max-height:none;display:none;z-index:36;background:rgba(11,14,20,.93)}
-  #clipPanel.open{display:flex}
-  #clipPanel .panel-head{display:flex;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}
-  #clipPanel.open .panel-head .chev{transform:rotate(180deg)}
-  #clipPanel .panel-body{padding-top:4px}
+  #clipPanel{left:8px;right:8px;top:auto;bottom:calc(var(--profile-h) + var(--playbar-h) + 8px);width:auto;max-height:58vh;display:none;z-index:36;background:rgba(11,14,20,.95);border-radius:18px}
+  #clipPanel.open{display:flex;animation:sheetIn .2s ease}
+  @keyframes sheetIn{from{opacity:.4;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .sheet-grip{display:flex;justify-content:center;padding:8px 0 0;flex:none;touch-action:none;cursor:grab}
+  .sheet-grip span{display:block;width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.36)}
+  .sheet-close{display:grid;place-items:center;position:absolute;top:14px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid var(--line-strong);color:#eef3f9;z-index:2}
+  .sheet-close:active{background:rgba(255,154,31,.3)}
+  #clipPanel .panel-head{display:flex;padding:4px 52px 10px 14px;border-bottom:1px solid var(--line);flex:none;font-size:13.5px;align-items:center}
+  #clipPanel .panel-head .chev{display:none}
+  #clipPanel .panel-body{flex:1 1 auto;min-height:0;padding-top:4px}
   .clip .hint{display:block}
-  .hud{left:8px;right:8px;bottom:calc(var(--profile-h) + 8px);padding:6px 2px;gap:0}
+  .hud{left:8px;right:8px;bottom:calc(var(--profile-h) + var(--playbar-h) + 8px);padding:6px 2px;gap:0}
+  .playbar{padding:0 8px;gap:8px}
+  .pb-clipbtn{padding:0 9px;font-size:11px}
+  .pb-range{font-size:12px}
   .hud-item{padding:0 8px;min-width:0;flex:1}
   .hud-item .v b{font-size:14px}
   .hud-item .k{font-size:8.5px;letter-spacing:.05em}
@@ -257,7 +294,7 @@ body.recording #recBadge{display:flex}
 
 /* 넓은 데스크톱: 구간 패널을 컨트롤 옆 상단으로 올려 스크롤 없이 전체 표시 */
 @media (min-width:1161px){
-  #clipPanel{left:64px;top:14px;max-height:calc(100vh - 14px - var(--profile-h) - 84px)}
+  #clipPanel{left:64px;top:14px;max-height:calc(100vh - 14px - var(--profile-h) - var(--playbar-h) - 84px)}
   .hud{left:64px}
   .coursebar{max-width:min(720px, calc(100vw - 770px));min-width:320px}
 }

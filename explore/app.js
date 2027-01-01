@@ -271,11 +271,12 @@
    * ============================================================ */
   var st = {
     course: null, p: 0,
-    style: 'base', basemap: 'sat', exag: 1.5, showWps: true, follow: false,
+    style: 'base', basemap: 'sat', exag: 2.2, showWps: true, follow: false, view3d: true,
     clipStartKm: 0, clipEndKm: 0, clipI0: 0, clipI1: 0,
     outside: 'dim', dur: 15, loop: false, includeHud: true,
     playing: false
   };
+  var PITCH_3D = 60;
   var play = {
     active: false, rec: false, startFrac: 0, endFrac: 0, t0: 0, durMs: 0, raf: 0, lastGeom: 0,
     exportCanvas: null, exportCtx: null, recorder: null, stream: null, chunks: [], mime: ''
@@ -289,7 +290,8 @@
    * ============================================================ */
   var ESRI_IMAGERY = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   var ESRI_TOPO = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
-  var TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{y}/{x}.png';
+  // AWS Terrain Tiles(terrarium)는 XYZ 순서 {z}/{x}/{y} — Esri의 {z}/{y}/{x}와 다름 (잘못 쓰면 남반구 바다 타일을 받아 지형이 평평해짐)
+  var TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
   function initMap() {
     var style = {
@@ -321,7 +323,7 @@
     map = new maplibregl.Map({
       container: 'map',
       style: style,
-      center: [129.0, 35.6], zoom: 9.6, pitch: 58, bearing: -16,
+      center: [129.0, 35.6], zoom: 9.6, pitch: PITCH_3D, bearing: -16,
       maxPitch: 85, minZoom: 2, maxZoom: 19,
       antialias: true, preserveDrawingBuffer: true,
       attributionControl: { compact: true }
@@ -332,6 +334,7 @@
     });
     map.on('load', onMapLoad);
     map.on('rotate', updateCompass);
+    map.on('pitch', syncViewSeg);
     map.on('zoom', updateWpZoom);
     map.on('webglcontextlost', function () { st.glLost = true; });
     map.on('webglcontextrestored', function () {
@@ -376,11 +379,11 @@
     map.addLayer({
       id: 'hillshade', type: 'hillshade', source: 'demh',
       paint: {
-        'hillshade-exaggeration': 0.22,
+        'hillshade-exaggeration': hillshadeExag(),
         'hillshade-illumination-direction': 315,
-        'hillshade-shadow-color': 'rgba(0,0,0,0.55)',
-        'hillshade-highlight-color': 'rgba(255,255,255,0.18)',
-        'hillshade-accent-color': 'rgba(0,0,0,0.18)'
+        'hillshade-shadow-color': 'rgba(0,0,0,0.78)',
+        'hillshade-highlight-color': 'rgba(255,255,255,0.34)',
+        'hillshade-accent-color': 'rgba(0,0,0,0.30)'
       }
     });
 
@@ -540,12 +543,32 @@
     WP_LAYERS.forEach(function (id) { vis(id, st.showWps); });
   }
 
+  function hillshadeExag() {
+    // 지형 과장이 커질수록 음영 대비도 함께 강해지게 (1.0x → 0.46, 2.2x → 0.65, 4.0x → 0.94)
+    return clamp(0.30 + 0.16 * st.exag, 0.3, 1.0);
+  }
   function applyTerrain() {
     if (!mapReady) return;
     try {
       map.setTerrain({ source: 'dem', exaggeration: st.exag });
-      if (map.getLayer('hillshade')) map.setPaintProperty('hillshade', 'hillshade-exaggeration', 0.14 + 0.06 * st.exag);
+      if (map.getLayer('hillshade')) map.setPaintProperty('hillshade', 'hillshade-exaggeration', hillshadeExag());
     } catch (e) { mapErrors.push('terrain: ' + e.message); }
+  }
+
+  /* ---------- 2D / 3D 시점 토글 ---------- */
+  function syncViewSeg() {
+    var el = $('viewSeg');
+    if (!el) return;
+    var p = (mapReady && map) ? map.getPitch() : PITCH_3D;
+    var mode = p > 12 ? '3d' : '2d';
+    Array.prototype.forEach.call(el.children, function (b) {
+      b.classList.toggle('on', b.getAttribute('data-view') === mode);
+    });
+  }
+  function setViewMode(mode, dur) {
+    st.view3d = mode !== '2d';
+    if (mapReady) map.easeTo({ pitch: st.view3d ? PITCH_3D : 0, duration: dur == null ? 650 : dur });
+    syncViewSeg();
   }
 
   function updateCompass() {
@@ -952,6 +975,7 @@
     updateHud(s);
     updateProfileDyn(s);
     PF.draw();
+    syncPlayBar();
     if (!fromPlay && !play.active) requestFollow([s.lon, s.lat]);
   }
 
@@ -1024,18 +1048,19 @@
     var c = st.course;
     if (!mapReady || !c) return;
     var narrow = window.innerWidth <= 980;
+    var pitch = st.view3d ? PITCH_3D : 0;
     var pad;
-    if (narrow) pad = { top: 80, bottom: 140, left: 22, right: 22 };
-    else pad = { top: 96, bottom: 190, left: 60, right: 60 };
+    if (narrow) pad = { top: 84, bottom: 200, left: 22, right: 22 };
+    else pad = { top: 96, bottom: 240, left: 60, right: 60 };
     try {
       if (!map.style || st.glLost) return;
       // 3D 기울기(pitch)로 세로가 눌리는 만큼 살짝 당겨 코스가 크게 보이도록
       var cam = map.cameraForBounds([[c.bounds[0], c.bounds[1]], [c.bounds[2], c.bounds[3]]], { padding: pad, bearing: -16 });
       if (cam && isFinite(cam.zoom)) {
-        var target = { center: cam.center, zoom: Math.min(15.2, cam.zoom + 0.5), pitch: 58, bearing: -16, duration: dur || 0 };
+        var target = { center: cam.center, zoom: Math.min(15.2, cam.zoom + (pitch ? 0.5 : 0.1)), pitch: pitch, bearing: -16, duration: dur || 0 };
         if (dur) map.easeTo(target); else map.jumpTo(target);
       } else {
-        map.fitBounds([[c.bounds[0], c.bounds[1]], [c.bounds[2], c.bounds[3]]], { padding: pad, pitch: 58, bearing: -16, duration: dur || 0, maxZoom: 15.2 });
+        map.fitBounds([[c.bounds[0], c.bounds[1]], [c.bounds[2], c.bounds[3]]], { padding: pad, pitch: pitch, bearing: -16, duration: dur || 0, maxZoom: 15.2 });
       }
     } catch (e) { }
   }
@@ -1127,6 +1152,8 @@
       }
       el.classList.toggle('on', on);
     });
+
+    syncPlayBar();
   }
 
   function setClip(s, e, o) {
@@ -1229,6 +1256,7 @@
     $('btnPlay').disabled = playing;
     $('btnStop').disabled = !playing || play.rec;
     $('btnRecord').disabled = playing;
+    syncPlayBar();
   }
 
   function updatePlayGeometry(s) {
@@ -1269,6 +1297,8 @@
     updatePlayButtons();
     applyPlayProgress(a, true);
     if (play.rec) drawExportComposite(0);
+    // 모바일: 재생/녹화를 시작하면 구간 설정 시트를 접어 지도를 바로 보이게
+    if (window.innerWidth <= 980) closeClipSheet();
     play.raf = requestAnimationFrame(playFrame);
   }
 
@@ -1311,6 +1341,7 @@
     updateHud(s);
     updateProfileDyn(s);
     PF.draw();
+    syncPlayBar();
     var now = performance.now();
     if (force || now - play.lastGeom >= 30) {
       play.lastGeom = now;
@@ -1508,6 +1539,169 @@
     var line2 = fmt1(st.clipStartKm) + ' → ' + fmt1(st.clipEndKm) + ' km · ' + fmtElapsed(sb.time - sa.time) + ' · ' + fmt1(st.p * totalKm - st.clipStartKm) + ' km 지점';
     ctx.fillText(line2, 21, 46);
     ctx.restore();
+  }
+
+  /* ============================================================
+   * 10b. 상시 재생 바 · 구간 설정 시트 · 바깥 탭 자동 닫기
+   * ============================================================ */
+  function sheetIsOpen() {
+    var cp = $('clipPanel');
+    if (window.innerWidth <= 980) return cp.classList.contains('open');
+    return !cp.classList.contains('collapsed');
+  }
+  function openClipSheet() {
+    var cp = $('clipPanel');
+    if (window.innerWidth <= 980) {
+      cp.classList.add('open');
+      $('clipToggle').setAttribute('aria-expanded', 'true');
+      collapseLayers();
+    } else {
+      cp.classList.remove('collapsed');
+      $('clipToggle').setAttribute('aria-expanded', 'true');
+    }
+    syncPlayBar();
+  }
+  function closeClipSheet() {
+    var cp = $('clipPanel');
+    if (window.innerWidth <= 980) {
+      cp.classList.remove('open');
+      cp.style.transform = '';
+      $('clipToggle').setAttribute('aria-expanded', 'false');
+    } else {
+      cp.classList.add('collapsed');
+      $('clipToggle').setAttribute('aria-expanded', 'false');
+    }
+    syncPlayBar();
+  }
+  function toggleClipSheet() {
+    if (sheetIsOpen()) closeClipSheet(); else openClipSheet();
+  }
+  function collapseLayers() {
+    $('layersPanel').classList.add('collapsed');
+    $('layersToggle').setAttribute('aria-expanded', 'false');
+  }
+
+  function syncPlayBar() {
+    var btn = $('pbPlay');
+    if (!btn) return;
+    var c = st.course;
+    if (!c) { btn.disabled = true; return; }
+    btn.disabled = false;
+    var totalKm = c.total / 1000;
+    var a = st.clipStartKm, b = st.clipEndKm;
+    $('pbStart').textContent = fmt1(a);
+    $('pbEnd').textContent = fmt1(b);
+    $('pbNow').textContent = '현재 ' + fmt1(st.p * totalKm) + ' km';
+    var fa = clamp(a / totalKm, 0, 1), fb = clamp(b / totalKm, 0, 1);
+    var prog = fb > fa ? clamp((st.p - fa) / (fb - fa), 0, 1) : 0;
+    $('pbFill').style.width = (prog * 100).toFixed(2) + '%';
+    $('pbThumb').style.left = (prog * 100).toFixed(2) + '%';
+    btn.classList.toggle('playing', play.active);
+    btn.setAttribute('aria-label', play.active ? '정지' : '구간 재생');
+    $('pbClipBtn').classList.toggle('on', sheetIsOpen());
+    var track = $('pbTrack');
+    track.setAttribute('aria-valuemin', fmt1(a));
+    track.setAttribute('aria-valuemax', fmt1(b));
+    track.setAttribute('aria-valuenow', fmt1(clamp(st.p * totalKm, a, b)));
+  }
+
+  function initPlayBar() {
+    var track = $('pbTrack');
+    var dragging = false;
+    function scrubTo(clientX) {
+      var c = st.course;
+      if (!c) return;
+      var r = track.getBoundingClientRect();
+      var f = clamp((clientX - r.left) / Math.max(1, r.width), 0, 1);
+      var totalKm = c.total / 1000;
+      var fa = clamp(st.clipStartKm / totalKm, 0, 1), fb = clamp(st.clipEndKm / totalKm, 0, 1);
+      if (play.active) stopPlayback(false);
+      setScrub(fa + (fb - fa) * f);
+    }
+    track.addEventListener('pointerdown', function (e) {
+      if (!st.course) return;
+      e.preventDefault();
+      dragging = true;
+      track.classList.add('drag');
+      try { track.setPointerCapture(e.pointerId); } catch (err) { }
+      scrubTo(e.clientX);
+    });
+    track.addEventListener('pointermove', function (e) { if (dragging) scrubTo(e.clientX); });
+    var up = function (e) {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove('drag');
+      try { track.releasePointerCapture(e.pointerId); } catch (err) { }
+    };
+    track.addEventListener('pointerup', up);
+    track.addEventListener('pointercancel', up);
+    track.addEventListener('keydown', function (e) {
+      if (!st.course) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var totalKm = st.course.total / 1000;
+      var span = Math.max(0.002, (clamp(st.clipEndKm / totalKm, 0, 1) - clamp(st.clipStartKm / totalKm, 0, 1)) * 0.02);
+      if (play.active) stopPlayback(false);
+      setScrub(st.p + (e.key === 'ArrowRight' ? span : -span));
+    });
+    $('pbPlay').addEventListener('click', function () {
+      if (!st.course) return;
+      if (play.active) stopPlayback(true); else startPlayback(false);
+    });
+    $('pbClipBtn').addEventListener('click', function () { toggleClipSheet(); });
+  }
+
+  /** 모바일 시트: 상단 그립을 아래로 끌어서 닫기 */
+  function initClipGrip() {
+    var grip = $('clipGrip'), panel = $('clipPanel');
+    if (!grip) return;
+    var sy = 0, dy = 0, dragging = false, pid = null;
+    grip.addEventListener('pointerdown', function (e) {
+      if (window.innerWidth > 980) return;
+      dragging = true; sy = e.clientY; dy = 0; pid = e.pointerId;
+      try { grip.setPointerCapture(pid); } catch (err) { }
+      panel.style.transition = 'none';
+    });
+    grip.addEventListener('pointermove', function (e) {
+      if (!dragging || e.pointerId !== pid) return;
+      dy = Math.max(0, e.clientY - sy);
+      panel.style.transform = 'translateY(' + dy + 'px)';
+    });
+    var end = function (e) {
+      if (!dragging) return;
+      dragging = false;
+      try { grip.releasePointerCapture(pid); } catch (err) { }
+      panel.style.transition = '';
+      panel.style.transform = '';
+      if (dy > 70) closeClipSheet();
+    };
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+  }
+
+  /** 패널 바깥 탭(짧은 탭/클릭) → Layers · 구간 설정 시트 자동 닫기 (드래그·스크롭은 방해하지 않음) */
+  function initOutsideDismiss() {
+    var down = null;
+    document.addEventListener('pointerdown', function (e) {
+      down = { x: e.clientX, y: e.clientY, t: Date.now() };
+    }, true);
+    document.addEventListener('pointerup', function (e) {
+      if (!down) return;
+      var dx = e.clientX - down.x, dy = e.clientY - down.y;
+      down = null;
+      if (dx * dx + dy * dy > 64) return; // 8px 넘게 움직였으면 드래그/스크롤
+      var target = e.target;
+      // Layers
+      var lp = $('layersPanel');
+      if (lp && !lp.classList.contains('collapsed') && !lp.contains(target)) collapseLayers();
+      // 구간 설정 시트 (모바일)
+      var cp = $('clipPanel');
+      if (window.innerWidth <= 980 && cp.classList.contains('open') && !cp.contains(target)) {
+        var keep = ['playBar', 'profilePanel', 'coursebar', 'controls', 'recBadge', 'toast'];
+        var blocked = keep.some(function (id) { var el = $(id); return el && el.contains(target); });
+        if (!blocked) closeClipSheet();
+      }
+    }, true);
   }
 
   /* ============================================================
@@ -1799,27 +1993,19 @@
     $('btnFit').addEventListener('click', function () { fitCourse(900); });
     $('btnNorth').addEventListener('click', function () { map.easeTo({ bearing: 0, duration: 550 }); });
 
-    // Layers 패널 접기
-    function bindCollapse(headId, panelId) {
-      $(headId).addEventListener('click', function () {
-        var p = $(panelId);
-        var collapsed = p.classList.toggle('collapsed');
-        $(headId).setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-      });
-    }
-    bindCollapse('layersToggle', 'layersPanel');
-    $('clipToggle').addEventListener('click', function () {
-      if (window.innerWidth <= 980) { $('clipPanel').classList.remove('open'); return; }
-      var p = $('clipPanel');
-      var collapsed = p.classList.toggle('collapsed');
-      this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    // Layers 패널 접기/펼치기 (바깥 탭으로도 자동 닫힘)
+    $('layersToggle').addEventListener('click', function () {
+      var p = $('layersPanel');
+      var opening = p.classList.contains('collapsed');
+      p.classList.toggle('collapsed');
+      this.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      // 모바일: Layers를 펼치면 구간 설정 시트는 접어 겹침 방지
+      if (opening && window.innerWidth <= 980 && $('clipPanel').classList.contains('open')) closeClipSheet();
     });
-    // 모바일에서 구간 영상 버튼 → 시트 열기
-    $('btnClipMobile').addEventListener('click', function () {
-      var p = $('clipPanel');
-      p.classList.toggle('open');
-      if (p.classList.contains('open')) $('layersPanel').classList.add('collapsed');
-    });
+    $('clipToggle').addEventListener('click', function () { toggleClipSheet(); });
+    $('clipClose').addEventListener('click', function (e) { e.stopPropagation(); closeClipSheet(); });
+    // 모바일에서 구간 영상 버튼 → 시트 열기/닫기
+    $('btnClipMobile').addEventListener('click', function () { toggleClipSheet(); });
 
     // 트랙 스타일
     $('styleSeg').addEventListener('click', function (e) {
@@ -1845,6 +2031,11 @@
       st.exag = parseFloat(this.value);
       $('exagVal').textContent = st.exag.toFixed(1) + 'x';
       applyTerrain();
+    });
+    // 2D / 3D 시점 토글
+    $('viewSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      setViewMode(b.getAttribute('data-view'));
     });
     // 웨이포인트
     $('wpCheck').addEventListener('change', function () { st.showWps = this.checked; refreshLayers(); });
@@ -1930,7 +2121,7 @@
       updateClipUI();
     });
 
-    // 모바일 기본 상태: 패널 접힘
+    // 모바일 기본 상태: Layers 접힘
     if (window.innerWidth <= 980) {
       $('layersPanel').classList.add('collapsed');
       $('layersToggle').setAttribute('aria-expanded', 'false');
@@ -1949,6 +2140,9 @@
     PF.init();
     initUI();
     initDual();
+    initPlayBar();
+    initClipGrip();
+    initOutsideDismiss();
     initMap();
     updatePlayButtons();
   }
@@ -1963,6 +2157,7 @@
     get mapReady() { return mapReady; },
     selectCourse: selectCourse, setClip: setClip, setScrub: setScrub,
     startPlayback: startPlayback, stopPlayback: stopPlayback,
+    setViewMode: setViewMode, openClipSheet: openClipSheet, closeClipSheet: closeClipSheet,
     sampleAt: function (p) { return st.course ? sampleAt(st.course, p) : null; },
     courses: allCourses,
     PF: PF
