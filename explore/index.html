@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>He-Man Explore · 3D 위성 트랙 탐색</title>
+<meta name="description" content="히맨의 러닝·트레일 코스를 3D 실사 위성 지형 위에서 탐색하고, 원하는 구간을 고정 카메라 영상으로 저장합니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff9a1f'/%3E%3Cpath d='M6 20 L12 11 L17 17 L21 12 L26 20' fill='none' stroke='%23121418' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map" aria-label="3D 위성 지도"></div>
+
+<!-- 로딩 -->
+<div id="loading" class="loading"><div class="spinner"></div><span id="loadingText">실사 위성 · 3D 지형 불러오는 중…</span></div>
+
+<!-- 좌상단 지도 컨트롤 -->
+<div class="ctl glass" id="controls" role="group" aria-label="지도 조작">
+  <button id="btnZoomIn" title="확대" aria-label="확대">+</button>
+  <button id="btnZoomOut" title="축소" aria-label="축소">−</button>
+  <button id="btnFit" title="전체 보기 (코스 전체 맞춤)" aria-label="전체 보기">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+  </button>
+  <button id="btnNorth" title="나침반 · 북쪽 정렬" aria-label="나침반 북쪽 정렬">
+    <svg viewBox="0 0 24 24" width="22" height="22"><g id="compassNeedle"><path d="M12 3 L15 12 L12 10.4 L9 12 Z" fill="#ff5a36"/><path d="M12 21 L15 12 L12 13.6 L9 12 Z" fill="#dfe6ee" opacity=".85"/></g></svg>
+  </button>
+</div>
+
+<!-- 상단 코스 바 -->
+<header class="coursebar glass" id="coursebar">
+  <div class="cb-row">
+    <span class="cb-brand" aria-hidden="true">HE-MAN <b>EXPLORE</b></span>
+    <select id="courseSelect" aria-label="코스 선택"></select>
+    <button id="btnUpload" class="btn-ghost" title="내 GPX / FIT 파일 열기 (드래그 앤 드롭 가능)">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+      <span>GPX / FIT</span>
+    </button>
+    <button id="btnClipMobile" class="btn-ghost only-narrow" title="구간 영상 제작">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <span>구간 영상</span>
+    </button>
+    <input type="file" id="fileInput" accept=".gpx,.fit,.xml,application/gpx+xml" hidden>
+  </div>
+  <div class="cb-stats" id="courseStats"></div>
+</header>
+
+<!-- 우상단 Layers -->
+<aside class="panel glass" id="layersPanel">
+  <button class="panel-head" id="layersToggle" aria-expanded="true">
+    <span class="ph-title">Layers</span><span class="chev" aria-hidden="true">▾</span>
+  </button>
+  <div class="panel-body" id="layersBody">
+    <div class="sec-label">트랙 스타일</div>
+    <div class="seg" id="styleSeg" role="group" aria-label="트랙 스타일">
+      <button data-style="base" class="on">기본</button>
+      <button data-style="grade">Grade %</button>
+      <button data-style="vel">Velocity</button>
+    </div>
+    <div class="legend" id="legendGrade" hidden>
+      <div class="lg-bar lg-grade"></div>
+      <div class="lg-ticks"><span>+20%</span><span>+10%</span><span>0</span><span>−10%</span><span>−20%</span></div>
+      <div class="lg-note">오르막 빨강·주황 · 평지 초록 · 내리막 파랑</div>
+    </div>
+    <div class="legend" id="legendVel" hidden>
+      <div class="lg-bar lg-vel"></div>
+      <div class="lg-ticks"><span>느림</span><span>보통</span><span>빠름</span></div>
+      <div class="lg-note" id="velNote">구간 속도(페이스) 기준 · 빠를수록 초록, 느릴수록 보라·파랑</div>
+    </div>
+
+    <div class="sec-label">베이스맵</div>
+    <div class="seg" id="baseSeg" role="group" aria-label="베이스맵">
+      <button data-base="sat" class="on">실사 위성</button>
+      <button data-base="topo">지형지도</button>
+    </div>
+
+    <div class="sec-label row"><span>지형 과장</span><b id="exagVal">1.5x</b></div>
+    <input type="range" id="exagRange" min="1" max="3" step="0.1" value="1.5" aria-label="지형 과장">
+
+    <label class="check"><input type="checkbox" id="wpCheck" checked><span>CP · 정상 핀 표시</span></label>
+  </div>
+</aside>
+
+<!-- 좌측 구간 영상 제작 패널 -->
+<aside class="panel glass clip" id="clipPanel">
+  <button class="panel-head" id="clipToggle" aria-expanded="true">
+    <span class="ph-title">구간 영상 제작</span><span class="tag">CLIP</span><span class="chev" aria-hidden="true">▾</span>
+  </button>
+  <div class="panel-body" id="clipBody">
+    <div class="clip-summary">
+      <div class="cs-range"><span id="clipRangeText">0.0 → 0.0 km</span></div>
+      <div class="cs-meta" id="clipMeta"></div>
+    </div>
+
+    <div class="dual" id="dual" aria-label="구간 거리 슬라이더">
+      <div class="dual-track"><div class="dual-fill" id="dualFill"></div></div>
+      <div class="dual-thumb" id="thumbA" role="slider" tabindex="0" aria-label="시작 거리"><span class="bub" id="bubA">0.0 km</span></div>
+      <div class="dual-thumb" id="thumbB" role="slider" tabindex="0" aria-label="끝 거리"><span class="bub" id="bubB">0.0 km</span></div>
+    </div>
+    <div class="km-row"><span>0 km</span><span id="dualTotal">0 km</span></div>
+
+    <div class="num-row">
+      <label>시작 <input type="number" id="clipStartNum" step="0.1" min="0" inputmode="decimal"> km</label>
+      <label>끝 <input type="number" id="clipEndNum" step="0.1" min="0" inputmode="decimal"> km</label>
+    </div>
+
+    <div class="sec-label">구간 밖 트랙</div>
+    <div class="seg small" id="outsideSeg" role="group" aria-label="구간 밖 트랙 표시">
+      <button data-out="show">선명</button>
+      <button data-out="dim" class="on">흐림</button>
+      <button data-out="hide">숨김</button>
+    </div>
+
+    <div class="sec-label">재생 · 고정 카메라</div>
+    <div class="play-row">
+      <button id="btnPlay" class="btn-play"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 구간 재생</button>
+      <button id="btnStop" class="btn-stop" disabled><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg> 정지</button>
+    </div>
+    <div class="seg small" id="durSeg" role="group" aria-label="재생 시간">
+      <button data-dur="5">5초</button>
+      <button data-dur="10">10초</button>
+      <button data-dur="15" class="on">15초</button>
+      <button data-dur="20">20초</button>
+      <button data-dur="30">30초</button>
+    </div>
+    <label class="check"><input type="checkbox" id="loopCheck"><span>미리보기 반복</span></label>
+
+    <div class="sec-label">영상 저장 · WebM</div>
+    <div class="rec-row">
+      <button id="btnRecord" class="btn-rec"><span class="rec-dot"></span> 영상 녹화 저장</button>
+      <label class="check inline"><input type="checkbox" id="hudCheck" checked><span>HUD·고도바 포함</span></label>
+    </div>
+    <div class="rec-status" id="recStatus" hidden></div>
+
+    <div class="sec-label">CP 빠른 선택</div>
+    <div class="cp-row">
+      <label>시작 CP<select id="clipStartCp"></select></label>
+      <label>끝 CP<select id="clipEndCp"></select></label>
+    </div>
+    <div class="chips" id="presetChips"></div>
+    <div class="hint">지도를 <b>원하는 각도</b>로 맞춘 뒤 재생 — 카메라는 고정, <b>트림 라인과 마커만</b> 이동합니다.</div>
+  </div>
+</aside>
+
+<!-- 좌하단 HUD -->
+<div id="hud" class="hud glass" aria-live="off">
+  <div class="hud-item"><span class="k">거리</span><span class="v"><b id="hDist">0.0</b><i>km</i></span></div>
+  <div class="hud-item"><span class="k">고도</span><span class="v"><b id="hEle">0</b><i>m</i></span></div>
+  <div class="hud-item"><span class="k">시간</span><span class="v"><b id="hTime">0:00:00</b></span><span class="sub" id="hClock"></span></div>
+  <div class="hud-item"><span class="k">경사도</span><span class="v"><b id="hGrade">0.0</b><i>%</i></span></div>
+  <div class="hud-item"><span class="k">페이스</span><span class="v"><b id="hPace">–</b></span><span class="sub" id="hSpeed"></span></div>
+</div>
+
+<!-- 하단 고도 프로파일 -->
+<footer class="profile-panel glass" id="profilePanel">
+  <div class="profile-head">
+    <span class="ph-title">고도 프로파일</span>
+    <span class="ph-dyn" id="profileDyn"></span>
+    <div class="ph-actions">
+      <button id="btnFollow" class="chip-toggle" aria-pressed="false" title="스크럽할 때 카메라가 해당 지점을 따라갑니다">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        따라가기
+      </button>
+    </div>
+  </div>
+  <canvas id="profile"></canvas>
+</footer>
+
+<!-- 드래그 앤 드롭 오버레이 -->
+<div id="dropOverlay" class="drop-overlay" hidden>
+  <div class="drop-box">
+    <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+    <div><b>GPX / FIT 파일</b>을 여기에 놓으세요</div>
+    <span>브라우저 안에서만 읽습니다 · 서버 업로드 없음</span>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<!-- 녹화 중 상단 배지 -->
+<div id="recBadge" class="rec-badge" hidden>
+  <span class="rec-live"><i></i>REC</span>
+  <span id="recTime">00:00 / 00:15</span>
+  <button id="btnRecStop" title="녹화 중지">정지</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script src="data/courses.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
