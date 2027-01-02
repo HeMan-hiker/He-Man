@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>He-Man Explore · 3D 위성 트랙 탐색</title>
-<meta name="description" content="히맨의 러닝·트레일 코스를 3D 실사 위성 지형 위에서 탐색하고, 원하는 구간을 고정 카메라 영상으로 저장합니다.">
+<meta name="description" content="히맨의 러닝·트레일 코스를 3D 실사 위성 지형 위에서 탐색하고, 카메라 키프레임 연출로 원하는 구간을 영상(WebM)으로 저장합니다.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff9a1f'/%3E%3Cpath d='M6 20 L12 11 L17 17 L21 12 L26 20' fill='none' stroke='%23121418' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
@@ -146,7 +146,26 @@
     </div>
     <label class="check"><input type="checkbox" id="hideUnreached"><span>미도달 구간 숨김</span></label>
 
-    <div class="sec-label">재생 · 고정 카메라</div>
+    <div class="sec-label row"><span>카메라 키프레임</span><b id="kfCount">0개</b></div>
+    <div class="seg small" id="kfModeSeg" role="group" aria-label="카메라 모드">
+      <button data-kfmode="fixed" class="on">고정 각도</button>
+      <button data-kfmode="keyframe">키프레임 연출</button>
+    </div>
+    <div class="kf-ease-row">
+      <span class="kf-lbl">이징</span>
+      <div class="seg small" id="kfEaseSeg" role="group" aria-label="보간 이징">
+        <button data-kfease="smooth" class="on">부드럽게</button>
+        <button data-kfease="linear">선형</button>
+      </div>
+    </div>
+    <div class="kf-actions">
+      <button id="btnAddKf" class="btn-kf-add" title="현재 타임라인 위치에 지도의 카메라 각도(중심·줌·피치·방위)를 키프레임으로 저장"><span class="dia">◆</span> + 키프레임</button>
+      <button id="btnClearKf" class="btn-kf-clear" title="이 코스의 키프레임 전체 지우기">전체 지우기</button>
+    </div>
+    <div class="kf-list" id="kfList"></div>
+    <div class="kf-note" id="kfNote"></div>
+
+    <div class="sec-label">재생</div>
     <div class="play-row">
       <button id="btnPlay" class="btn-play"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> 구간 재생</button>
       <button id="btnStop" class="btn-stop" disabled><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg> 정지</button>
@@ -173,7 +192,7 @@
       <label>끝 CP<select id="clipEndCp"></select></label>
     </div>
     <div class="chips" id="presetChips"></div>
-    <div class="hint">지도를 <b>원하는 각도</b>로 맞춘 뒤 재생 — 카메라는 고정, <b>트림 라인과 마커만</b> 이동합니다.</div>
+    <div class="hint" id="clipHint">지도를 <b>원하는 각도</b>로 맞춘 뒤 재생 — 카메라는 고정, <b>트림 라인과 마커만</b> 이동합니다.</div>
   </div>
 </aside>
 
@@ -200,6 +219,7 @@
     <div class="pb-track" id="pbTrack" role="slider" tabindex="0" aria-label="구간 타임라인 (드래그로 이동)">
       <div class="pb-rail"></div>
       <div class="pb-fill" id="pbFill"></div>
+      <div class="kf-pins" id="pbKfPins" hidden></div>
       <div class="pb-thumb" id="pbThumb"></div>
     </div>
   </div>

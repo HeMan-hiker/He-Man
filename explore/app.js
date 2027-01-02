@@ -276,7 +276,9 @@
     outside: 'dim', dur: 15, loop: false, includeHud: true,
     playing: false,
     // v1.2: 트림 라인 스타일 · 미도달 구간 숨김 (localStorage 저장)
-    lineWidth: 6, lineColor: '#ff9a1f', hideUnreached: false
+    lineWidth: 6, lineColor: '#ff9a1f', hideUnreached: false,
+    // v1.3: 카메라 키프레임 (코스별 localStorage 저장)
+    kfMode: 'fixed', kfEase: 'smooth', kfs: [], kfSel: -1
   };
   var LS_WIDTH = 'heman_explore_lineWidth', LS_COLOR = 'heman_explore_lineColor', LS_HIDE = 'heman_explore_hideUnreached';
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -660,6 +662,214 @@
     refreshLayers();
     if (!play.active) updateReachedGeometry();
     if (save !== false) lsSet(LS_HIDE, st.hideUnreached ? '1' : '0');
+  }
+
+  /* ---------- v1.3: 카메라 키프레임 (GES식 타임라인 카메라 연출) ----------
+   *  키프레임 = { u: 구간 타임라인 진행률 0~1, c:[lng,lat], z:zoom, p:pitch, b:bearing }
+   *  코스별 localStorage(heman_explore_kf_<courseId>)에 자동 저장 */
+  var LS_KF_PREFIX = 'heman_explore_kf_';
+  var kfClearArm = 0;
+  function kfLsKey(id) { return LS_KF_PREFIX + id; }
+  function normBearing(b) {
+    b = +b || 0;
+    b = b % 360;
+    if (b > 180) b -= 360;
+    if (b <= -180) b += 360;
+    return b;
+  }
+  function kfValid(k) {
+    return !!k && isFinite(k.u) && !!k.c && isFinite(k.c[0]) && isFinite(k.c[1]) && isFinite(k.z) && isFinite(k.p) && isFinite(k.b);
+  }
+  function kfNorm(k) {
+    return { u: clamp(+k.u, 0, 1), c: [r6(+k.c[0]), r6(+k.c[1])], z: r2(+k.z), p: r2(+k.p), b: r2(normBearing(+k.b)) };
+  }
+  function r6(v) { return Math.round(v * 1e6) / 1e6; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function kfSort(a, b) { return a.u - b.u; }
+  function kfSave() {
+    if (!st.course) return;
+    try { lsSet(kfLsKey(st.course.id), JSON.stringify({ v: 1, mode: st.kfMode, ease: st.kfEase, kfs: st.kfs })); } catch (e) { }
+  }
+  function kfLoad(id) {
+    st.kfMode = 'fixed'; st.kfEase = 'smooth'; st.kfs = []; st.kfSel = -1;
+    var raw = lsGet(kfLsKey(id));
+    if (!raw) return;
+    try {
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return;
+      if (o.mode === 'keyframe') st.kfMode = 'keyframe';
+      if (o.ease === 'linear') st.kfEase = 'linear';
+      if (Array.isArray(o.kfs)) st.kfs = o.kfs.filter(kfValid).map(kfNorm).sort(kfSort);
+    } catch (e) { }
+  }
+  function kfActive() { return st.kfMode === 'keyframe' && st.kfs.length >= 2; }
+  /** 현재 스크럽/재생 위치 → 구간 타임라인 진행률 0~1 */
+  function kfCurU() {
+    var c = st.course; if (!c) return 0;
+    var span = st.clipEndKm - st.clipStartKm;
+    if (!(span > 0.001)) return 0;
+    return clamp(((st.p * c.total / 1000) - st.clipStartKm) / span, 0, 1);
+  }
+  /** 지도의 현재 카메라 상태를 키프레임으로 스냅 */
+  function kfSnapCamera(u) {
+    var ct = map.getCenter();
+    return {
+      u: Math.round(clamp(u, 0, 1) * 1000) / 1000,
+      c: [r6(ct.lng), r6(ct.lat)],
+      z: r2(map.getZoom()), p: r2(map.getPitch()), b: r2(normBearing(map.getBearing()))
+    };
+  }
+  function kfCamOf(k) { return { center: [k.c[0], k.c[1]], zoom: k.z, pitch: k.p, bearing: k.b }; }
+  /** u(0~1)의 카메라 상태 — 인접 키프레임 사이를 이징 보간(부드럽게=Ease In-Out / 선형).
+   *  경도는 ±180° wrap 최단 경로, bearing은 최단 회전각(±180°)으로 보간해 빙글 도는 현상 방지 */
+  function kfEval(u, kfs, ease) {
+    kfs = kfs || st.kfs;
+    ease = ease || st.kfEase;
+    var n = kfs.length;
+    if (!n) return null;
+    u = clamp(u, 0, 1);
+    if (u <= kfs[0].u) return kfCamOf(kfs[0]);
+    if (u >= kfs[n - 1].u) return kfCamOf(kfs[n - 1]);
+    var i = 0;
+    for (; i < n - 2; i++) { if (u <= kfs[i + 1].u) break; }
+    var A = kfs[i], B = kfs[i + 1];
+    var span = B.u - A.u;
+    var s = span > 1e-9 ? clamp((u - A.u) / span, 0, 1) : 1;
+    if (ease !== 'linear') s = s < 0.5 ? 2 * s * s : 1 - Math.pow(-2 * s + 2, 2) / 2;
+    var dl = B.c[0] - A.c[0];
+    if (dl > 180) dl -= 360; else if (dl < -180) dl += 360;
+    var db = ((B.b - A.b) % 360 + 540) % 360 - 180;
+    return {
+      center: [A.c[0] + dl * s, A.c[1] + (B.c[1] - A.c[1]) * s],
+      zoom: A.z + (B.z - A.z) * s,
+      pitch: A.p + (B.p - A.p) * s,
+      bearing: A.b + db * s
+    };
+  }
+  function kfApplyCamera(cam) {
+    if (!cam || !mapReady) return;
+    try { map.jumpTo(cam); } catch (e) { }
+  }
+  function kfPct(u) { return Math.round(u * 100) + '%'; }
+  function kfFmtMeta(k) {
+    var b = Math.round(k.b);
+    return 'z' + k.z.toFixed(1) + ' · p' + Math.round(k.p) + '° · b' + (b > 0 ? '+' : '') + b + '°';
+  }
+  /** 현재 타임라인 위치(스크럽 위치)에 지금 지도 카메라를 키프레임으로 저장 (같은 지점이면 교체) */
+  function kfAdd() {
+    if (!st.course || !mapReady) return;
+    if (play.active) { toast('재생 중에는 키프레임을 찍을 수 없습니다'); return; }
+    var u = Math.round(kfCurU() * 1000) / 1000;
+    var k = kfSnapCamera(u);
+    var near = -1;
+    for (var i = 0; i < st.kfs.length; i++) { if (Math.abs(st.kfs[i].u - u) <= 0.005) { near = i; break; } }
+    if (near >= 0) {
+      st.kfs[near] = k;
+      st.kfSel = near;
+      kfSave(); renderKfUI();
+      toast('키프레임 ' + (near + 1) + ' 교체 · ' + kfPct(u) + ' 지점');
+      return;
+    }
+    st.kfs.push(k);
+    st.kfs.sort(kfSort);
+    st.kfSel = st.kfs.indexOf(k);
+    kfSave(); renderKfUI();
+    toast('키프레임 ' + (st.kfSel + 1) + ' 추가 · ' + kfPct(u) + ' · ' + kfFmtMeta(k));
+  }
+  /** 해당 키프레임 시점으로 타임라인 이동 + 카메라 즉시 복원 */
+  function kfJump(i) {
+    var k = st.kfs[i]; if (!k || !st.course) return;
+    if (play.active) stopPlayback(false);
+    var c = st.course, totalKm = c.total / 1000;
+    var km = st.clipStartKm + (st.clipEndKm - st.clipStartKm) * k.u;
+    st.kfSel = i;
+    followTarget = null;
+    setScrub(clamp(km / totalKm, 0, 1));
+    followTarget = null;
+    kfApplyCamera(kfCamOf(k));
+    renderKfUI();
+  }
+  /** 현재 지도 카메라로 키프레임 덮어쓰기 (시점 u 유지) */
+  function kfOverwrite(i) {
+    var k = st.kfs[i]; if (!k || !mapReady) return;
+    if (play.active) { toast('재생 중에는 수정할 수 없습니다. 정지 후 다시 시도해 주세요'); return; }
+    st.kfs[i] = kfSnapCamera(k.u);
+    st.kfSel = i;
+    kfSave(); renderKfUI();
+    toast('키프레임 ' + (i + 1) + ' 수정 · 현재 카메라로 덮어씀 · ' + kfFmtMeta(st.kfs[i]));
+  }
+  function kfDelete(i) {
+    if (!st.kfs[i]) return;
+    var sel = st.kfSel;
+    st.kfs.splice(i, 1);
+    if (!st.kfs.length) st.kfSel = -1;
+    else if (sel === i) st.kfSel = Math.min(i, st.kfs.length - 1);
+    else if (sel > i) st.kfSel = sel - 1;
+    kfSave(); renderKfUI();
+    toast('키프레임 삭제 · 남은 ' + st.kfs.length + '개');
+  }
+  function kfClear() {
+    if (!st.kfs.length) return;
+    st.kfs = []; st.kfSel = -1;
+    kfSave(); renderKfUI();
+    toast('키프레임 전체 지우기 완료');
+  }
+  function setKfMode(mode, save, silent) {
+    st.kfMode = mode === 'keyframe' ? 'keyframe' : 'fixed';
+    if (save !== false) kfSave();
+    renderKfUI();
+    if (!silent && st.kfMode === 'keyframe' && st.kfs.length < 2) toast('키프레임을 2개 이상 찍어 주세요 · 현재 ' + st.kfs.length + '개');
+  }
+  function setKfEase(e, save) {
+    st.kfEase = e === 'linear' ? 'linear' : 'smooth';
+    if (save !== false) kfSave();
+    renderKfUI();
+  }
+  function renderKfUI() {
+    var ms = $('kfModeSeg');
+    if (ms) Array.prototype.forEach.call(ms.children, function (b) { b.classList.toggle('on', b.getAttribute('data-kfmode') === st.kfMode); });
+    var es = $('kfEaseSeg');
+    if (es) Array.prototype.forEach.call(es.children, function (b) { b.classList.toggle('on', b.getAttribute('data-kfease') === st.kfEase); });
+    var cnt = $('kfCount'); if (cnt) cnt.textContent = st.kfs.length + '개';
+    var list = $('kfList');
+    if (list) {
+      var html = '';
+      st.kfs.forEach(function (k, i) {
+        html += '<div class="kf-chip' + (i === st.kfSel ? ' on' : '') + '" data-i="' + i + '">' +
+          '<button type="button" class="kf-jump" data-act="jump" data-i="' + i + '" title="이 시점(' + kfPct(k.u) + ')으로 이동하고 카메라 복원">' +
+          '<span class="dia">◆</span><b>' + kfPct(k.u) + '</b><span class="kf-meta">' + esc(kfFmtMeta(k)) + '</span></button>' +
+          '<button type="button" class="kf-ic" data-act="overwrite" data-i="' + i + '" title="현재 카메라로 덮어쓰기" aria-label="키프레임 ' + (i + 1) + ' 현재 카메라로 덮어쓰기">⟳</button>' +
+          '<button type="button" class="kf-ic del" data-act="delete" data-i="' + i + '" title="삭제" aria-label="키프레임 ' + (i + 1) + ' 삭제">✕</button>' +
+          '</div>';
+      });
+      list.innerHTML = html;
+    }
+    var pins = $('pbKfPins');
+    if (pins) {
+      var ph = '';
+      st.kfs.forEach(function (k, i) {
+        ph += '<button type="button" class="kf-pin' + (i === st.kfSel ? ' on' : '') + (st.kfMode === 'fixed' ? ' dim' : '') + '" data-i="' + i + '" style="left:' + (k.u * 100).toFixed(2) + '%" title="키프레임 ' + (i + 1) + ' · ' + kfPct(k.u) + ' · 탭하면 이 시점·카메라로 이동" aria-label="키프레임 ' + (i + 1) + ' ' + kfPct(k.u) + '로 이동">◆</button>';
+      });
+      pins.innerHTML = ph;
+      pins.hidden = !st.kfs.length;
+    }
+    var note = $('kfNote');
+    if (note) {
+      if (st.kfMode === 'fixed') note.innerHTML = '고정 각도 — 지금 보이는 카메라 그대로 재생·녹화합니다.';
+      else if (st.kfs.length < 2) note.innerHTML = '키프레임을 <b>2개 이상</b> 찍으면 재생·녹화 때 카메라가 보간 이동합니다. (현재 ' + st.kfs.length + '개)';
+      else note.innerHTML = '<b>' + st.kfs.length + '개</b> 키프레임 · ' + (st.kfEase === 'linear' ? '선형' : '부드럽게') + ' 이징으로 재생·녹화 때 카메라가 이동합니다.';
+    }
+    var hint = $('clipHint');
+    if (hint) {
+      if (kfActive()) hint.innerHTML = '지도를 움직여 원하는 각도를 잡고 타임라인 위치에서 <b>+ 키프레임</b> · 재생·녹화 때 키프레임 사이를 <b>부드럽게 보간</b> 이동합니다.';
+      else hint.innerHTML = '지도를 <b>원하는 각도</b>로 맞춘 뒤 재생 — 카메라는 고정, <b>트림 라인과 마커만</b> 이동합니다.';
+    }
+    var addBtn = $('btnAddKf'); if (addBtn) addBtn.disabled = !!play.active;
+    var clrBtn = $('btnClearKf');
+    if (clrBtn) {
+      clrBtn.disabled = !st.kfs.length;
+      if (!st.kfs.length && kfClearArm) { clearTimeout(kfClearArm); kfClearArm = 0; clrBtn.classList.remove('arm'); clrBtn.textContent = '전체 지우기'; }
+    }
   }
 
   function hillshadeExag() {
@@ -1129,6 +1339,8 @@
     var totalKm = c.total / 1000;
     st.clipStartKm = 0; st.clipEndKm = totalKm; st.clipI0 = 0; st.clipI1 = c.n - 1;
     $('courseSelect').value = c.id;
+    // v1.3: 이 코스에 저장된 카메라 키프레임 불러오기
+    kfLoad(c.id);
 
     // 통계
     var stats = '<b>' + fmt1(c.km) + ' km</b><span class="dot">·</span>상승 <b>+' + fmtInt(c.gain) + ' m</b>' +
@@ -1152,6 +1364,7 @@
     updateClipGeometry();
     PF.rebuild();
     setScrub(0, true);
+    renderKfUI();
 
     if (opts.fit !== false) fitCourse(opts.dur || 0);
   }
@@ -1377,6 +1590,7 @@
     $('btnPlay').disabled = playing;
     $('btnStop').disabled = !playing || play.rec;
     $('btnRecord').disabled = playing;
+    var addBtn = $('btnAddKf'); if (addBtn) addBtn.disabled = playing;
     syncPlayBar();
   }
 
@@ -1424,7 +1638,7 @@
     play.totalFrames = Math.max(2, Math.round(st.dur * REC_FPS));
     play.frameK = 0; play.pending = false;
     clearTimeout(play.emitTimer); clearTimeout(play.kickTimer);
-    play.stats = { emitted: 0, skipped: 0, renders: 0, k: [], t: [] };
+    play.stats = { emitted: 0, skipped: 0, renders: 0, k: [], t: [], cams: [] };
     st.playing = true;
     refreshLayers();
     updatePlayButtons();
@@ -1463,6 +1677,12 @@
   function applyPlayProgress(frac, force) {
     var c = st.course;
     st.p = frac;
+    // v1.3: 키프레임 연출 모드 — 타임라인 진행률에 맞춰 카메라를 보간 이동
+    if (kfActive()) {
+      var kspan = play.endFrac - play.startFrac;
+      var ku = kspan > 1e-9 ? clamp((frac - play.startFrac) / kspan, 0, 1) : 0;
+      kfApplyCamera(kfEval(ku));
+    }
     var s = sampleAt(c, frac);
     var now = performance.now();
     updateMarker(s);
@@ -1509,7 +1729,8 @@
       updateMarker(s);
       if (st.hideUnreached) updateReachedGeometry();
       updateHud(s); updateProfileDyn(s); PF.draw(); syncPlayBar();
-      if (!silent) requestFollow([s.lon, s.lat]);
+      if (kfActive()) kfApplyCamera(kfEval(0));
+      if (!silent && !kfActive()) requestFollow([s.lon, s.lat]);
     } else if (st.hideUnreached) {
       updateReachedGeometry();
     }
@@ -1624,6 +1845,8 @@
     var f = play.totalFrames > 1 ? k / (play.totalFrames - 1) : 1;
     var frac = play.startFrac + (play.endFrac - play.startFrac) * f;
     st.p = frac;
+    // v1.3: 녹화 프레임 타임라인 진행률 f(=구간 진행률)에 맞춰 카메라를 보간 이동
+    if (kfActive()) kfApplyCamera(kfEval(f));
     var s = sampleAt(c, frac);
     updateReachedGeometry();
     safeSetData('marker', { type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: {} });
@@ -1704,6 +1927,11 @@
     }
     play.stats.emitted++;
     if (play.stats.k.length < 4000) { play.stats.k.push(k); play.stats.t.push(Math.round(performance.now() - play.t0)); }
+    if (kfActive() && play.stats.cams && play.stats.cams.length < 4000) {
+      // v1.3 검수용: 방출 프레임 시점의 실제 지도 카메라 기록
+      var cm = map.getCenter();
+      play.stats.cams.push({ k: k, lng: r6(cm.lng), lat: r6(cm.lat), z: r2(map.getZoom()), p: r2(map.getPitch()), b: r2(normBearing(map.getBearing())) });
+    }
     var T = 1000 / play.fps;
     if (k >= play.totalFrames - 1) {
       // 마지막 프레임은 hold 렌더로 한 번 더 자연 방출(같은 내용) → 그 뒤 종료: 마지막 프레임 커밋 보장
@@ -1753,6 +1981,7 @@
       updateMarker(s);
       if (st.hideUnreached) updateReachedGeometry();
       updateHud(s); updateProfileDyn(s);
+      if (kfActive()) kfApplyCamera(kfEval(0));
     }
     PF.draw(); syncPlayBar();
   }
@@ -2444,6 +2673,53 @@
     $('palCustom').addEventListener('change', function () { setLineColor(this.value); openPalette(false); });
     $('hideUnreached').addEventListener('change', function () { setHideUnreached(this.checked); });
 
+    // v1.3: 카메라 키프레임 — 모드/이징/추가/칩(이동·덮어쓰기·삭제)/전체 지우기 · 재생 바 트랙 핀
+    $('kfModeSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      setKfMode(b.getAttribute('data-kfmode'));
+    });
+    $('kfEaseSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      setKfEase(b.getAttribute('data-kfease'));
+      toast('이징 · ' + (st.kfEase === 'linear' ? '선형' : '부드럽게 (Ease In-Out)'));
+    });
+    $('btnAddKf').addEventListener('click', function () { kfAdd(); });
+    $('btnClearKf').addEventListener('click', function () {
+      if (!st.kfs.length) return;
+      var btn = this;
+      if (!btn.classList.contains('arm')) {
+        btn.classList.add('arm');
+        btn.textContent = '한 번 더 누르기';
+        clearTimeout(kfClearArm);
+        kfClearArm = setTimeout(function () { kfClearArm = 0; btn.classList.remove('arm'); btn.textContent = '전체 지우기'; }, 2600);
+        return;
+      }
+      clearTimeout(kfClearArm); kfClearArm = 0;
+      btn.classList.remove('arm'); btn.textContent = '전체 지우기';
+      kfClear();
+    });
+    $('kfList').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-act]') : null; if (!b) return;
+      var i = +b.getAttribute('data-i'), act = b.getAttribute('data-act');
+      if (act === 'jump') kfJump(i);
+      else if (act === 'overwrite') kfOverwrite(i);
+      else if (act === 'delete') kfDelete(i);
+    });
+    (function () {
+      var pinBox = $('pbKfPins');
+      if (!pinBox) return;
+      pinBox.addEventListener('pointerdown', function (e) {
+        // 핀 탭이 타임라인 스크럽 드래그로 번지지 않게
+        var b = e.target.closest ? e.target.closest('.kf-pin') : null;
+        if (b) e.stopPropagation();
+      });
+      pinBox.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.kf-pin') : null; if (!b) return;
+        e.stopPropagation();
+        kfJump(+b.getAttribute('data-i'));
+      });
+    })();
+
     // 구간 밖 트랙
     $('outsideSeg').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -2550,6 +2826,7 @@
     initOutsideDismiss();
     if ($('hideUnreached')) $('hideUnreached').checked = st.hideUnreached;
     syncTrimUI();
+    renderKfUI();
     initMap();
     updatePlayButtons();
   }
@@ -2559,6 +2836,7 @@
 
   // QA/디버그용
   window.__explore = {
+    version: '1.3',
     st: st, play: play, mapErrors: mapErrors,
     get map() { return map; },
     get mapReady() { return mapReady; },
@@ -2569,6 +2847,10 @@
     courses: allCourses,
     PF: PF,
     setLineWidth: setLineWidth, setLineColor: setLineColor, setHideUnreached: setHideUnreached,
-    openPalette: openPalette, paletteOpen: paletteOpen, applyTrimStyle: applyTrimStyle
+    openPalette: openPalette, paletteOpen: paletteOpen, applyTrimStyle: applyTrimStyle,
+    // v1.3: 카메라 키프레임
+    kfEval: kfEval, kfAdd: kfAdd, kfJump: kfJump, kfOverwrite: kfOverwrite, kfDelete: kfDelete, kfClear: kfClear,
+    kfActive: kfActive, kfCurU: kfCurU, kfSnapCamera: kfSnapCamera, kfLoad: kfLoad, kfSave: kfSave,
+    setKfMode: setKfMode, setKfEase: setKfEase, renderKfUI: renderKfUI
   };
 })();

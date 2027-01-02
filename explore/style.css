@@ -234,6 +234,42 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;bac
 .pb-clipbtn:hover{background:rgba(255,154,31,.2);border-color:rgba(255,154,31,.55);color:#ffd9a0}
 .pb-clipbtn.on{background:rgba(255,154,31,.24);border-color:rgba(255,154,31,.65);color:#ffd28c}
 
+/* ---------- v1.3: 카메라 키프레임 ---------- */
+.kf-ease-row{display:flex;align-items:center;gap:7px;margin-top:6px}
+.kf-ease-row .kf-lbl{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.04em;white-space:nowrap}
+.kf-ease-row .seg{flex:1;min-width:0}
+.kf-actions{display:flex;gap:6px;margin-top:7px}
+.btn-kf-add{flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;border-radius:9px;background:rgba(255,154,31,.16);border:1px solid rgba(255,154,31,.55);color:#ffd28c;font-size:12px;font-weight:700;white-space:nowrap;transition:background .15s}
+.btn-kf-add:hover{background:rgba(255,154,31,.3)}
+.btn-kf-add:active{background:rgba(255,154,31,.4)}
+.btn-kf-add:disabled{opacity:.4;cursor:default}
+.btn-kf-add .dia{color:var(--accent);font-size:9.5px}
+.btn-kf-clear{flex:none;height:30px;padding:0 9px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.btn-kf-clear:hover{color:#ffb3b3;border-color:rgba(255,90,90,.5)}
+.btn-kf-clear.arm{background:rgba(255,60,60,.24);border-color:rgba(255,90,90,.72);color:#ffc2c2}
+.btn-kf-clear:disabled{opacity:.35;cursor:default}
+.kf-list{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.kf-list:empty{display:none}
+.kf-chip{display:flex;align-items:center;gap:3px;border-radius:8px;background:rgba(255,255,255,.055);border:1px solid var(--line);padding:0 3px 0 0}
+.kf-chip.on{border-color:rgba(255,154,31,.65);background:rgba(255,154,31,.12)}
+.kf-jump{flex:1;min-width:0;display:flex;align-items:center;gap:5px;height:26px;padding:0 4px 0 7px;text-align:left;border-radius:7px}
+.kf-jump:hover{background:rgba(255,255,255,.06)}
+.kf-jump .dia{color:var(--accent);font-size:9px;flex:none}
+.kf-jump b{font-size:11px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;flex:none;width:30px}
+.kf-jump .kf-meta{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.kf-ic{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;line-height:1;color:#cdd7e3;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:background .15s,color .15s,border-color .15s}
+.kf-ic:hover{background:rgba(255,154,31,.25);color:#ffd9a0;border-color:rgba(255,154,31,.5)}
+.kf-ic.del:hover{background:rgba(255,60,60,.25);color:#ffb3b3;border-color:rgba(255,90,90,.55)}
+.kf-note{margin-top:6px;font-size:10px;line-height:1.4;color:var(--dim)}
+.kf-note b{color:var(--accent-2);font-weight:700}
+/* 재생 바 트랙 위 키프레임 마커 핀 */
+.kf-pins{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;z-index:2}
+.kf-pin{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -10px;display:grid;place-items:center;font-size:9px;line-height:1;color:var(--accent-2);text-shadow:0 1px 2px rgba(0,0,0,.9);pointer-events:auto;border-radius:50%;transition:transform .1s}
+.kf-pin:hover{transform:scale(1.3)}
+.kf-pin.on{color:#fff;text-shadow:0 0 7px rgba(255,154,31,1),0 1px 2px rgba(0,0,0,.9)}
+.kf-pin.dim{opacity:.55}
+.pb-thumb{z-index:3}
+
 /* ---------- 고도 프로파일 ---------- */
 .profile-panel{position:fixed;z-index:27;left:0;right:0;bottom:0;height:var(--profile-h);border-radius:0;border-left:none;border-right:none;border-bottom:none;background:rgba(10,13,19,.78);display:flex;flex-direction:column}
 .profile-head{display:flex;align-items:center;gap:10px;height:30px;padding:6px 14px 0;flex:none}
